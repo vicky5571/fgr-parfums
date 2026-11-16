@@ -1,9 +1,9 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Specification & Design (Spec-0001)
+- **Active Phase:** Implementation Planning (Checkpoint 3 Plan Gate)
 - **Date:** 2026-11-16
-- **Status:** ADR-0001 Accepted & Committed. Siap Masuk Checkpoint 2 (Spec-0001).
+- **Status:** Spec-0001 Selesai & Committed. Siap Masuk Checkpoint 3 (Implementation Plan).
 
 ---
 
@@ -20,18 +20,17 @@
 - [x] Setup invariant verifier `scripts/drift-check.ts`
 - [x] Setup automated tests & smoke test di `tests/smoke.test.ts`
 - [x] Verifikasi kelulusan semua gate: `drift:check`, `test:smoke`, `test`, `build:check`
-- [x] Checkpoint 1: Keputusan arsitektur database
-- [x] Penulisan [ADR-0001: Relational Schema for Perfume Catalog, Normalized Fragrance Notes, and Variant Availability](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0001-catalog-and-availability-schema.md) (Opsi B: Fully Normalized Relational Schema)
+- [x] Checkpoint 1 & Penulisan ADR-0001: [docs/adr/0001-catalog-and-availability-schema.md](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0001-catalog-and-availability-schema.md)
+- [x] Checkpoint 2 & Penulisan Spec-0001: [docs/superpowers/specs/2026-11-16-public-catalog-whatsapp-order-design.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-16-public-catalog-whatsapp-order-design.md)
 
 ---
 
 ## In-Progress / Next Steps
-- [ ] Checkpoint 2 Spec: Presentasi Scope, Asumsi, dan Open Questions untuk `Spec-0001: Public Catalog & WhatsApp Order Generator`
-- [ ] Penulisan Spec-0001 di `docs/superpowers/specs/2026-11-16-public-catalog-whatsapp-order-design.md`
 - [ ] Checkpoint 3 Plan: Presentasi Phasing Strategy sebelum penulisan Implementation Plan
-- [ ] Setup integrasi Supabase client (Environment variables & database migration SQL)
+- [ ] Penulisan Plan-0001 di `docs/superpowers/plans/2026-11-16-public-catalog-whatsapp-order.md`
+- [ ] Eksekusi implementasi berurutan (Phase 1 Logic -> Phase 2 Components -> Phase 3 Verification)
 
 ---
 
 ## Blockers / Open Questions
-- Menunggu persetujuan scope Checkpoint 2 untuk Spec-0001.
+- Menunggu persetujuan Checkpoint 3 untuk Phasing Strategy Plan-0001.
