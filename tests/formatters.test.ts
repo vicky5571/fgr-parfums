@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { formatRupiah, getStartingPrice, getOverallProductStatus } from '../src/lib/formatters.ts';
+import type { ProductVariant } from '../src/types/index.ts';
+
+test('formatRupiah: correctly formats currency to Indonesian Rupiah', () => {
+  const formattedZero = formatRupiah(0);
+  assert.match(formattedZero, /Rp\s?0/);
+
+  const formatted189k = formatRupiah(189000);
+  assert.match(formatted189k, /Rp\s?189\.000/);
+
+  const formatted325k = formatRupiah(325000);
+  assert.match(formatted325k, /Rp\s?325\.000/);
+});
+
+test('getStartingPrice: returns 0 for empty or undefined variants', () => {
+  assert.equal(getStartingPrice(), 0);
+  assert.equal(getStartingPrice([]), 0);
+});
+
+test('getStartingPrice: returns the minimum price among variants', () => {
+  const variants: ProductVariant[] = [
+    {
+      id: 'v-1',
+      productId: 'p-1',
+      name: '50ml',
+      sizeMl: 50,
+      price: 299000,
+      status: 'IN_STOCK',
+      displayOrder: 2,
+    },
+    {
+      id: 'v-2',
+      productId: 'p-1',
+      name: '30ml',
+      sizeMl: 30,
+      price: 189000,
+      status: 'IN_STOCK',
+      displayOrder: 1,
+    },
+  ];
+
+  assert.equal(getStartingPrice(variants), 189000);
+});
+
+test('getOverallProductStatus: correctly derives status from variant list', () => {
+  assert.equal(getOverallProductStatus(), 'OUT_OF_STOCK');
+  assert.equal(getOverallProductStatus([]), 'OUT_OF_STOCK');
+
+  const allOutOfStock: ProductVariant[] = [
+    { id: '1', productId: 'p1', name: '30ml', price: 100, status: 'OUT_OF_STOCK', displayOrder: 1 },
+  ];
+  assert.equal(getOverallProductStatus(allOutOfStock), 'OUT_OF_STOCK');
+
+  const withPreOrder: ProductVariant[] = [
+    { id: '1', productId: 'p1', name: '30ml', price: 100, status: 'OUT_OF_STOCK', displayOrder: 1 },
+    { id: '2', productId: 'p1', name: '50ml', price: 200, status: 'PRE_ORDER', displayOrder: 2 },
+  ];
+  assert.equal(getOverallProductStatus(withPreOrder), 'PRE_ORDER');
+
+  const withInStock: ProductVariant[] = [
+    { id: '1', productId: 'p1', name: '30ml', price: 100, status: 'OUT_OF_STOCK', displayOrder: 1 },
+    { id: '2', productId: 'p1', name: '50ml', price: 200, status: 'IN_STOCK', displayOrder: 2 },
+  ];
+  assert.equal(getOverallProductStatus(withInStock), 'IN_STOCK');
+});

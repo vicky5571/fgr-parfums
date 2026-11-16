@@ -1,41 +1,44 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Planning-Only Complete → Ready for Implementation
+- **Active Phase:** Implementation Complete (Spec-0001 / Plan-0001)
 - **Date:** 2026-11-16
-- **Status:** Planning Mode Tuntas (ADR-0001, Spec-0001, Plan-0001, Handover File Selesai & Lolos Drift Check).
+- **Status:** Public Catalog & WhatsApp Order Flow berhasil diimplementasikan penuh dan seluruh verification gates (`drift:check`, `test`, `build:check`) lolos 100%.
 
 ---
 
 ## Completed This Session
-- [x] Paste & sinkronisasi [AGENTS.md](file:///Users/mac/Web%20Development/frg-parfume/AGENTS.md) developer & AI context map
-- [x] Klarifikasi model bisnis: E-Commerce B2C w/ WhatsApp Checkout & Status-based stock (`IN_STOCK`, `OUT_OF_STOCK`, `PRE_ORDER`)
-- [x] Penetapan tech stack: Next.js (App Router, TS), Tailwind CSS, Supabase (Postgres, Auth, Storage), npm
-- [x] Inisialisasi Git repository di branch `vicky`
-- [x] Pembuatan [docs/business-context.md](file:///Users/mac/Web%20Development/frg-parfume/docs/business-context.md)
-- [x] Pembuatan [docs/architecture-system-invariants.md](file:///Users/mac/Web%20Development/frg-parfume/docs/architecture-system-invariants.md)
-- [x] Scaffolding Next.js 16 (App Router, TypeScript, Tailwind CSS, ESLint)
-- [x] Setup Single Source of Truth (SSOT) domain types di [src/types/index.ts](file:///Users/mac/Web%20Development/frg-parfume/src/types/index.ts)
-- [x] Setup invariant verifier [scripts/drift-check.ts](file:///Users/mac/Web%20Development/frg-parfume/scripts/drift-check.ts)
-- [x] Setup automated test suite di [tests/smoke.test.ts](file:///Users/mac/Web%20Development/frg-parfume/tests/smoke.test.ts)
-- [x] Verifikasi kelulusan seluruh verification gates (`drift:check`, `test:smoke`, `test`, `build:check`)
-- [x] Checkpoint 1 & Penulisan [ADR-0001: Relational Schema for Perfume Catalog, Normalized Fragrance Notes, and Variant Availability](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0001-catalog-and-availability-schema.md)
-- [x] Checkpoint 2 & Penulisan [Spec-0001: Public Catalog & WhatsApp Order Generator](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-16-public-catalog-whatsapp-order-design.md)
-- [x] Checkpoint 3 & Penulisan [Plan-0001: Implementation Plan](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/2026-11-16-public-catalog-whatsapp-order.md)
-- [x] Penulisan [Handover Document](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-public-catalog-whatsapp-order.md) yang execution-ready untuk sesi berikutnya
+- [x] Eksekusi Protokol Pembuka Sesi (Membaca [AGENTS.md](file:///Users/mac/Web%20Development/frg-parfume/AGENTS.md), [SESSION_STATE.md](file:///Users/mac/Web%20Development/frg-parfume/docs/SESSION_STATE.md), [architecture-system-invariants.md](file:///Users/mac/Web%20Development/frg-parfume/docs/architecture-system-invariants.md), spec, dan handover).
+- [x] Verifikasi baseline gates: `drift:check`, `test:smoke`, dan `build:check` sukses.
+- [x] **Phase 1 (Pure Logic & Tests):**
+  - Implementasi [src/lib/formatters.ts](file:///Users/mac/Web%20Development/frg-parfume/src/lib/formatters.ts) (`formatRupiah`, `getStartingPrice`, `getOverallProductStatus`).
+  - Implementasi [src/lib/whatsapp.ts](file:///Users/mac/Web%20Development/frg-parfume/src/lib/whatsapp.ts) (`generateWhatsAppOrderText`, `generateWhatsAppOrderUrl`).
+  - Implementasi unit tests di [tests/formatters.test.ts](file:///Users/mac/Web%20Development/frg-parfume/tests/formatters.test.ts) dan [tests/whatsapp.test.ts](file:///Users/mac/Web%20Development/frg-parfume/tests/whatsapp.test.ts).
+- [x] **Phase 2 (Catalog Data Layer & Mock Products):**
+  - Pemisahan data dan logic untuk mematuhi < 250 LOC rule di [src/lib/mock-data.ts](file:///Users/mac/Web%20Development/frg-parfume/src/lib/mock-data.ts) dan [src/lib/catalog.ts](file:///Users/mac/Web%20Development/frg-parfume/src/lib/catalog.ts).
+  - Pembuatan 4 SVG visual mewah parfum di `public/images/products/` (*Santal Royal*, *Velvet Rose*, *Citrus Mirage*, *Noir Elixir*).
+  - Unit tests data layer di [tests/catalog.test.ts](file:///Users/mac/Web%20Development/frg-parfume/tests/catalog.test.ts).
+- [x] **Phase 3 (Public Catalog UI & Home Page):**
+  - Komponen atomik: [HeroSection.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/catalog/HeroSection.tsx), [CategoryFilter.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/catalog/CategoryFilter.tsx), [FragranceNoteFilter.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/catalog/FragranceNoteFilter.tsx), [ProductCard.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/catalog/ProductCard.tsx), [CatalogViewer.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/catalog/CatalogViewer.tsx).
+  - Coordinator page [src/app/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/page.tsx).
+- [x] **Phase 4 (Product Detail Page & Dynamic WhatsApp Order Flow):**
+  - Komponen atomik: [ProductGallery.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/product/ProductGallery.tsx), [FragrancePyramidVisual.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/product/FragrancePyramidVisual.tsx), [VariantSelector.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/product/VariantSelector.tsx), [WhatsAppOrderButton.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/product/WhatsAppOrderButton.tsx), [ProductDetailClient.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/product/ProductDetailClient.tsx).
+  - Coordinator page dinamis [src/app/products/[slug]/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/products/[slug]/page.tsx) dengan metadata dinamis dan `generateStaticParams()`.
+- [x] **Phase 5 (Verification Gates):**
+  - `npm run drift:check`: ✅ Lolos (seluruh file < 250 LOC, SSOT terjaga, tidak ada arsitektural drift).
+  - `npm test`: ✅ Lolos (12 tests passed, 0 failures).
+  - `npm run build:check`: ✅ Lolos (TypeScript type check & Turbopack build 0 error, semua static routes ter-prerender).
 
 ---
 
 ## Pickup Instructions for Next Session
-Sesi berikutnya dapat langsung memulai implementasi kode (Coding Session) dengan mengikuti urutan eksekusi nomor 1 sampai 6 di [docs/superpowers/plans/handover-public-catalog-whatsapp-order.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-public-catalog-whatsapp-order.md):
-1. **Langkah 1:** Jalankan `npm run drift:check && npm test && npm run build:check` untuk verifikasi baseline.
-2. **Langkah 2 (Phase 1):** Buat `src/lib/formatters.ts` & `src/lib/whatsapp.ts`, lalu buat test di `tests/formatters.test.ts` & `tests/whatsapp.test.ts`. Jalankan `npm test` (0 failures).
-3. **Langkah 3 (Phase 2):** Buat `src/lib/catalog.ts` berisi data layer dan 4 signature perfume mock data.
-4. **Langkah 4 (Phase 3):** Bangun komponen katalog publik di `src/components/catalog/` dan update `src/app/page.tsx`.
-5. **Langkah 5 (Phase 4):** Bangun komponen detail produk di `src/components/product/` dan page `src/app/products/[slug]/page.tsx`.
-6. **Langkah 6 (Phase 5):** Jalankan seluruh verification gates wajib dan commit.
+1. **Fitur Selanjutnya:** Spec-0002 (Admin Dashboard & Supabase Integration / Migrations).
+2. **Prioritas:**
+   - Setup migrasi SQL Supabase berdasarkan skema [docs/adr/0001-catalog-and-availability-schema.md](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0001-catalog-and-availability-schema.md).
+   - Buat Supabase client adapter di `src/lib/supabase/`.
+   - Setup auth admin untuk rute `/admin`.
 
 ---
 
 ## Blockers / Open Questions
-- None. Semua artefak planning, spesifikasi, dan handover telah lengkap dan siap dieksekusi.
+- None. Fitur katalog publik dan flow order WhatsApp sudah siap pakai dan terverifikasi secara menyeluruh.
