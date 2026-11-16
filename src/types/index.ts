@@ -1,6 +1,7 @@
 /**
  * Single Source of Truth (SSOT) — Core Domain Types for FRG Parfume
  * All entity interfaces, data models, and schemas MUST be imported from here.
+ * Aligned with ADR-0001 (Fully Normalized Relational Schema).
  */
 
 export const AVAILABILITY_STATUSES = ['IN_STOCK', 'OUT_OF_STOCK', 'PRE_ORDER'] as const;
@@ -9,26 +10,49 @@ export type AvailabilityStatus = (typeof AVAILABILITY_STATUSES)[number];
 export const GENDER_CATEGORIES = ['UNISEX', 'MEN', 'WOMEN'] as const;
 export type GenderCategory = (typeof GENDER_CATEGORIES)[number];
 
-export interface FragranceNotes {
+export const NOTE_TYPES = ['TOP', 'MIDDLE', 'BASE'] as const;
+export type NoteType = (typeof NOTE_TYPES)[number];
+
+export interface FragranceNote {
+  id: string;
+  name: string;
+  createdAt?: string;
+}
+
+export interface ProductNoteItem {
+  productId: string;
+  noteId: string;
+  noteType: NoteType;
+  note?: FragranceNote;
+}
+
+export interface FragrancePyramid {
   top: string[];
   middle: string[];
   base: string[];
 }
 
-export interface FragranceCharacteristics {
-  longevity?: string; // e.g. "6-8 Hours"
-  sillage?: string;   // e.g. "Moderate to Heavy"
-  occasion?: string[]; // e.g. ["Daily", "Evening", "Formal"]
+export interface ProductImage {
+  id: string;
+  productId: string;
+  imageUrl: string;
+  altText?: string;
+  displayOrder: number;
+  isPrimary: boolean;
+  createdAt?: string;
 }
 
 export interface ProductVariant {
   id: string;
   productId: string;
-  name: string;       // e.g. "30ml", "50ml", "Discovery Set"
-  sizeMl?: number;    // e.g. 30, 50
-  price: number;      // in IDR (Rupiah)
+  name: string;        // e.g. "30ml", "50ml", "Discovery Set"
+  sizeMl?: number;     // e.g. 30, 50 (null for sets)
+  price: number;       // in IDR (Rupiah)
   status: AvailabilityStatus;
   sku?: string;
+  displayOrder: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Product {
@@ -38,14 +62,16 @@ export interface Product {
   tagline?: string;
   description: string;
   category: GenderCategory;
-  notes: FragranceNotes;
-  characteristics?: FragranceCharacteristics;
-  images: string[];
-  variants: ProductVariant[];
+  longevity?: string;
+  sillage?: string;
   isFeatured: boolean;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  // Normalized relations
+  variants?: ProductVariant[];
+  images?: ProductImage[];
+  notes?: FragrancePyramid;
 }
 
 export interface WhatsAppOrderPayload {
@@ -57,6 +83,7 @@ export interface WhatsAppOrderPayload {
   customerName?: string;
   shippingAddress?: string;
   notes?: string;
+  isPreOrder?: boolean;
 }
 
 export interface WhatsAppConfig {

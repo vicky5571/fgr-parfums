@@ -1,9 +1,9 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Architectural Decision & Design (ADR-0001)
+- **Active Phase:** Specification & Design (Spec-0001)
 - **Date:** 2026-11-16
-- **Status:** Scaffolding & Verification Gates Selesai, Siap untuk ADR-0001
+- **Status:** ADR-0001 Accepted & Committed. Siap Masuk Checkpoint 2 (Spec-0001).
 
 ---
 
@@ -20,16 +20,18 @@
 - [x] Setup invariant verifier `scripts/drift-check.ts`
 - [x] Setup automated tests & smoke test di `tests/smoke.test.ts`
 - [x] Verifikasi kelulusan semua gate: `drift:check`, `test:smoke`, `test`, `build:check`
+- [x] Checkpoint 1: Keputusan arsitektur database
+- [x] Penulisan [ADR-0001: Relational Schema for Perfume Catalog, Normalized Fragrance Notes, and Variant Availability](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0001-catalog-and-availability-schema.md) (Opsi B: Fully Normalized Relational Schema)
 
 ---
 
 ## In-Progress / Next Steps
-- [ ] Checkpoint 1 ADR: Presentasi kandidat opsi arsitektur skema database Supabase (katalog produk, piramida aroma, varian, dan status ketersediaan)
-- [ ] ADR-0001: Skema Database Katalog Parfum & Model Status Ketersediaan
-- [ ] Spec-0001: Katalog Publik & Generator Pesanan WhatsApp
-- [ ] Setup integrasi Supabase client & environment variables
+- [ ] Checkpoint 2 Spec: Presentasi Scope, Asumsi, dan Open Questions untuk `Spec-0001: Public Catalog & WhatsApp Order Generator`
+- [ ] Penulisan Spec-0001 di `docs/superpowers/specs/2026-11-16-public-catalog-whatsapp-order-design.md`
+- [ ] Checkpoint 3 Plan: Presentasi Phasing Strategy sebelum penulisan Implementation Plan
+- [ ] Setup integrasi Supabase client (Environment variables & database migration SQL)
 
 ---
 
 ## Blockers / Open Questions
-- None.
+- Menunggu persetujuan scope Checkpoint 2 untuk Spec-0001.
