@@ -1,0 +1,169 @@
+'use client';
+
+import React, { useState, useTransition } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import type { Product, GenderCategory } from '../../../types/index.ts';
+import { saveProductAction } from '../../../actions/catalog.ts';
+import { BasicInfoFields } from './BasicInfoFields.tsx';
+import { FragrancePyramidFields } from './FragrancePyramidFields.tsx';
+import { VariantManagerTable, type FormVariantItem } from './VariantManagerTable.tsx';
+import { ImageUploader, type FormImageItem } from './ImageUploader.tsx';
+
+interface ProductFormCoordinatorProps {
+  initialData?: Product;
+}
+
+export function ProductFormCoordinator({ initialData }: ProductFormCoordinatorProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const [basicInfo, setBasicInfo] = useState({
+    name: initialData?.name || '',
+    slug: initialData?.slug || '',
+    tagline: initialData?.tagline || '',
+    description: initialData?.description || '',
+    category: (initialData?.category || 'UNISEX') as GenderCategory,
+    longevity: initialData?.longevity || '8-12 Jam',
+    sillage: initialData?.sillage || 'Moderate to Strong',
+    isFeatured: initialData?.isFeatured ?? false,
+    isActive: initialData?.isActive ?? true,
+  });
+
+  const [notes, setNotes] = useState({
+    top: initialData?.notes?.top || [],
+    middle: initialData?.notes?.middle || [],
+    base: initialData?.notes?.base || [],
+  });
+
+  const [variants, setVariants] = useState<FormVariantItem[]>(
+    initialData?.variants && initialData.variants.length > 0
+      ? initialData.variants.map((v) => ({
+          id: v.id,
+          name: v.name,
+          sizeMl: v.sizeMl,
+          price: v.price,
+          status: v.status,
+          sku: v.sku,
+          displayOrder: v.displayOrder,
+        }))
+      : [
+          {
+            name: '30ml',
+            sizeMl: 30,
+            price: 189000,
+            status: 'IN_STOCK',
+            displayOrder: 1,
+          },
+          {
+            name: '50ml',
+            sizeMl: 50,
+            price: 289000,
+            status: 'IN_STOCK',
+            displayOrder: 2,
+          },
+        ]
+  );
+
+  const [images, setImages] = useState<FormImageItem[]>(
+    initialData?.images && initialData.images.length > 0
+      ? initialData.images.map((img) => ({
+          id: img.id,
+          imageUrl: img.imageUrl,
+          altText: img.altText,
+          displayOrder: img.displayOrder,
+          isPrimary: img.isPrimary,
+        }))
+      : [
+          {
+            imageUrl: '/images/products/santal-royal.svg',
+            altText: 'FRG Parfume Botol Utama',
+            displayOrder: 1,
+            isPrimary: true,
+          },
+        ]
+  );
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    if (!basicInfo.name || !basicInfo.description) {
+      setErrorMessage('Nama dan deskripsi wewangian wajib diisi.');
+      return;
+    }
+
+    if (variants.length === 0) {
+      setErrorMessage('Wewangian harus memiliki setidaknya satu varian ukuran.');
+      return;
+    }
+
+    startTransition(async () => {
+      const payload = {
+        id: initialData?.id,
+        ...basicInfo,
+        notes,
+        variants,
+        images,
+      };
+
+      const res = await saveProductAction(payload);
+      if (!res.success) {
+        setErrorMessage(res.error || 'Gagal menyimpan wewangian.');
+      } else {
+        router.push('/admin');
+        router.refresh();
+      }
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-8 pb-16">
+      {errorMessage && (
+        <div className="rounded-2xl border border-rose-500/30 bg-rose-950/60 p-4 text-xs sm:text-sm text-rose-300">
+          {errorMessage}
+        </div>
+      )}
+
+      <BasicInfoFields
+        {...basicInfo}
+        onChange={(patch) => setBasicInfo((prev) => ({ ...prev, ...patch }))}
+      />
+
+      <FragrancePyramidFields
+        topNotes={notes.top}
+        middleNotes={notes.middle}
+        baseNotes={notes.base}
+        onChange={setNotes}
+      />
+
+      <VariantManagerTable
+        variants={variants}
+        onChange={setVariants}
+      />
+
+      <ImageUploader
+        images={images}
+        onChange={setImages}
+      />
+
+      <div className="sticky bottom-6 z-20 flex items-center justify-between rounded-2xl border border-neutral-800 bg-neutral-950/90 p-4 backdrop-blur-md shadow-2xl">
+        <Link
+          href="/admin"
+          className="text-xs font-semibold text-neutral-400 hover:text-neutral-200 transition"
+        >
+          ← Batal & Kembali
+        </Link>
+
+        <button
+          type="submit"
+          disabled={isPending}
+          className="rounded-xl bg-amber-500 px-6 py-3 text-xs sm:text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 disabled:opacity-50 cursor-pointer shadow-lg shadow-amber-500/20"
+        >
+          {isPending ? 'Menyimpan...' : initialData ? 'Perbarui Wewangian' : 'Simpan Wewangian Baru'}
+        </button>
+      </div>
+    </form>
+  );
+}

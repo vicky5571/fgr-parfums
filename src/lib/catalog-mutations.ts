@@ -1,0 +1,205 @@
+import type { AvailabilityStatus, GenderCategory, Product } from '../types/index.ts';
+import { MOCK_PRODUCTS } from './mock-data.ts';
+
+export interface AdminProductInput {
+  id?: string;
+  name: string;
+  slug?: string;
+  tagline?: string;
+  description: string;
+  category: GenderCategory;
+  longevity?: string;
+  sillage?: string;
+  isFeatured: boolean;
+  isActive: boolean;
+  notes: {
+    top: string[];
+    middle: string[];
+    base: string[];
+  };
+  variants: Array<{
+    id?: string;
+    name: string;
+    sizeMl?: number;
+    price: number;
+    status: AvailabilityStatus;
+    sku?: string;
+    displayOrder: number;
+  }>;
+  images: Array<{
+    id?: string;
+    imageUrl: string;
+    altText?: string;
+    displayOrder: number;
+    isPrimary: boolean;
+  }>;
+}
+
+export async function mutateVariantStatus(
+  variantId: string,
+  status: AvailabilityStatus
+): Promise<void> {
+  const isSupabaseConfigured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+
+  if (isSupabaseConfigured) {
+    const { createServerSupabaseClient } = await import('./supabase/server.ts');
+    const supabase = await createServerSupabaseClient();
+    const { error } = await supabase
+      .from('product_variants')
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq('id', variantId);
+    if (error) throw new Error(error.message);
+  }
+
+  // Mutasi memory fallback
+  for (const product of MOCK_PRODUCTS) {
+    const v = product.variants?.find((item) => item.id === variantId);
+    if (v) {
+      v.status = status;
+      break;
+    }
+  }
+}
+
+export async function mutateProductActive(
+  productId: string,
+  isActive: boolean
+): Promise<void> {
+  const isSupabaseConfigured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+
+  if (isSupabaseConfigured) {
+    const { createServerSupabaseClient } = await import('./supabase/server.ts');
+    const supabase = await createServerSupabaseClient();
+    const { error } = await supabase
+      .from('products')
+      .update({ is_active: isActive, updated_at: new Date().toISOString() })
+      .eq('id', productId);
+    if (error) throw new Error(error.message);
+  }
+
+  const product = MOCK_PRODUCTS.find((p) => p.id === productId);
+  if (product) {
+    product.isActive = isActive;
+  }
+}
+
+export async function saveProductToDatabase(
+  input: AdminProductInput,
+  slug: string,
+  productId: string
+): Promise<void> {
+  const isSupabaseConfigured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+  const now = new Date().toISOString();
+
+  if (isSupabaseConfigured) {
+    const { createServerSupabaseClient } = await import('./supabase/server.ts');
+    const supabase = await createServerSupabaseClient();
+
+    const { error: prodErr } = await supabase.from('products').upsert({
+      id: productId,
+      name: input.name,
+      slug,
+      tagline: input.tagline || null,
+      description: input.description,
+      category: input.category,
+      longevity: input.longevity || null,
+      sillage: input.sillage || null,
+      is_featured: input.isFeatured,
+      is_active: input.isActive,
+      updated_at: now,
+    });
+    if (prodErr) throw new Error(prodErr.message);
+
+    await supabase.from('product_variants').delete().eq('product_id', productId);
+    const variantRows = input.variants.map((v, i) => ({
+      id: v.id || `var-${productId}-${i}`,
+      product_id: productId,
+      name: v.name,
+      size_ml: v.sizeMl || null,
+      price: v.price,
+      status: v.status,
+      sku: v.sku || null,
+      display_order: v.displayOrder ?? i,
+    }));
+    await supabase.from('product_variants').insert(variantRows);
+
+    if (input.images && input.images.length > 0) {
+      await supabase.from('product_images').delete().eq('product_id', productId);
+      const imageRows = input.images.map((img, i) => ({
+        id: img.id || `img-${productId}-${i}`,
+        product_id: productId,
+        image_url: img.imageUrl,
+        alt_text: img.altText || null,
+        display_order: img.displayOrder ?? i,
+        is_primary: img.isPrimary,
+      }));
+      await supabase.from('product_images').insert(imageRows);
+    }
+  }
+
+  // Memory fallback
+  const existingIdx = MOCK_PRODUCTS.findIndex((p) => p.id === productId || p.slug === slug);
+  const formattedProduct: Product = {
+    id: productId,
+    slug,
+    name: input.name,
+    tagline: input.tagline,
+    description: input.description,
+    category: input.category,
+    longevity: input.longevity,
+    sillage: input.sillage,
+    isFeatured: input.isFeatured,
+    isActive: input.isActive,
+    createdAt: now,
+    updatedAt: now,
+    variants: input.variants.map((v, i) => ({
+      id: v.id || `var-${productId}-${i}`,
+      productId,
+      name: v.name,
+      sizeMl: v.sizeMl,
+      price: v.price,
+      status: v.status,
+      sku: v.sku,
+      displayOrder: v.displayOrder ?? i,
+    })),
+    images: input.images.map((img, i) => ({
+      id: img.id || `img-${productId}-${i}`,
+      productId,
+      imageUrl: img.imageUrl,
+      altText: img.altText,
+      displayOrder: img.displayOrder ?? i,
+      isPrimary: img.isPrimary,
+    })),
+    notes: input.notes,
+  };
+
+  if (existingIdx >= 0) {
+    MOCK_PRODUCTS[existingIdx] = formattedProduct;
+  } else {
+    MOCK_PRODUCTS.unshift(formattedProduct);
+  }
+}
+
+export async function deleteProductFromDatabase(productId: string): Promise<void> {
+  const isSupabaseConfigured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+
+  if (isSupabaseConfigured) {
+    const { createServerSupabaseClient } = await import('./supabase/server.ts');
+    const supabase = await createServerSupabaseClient();
+    const { error } = await supabase.from('products').delete().eq('id', productId);
+    if (error) throw new Error(error.message);
+  }
+
+  const idx = MOCK_PRODUCTS.findIndex((p) => p.id === productId);
+  if (idx >= 0) {
+    MOCK_PRODUCTS.splice(idx, 1);
+  }
+}
