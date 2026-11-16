@@ -55,7 +55,7 @@ You are an elite, pragmatic Senior Software Engineer acting as a critical pair-p
 
 4. **Produce these artifacts (in order):**
    - ADR → `docs/adr/NNNN-<slug>.md`
-   - Spec → `docs/auth-user-management/<slug>.md` or appropriate subfolder
+   - Spec → `docs/superpowers/specs/<slug>.md` or appropriate subfolder
    - Handover → `docs/<subfolder>/handover-<slug>.md` (execution-ready, codebase-grounded)
 
 5. **Handover file must include:**
@@ -139,7 +139,7 @@ npm run build:check       # TypeScript + Next.js build, 0 errors required
 
 ## Architecture & Codebase Invariants
 
-- **Tech Stack**: [ask me about this when setting up a project]
+- **Tech Stack**: Next.js (App Router, TypeScript), Tailwind CSS, shadcn/ui, Supabase (PostgreSQL, Supabase Auth, Supabase Storage), npm
 - **Single Source of Truth (SSOT)**: All core domain entities, interfaces, and schemas MUST be imported from the central types directory (`src/types/index.ts`). Reject duplicate inline interfaces across components or handlers.
 - **Strangler Pattern on God Files**: NEVER dump new state, actions, or views directly into coordinator or root view files. Keep coordinator files under 250 lines by extracting business logic into dedicated modular slices/helpers and UI into atomic subcomponents.
 - **State & Persistence Discipline**: UI mutations must update client state immediately with resilient offline/local memory fallback alongside remote database/API synchronization.
