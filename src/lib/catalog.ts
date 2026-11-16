@@ -1,8 +1,11 @@
-import type { Product, WhatsAppConfig } from '../types/index.ts';
+import type { Product, ProductVariant, ProductImage, FragrancePyramid } from '../types/index.ts';
 import { MOCK_PRODUCTS, DEFAULT_STORE_CONFIG } from './mock-data.ts';
 
 export { DEFAULT_STORE_CONFIG, MOCK_PRODUCTS };
 
+/**
+ * Synchronous local data access (mock / fallback)
+ */
 export function getAllProducts(): Product[] {
   return MOCK_PRODUCTS.filter((p) => p.isActive);
 }
@@ -40,4 +43,145 @@ export function filterProducts(category?: string, note?: string): Product[] {
     }
     return true;
   });
+}
+
+/**
+ * Type interface for Supabase raw catalog response
+ */
+export interface SupabaseProductRow {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string | null;
+  description: string;
+  category: 'UNISEX' | 'MEN' | 'WOMEN';
+  longevity: string | null;
+  sillage: string | null;
+  is_featured: boolean;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  variants?: Array<{
+    id: string;
+    product_id: string;
+    name: string;
+    size_ml: number | null;
+    price: number;
+    status: 'IN_STOCK' | 'OUT_OF_STOCK' | 'PRE_ORDER';
+    sku: string | null;
+    display_order: number;
+  }>;
+  images?: Array<{
+    id: string;
+    product_id: string;
+    image_url: string;
+    alt_text: string | null;
+    display_order: number;
+    is_primary: boolean;
+  }>;
+  product_notes?: Array<{
+    note_type: 'TOP' | 'MIDDLE' | 'BASE';
+    fragrance_notes: {
+      id: string;
+      name: string;
+    } | null;
+  }>;
+}
+
+/**
+ * Maps Supabase relational query output to SSOT Product domain model
+ */
+export function mapSupabaseRowToProduct(row: SupabaseProductRow): Product {
+  const notes: FragrancePyramid = { top: [], middle: [], base: [] };
+
+  if (row.product_notes) {
+    for (const item of row.product_notes) {
+      if (item.fragrance_notes?.name) {
+        if (item.note_type === 'TOP') notes.top.push(item.fragrance_notes.name);
+        else if (item.note_type === 'MIDDLE') notes.middle.push(item.fragrance_notes.name);
+        else if (item.note_type === 'BASE') notes.base.push(item.fragrance_notes.name);
+      }
+    }
+  }
+
+  const variants: ProductVariant[] = (row.variants || []).map((v) => ({
+    id: v.id,
+    productId: v.product_id,
+    name: v.name,
+    sizeMl: v.size_ml ?? undefined,
+    price: v.price,
+    status: v.status,
+    sku: v.sku ?? undefined,
+    displayOrder: v.display_order,
+  }));
+
+  const images: ProductImage[] = (row.images || []).map((img) => ({
+    id: img.id,
+    productId: img.product_id,
+    imageUrl: img.image_url,
+    altText: img.alt_text ?? undefined,
+    displayOrder: img.display_order,
+    isPrimary: img.is_primary,
+  }));
+
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    tagline: row.tagline ?? undefined,
+    description: row.description,
+    category: row.category,
+    longevity: row.longevity ?? undefined,
+    sillage: row.sillage ?? undefined,
+    isFeatured: row.is_featured,
+    isActive: row.is_active,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    variants,
+    images,
+    notes,
+  };
+}
+
+/**
+ * Dual-Mode Data Fetcher:
+ * Queries Supabase when NEXT_PUBLIC_SUPABASE_URL is configured,
+ * otherwise falls back seamlessly to local mock dataset.
+ */
+export async function fetchLiveProducts(): Promise<Product[]> {
+  const isSupabaseConfigured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+
+  if (!isSupabaseConfigured) {
+    return getAllProducts();
+  }
+
+  try {
+    const { createServerSupabaseClient } = await import('./supabase/server.ts');
+    const supabase = await createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from('products')
+      .select(`
+        *,
+        variants:product_variants(*),
+        images:product_images(*),
+        product_notes(
+          note_type,
+          fragrance_notes(id, name)
+        )
+      `)
+      .eq('is_active', true)
+      .order('created_at', { ascending: false });
+
+    if (error || !data) {
+      console.warn('Supabase query failed, falling back to mock catalog:', error?.message);
+      return getAllProducts();
+    }
+
+    return (data as unknown as SupabaseProductRow[]).map(mapSupabaseRowToProduct);
+  } catch (err) {
+    console.warn('Supabase connection error, falling back to mock catalog:', err);
+    return getAllProducts();
+  }
 }

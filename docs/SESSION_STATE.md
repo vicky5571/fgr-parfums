@@ -1,44 +1,38 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete (Spec-0001 / Plan-0001)
+- **Active Phase:** Milestone 2 (Supabase Migration & Client Adapter Setup)
 - **Date:** 2026-11-16
-- **Status:** Public Catalog & WhatsApp Order Flow berhasil diimplementasikan penuh dan seluruh verification gates (`drift:check`, `test`, `build:check`) lolos 100%.
+- **Status:** SQL Migration, Seed Data, Client Adapters, and Dual-Mode Data Layer Ready.
 
 ---
 
 ## Completed This Session
-- [x] Eksekusi Protokol Pembuka Sesi (Membaca [AGENTS.md](file:///Users/mac/Web%20Development/frg-parfume/AGENTS.md), [SESSION_STATE.md](file:///Users/mac/Web%20Development/frg-parfume/docs/SESSION_STATE.md), [architecture-system-invariants.md](file:///Users/mac/Web%20Development/frg-parfume/docs/architecture-system-invariants.md), spec, dan handover).
-- [x] Verifikasi baseline gates: `drift:check`, `test:smoke`, dan `build:check` sukses.
-- [x] **Phase 1 (Pure Logic & Tests):**
-  - Implementasi [src/lib/formatters.ts](file:///Users/mac/Web%20Development/frg-parfume/src/lib/formatters.ts) (`formatRupiah`, `getStartingPrice`, `getOverallProductStatus`).
-  - Implementasi [src/lib/whatsapp.ts](file:///Users/mac/Web%20Development/frg-parfume/src/lib/whatsapp.ts) (`generateWhatsAppOrderText`, `generateWhatsAppOrderUrl`).
-  - Implementasi unit tests di [tests/formatters.test.ts](file:///Users/mac/Web%20Development/frg-parfume/tests/formatters.test.ts) dan [tests/whatsapp.test.ts](file:///Users/mac/Web%20Development/frg-parfume/tests/whatsapp.test.ts).
-- [x] **Phase 2 (Catalog Data Layer & Mock Products):**
-  - Pemisahan data dan logic untuk mematuhi < 250 LOC rule di [src/lib/mock-data.ts](file:///Users/mac/Web%20Development/frg-parfume/src/lib/mock-data.ts) dan [src/lib/catalog.ts](file:///Users/mac/Web%20Development/frg-parfume/src/lib/catalog.ts).
-  - Pembuatan 4 SVG visual mewah parfum di `public/images/products/` (*Santal Royal*, *Velvet Rose*, *Citrus Mirage*, *Noir Elixir*).
-  - Unit tests data layer di [tests/catalog.test.ts](file:///Users/mac/Web%20Development/frg-parfume/tests/catalog.test.ts).
-- [x] **Phase 3 (Public Catalog UI & Home Page):**
-  - Komponen atomik: [HeroSection.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/catalog/HeroSection.tsx), [CategoryFilter.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/catalog/CategoryFilter.tsx), [FragranceNoteFilter.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/catalog/FragranceNoteFilter.tsx), [ProductCard.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/catalog/ProductCard.tsx), [CatalogViewer.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/catalog/CatalogViewer.tsx).
-  - Coordinator page [src/app/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/page.tsx).
-- [x] **Phase 4 (Product Detail Page & Dynamic WhatsApp Order Flow):**
-  - Komponen atomik: [ProductGallery.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/product/ProductGallery.tsx), [FragrancePyramidVisual.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/product/FragrancePyramidVisual.tsx), [VariantSelector.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/product/VariantSelector.tsx), [WhatsAppOrderButton.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/product/WhatsAppOrderButton.tsx), [ProductDetailClient.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/product/ProductDetailClient.tsx).
-  - Coordinator page dinamis [src/app/products/[slug]/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/products/[slug]/page.tsx) dengan metadata dinamis dan `generateStaticParams()`.
-- [x] **Phase 5 (Verification Gates):**
-  - `npm run drift:check`: ✅ Lolos (seluruh file < 250 LOC, SSOT terjaga, tidak ada arsitektural drift).
-  - `npm test`: ✅ Lolos (12 tests passed, 0 failures).
-  - `npm run build:check`: ✅ Lolos (TypeScript type check & Turbopack build 0 error, semua static routes ter-prerender).
+- [x] Paste & sinkronisasi [AGENTS.md](file:///Users/mac/Web%20Development/frg-parfume/AGENTS.md) developer & AI context map
+- [x] Inisialisasi Git repository di branch `vicky`
+- [x] Dokumen fondasi: `docs/business-context.md` dan `docs/architecture-system-invariants.md`
+- [x] Scaffolding Next.js 16 (App Router, TypeScript, Tailwind CSS, ESLint)
+- [x] SSOT domain types di `src/types/index.ts` & invariant verifier `scripts/drift-check.ts`
+- [x] [ADR-0001: Relational Schema for Perfume Catalog, Normalized Fragrance Notes, and Variant Availability](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0001-catalog-and-availability-schema.md)
+- [x] [Spec-0001: Public Catalog & WhatsApp Order Generator](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-16-public-catalog-whatsapp-order-design.md)
+- [x] [Plan-0001: Implementation Plan](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/2026-11-16-public-catalog-whatsapp-order.md)
+- [x] Implementasi lengkap Katalog Publik & WhatsApp Order Flow (Commit `0bdc3e0`)
+- [x] **Milestone 2 Setup (Supabase Migration & Client Adapters):**
+  - [x] Buat script SQL migrasi relasional: `supabase/migrations/20261116000001_create_catalog_schema.sql` (lengkap dengan RLS performan, Foreign Key indexes, auto-timestamp trigger, dan bucket storage `product-images`).
+  - [x] Buat seed SQL: `supabase/seed.sql` berisi 4 parfum signature lengkap dengan piramida aroma dan varian harga.
+  - [x] Template environment variables di `.env.example`.
+  - [x] Setup client adapters di `src/lib/supabase/client.ts`, `src/lib/supabase/server.ts`, dan `src/lib/supabase/admin.ts`.
+  - [x] Upgrade `src/lib/catalog.ts` menjadi **Dual-Mode Adapter** (membaca Supabase live jika env diset, fallback mulus ke local mock data jika offline/unconfigured).
+  - [x] Lolos seluruh 13 automated tests & lolos kompilasi build Next.js.
 
 ---
 
-## Pickup Instructions for Next Session
-1. **Fitur Selanjutnya:** Spec-0002 (Admin Dashboard & Supabase Integration / Migrations).
-2. **Prioritas:**
-   - Setup migrasi SQL Supabase berdasarkan skema [docs/adr/0001-catalog-and-availability-schema.md](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0001-catalog-and-availability-schema.md).
-   - Buat Supabase client adapter di `src/lib/supabase/`.
-   - Setup auth admin untuk rute `/admin`.
+## In-Progress / Next Steps
+- [ ] Buat file `.env.local` dengan kredensial Supabase riil (URL & Anon Key).
+- [ ] Jalankan migrasi SQL di Supabase Dashboard (SQL Editor) atau via Supabase CLI.
+- [ ] Checkpoint perancangan **Spec-0002: Admin Authentication & Catalog Management Dashboard (`/admin`)**.
 
 ---
 
 ## Blockers / Open Questions
-- None. Fitur katalog publik dan flow order WhatsApp sudah siap pakai dan terverifikasi secara menyeluruh.
+- Menunggu user menginput kredensial Supabase ke `.env.local` saat siap menghubungkan database live.

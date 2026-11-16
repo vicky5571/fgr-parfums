@@ -5,6 +5,8 @@ import {
   getProductBySlug,
   getAllFragranceNotes,
   filterProducts,
+  mapSupabaseRowToProduct,
+  type SupabaseProductRow,
 } from '../src/lib/catalog.ts';
 
 test('getAllProducts: returns all active products', () => {
@@ -45,4 +47,67 @@ test('filterProducts: filters by category and note properly', () => {
 
   const bergamotProducts = filterProducts('ALL', 'Bergamot');
   assert.equal(bergamotProducts.length, 2); // Velvet Rose & Citrus Mirage
+});
+
+test('mapSupabaseRowToProduct: correctly maps relational row to domain entity', () => {
+  const mockRow: SupabaseProductRow = {
+    id: '123e4567-e89b-12d3-a456-426614174000',
+    slug: 'amber-oud',
+    name: 'Amber Oud',
+    tagline: 'Deep Oriental Resin',
+    description: 'A rich scent of amber and smoky agarwood.',
+    category: 'UNISEX',
+    longevity: '8-10 Hours',
+    sillage: 'Strong',
+    is_featured: true,
+    is_active: true,
+    created_at: '2026-11-16T00:00:00Z',
+    updated_at: '2026-11-16T00:00:00Z',
+    variants: [
+      {
+        id: 'var-1',
+        product_id: '123e4567-e89b-12d3-a456-426614174000',
+        name: '50ml',
+        size_ml: 50,
+        price: 299000,
+        status: 'IN_STOCK',
+        sku: 'AO-50',
+        display_order: 1,
+      },
+    ],
+    images: [
+      {
+        id: 'img-1',
+        product_id: '123e4567-e89b-12d3-a456-426614174000',
+        image_url: '/images/products/amber-oud.svg',
+        alt_text: 'Amber Oud Bottle',
+        display_order: 1,
+        is_primary: true,
+      },
+    ],
+    product_notes: [
+      {
+        note_type: 'TOP',
+        fragrance_notes: { id: 'n1', name: 'Saffron' },
+      },
+      {
+        note_type: 'MIDDLE',
+        fragrance_notes: { id: 'n2', name: 'Rose' },
+      },
+      {
+        note_type: 'BASE',
+        fragrance_notes: { id: 'n3', name: 'Oud' },
+      },
+    ],
+  };
+
+  const domain = mapSupabaseRowToProduct(mockRow);
+  assert.equal(domain.name, 'Amber Oud');
+  assert.equal(domain.category, 'UNISEX');
+  assert.equal(domain.variants?.length, 1);
+  assert.equal(domain.variants?.[0].price, 299000);
+  assert.deepEqual(domain.notes?.top, ['Saffron']);
+  assert.deepEqual(domain.notes?.middle, ['Rose']);
+  assert.deepEqual(domain.notes?.base, ['Oud']);
+  assert.equal(domain.images?.length, 1);
 });

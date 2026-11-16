@@ -3,7 +3,7 @@
 import React from 'react';
 import type { Product, ProductVariant, WhatsAppConfig, WhatsAppOrderPayload } from '../../types/index.ts';
 import { generateWhatsAppOrderUrl } from '../../lib/whatsapp.ts';
-import { DEFAULT_STORE_CONFIG } from '../../lib/catalog.ts';
+import { DEFAULT_STORE_CONFIG } from '../../lib/mock-data.ts';
 
 interface WhatsAppOrderButtonProps {
   product: Product;
