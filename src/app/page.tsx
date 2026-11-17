@@ -11,8 +11,8 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] transition-colors">
-      <ApothecaryTicker />
       <Header />
+      <ApothecaryTicker />
 
       <main className="mx-auto max-w-7xl px-6 py-8 sm:py-12">
         <HeroSection />
