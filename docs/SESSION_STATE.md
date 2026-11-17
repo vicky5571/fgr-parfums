@@ -1,51 +1,40 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Milestone 2 Implementation Complete (Spec-0002 / Plan-0002)
-- **Date:** 2026-11-16
-- **Status:** Sistem Autentikasi Admin, First-Run Setup In-App, Dashboard Backoffice, Instant Stock Toggle, dan Form CRUD Modular selesai diimplementasikan 100% dan seluruh verification gates lolos tanpa error.
+- **Active Phase:** Typography & Visual Identity Adaptation Complete → Ready for Implementation
+- **Date:** 2026-11-18
+- **Status:** ADR-0002, Spec-0003, Plan-0003, dan Handover Selesai Ditulis, Lolos Drift Check, dan Siap Dieksekusi.
 
 ---
 
 ## Completed This Session
-- [x] Eksekusi Protokol Pembuka Sesi (Membaca [AGENTS.md](file:///Users/mac/Web%20Development/frg-parfume/AGENTS.md), [SESSION_STATE.md](file:///Users/mac/Web%20Development/frg-parfume/docs/SESSION_STATE.md), [architecture-system-invariants.md](file:///Users/mac/Web%20Development/frg-parfume/docs/architecture-system-invariants.md), spec, dan handover).
-- [x] Verifikasi baseline gates: `drift:check` lolos, unit tests lolos (13 tests), dan `build:check` sukses.
-- [x] **Phase 1 (In-App First-Run Setup & Admin Auth):**
-  - Implementasi [src/middleware.ts](file:///Users/mac/Web%20Development/frg-parfume/src/middleware.ts) untuk proteksi rute sesi cookie `/admin/*`.
-  - Implementasi [src/lib/auth-state.ts](file:///Users/mac/Web%20Development/frg-parfume/src/lib/auth-state.ts) (validator email & password, dev setup state).
-  - Implementasi Server Actions [src/actions/auth.ts](file:///Users/mac/Web%20Development/frg-parfume/src/actions/auth.ts) (`checkAdminSetupStatus`, `setupFirstAdminAction`, `loginAdminAction`, `logoutAdminAction`).
-  - Halaman Setup Admin Perdana in-app di [src/app/admin/setup/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/admin/setup/page.tsx) dan [SetupForm.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/SetupForm.tsx).
-  - Halaman Login Admin di [src/app/admin/login/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/admin/login/page.tsx) dan [LoginForm.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/LoginForm.tsx).
-  - Unit tests autentikasi di [tests/admin-auth.test.ts](file:///Users/mac/Web%20Development/frg-parfume/tests/admin-auth.test.ts).
-- [x] **Phase 2 (Dashboard Backoffice & Quick Stock Toggle):**
-  - Layout admin di [src/app/admin/layout.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/admin/layout.tsx).
-  - Dekomposisi Strangler Pattern mutasi data di [src/lib/catalog-mutations.ts](file:///Users/mac/Web%20Development/frg-parfume/src/lib/catalog-mutations.ts) dan Server Actions di [src/actions/catalog.ts](file:///Users/mac/Web%20Development/frg-parfume/src/actions/catalog.ts) (`updateVariantStatusAction`, `toggleProductActiveAction`, `saveProductAction`, `deleteProductAction`).
-  - Komponen sakelar stok instan [QuickStockToggle.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/QuickStockToggle.tsx) (<500ms feedback).
-  - Komponen tabel katalog backoffice [CatalogTable.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/CatalogTable.tsx) dan coordinator [src/app/admin/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/admin/page.tsx).
-  - Unit tests mutasi katalog di [tests/admin-catalog.test.ts](file:///Users/mac/Web%20Development/frg-parfume/tests/admin-catalog.test.ts).
-- [x] **Phase 3 (Modular Product Form CRUD & Supabase Storage):**
-  - Subkomponen modular di `src/components/admin/form/`:
-    - [BasicInfoFields.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/form/BasicInfoFields.tsx): Info dasar parfum.
-    - [FragrancePyramidFields.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/form/FragrancePyramidFields.tsx): Tag input interaktif Top, Heart, Base notes dengan rekomendasi.
-    - [VariantManagerTable.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/form/VariantManagerTable.tsx): Builder varian ukuran botol (30ml/50ml) dan harga.
-    - [ImageUploader.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/form/ImageUploader.tsx): Upload foto ke Supabase Storage bucket `product-images`.
-    - [ProductFormCoordinator.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/form/ProductFormCoordinator.tsx): Koordinator form perakit create & edit.
-  - Halaman tambah wewangian di [src/app/admin/products/new/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/admin/products/new/page.tsx).
-  - Halaman edit wewangian di [src/app/admin/products/[id]/edit/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/admin/products/[id]/edit/page.tsx) dengan static prerender.
-- [x] **Phase 4 (Verification Gates):**
-  - `npm run drift:check`: ✅ Lolos (seluruh file < 250 LOC, SSOT terjaga, tidak ada arsitektural drift).
-  - `npm test`: ✅ Lolos (19 tests passed, 0 failures).
-  - `npm run build:check`: ✅ Lolos (TypeScript type check & Turbopack build 0 error, 18/18 routes ter-prerender).
+- [x] Paste & sinkronisasi [AGENTS.md](file:///Users/mac/Web%20Development/frg-parfume/AGENTS.md) developer & AI context map
+- [x] Inisialisasi Git repository di branch `vicky`
+- [x] Dokumen fondasi: `docs/business-context.md` dan `docs/architecture-system-invariants.md`
+- [x] Scaffolding Next.js 16 (App Router, TypeScript, Tailwind CSS, ESLint)
+- [x] SSOT domain types di `src/types/index.ts` & invariant verifier `scripts/drift-check.ts`
+- [x] [ADR-0001: Relational Schema for Perfume Catalog, Normalized Fragrance Notes, and Variant Availability](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0001-catalog-and-availability-schema.md)
+- [x] [Spec-0001: Public Catalog & WhatsApp Order Generator](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-16-public-catalog-whatsapp-order-design.md)
+- [x] Implementasi lengkap Katalog Publik & WhatsApp Order Flow (Commit `0bdc3e0`)
+- [x] Setup Migrasi SQL Supabase & Dual-Mode Client Adapters (Commit `5026461`)
+- [x] [Spec-0002: Admin Authentication, First-Run Setup & Catalog Management Dashboard](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-16-admin-catalog-management-design.md) (Commit `98e9b8d`)
+- [x] Implementasi lengkap Admin Auth & Backoffice Dashboard (Commit `9f379c7`)
+- [x] Analisis tipografi benchmark `rhenatelier.store` (Playfair Display + Atkinson Hyperlegible + Apothecary labels)
+- [x] [ADR-0002: Typography and Visual Identity System Adaptation](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0002-typography-and-visual-identity-system.md) (Opsi A: Native `next/font/google`)
+- [x] [Spec-0003: Typography and Visual Identity Adaptation](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-18-typography-visual-identity-design.md)
+- [x] [Plan-0003: Implementation Plan](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/2026-11-18-typography-visual-identity.md)
+- [x] [Handover Document: Typography Adaptation](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-typography-visual-identity.md)
 
 ---
 
-## Pickup Instructions for Next Session
-1. **Fitur Selanjutnya:** Spec-0003 (Analytics Ringkas, Riwayat Klik Order WhatsApp, atau Ekspor Data Pelanggan).
-2. **Setup Lingkungan Live Supabase:**
-   - Masukkan kredensial `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `SUPABASE_SERVICE_ROLE_KEY` ke `.env.local` saat menghubungkan proyek live Supabase.
-   - Buka `/admin/setup` di browser untuk mendaftarkan akun admin pertama.
+## Pickup Instructions for Next Coding Session
+Sesi coding berikutnya siap mengeksekusi integrasi font dengan mengikuti instruksi di [docs/superpowers/plans/handover-typography-visual-identity.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-typography-visual-identity.md):
+1. **Langkah 1:** Ganti `Geist` dengan `Playfair_Display` dan `Atkinson_Hyperlegible` di `src/app/layout.tsx` serta daftarkan token di `src/app/globals.css`. Jalankan `npm run build:check`.
+2. **Langkah 2:** Terapkan tipografi pada komponen katalog publik (`HeroSection.tsx`, `ProductCard.tsx`).
+3. **Langkah 3:** Terapkan tipografi pada komponen detail wewangian (`FragrancePyramidVisual.tsx`, `VariantSelector.tsx`, `[slug]/page.tsx`).
+4. **Langkah 4:** Jalankan `npm run drift:check && npm test && npm run build:check` dan commit.
 
 ---
 
 ## Blockers / Open Questions
-- None. Seluruh sistem backoffice, autentikasi admin, dan manajemen katalog telah teruji dan siap digunakan.
+- None. Semua dokumen perencanaan dan handover telah siap.
