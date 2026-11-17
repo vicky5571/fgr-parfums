@@ -35,7 +35,7 @@ export function WhatsAppOrderButton({
       <button
         type="button"
         disabled
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-neutral-800 bg-neutral-900/60 py-4 px-6 text-sm font-semibold text-neutral-500 cursor-not-allowed"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-4 px-6 text-sm font-semibold text-[var(--muted)] cursor-not-allowed opacity-60"
       >
         Varian Ini Sedang Habis
       </button>

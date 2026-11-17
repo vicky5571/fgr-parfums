@@ -29,7 +29,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative aspect-4/5 w-full overflow-hidden rounded-3xl border border-neutral-800 bg-neutral-900/60 p-8 flex items-center justify-center shadow-2xl">
+      <div className="relative aspect-4/5 w-full overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-8 flex items-center justify-center shadow-lg transition-colors">
         <Image
           src={activeImage.imageUrl}
           alt={activeImage.altText || productName}
@@ -49,8 +49,8 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
               onClick={() => setSelectedIndex(idx)}
               className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-xl border p-2 transition cursor-pointer ${
                 selectedIndex === idx
-                  ? 'border-amber-400 bg-neutral-900 shadow-md shadow-amber-500/10'
-                  : 'border-neutral-800 bg-neutral-950 opacity-60 hover:opacity-100 hover:border-neutral-700'
+                  ? 'border-[var(--accent)] bg-[var(--surface-hover)] shadow-sm'
+                  : 'border-[var(--line)] bg-[var(--surface)] opacity-70 hover:opacity-100 hover:border-[var(--muted)]'
               }`}
             >
               <Image

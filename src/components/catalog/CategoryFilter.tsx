@@ -29,8 +29,8 @@ export function CategoryFilter({
             onClick={() => onSelectCategory(cat.key)}
             className={`rounded-full px-5 py-2 text-xs sm:text-sm font-medium transition cursor-pointer ${
               isActive
-                ? 'bg-amber-500 text-neutral-950 font-semibold shadow-md shadow-amber-500/20'
-                : 'bg-neutral-900 text-neutral-400 border border-neutral-800 hover:border-neutral-700 hover:text-neutral-200'
+                ? 'bg-[var(--accent)] text-white font-semibold shadow-sm'
+                : 'bg-[var(--bg)] text-[var(--muted)] border border-[var(--line)] hover:border-[var(--accent)] hover:text-[var(--ink)]'
             }`}
           >
             {cat.label}

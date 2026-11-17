@@ -32,8 +32,16 @@ export default function RootLayout({
     <html
       lang="id"
       className={`${playfairDisplay.variable} ${atkinsonHyperlegible.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col font-sans bg-neutral-950 text-neutral-100">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('frg_theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
+          }}
+        />
+      </head>
+      <body className="min-h-full flex flex-col font-sans bg-[var(--bg)] text-[var(--ink)]">
         {children}
       </body>
     </html>

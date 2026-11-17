@@ -25,12 +25,12 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(defaultVariant);
 
   return (
-    <div className="flex flex-col gap-6 rounded-3xl border border-neutral-800 bg-neutral-900/40 p-6 sm:p-8 backdrop-blur-sm">
-      <div className="flex items-baseline justify-between border-b border-neutral-800 pb-4">
-        <span className="text-xs uppercase tracking-wider text-neutral-400 font-medium">
+    <div className="flex flex-col gap-6 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8 transition-colors">
+      <div className="flex items-baseline justify-between border-b border-[var(--line)] pb-4">
+        <span className="text-xs uppercase tracking-wider text-[var(--muted)] font-medium">
           Harga Varian
         </span>
-        <span className="text-2xl sm:text-3xl font-bold font-mono text-amber-400">
+        <span className="text-2xl sm:text-3xl font-bold font-mono text-[var(--accent)]">
           {formatRupiah(selectedVariant.price)}
         </span>
       </div>
@@ -45,7 +45,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         <WhatsAppOrderButton product={product} variant={selectedVariant} />
       </div>
 
-      <p className="text-center text-[11px] text-neutral-500">
+      <p className="text-center text-[11px] text-[var(--muted)]">
         Pemesanan diproses langsung oleh tim official FRG Parfume via WhatsApp.
       </p>
     </div>

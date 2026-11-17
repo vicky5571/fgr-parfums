@@ -37,9 +37,9 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
 
   return (
     <section id="katalog" className="mt-12 flex flex-col gap-8">
-      <div className="flex flex-col gap-6 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6 backdrop-blur-sm">
+      <div className="flex flex-col gap-6 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <h2 className="text-xl font-bold font-serif text-neutral-100">Katalog Wewangian</h2>
+          <h2 className="text-xl font-normal font-serif text-[var(--ink)]">Katalog Wewangian</h2>
           <CategoryFilter
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
@@ -60,8 +60,8 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-800 py-16 text-center">
-          <p className="text-base text-neutral-400">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--line)] bg-[var(--surface)]/40 py-16 text-center">
+          <p className="text-base text-[var(--muted)]">
             Tidak ada wewangian yang cocok dengan filter yang dipilih.
           </p>
           <button
@@ -70,7 +70,7 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
               setSelectedCategory('ALL');
               setSelectedNote('ALL');
             }}
-            className="mt-4 text-sm font-medium text-amber-400 hover:underline cursor-pointer"
+            className="mt-4 text-sm font-medium text-[var(--accent)] hover:underline cursor-pointer"
           >
             Reset semua filter
           </button>

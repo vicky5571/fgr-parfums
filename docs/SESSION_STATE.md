@@ -1,30 +1,42 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Adaptive Atelier Design System Planning Complete (ADR-0003 / Spec-0004 / Plan-0004 / Handover)
+- **Active Phase:** Adaptive Atelier Design System Implemented & Verified (ADR-0003 / Spec-0004 / Plan-0004 / Handover)
 - **Date:** 2026-11-18
-- **Status:** Perencanaan arsitektur sistem desain Adaptive Dual-Canvas (Light Atelier & Dark Noir) lengkap dengan Haute Perfumery Micro-Components (Apothecary Ticker, Hairline Cards, Fragrance Pyramid Visualizer, Zero-FOUC Theme Switcher) telah rampung 100% dalam status *Execution-Ready*.
+- **Status:** Sistem desain Adaptive Dual-Canvas (Light Atelier & Dark Noir) lengkap dengan Haute Perfumery Micro-Components (Apothecary Ticker, Hairline Cards, Fragrance Pyramid Visualizer, Zero-FOUC Theme Switcher) telah diimplementasikan 100% dan lolos seluruh gerbang verifikasi.
 
 ---
 
 ## Completed This Session
-- [x] Eksekusi Audit Desain Referensi `rhenatelier.store` (Dual-canvas tokens, hairline grids, font pairing, running ticker, scent family chips, fragrance pyramid).
-- [x] **ADR-0003 Approved:** Opsi B (Adaptive Dual-Canvas System dengan Light & Dark CSS tokens) disahkan di [docs/adr/0003-adaptive-atelier-design-system.md](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0003-adaptive-atelier-design-system.md).
-- [x] **Spec-0004 Approved:** Spesifikasi teknis desain dual-canvas, kontrak CSS variables, zero-FOUC script, dan spesifikasi mikro-komponen di [docs/superpowers/specs/2026-11-18-adaptive-atelier-design-system.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-18-adaptive-atelier-design-system.md).
-- [x] **Plan-0004 Approved:** Roadmap implementasi 5 fase dengan alokasi LOC dan mitigasi risiko di [docs/superpowers/plans/2026-11-18-adaptive-atelier-design-system.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/2026-11-18-adaptive-atelier-design-system.md).
-- [x] **Handover Document Created:** Panduan eksekusi presisi dengan urutan langkah bernomor, exact current code snippets, change instructions, explicit do-not-touch list, dan checklist kriteria penerimaan di [docs/superpowers/plans/handover-adaptive-atelier-design.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-adaptive-atelier-design.md).
-- [x] Verifikasi Invarian: `npm run drift:check` lolos, `npm test` lolos (19/19 tests), `npm run build:check` lolos 0 error.
+- [x] **CSS Tokens & Ticker Animation (`src/app/globals.css`):**
+  - Implementasi CSS custom properties di `:root` (Light Atelier: `#FFFFFF`, `#1A00AA`) dan `[data-theme="dark"]` (Dark Noir: `#000000`, `#8F80FF`).
+  - Penambahan token keluarga wewangian (`--f-*`), token tingkatan piramida (`--l-*`), dan `@keyframes ticker` (30s marquee).
+- [x] **Anti-FOUC Script & Theme Root (`src/app/layout.tsx`):**
+  - Script inline sinkron di `<head>` untuk deteksi `localStorage('frg_theme')` dan `prefers-color-scheme` tanpa flicker putih/hitam.
+- [x] **Micro-Components:**
+  - `src/components/common/ThemeSwitcher.tsx`: Toggle pengalih tema interaktif dengan ikon SVG Sun/Moon dan sinkronisasi ke DOM & storage.
+  - `src/components/common/ApothecaryTicker.tsx`: Running banner CSS marquee dengan jeda saat hover (`hover:[animation-play-state:paused]`).
+  - `src/components/common/Header.tsx`: Header modular menyatukan brand logo, katalog navigasi, badge WhatsApp, dan Theme Switcher.
+- [x] **Catalog & Product Components Adaptation:**
+  - `HeroSection.tsx`: Selaras dengan token adaptif dan font Playfair/Atkinson.
+  - `ProductCard.tsx`: Border hairline 1px adaptif, zoom botol hover halus, dan pill aroma dengan dot warna `--f-*`.
+  - `FragrancePyramidVisual.tsx`: 3-tier piramida aroma visual (Top, Heart, Base) dengan bar warna `--l-*`.
+  - `CatalogViewer.tsx`: Styling panel filter dan empty-state adaptif.
+  - `ProductDetailClient.tsx`, `ProductGallery.tsx`, `VariantSelector.tsx`, `WhatsAppOrderButton.tsx`: Selaras dengan token tema.
+- [x] **Pages Integration (`src/app/page.tsx` & `src/app/products/[slug]/page.tsx`):**
+  - Terintegrasi dengan `<Header />`, `<ApothecaryTicker />`, dan struktur background/ink adaptif.
+- [x] **Non-Negotiable Verification Gates Passed:**
+  - `npm run drift:check`: ✅ No drift detected. All architectural invariants satisfied (<250 LOC).
+  - `npm test`: 19/19 tests passed (0 failures).
+  - `npm run build:check`: TypeScript valid, 18/18 static pages generated cleanly by Next.js Turbopack.
 
 ---
 
 ## Pickup Instructions for Next Session
-1. **Langkah Eksekusi Implementasi (Handover-Ready):**
-   - Jalankan instruksi bernomor di [docs/superpowers/plans/handover-adaptive-atelier-design.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-adaptive-atelier-design.md) mulai dari Langkah 1 hingga Langkah 10.
-   - Sesi implementasi dapat mengedit file `src/` karena perencanaan telah terkunci secara komprehensif.
-2. **Prioritas File Pertama:** `src/app/globals.css` (CSS variables & ticker keyframes), `src/app/layout.tsx` (anti-FOUC script), dan `src/components/common/ThemeSwitcher.tsx`.
+1. Sistem desain Adaptive Atelier telah aktif secara penuh pada katalog publik dan halaman detail wewangian.
+2. Siap untuk penambahan fitur berikutnya sesuai arahan user.
 
 ---
 
 ## Blockers / Open Questions
-- None. Seluruh spesifikasi, rencana, dan instruksi handover telah terkunci dan divalidasi.
-
+- None.

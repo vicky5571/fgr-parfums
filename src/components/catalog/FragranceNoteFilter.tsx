@@ -16,14 +16,14 @@ export function FragranceNoteFilter({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+        <label className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
           Filter Aroma (Fragrance Note):
         </label>
         {selectedNote !== 'ALL' && (
           <button
             type="button"
             onClick={() => onSelectNote('ALL')}
-            className="text-xs text-amber-400 hover:underline cursor-pointer"
+            className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] hover:underline cursor-pointer"
           >
             Reset Aroma
           </button>
@@ -34,10 +34,10 @@ export function FragranceNoteFilter({
         <button
           type="button"
           onClick={() => onSelectNote('ALL')}
-          className={`shrink-0 rounded-lg px-3 py-1.5 text-xs transition cursor-pointer ${
+          className={`shrink-0 rounded-lg px-3 py-1.5 text-xs transition cursor-pointer font-mono tracking-wider ${
             selectedNote === 'ALL'
-              ? 'bg-neutral-800 text-amber-400 border border-amber-500/40 font-medium'
-              : 'bg-neutral-950 text-neutral-500 border border-neutral-800/80 hover:text-neutral-300 hover:border-neutral-700'
+              ? 'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)] font-medium'
+              : 'bg-[var(--bg)] text-[var(--muted)] border border-[var(--line)] hover:text-[var(--ink)] hover:border-[var(--muted)]'
           }`}
         >
           Semua Note
@@ -49,10 +49,10 @@ export function FragranceNoteFilter({
               key={note}
               type="button"
               onClick={() => onSelectNote(note)}
-              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs transition cursor-pointer ${
+              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs transition cursor-pointer font-mono tracking-wider ${
                 isActive
-                  ? 'bg-neutral-800 text-amber-400 border border-amber-500/40 font-medium'
-                  : 'bg-neutral-950 text-neutral-500 border border-neutral-800/80 hover:text-neutral-300 hover:border-neutral-700'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)] font-medium'
+                  : 'bg-[var(--bg)] text-[var(--muted)] border border-[var(--line)] hover:text-[var(--ink)] hover:border-[var(--muted)]'
               }`}
             >
               {note}
