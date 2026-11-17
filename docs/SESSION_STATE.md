@@ -24,7 +24,7 @@
   - `CatalogViewer.tsx`: Styling panel filter dan empty-state adaptif.
   - `ProductDetailClient.tsx`, `ProductGallery.tsx`, `VariantSelector.tsx`, `WhatsAppOrderButton.tsx`: Selaras dengan token tema.
 - [x] **Pages Integration (`src/app/page.tsx` & `src/app/products/[slug]/page.tsx`):**
-  - Terintegrasi dengan `<Header />`, `<ApothecaryTicker />`, dan struktur background/ink adaptif.
+  - Terintegrasi dengan `<Header />`, `<ApothecaryTicker />` (diposisikan tepat di bawah navbar), dan struktur background/ink adaptif.
 - [x] **Non-Negotiable Verification Gates Passed:**
   - `npm run drift:check`: ✅ No drift detected. All architectural invariants satisfied (<250 LOC).
   - `npm test`: 19/19 tests passed (0 failures).
