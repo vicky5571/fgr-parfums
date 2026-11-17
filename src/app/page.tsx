@@ -11,14 +11,14 @@ export default function HomePage() {
     <div className="min-h-screen bg-neutral-950 text-neutral-100">
       <header className="sticky top-0 z-30 border-b border-neutral-900 bg-neutral-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <a href="/" className="font-serif text-xl font-bold tracking-widest text-amber-400">
+          <a href="/" className="font-serif text-xl font-normal tracking-[0.2em] text-amber-400">
             FRG PARFUME
           </a>
           <nav className="flex items-center gap-6 text-sm text-neutral-400">
             <a href="#katalog" className="transition hover:text-amber-400">
               Katalog
             </a>
-            <span className="rounded-full bg-neutral-900 px-3 py-1 text-xs border border-neutral-800 text-neutral-300">
+            <span className="rounded-full bg-neutral-900 px-3 py-1 font-mono text-[10px] uppercase tracking-wider border border-neutral-800 text-neutral-300">
               WhatsApp Order Ready
             </span>
           </nav>

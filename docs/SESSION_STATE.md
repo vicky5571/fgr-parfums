@@ -1,40 +1,37 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Typography & Visual Identity Adaptation Complete → Ready for Implementation
+- **Active Phase:** Typography & Visual Identity Adaptation Complete (ADR-0002 / Spec-0003 / Plan-0003)
 - **Date:** 2026-11-18
-- **Status:** ADR-0002, Spec-0003, Plan-0003, dan Handover Selesai Ditulis, Lolos Drift Check, dan Siap Dieksekusi.
+- **Status:** Sistem Tipografi Haute Perfumery (Playfair Display + Atkinson Hyperlegible + Apothecary Labels) selesai diimplementasikan 100% dan seluruh verification gates lolos tanpa error.
 
 ---
 
 ## Completed This Session
-- [x] Paste & sinkronisasi [AGENTS.md](file:///Users/mac/Web%20Development/frg-parfume/AGENTS.md) developer & AI context map
-- [x] Inisialisasi Git repository di branch `vicky`
-- [x] Dokumen fondasi: `docs/business-context.md` dan `docs/architecture-system-invariants.md`
-- [x] Scaffolding Next.js 16 (App Router, TypeScript, Tailwind CSS, ESLint)
-- [x] SSOT domain types di `src/types/index.ts` & invariant verifier `scripts/drift-check.ts`
-- [x] [ADR-0001: Relational Schema for Perfume Catalog, Normalized Fragrance Notes, and Variant Availability](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0001-catalog-and-availability-schema.md)
-- [x] [Spec-0001: Public Catalog & WhatsApp Order Generator](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-16-public-catalog-whatsapp-order-design.md)
-- [x] Implementasi lengkap Katalog Publik & WhatsApp Order Flow (Commit `0bdc3e0`)
-- [x] Setup Migrasi SQL Supabase & Dual-Mode Client Adapters (Commit `5026461`)
-- [x] [Spec-0002: Admin Authentication, First-Run Setup & Catalog Management Dashboard](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-16-admin-catalog-management-design.md) (Commit `98e9b8d`)
-- [x] Implementasi lengkap Admin Auth & Backoffice Dashboard (Commit `9f379c7`)
-- [x] Analisis tipografi benchmark `rhenatelier.store` (Playfair Display + Atkinson Hyperlegible + Apothecary labels)
-- [x] [ADR-0002: Typography and Visual Identity System Adaptation](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0002-typography-and-visual-identity-system.md) (Opsi A: Native `next/font/google`)
-- [x] [Spec-0003: Typography and Visual Identity Adaptation](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-18-typography-visual-identity-design.md)
-- [x] [Plan-0003: Implementation Plan](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/2026-11-18-typography-visual-identity.md)
-- [x] [Handover Document: Typography Adaptation](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-typography-visual-identity.md)
+- [x] Eksekusi Protokol Pembuka Sesi (Membaca [AGENTS.md](file:///Users/mac/Web%20Development/frg-parfume/AGENTS.md), [SESSION_STATE.md](file:///Users/mac/Web%20Development/frg-parfume/docs/SESSION_STATE.md), [architecture-system-invariants.md](file:///Users/mac/Web%20Development/frg-parfume/docs/architecture-system-invariants.md), spec, dan handover).
+- [x] Verifikasi baseline gates: `drift:check` lolos, unit tests lolos (19 tests), dan `build:check` sukses.
+- [x] **Phase 1 (Root Typography Infrastructure Setup):**
+  - Konfigurasi [src/app/layout.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/layout.tsx): Mengimpor `Playfair_Display` dan `Atkinson_Hyperlegible` via `next/font/google`, mengikat CSS variables `--font-playfair` dan `--font-atkinson` pada elemen `<html>`.
+  - Konfigurasi [src/app/globals.css](file:///Users/mac/Web%20Development/frg-parfume/src/app/globals.css): Mendaftarkan token `@theme inline` Tailwind CSS v4 untuk `--font-serif`, `--font-sans`, dan `--font-label`, serta menetapkan default body font.
+  - Verifikasi Gate 1 (`npm run build:check`) sukses mengunduh dan mengompilasi font secara statis lokal.
+- [x] **Phase 2 (Public Showcase & Detail Components Alignment):**
+  - [src/components/catalog/HeroSection.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/catalog/HeroSection.tsx): Penerapan headline editorial `font-serif tracking-tight font-normal` dan sub-header apothecary `font-mono tracking-[0.25em] text-xs uppercase text-amber-400`.
+  - [src/components/catalog/ProductCard.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/catalog/ProductCard.tsx): Judul wewangian `font-serif text-xl font-normal`, badge kategori/status `font-mono tracking-[0.18em] - [0.2em] uppercase`, dan narasi `font-sans leading-relaxed`.
+  - [src/components/product/FragrancePyramidVisual.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/product/FragrancePyramidVisual.tsx): Label apothecary piramida aroma (`TOP NOTES`, `HEART NOTES`, `BASE NOTES`) dengan `font-mono tracking-[0.2em] uppercase text-[11px]`.
+  - [src/components/product/VariantSelector.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/product/VariantSelector.tsx): Tombol varian botol `font-mono text-xs uppercase tracking-wider` dengan badge status `PO`/`HABIS`.
+  - [src/app/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/page.tsx) & [src/app/products/[slug]/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/products/[slug]/page.tsx): Logo brand `font-serif tracking-[0.2em]`, judul wewangian detail `font-serif text-3xl sm:text-4xl lg:text-5xl font-normal`, dan tagline italic editorial.
+- [x] **Phase 3 (Final Verification Gates):**
+  - `npm run drift:check`: ✅ Lolos (seluruh file < 250 LOC, SSOT terjaga, tidak ada arsitektural drift).
+  - `npm test`: ✅ Lolos (19 tests passed, 0 failures).
+  - `npm run build:check`: ✅ Lolos (TypeScript type check & Turbopack build 0 error, 18/18 static prerenders sukses).
 
 ---
 
-## Pickup Instructions for Next Coding Session
-Sesi coding berikutnya siap mengeksekusi integrasi font dengan mengikuti instruksi di [docs/superpowers/plans/handover-typography-visual-identity.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-typography-visual-identity.md):
-1. **Langkah 1:** Ganti `Geist` dengan `Playfair_Display` dan `Atkinson_Hyperlegible` di `src/app/layout.tsx` serta daftarkan token di `src/app/globals.css`. Jalankan `npm run build:check`.
-2. **Langkah 2:** Terapkan tipografi pada komponen katalog publik (`HeroSection.tsx`, `ProductCard.tsx`).
-3. **Langkah 3:** Terapkan tipografi pada komponen detail wewangian (`FragrancePyramidVisual.tsx`, `VariantSelector.tsx`, `[slug]/page.tsx`).
-4. **Langkah 4:** Jalankan `npm run drift:check && npm test && npm run build:check` dan commit.
+## Pickup Instructions for Next Session
+1. **Fitur Selanjutnya:** Spec-0004 (Analytics Ringkas, Log WhatsApp Checkout, atau Penyempurnaan Media/Storage).
+2. **Kesiapan UI/UX:** Seluruh antarmuka etalase publik dan detail produk kini telah memiliki identitas tipografi setara brand wewangian artisanal (*Rhen Atelier style*).
 
 ---
 
 ## Blockers / Open Questions
-- None. Semua dokumen perencanaan dan handover telah siap.
+- None. Sistem tipografi terintegrasi penuh, zero CLS, dan siap digunakan.
