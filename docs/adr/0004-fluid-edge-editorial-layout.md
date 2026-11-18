@@ -65,19 +65,39 @@ Kondisi "Double-Box & Triple-Padding" ini menghasilkan:
 
 Diputuskan untuk menerapkan **Opsi B (Fluid Edge Editorial Layout)**.
 
-### 4.1 Token CSS Variables (`src/app/globals.css`)
+### 4.1 Token & Container Architecture (`src/app/globals.css`)
+
+Untuk mencegah kegagalan perhitungan persentase di level `:root` yang menyebabkan padding jatuh ke 20px ("tanpa padding"), struktur kontainer distandarisasi menggunakan `.page-container` bertingkat (*breakpoint-aware*):
+
 ```css
-:root {
-  --page-gutter: clamp(20px, 4vw, 56px);
-  --page-max: 1440px;
-  --page-edge: max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
+.page-container {
+  width: 100%;
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;  /* 24px di mobile */
+  padding-right: 1.5rem;
 }
 
-.px-page-edge {
-  padding-left: var(--page-edge);
-  padding-right: var(--page-edge);
+@media (min-width: 640px) {
+  .page-container {
+    padding-left: 2.5rem; /* 40px di tablet */
+    padding-right: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-container {
+    padding-left: 4rem;   /* 64px di desktop — persis acuan Solivagant */
+    padding-right: 4rem;
+  }
 }
 ```
+
+* **Pemisahan Background & Konten:**
+  - Latar belakang (navbar blur, background hero, dan border horizontal) membentang penuh 100% selebar layar (*full-bleed*).
+  - Konten utama (logo, headline, narasi, grid katalog, detail wewangian) dibungkus rapi dalam `.page-container` sehingga berada pada satu garis batas vertikal seragam (~64px dari tepi desktop).
+
 
 ### 4.2 Hero Section Transformation
 - Menghilangkan `rounded-3xl` card container dan border luar yang membatasi.

@@ -27,41 +27,37 @@ Implementation Plan ini merinci eksekusi transformasi tata letak antarmuka **FRG
 
 ## 3. Phased Implementation Roadmap
 
-### Phase 1: Fluid Edge Token Infrastructure
-- [ ] **Task 1.1:** Tambahkan variabel layout ke `src/app/globals.css`:
-  ```css
-  --page-gutter: clamp(20px, 4vw, 56px);
-  --page-max: 1440px;
-  --page-edge: max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
-  ```
-- [ ] **Task 1.2:** Daftarkan utility class `.px-page-edge { padding-left: var(--page-edge); padding-right: var(--page-edge); }`.
+### Phase 1: Editorial Container Setup (`src/app/globals.css`)
+- [ ] **Task 1.1:** Tambahkan utility `.page-container` ke `src/app/globals.css`:
+  - `max-w: 1360px`, `mx-auto`.
+  - Padding: `px-6` (24px mobile), `sm:px-10` (40px tablet), `lg:px-16` (64px desktop).
 - [ ] **Gate 1:** Verifikasi `npm run build:check` lolos.
 
-### Phase 2: Full-Bleed Solivagant Hero Section
+### Phase 2: Solivagant Hero Section Re-alignment
 - [ ] **Task 2.1:** Perbarui `src/components/catalog/HeroSection.tsx`:
-  - Hilangkan container kartu `rounded-3xl` dan border sempit.
-  - Terapkan kontainer full-bleed `w-full px-page-edge py-16 sm:py-24 lg:py-32`.
-  - Susun grid dua kolom: kolom kiri (eyebrow, judul display besar rata kiri, narasi aroma, tombol aksi ganda), kolom kanan (motif kompas olfaktori melingkar).
-  - Tambahkan scroll prompt `GULIR ↓` di sudut kanan bawah.
+  - Tag `<section>` mempertahankan background dan garis bawah full-bleed.
+  - Bungkus isi grid 12 kolom dan scroll prompt di dalam `.page-container`.
+  - Pertahankan seluruh elemen visual: headline rata kiri, subtitle line, narasi, dual CTA, motif kompas aroma, dan penanda gulir `GULIR ↓`.
 - [ ] **Gate 2:** Verifikasi `HeroSection.tsx` tetap < 250 LOC (`npm run drift:check`).
 
-### Phase 3: Header & Page Shell Alignment
-- [ ] **Task 3.1:** Perbarui `src/app/page.tsx`:
-  - Ganti `max-w-7xl mx-auto px-6` pada header dan main menjadi `w-full px-page-edge`.
-  - Berikan transisi mulus antara Hero dan Catalog section.
+### Phase 3: Header & Page Layout Re-alignment
+- [ ] **Task 3.1:** Perbarui `src/components/common/Header.tsx`:
+  - Bungkus isi navbar dalam `.page-container flex items-center justify-between py-4` sehingga logo `FRG PARFUME` sejajar rapi di margin ~64px desktop.
+- [ ] **Task 3.2:** Perbarui `src/app/page.tsx`:
+  - Hapus class wrapper `px-page-edge` yang membuat konten menempel ke tepi.
+  - Bungkus `CatalogViewer` di dalam `.page-container py-12`.
 - [ ] **Gate 3:** Verifikasi rendering halaman beranda berjalan mulus.
 
-### Phase 4: Expansive Catalog Grid & Detail Page Layout
-- [ ] **Task 4.1:** Perbarui `src/components/catalog/CatalogViewer.tsx`:
-  - Ubah grid kartu produk menjadi `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6`.
-- [ ] **Task 4.2:** Perbarui `src/app/products/[slug]/page.tsx`:
-  - Ganti `max-w-7xl mx-auto px-6` menjadi `w-full px-page-edge`.
-- [ ] **Gate 4:** Verifikasi seluruh halaman produk detail tetap proporsional dan < 250 LOC.
+### Phase 4: Product Detail Page Alignment
+- [ ] **Task 4.1:** Perbarui `src/app/products/[slug]/page.tsx`:
+  - Bungkus breadcrumb, galeri, detail produk, dan piramida aroma dalam `.page-container py-8 sm:py-12`.
+- [ ] **Gate 4:** Verifikasi halaman produk detail proporsional dan < 250 LOC.
 
 ### Phase 5: Final Verification Gates
 - [ ] **Task 5.1:** Jalankan `npm run drift:check` (verifikasi seluruh file < 250 LOC).
 - [ ] **Task 5.2:** Jalankan `npm test` (verifikasi 19/19 unit test tetap lulus).
 - [ ] **Task 5.3:** Jalankan `npm run build:check` (verifikasi Next.js Turbopack build 100% lolos).
+
 
 ---
 

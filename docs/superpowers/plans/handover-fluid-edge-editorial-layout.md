@@ -38,98 +38,123 @@ Dokumen ini berisi panduan instruksi eksekusi presisi untuk menerapkan **Fluid E
 ## 4. Exact Current Code & Change Instructions
 
 ### 4.1 `src/app/globals.css`
-Tambahkan variabel fluid edge ke `:root` dan buat utility class:
+Ganti definisi `.px-page-edge` yang rentan evaluasi 20px dengan standar `.page-container`:
 ```css
-:root {
-  --page-gutter: clamp(20px, 4vw, 56px);
-  --page-max: 1440px;
-  --page-edge: max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
+/* Container editorial terpadu setara Solivagant */
+.page-container {
+  width: 100%;
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;  /* 24px di mobile */
+  padding-right: 1.5rem;
 }
 
-.px-page-edge {
-  padding-left: var(--page-edge);
-  padding-right: var(--page-edge);
+@media (min-width: 640px) {
+  .page-container {
+    padding-left: 2.5rem; /* 40px di tablet */
+    padding-right: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-container {
+    padding-left: 4rem;   /* 64px di desktop — persis Solivagant */
+    padding-right: 4rem;
+  }
 }
 ```
 
-### 4.2 `src/components/catalog/HeroSection.tsx`
-* **Change Instruction:** Ganti struktur kartu sempit dengan kanvas full-bleed editorial Solivagant:
+### 4.2 `src/components/common/Header.tsx`
+* **Current Snippet:**
+`<div className="w-full flex items-center justify-between px-page-edge py-4">`
+* **Exact Replacement:**
+`<div className="page-container flex items-center justify-between py-4">`
+
+### 4.3 `src/components/catalog/HeroSection.tsx`
+* **Change Instruction:** Pertahankan seluruh visual editorial Solivagant (headline rata kiri, subtitle line, narasi, dual CTA, motif olfaktori, dan gulir), bungkus isi grid di dalam `.page-container`:
 ```tsx
 import React from 'react';
 
 export function HeroSection() {
   return (
     <section className="relative w-full border-b border-[var(--line)] py-16 sm:py-24 lg:py-32 overflow-hidden">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        {/* Left Column: Editorial Headline & Narrative */}
-        <div className="lg:col-span-8 flex flex-col items-start text-left">
-          <div className="flex items-center gap-3 mb-6">
-            <span className="h-px w-8 bg-amber-500" />
-            <span className="font-mono text-xs uppercase tracking-[0.25em] text-amber-500 font-medium">
-              Haute Parfumerie Indonesia
-            </span>
+      <div className="page-container">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          {/* Left Column: Editorial Headline & Narrative */}
+          <div className="lg:col-span-8 flex flex-col items-start text-left">
+            <div className="flex items-center gap-3 mb-6">
+              <span className="h-px w-8 bg-amber-500" />
+              <span className="font-mono text-xs uppercase tracking-[0.25em] text-amber-500 font-medium">
+                Haute Parfumerie Indonesia
+              </span>
+            </div>
+
+            <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.05] tracking-tight text-[var(--ink)]">
+              Buat yang <br />
+              jalan sendiri.
+            </h1>
+
+            <p className="mt-6 font-sans text-base sm:text-lg text-[var(--muted)] max-w-xl leading-relaxed font-light">
+              Solivagant wewangian artisanal yang diracik dari bahan mentah, rempah, dan damar Nusantara. Diracik tangan untuk meninggalkan impresi yang abadi — bukan sekadar tren.
+            </p>
+
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <a
+                href="#katalog"
+                className="rounded-full bg-amber-500 px-8 py-3.5 text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 shadow-md cursor-pointer"
+              >
+                Lihat Koleksi →
+              </a>
+              <span className="rounded-full border border-[var(--line)] px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+                Direct Order via WhatsApp
+              </span>
+            </div>
           </div>
 
-          <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.05] tracking-tight text-[var(--ink)]">
-            Buat yang <br />
-            jalan sendiri.
-          </h1>
-
-          <p className="mt-6 font-sans text-base sm:text-lg text-[var(--muted)] max-w-xl leading-relaxed font-light">
-            Solivagant wewangian artisanal yang diracik dari bahan mentah, rempah, dan damar Nusantara. Diracik tangan untuk meninggalkan impresi yang abadi — bukan sekadar tren.
-          </p>
-
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <a
-              href="#katalog"
-              className="rounded-full bg-amber-500 px-8 py-3.5 text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 shadow-md"
-            >
-              Lihat Koleksi →
-            </a>
-            <span className="rounded-full border border-[var(--line)] px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
-              Direct Order via WhatsApp
-            </span>
+          {/* Right Column: Olfactive Compass Motif */}
+          <div className="hidden lg:flex lg:col-span-4 justify-center items-center relative">
+            <div className="relative flex items-center justify-center w-64 h-64 rounded-full border border-[var(--line)]">
+              <div className="absolute w-2 h-2 rounded-full bg-amber-500 animate-ping" />
+              <div className="absolute w-2 h-2 rounded-full bg-amber-500" />
+              <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-[var(--muted)] text-center px-4 leading-loose">
+                TEMBANG · RITUAL · RAW MATERIALS · BOTANICAL
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Right Column: Olfactive Compass Motif */}
-        <div className="hidden lg:flex lg:col-span-4 justify-center items-center relative">
-          <div className="relative flex items-center justify-center w-64 h-64 rounded-full border border-[var(--line)]">
-            <div className="absolute w-2 h-2 rounded-full bg-amber-500 animate-ping" />
-            <div className="absolute w-2 h-2 rounded-full bg-amber-500" />
-            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-[var(--muted)] text-center px-4 leading-loose">
-              TEMBANG · RITUAL · RAW MATERIALS · BOTANICAL
-            </span>
-          </div>
+        {/* Bottom Scroll Indicator */}
+        <div className="mt-16 sm:mt-24 flex justify-end">
+          <a
+            href="#katalog"
+            className="group flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-[var(--muted)] hover:text-[var(--ink)] transition cursor-pointer"
+          >
+            <span>Gulir</span>
+            <span className="group-hover:translate-y-1 transition-transform">↓</span>
+          </a>
         </div>
-      </div>
-
-      {/* Bottom Scroll Indicator */}
-      <div className="mt-16 sm:mt-24 flex justify-end">
-        <a href="#katalog" className="group flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-[var(--muted)] hover:text-[var(--ink)] transition">
-          <span>Gulir</span>
-          <span className="group-hover:translate-y-1 transition-transform">↓</span>
-        </a>
       </div>
     </section>
   );
 }
 ```
 
-### 4.3 `src/app/page.tsx`
-* **Change Instruction:** Ganti `<header className="... max-w-7xl px-6">` dan `<main className="... max-w-7xl px-6">` dengan:
+### 4.4 `src/app/page.tsx`
+* **Exact Replacement:**
 ```tsx
-<header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--bg)]/80 backdrop-blur-md">
-  <div className="w-full flex items-center justify-between px-page-edge py-4">
-...
-<main className="w-full px-page-edge pb-24">
+<main className="w-full pb-24">
   <HeroSection />
-  <CatalogViewer initialProducts={products} notes={notes} />
+  <div className="page-container py-12">
+    <CatalogViewer initialProducts={products} notes={notes} />
+  </div>
 </main>
 ```
 
-### 4.4 `src/app/products/[slug]/page.tsx`
-Ganti wrapper header dan main dengan `w-full px-page-edge`.
+### 4.5 `src/app/products/[slug]/page.tsx`
+Ganti wrapper main:
+`<main className="page-container py-8 sm:py-12">`
+
 
 ---
 
@@ -147,15 +172,15 @@ Ganti wrapper header dan main dengan `w-full px-page-edge`.
 
 ## 6. Acceptance Criteria Checklist
 
-- [ ] Formula `--page-edge` aktif di `src/app/globals.css`.
-- [ ] Utility `.px-page-edge` terpasang di header, main, dan halaman produk.
-- [ ] `HeroSection.tsx` tampil sebagai kanvas editorial full-bleed (bebas dari kartu kotak `rounded-3xl` yang sempit).
-- [ ] Headline hero berskala besar rata kiri dengan dual tombol aksi dan motif kompas wewangian di sisi kanan.
-- [ ] Tombol gulir `GULIR ↓` terlihat di sudut kanan bawah hero section.
-- [ ] Grid katalog melebar secara proporsional dalam 4 kolom di desktop tanpa kartu yang melar.
+- [ ] `.page-container` terpasang di `src/app/globals.css` dengan padding responsif: 24px (mobile), 40px (tablet), dan 64px (desktop), serta max-width 1360px terpusat.
+- [ ] `Header.tsx` membungkus elemen navigasi di dalam `.page-container` sehingga logo `FRG PARFUME` sejajar di margin ~64px desktop.
+- [ ] `HeroSection.tsx` mempertahankan background full-bleed dengan isi terbingkai rapi dalam `.page-container`.
+- [ ] Seluruh elemen visual yang disukai user tetap aktif: headline rata kiri, subtitle line, narasi aroma, dual CTA, motif olfaktori astronomis, dan tombol `GULIR ↓`.
+- [ ] `CatalogViewer.tsx` dan `src/app/products/[slug]/page.tsx` selaras dengan `.page-container`.
 - [ ] `npm run drift:check` lolos (`✅ No drift detected`).
 - [ ] `npm test` lolos (19/19 tests passed).
 - [ ] `npm run build:check` lolos kompilasi Turbopack tanpa error.
+
 
 
 

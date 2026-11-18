@@ -18,36 +18,46 @@ Transformasi utama:
 
 ---
 
-## 2. Fluid Edge Geometry & Token Specification
+## 2. Editorial Container Architecture & Gutter Specification
 
-### 2.1 CSS Variables Contract (`src/app/globals.css`)
+### 2.1 Unified `.page-container` Specification (`src/app/globals.css`)
+
+Untuk mencegah kegagalan kalkulasi persentase pada `:root` yang menyebabkan konten menempel ke tepi layar (20px), tata letak menggunakan kontainer editorial berbasis media queries standar yang menjamin padding elegan konsisten (~64px di desktop):
+
 ```css
-:root {
-  --page-gutter: clamp(20px, 4vw, 56px);
-  --page-max: 1440px;
-  --page-edge: max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
-}
-
-.px-page-edge {
-  padding-left: var(--page-edge);
-  padding-right: var(--page-edge);
-}
-
-.max-w-page-content {
-  max-width: var(--page-max);
+.page-container {
+  width: 100%;
+  max-width: 1360px;
   margin-left: auto;
   margin-right: auto;
+  padding-left: 1.5rem;  /* 24px di mobile (<640px) */
+  padding-right: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .page-container {
+    padding-left: 2.5rem; /* 40px di tablet (>=640px) */
+    padding-right: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-container {
+    padding-left: 4rem;   /* 64px di desktop (>=1024px) — identik Solivagant */
+    padding-right: 4rem;
+  }
 }
 ```
 
-### 2.2 Breakpoint Behavior
+### 2.2 Breakpoint & Layout Behavior
 
-| Viewport | Lebar Gutter Tepi (`--page-edge`) | Lebar Konten Aktif | Pengalaman Pengguna |
+| Viewport | Padding Kiri & Kanan | Max Width Konten | Pengalaman Pengguna |
 | :--- | :--- | :--- | :--- |
-| **Mobile (<640px)** | `20px` – `25px` | 90% – 92% | Nyaman untuk sentuhan jari, tanpa terbuang sia-sia |
-| **Tablet (768px - 1024px)**| `30px` – `40px` | 92% – 94% | Tipografi hero dapat memuat 2–3 kata per baris |
-| **Desktop (1280px - 1440px)**| `51px` – `56px` | 92% – 93% | Lapang, leluasa, proporsional, tanpa margin mati |
-| **Ultra-Wide (>1600px)** | `> 80px` (Auto Centered) | Tetap 1440px | Mencegah baris teks melar berlebihan (*readability protection*) |
+| **Mobile (<640px)** | `1.5rem` (24px) | 100% | Sentuhan nyaman, teks tidak menempel ke tepi |
+| **Tablet (640px - 1023px)**| `2.5rem` (40px) | 100% | Transisi proporsional untuk perangkat genggam sedang |
+| **Desktop (1024px - 1360px)**| `4rem` (64px) | 100% | Lapang, leluasa, persis jarak tepi pada `solivagantscent.com` |
+| **Ultra-Wide (>1360px)** | `> 64px` (Auto Centered) | 1360px | Mencegah baris teks memanjang berlebihan (*readability protection*) |
+
 
 ---
 
@@ -90,32 +100,35 @@ Transformasi utama:
 ## 4. Header, Catalog & Detail Page Alignment
 
 ### 4.1 Header Navigation Alignment
-- Hapus `max-w-7xl` dari kontainer header.
-- Gunakan `w-full px-page-edge py-4 flex items-center justify-between border-b border-[var(--line)]`.
-- Logo `FRG PARFUME` menempati tepi kiri gutter secara natural.
+- Background header tetap membentang 100% selebar layar (*full-bleed*) dengan border bawah `border-[var(--line)]`.
+- Isi navbar dibungkus dalam `.page-container flex items-center justify-between py-4`.
+- Logo `FRG PARFUME` menempati margin kiri ~64px di desktop, sejajar sempurna dengan teks hero.
 
-### 4.2 Catalog Grid Expansion (`src/components/catalog/CatalogViewer.tsx`)
-- Container katalog menggunakan `w-full px-page-edge py-12`.
-- Grid kartu produk diperluas dari 3 kolom ke **4 kolom di desktop lebar**:
-  `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6`.
-- Menghilangkan kartu yang tampak melar (*stretched*) dan menjaga rasio visual botol 4:5 tetap elegan.
+### 4.2 Hero Section Alignment
+- Tag `<section>` mempertahankan background dan garis pemisah bawah 100% full-bleed.
+- Seluruh elemen teks, tombol, kompas, dan penanda gulir dibungkus di dalam `.page-container`.
 
-### 4.3 Product Detail Page Alignment (`src/app/products/[slug]/page.tsx`)
-- Breadcrumb dan konten detail dibungkus dalam `w-full px-page-edge py-8 sm:py-12`.
+### 4.3 Catalog Grid Alignment (`src/components/catalog/CatalogViewer.tsx`)
+- Container katalog dibungkus di dalam `.page-container py-12`.
+- Grid kartu produk menggunakan 4 kolom di desktop lebar: `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6`.
+
+### 4.4 Product Detail Page Alignment (`src/app/products/[slug]/page.tsx`)
+- Breadcrumb dan konten detail dibungkus dalam `.page-container py-8 sm:py-12`.
 
 ---
 
 ## 5. Acceptance Criteria
 
-- [ ] **AC-1 (Fluid Edge Variable):** `--page-edge` terpasang di `src/app/globals.css` dengan formula `max(clamp(20px, 4vw, 56px), calc((100% - 1440px) / 2))`.
-- [ ] **AC-2 (De-boxed Hero Canvas):** `HeroSection.tsx` tidak lagi berwujud kartu terisolasi `rounded-3xl` dengan border kotak tebal, melainkan full-bleed editorial hero.
+- [ ] **AC-1 (Editorial Container):** `.page-container` terpasang di `src/app/globals.css` dengan padding 24px (mobile), 40px (tablet), dan 64px (desktop), serta max-width 1360px terpusat.
+- [ ] **AC-2 (De-boxed Full-Bleed Hero):** `HeroSection.tsx` tidak lagi berbentuk kartu kotak melengkung, memiliki background full-bleed dengan isi terbingkai rapi dalam `.page-container`.
 - [ ] **AC-3 (Editorial Left-Aligned Typography):** Headline, narasi, dan tombol aksi tertata rata kiri ala Solivagant dengan skala tipografi memikat.
-- [ ] **AC-4 (Right Visual Motif & Scroll Anchor):** Menampilkan motif lingkaran olfaktori wewangian di sisi kanan desktop dan penanda `GULIR ↓` di sudut bawah.
-- [ ] **AC-5 (Header & Catalog Continuity):** Header, katalog produk 4 kolom, dan halaman detail menggunakan `px-page-edge` yang selaras.
+- [ ] **AC-4 (Right Visual Motif & Scroll Anchor):** Menampilkan motif lingkaran olfaktori wewangian di sisi kanan desktop dan penanda `GULIR ↓` di sudut kanan bawah.
+- [ ] **AC-5 (Vertical Guideline Continuity):** Header, hero, katalog produk 4 kolom, dan halaman detail sejajar pada garis margin vertikal ~64px yang sama.
 - [ ] **AC-6 (Verification Gates):**
   - `npm run drift:check` lolos (< 250 LOC).
   - `npm test` lolos (19/19 tests).
   - `npm run build:check` lolos 0 error.
+
 
 ---
 
