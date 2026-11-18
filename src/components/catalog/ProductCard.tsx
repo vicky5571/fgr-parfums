@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Product, FragrancePyramid } from '../../types/index.ts';
-import { formatRupiah, getStartingPrice, getOverallProductStatus } from '../../lib/formatters.ts';
+import { formatRupiah, getStartingPrice, getOverallProductStatus, getProductThemeColor } from '../../lib/formatters.ts';
 
 interface ProductCardProps {
   product: Product;
@@ -34,12 +34,20 @@ export function ProductCard({ product }: ProductCardProps) {
   const hasMultipleVariants = (product.variants?.length || 0) > 1;
 
   const displaySize = primaryVariant?.sizeMl ? `${primaryVariant.sizeMl} ml` : primaryVariant?.name || '30 ml';
+  const themeColor = getProductThemeColor(product);
 
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group flex flex-col h-full overflow-hidden transition-all duration-300"
+      className="group relative isolate flex flex-col h-full transition-all duration-300"
     >
+      {/* Atmospheric Chromatic Glow Orb */}
+      <span
+        className="pcard-glow"
+        style={{ '--c': themeColor } as React.CSSProperties}
+        aria-hidden="true"
+      />
+
       {/* 4:5 Portrait Image Container — Rhen Atelier Minimalist Full-Bleed */}
       <div
         className="relative aspect-4/5 w-full overflow-hidden bg-[var(--surface)]"

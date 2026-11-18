@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatRupiah, getStartingPrice, getOverallProductStatus } from '../src/lib/formatters.ts';
+import { formatRupiah, getStartingPrice, getOverallProductStatus, getProductThemeColor } from '../src/lib/formatters.ts';
 import type { ProductVariant } from '../src/types/index.ts';
 
 test('formatRupiah: correctly formats currency to Indonesian Rupiah', () => {
@@ -64,4 +64,57 @@ test('getOverallProductStatus: correctly derives status from variant list', () =
     { id: '2', productId: 'p1', name: '50ml', price: 200, status: 'IN_STOCK', displayOrder: 2 },
   ];
   assert.equal(getOverallProductStatus(withInStock), 'IN_STOCK');
+});
+
+test('getProductThemeColor: returns chromatic theme colors matching olfactory notes', () => {
+  // Fallback when no notes
+  assert.equal(getProductThemeColor({}), '#1F3BD6');
+
+  // Rose / Crimson
+  assert.equal(
+    getProductThemeColor({
+      notes: { top: ['Rose', 'Bergamot'], middle: ['Damask Rose'], base: ['Musk'] },
+    }),
+    '#9E2A2B'
+  );
+
+  // Oud / Violet
+  assert.equal(
+    getProductThemeColor({
+      notes: { top: ['Cardamom'], middle: ['Incense'], base: ['Cambodian Oud'] },
+    }),
+    '#6E44B8'
+  );
+
+  // Tobacco / Spiced
+  assert.equal(
+    getProductThemeColor({
+      notes: { top: ['Cinnamon'], middle: ['Honey'], base: ['Virginia Tobacco'] },
+    }),
+    '#8C4320'
+  );
+
+  // Sandalwood / Amber
+  assert.equal(
+    getProductThemeColor({
+      notes: { top: ['Cardamom'], middle: ['Iris'], base: ['Sandalwood', 'Amber'] },
+    }),
+    '#C57A24'
+  );
+
+  // Vetiver / Moss
+  assert.equal(
+    getProductThemeColor({
+      notes: { top: ['Grapefruit'], middle: ['Pink Pepper'], base: ['Haitian Vetiver', 'Oakmoss'] },
+    }),
+    '#336B4D'
+  );
+
+  // Citrus / Bergamot
+  assert.equal(
+    getProductThemeColor({
+      notes: { top: ['Calabrian Bergamot', 'Neroli'], middle: ['Tea'], base: ['Musk'] },
+    }),
+    '#D48B28'
+  );
 });
