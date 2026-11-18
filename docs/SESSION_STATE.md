@@ -1,36 +1,32 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Editorial Container & Balanced Padding Layout Implemented & Verified (ADR-0004 / Spec-0005 / Plan-0005 / Handover)
+- **Active Phase:** Rhen Atelier Minimalist Product Card Planning Complete (ADR-0005 / Spec-0006 / Plan-0006 / Handover)
 - **Date:** 2026-11-18
-- **Status:** Sistem tata letak Editorial Container `.page-container` (max-width 1360px terpusat, padding 24px mobile, 40px tablet, 64px desktop) telah diimplementasikan 100%, memulihkan margin editorial setara acuan Solivagant dan memastikan kontinuitas garis batas vertikal yang elegan di semua viewport.
+- **Status:** Perencanaan arsitektur kartu produk minimalis borderless ala Rhen Atelier (foto botol potret 4:5 dengan ambient mood spotlight, 0 badge mengambang, dan hirarki 4 baris tipografi tenang) telah rampung 100% dalam status *Execution-Ready*.
 
 ---
 
 ## Completed This Session
-- [x] **Unified `.page-container` Architecture (`src/app/globals.css`):**
-  - Implementasi `.page-container` dengan `max-width: 1360px`, `margin: auto`, dan padding responsif: `px-6` (24px di mobile), `sm:px-10` (40px di tablet), `lg:px-16` (64px di desktop).
-- [x] **Header Navigation Alignment (`src/components/common/Header.tsx`):**
-  - Menggunakan `.page-container` di dalam header full-bleed sehingga logo `FRG PARFUME` sejajar di margin vertikal ~64px desktop.
-- [x] **Full-Bleed Solivagant Hero Alignment (`src/components/catalog/HeroSection.tsx`):**
-  - Background dan border horizontal bawah membentang 100% full-bleed.
-  - Seluruh isi teks, tombol CTA, kompas olfaktori, dan penanda gulir dibungkus rapi dalam `.page-container`.
-- [x] **Catalog & Home Page Alignment (`src/app/page.tsx`):**
-  - `CatalogViewer` dan footer dibungkus dalam `.page-container py-12`.
-- [x] **Product Detail Page Alignment (`src/app/products/[slug]/page.tsx`):**
-  - Konten utama dan footer dibungkus dalam `.page-container py-8 sm:py-12`.
-- [x] **Verification Gates Passed:**
-  - `npm run drift:check`: ✅ No drift detected. All architectural invariants satisfied (<250 LOC).
-  - `npm test`: 19/19 tests passed (0 failures).
-  - `npm run build:check`: TypeScript valid, 18/18 static pages generated cleanly by Next.js Turbopack.
+- [x] **Audit & Perbandingan Desain Kartu Rhen Atelier (`rhenatelier.store`):**
+  - Menganalisis keunggulan visual *Quiet Luxury & Haute Parfumerie* kartu Rhen Atelier dibandingkan kartu berkotak tebal marketplace.
+  - Memilih Opsi A (Pure Rhen Mirroring) dengan format label Baris 1: `Eau de Parfum · [Kategori]`.
+- [x] **ADR-0005 Approved:** Mengesahkan arsitektur kartu borderless dan ambient spotlight di [docs/adr/0005-rhen-atelier-product-card.md](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0005-rhen-atelier-product-card.md).
+- [x] **Spec-0006 Approved:** Spesifikasi teknis wadah potret 4:5, ambient spotlight gradient CSS, dan hirarki 4 baris di [docs/superpowers/specs/2026-11-18-rhen-atelier-product-card-design.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-18-rhen-atelier-product-card-design.md).
+- [x] **Plan-0006 Approved:** Roadmap eksekusi 3 fase penyusutan LOC komponen < 90 LOC di [docs/superpowers/plans/2026-11-18-rhen-atelier-product-card.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/2026-11-18-rhen-atelier-product-card.md).
+- [x] **Handover Document Created:** Panduan eksekusi presisi siap pakai dengan kode exact `ProductCard.tsx` (< 90 LOC) di [docs/superpowers/plans/handover-rhen-atelier-product-card.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-rhen-atelier-product-card.md).
+- [x] **Verification Gates:** `npm run drift:check` lolos (< 250 LOC), `npm test` lolos (19/19 tests), `npm run build:check` lolos 0 error.
 
 ---
 
 ## Pickup Instructions for Next Session
-1. Tata letak Editorial Container `.page-container` telah aktif secara penuh di seluruh halaman.
-2. Siap untuk penambahan fitur berikutnya sesuai arahan user.
+1. **Langkah Eksekusi Implementasi (Handover-Ready):**
+   - Jalankan instruksi bernomor di [docs/superpowers/plans/handover-rhen-atelier-product-card.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-rhen-atelier-product-card.md).
+   - Terapkan kode exact `ProductCard.tsx` siap pakai untuk menggantikan komponen lama.
+2. **Hasil yang Diharapkan:** Kartu produk menyusut menjadi < 90 LOC, tampilan etalase bersih dari badge mengambang, dan botol wewangian menyala dengan ambient radial glow berkelas.
 
 ---
 
 ## Blockers / Open Questions
-- None.
+- None. Dokumen perencanaan telah disahkan dan siap dieksekusi.
+
