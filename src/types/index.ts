@@ -90,3 +90,25 @@ export interface WhatsAppConfig {
   phoneNumber: string; // International format e.g. "6281234567890"
   storeName: string;
 }
+
+export interface JournalArticle {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle?: string;
+  excerpt: string;
+  content: string[];
+  coverImage: string;
+  category: 'PROVENANCE' | 'OLFACTIVE_GUIDE' | 'RITUAL' | 'CRAFT';
+  author: string;
+  readingTime: string;
+  publishedAt: string;
+  relatedProductSlugs?: string[];
+}
+
+export interface BespokeInquiryPayload {
+  customerName?: string;
+  preferredAccords?: string[];
+  occasion?: string;
+  notes?: string;
+}

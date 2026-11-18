@@ -1,5 +1,8 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ThemeSwitcher } from './ThemeSwitcher.tsx';
 
 interface HeaderProps {
@@ -7,6 +10,15 @@ interface HeaderProps {
 }
 
 export function Header({ showBackLink = false }: HeaderProps) {
+  const pathname = usePathname();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navLinks = [
+    { label: 'Katalog', href: '/catalog', active: pathname.startsWith('/catalog') },
+    { label: 'Jurnal', href: '/journal', active: pathname.startsWith('/journal') },
+    { label: 'Bespoke', href: '/bespoke', active: pathname.startsWith('/bespoke') },
+  ];
+
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--bg)]/90 backdrop-blur-md transition-colors">
       <div className="page-container flex items-center justify-between py-4">
@@ -17,35 +29,91 @@ export function Header({ showBackLink = false }: HeaderProps) {
           >
             FRG PARFUME
           </Link>
-          <span className="hidden md:inline-block font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--muted)] border-l border-[var(--line)] pl-6">
+          <span className="hidden lg:inline-block font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--muted)] border-l border-[var(--line)] pl-6">
             Haute Parfumerie
           </span>
         </div>
 
-        <nav className="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm">
-          {showBackLink ? (
+        {/* Desktop Navigation Links */}
+        <nav className="hidden md:flex items-center gap-8 text-xs font-mono uppercase tracking-wider">
+          {navLinks.map((link) => (
             <Link
-              href="/"
-              className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors font-medium text-xs"
+              key={link.href}
+              href={link.href}
+              className={`transition-colors py-1 relative ${
+                link.active
+                  ? 'text-amber-500 font-medium'
+                  : 'text-[var(--muted)] hover:text-[var(--ink)]'
+              }`}
             >
-              ← Kembali ke Katalog
+              {link.label}
+              {link.active && (
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-500 rounded-full" />
+              )}
             </Link>
-          ) : (
-            <a
-              href="#katalog"
-              className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors font-medium text-xs"
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-3 sm:gap-4">
+          {showBackLink && (
+            <Link
+              href="/catalog"
+              className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors font-medium text-xs hidden sm:inline-block"
             >
-              Katalog
-            </a>
+              ← Katalog
+            </Link>
           )}
 
           <span className="hidden sm:inline-block rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[var(--muted)]">
-            WhatsApp Order Ready
+            WA Ready
           </span>
 
           <ThemeSwitcher />
-        </nav>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-1.5 rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+            aria-label="Buka navigasi menu"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              {mobileMenuOpen ? (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
+              )}
+            </svg>
+          </button>
+        </div>
       </div>
+
+      {/* Mobile Drawer Menu */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-t border-[var(--line)] bg-[var(--surface)] px-6 py-4 flex flex-col gap-3">
+          {navLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className={`font-mono text-xs uppercase tracking-wider py-2 transition-colors ${
+                link.active ? 'text-amber-500 font-semibold' : 'text-[var(--muted)]'
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
+          {showBackLink && (
+            <Link
+              href="/catalog"
+              onClick={() => setMobileMenuOpen(false)}
+              className="font-mono text-xs uppercase tracking-wider py-2 text-[var(--muted)] border-t border-[var(--line)] pt-3"
+            >
+              ← Kembali ke Katalog
+            </Link>
+          )}
+        </div>
+      )}
     </header>
   );
 }

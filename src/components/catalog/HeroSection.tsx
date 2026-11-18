@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 
 export function HeroSection() {
   return (
@@ -24,15 +25,18 @@ export function HeroSection() {
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-4">
-              <a
-                href="#katalog"
+              <Link
+                href="/catalog"
                 className="rounded-full bg-amber-500 px-8 py-3.5 text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 shadow-md cursor-pointer"
               >
-                Lihat Koleksi →
-              </a>
-              <span className="rounded-full border border-[var(--line)] px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
-                Direct Order via WhatsApp
-              </span>
+                Jelajahi Katalog →
+              </Link>
+              <Link
+                href="/bespoke"
+                className="rounded-full border border-[var(--line)] px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--muted)] transition"
+              >
+                Bespoke Perfumery
+              </Link>
             </div>
           </div>
 
@@ -51,7 +55,7 @@ export function HeroSection() {
         {/* Bottom Scroll Indicator */}
         <div className="mt-16 sm:mt-24 flex justify-end">
           <a
-            href="#katalog"
+            href="#kurasi"
             className="group flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-[var(--muted)] hover:text-[var(--ink)] transition cursor-pointer"
           >
             <span>Gulir</span>

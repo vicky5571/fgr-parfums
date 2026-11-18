@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateWhatsAppOrderText, generateWhatsAppOrderUrl } from '../src/lib/whatsapp.ts';
-import type { WhatsAppOrderPayload, WhatsAppConfig } from '../src/types/index.ts';
+import { generateWhatsAppOrderText, generateWhatsAppOrderUrl, generateBespokeInquiryUrl } from '../src/lib/whatsapp.ts';
+import type { WhatsAppOrderPayload, WhatsAppConfig, BespokeInquiryPayload } from '../src/types/index.ts';
 
 test('generateWhatsAppOrderText: creates properly structured order message', () => {
   const payload: WhatsAppOrderPayload = {
@@ -65,4 +65,24 @@ test('generateWhatsAppOrderUrl: generates clean wa.me URL with encoded payload a
   assert.ok(!url.includes(' ')); // Spaces should be encoded
   assert.ok(url.includes('%20') || url.includes('+'));
   assert.ok(url.includes('Velvet%20Rose%20%26%20Oud') || decodeURIComponent(url).includes('Velvet Rose & Oud'));
+});
+
+test('generateBespokeInquiryUrl: creates tailored wa.me inquiry link for bespoke consultation', () => {
+  const config: WhatsAppConfig = {
+    phoneNumber: '+62 899-8888-7777',
+    storeName: 'FRG Parfume Atelier',
+  };
+
+  const basicUrl = generateBespokeInquiryUrl(config);
+  assert.ok(basicUrl.startsWith('https://wa.me/6289988887777?text='));
+  assert.ok(decodeURIComponent(basicUrl).includes('Halo FRG Parfume Atelier, saya ingin berkonsultasi mengenai layanan Bespoke Perfumery'));
+
+  const payload: BespokeInquiryPayload = {
+    preferredAccords: ['Woody', 'Incense', 'Amber'],
+    occasion: 'Pernikahan & Signature Harian',
+  };
+
+  const detailedUrl = generateBespokeInquiryUrl(config, payload);
+  assert.ok(decodeURIComponent(detailedUrl).includes('Preferensi Aroma: Woody, Incense, Amber'));
+  assert.ok(decodeURIComponent(detailedUrl).includes('Tujuan Pemakaian: Pernikahan & Signature Harian'));
 });
