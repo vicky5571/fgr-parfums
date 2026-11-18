@@ -2,29 +2,60 @@ import React from 'react';
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[var(--surface)] border border-[var(--line)] px-6 py-16 text-center sm:px-12 sm:py-24 shadow-sm transition-colors">
-      <div className="relative mx-auto max-w-2xl">
-        <span className="inline-block rounded-full bg-[var(--accent-soft)] px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.25em] text-[var(--accent)] border border-[var(--line)] mb-6">
-          Haute Parfumerie
-        </span>
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl text-[var(--ink)] font-serif font-normal tracking-tight">
-          FRG PARFUME
-        </h1>
-        <p className="mt-4 text-base sm:text-lg text-[var(--muted)] font-sans font-light leading-relaxed">
-          Koleksi wewangian mewah dengan racikan aroma autentik dan berkarakter. Dibuat untuk meninggalkan impresi yang tak terlupakan.
-        </p>
+    <section className="relative w-full border-b border-[var(--line)] py-16 sm:py-24 lg:py-32 overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        {/* Left Column: Editorial Headline & Narrative */}
+        <div className="lg:col-span-8 flex flex-col items-start text-left">
+          <div className="flex items-center gap-3 mb-6">
+            <span className="h-px w-8 bg-amber-500" />
+            <span className="font-mono text-xs uppercase tracking-[0.25em] text-amber-500 font-medium">
+              Haute Parfumerie Indonesia
+            </span>
+          </div>
 
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <a
-            href="#katalog"
-            className="rounded-full bg-[var(--accent)] px-7 py-3 text-sm font-semibold text-white transition hover:opacity-90 focus:outline-none shadow-md shadow-[var(--accent)]/20 cursor-pointer"
-          >
-            Jelajahi Koleksi
-          </a>
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--muted)] font-medium">
-            Checkout via WhatsApp
-          </span>
+          <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.05] tracking-tight text-[var(--ink)]">
+            Buat yang <br />
+            jalan sendiri.
+          </h1>
+
+          <p className="mt-6 font-sans text-base sm:text-lg text-[var(--muted)] max-w-xl leading-relaxed font-light">
+            Solivagant wewangian artisanal yang diracik dari bahan mentah, rempah, dan damar Nusantara. Diracik tangan untuk meninggalkan impresi yang abadi — bukan sekadar tren.
+          </p>
+
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <a
+              href="#katalog"
+              className="rounded-full bg-amber-500 px-8 py-3.5 text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 shadow-md cursor-pointer"
+            >
+              Lihat Koleksi →
+            </a>
+            <span className="rounded-full border border-[var(--line)] px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+              Direct Order via WhatsApp
+            </span>
+          </div>
         </div>
+
+        {/* Right Column: Olfactive Compass Motif */}
+        <div className="hidden lg:flex lg:col-span-4 justify-center items-center relative">
+          <div className="relative flex items-center justify-center w-64 h-64 rounded-full border border-[var(--line)]">
+            <div className="absolute w-2 h-2 rounded-full bg-amber-500 animate-ping" />
+            <div className="absolute w-2 h-2 rounded-full bg-amber-500" />
+            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-[var(--muted)] text-center px-4 leading-loose">
+              TEMBANG · RITUAL · RAW MATERIALS · BOTANICAL
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Scroll Indicator */}
+      <div className="mt-16 sm:mt-24 flex justify-end">
+        <a
+          href="#katalog"
+          className="group flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-[var(--muted)] hover:text-[var(--ink)] transition cursor-pointer"
+        >
+          <span>Gulir</span>
+          <span className="group-hover:translate-y-1 transition-transform">↓</span>
+        </a>
       </div>
     </section>
   );

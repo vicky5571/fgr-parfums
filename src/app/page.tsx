@@ -14,13 +14,13 @@ export default function HomePage() {
       <Header />
       <ApothecaryTicker />
 
-      <main className="mx-auto max-w-7xl px-6 py-8 sm:py-12">
+      <main className="w-full px-page-edge pb-24">
         <HeroSection />
         <CatalogViewer initialProducts={products} notes={notes} />
       </main>
 
       <footer className="mt-20 border-t border-[var(--line)] bg-[var(--surface)] py-10 text-center text-xs text-[var(--muted)] font-sans">
-        <p className="mx-auto max-w-7xl px-6">
+        <p className="w-full px-page-edge">
           &copy; 2026 FRG Parfume. All rights reserved. Authentic Haute Perfumery.
         </p>
       </footer>
