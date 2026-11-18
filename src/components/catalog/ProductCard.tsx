@@ -40,18 +40,18 @@ export function ProductCard({ product }: ProductCardProps) {
       href={`/products/${product.slug}`}
       className="group flex flex-col h-full overflow-hidden transition-all duration-300"
     >
-      {/* 4:5 Portrait Image Container with Ambient Mood Spotlight */}
+      {/* 4:5 Portrait Image Container — Rhen Atelier Minimalist Full-Bleed */}
       <div
-        className="relative aspect-4/5 w-full overflow-hidden rounded-xl p-6 flex items-center justify-center border border-[var(--line)]/50"
+        className="relative aspect-4/5 w-full overflow-hidden bg-[var(--surface)]"
         style={{ background: getMoodSpotlight(product.notes) }}
       >
         {primaryImage ? (
           <Image
             src={primaryImage.imageUrl}
             alt={primaryImage.altText || product.name}
-            width={320}
-            height={400}
-            className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+            className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
             priority={product.isFeatured}
           />
         ) : (
