@@ -1,42 +1,35 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Adaptive Atelier Design System Implemented & Verified (ADR-0003 / Spec-0004 / Plan-0004 / Handover)
+- **Active Phase:** Fluid Edge Editorial Layout System Planning Complete (ADR-0004 / Spec-0005 / Plan-0005 / Handover)
 - **Date:** 2026-11-18
-- **Status:** Sistem desain Adaptive Dual-Canvas (Light Atelier & Dark Noir) lengkap dengan Haute Perfumery Micro-Components (Apothecary Ticker, Hairline Cards, Fragrance Pyramid Visualizer, Zero-FOUC Theme Switcher) telah diimplementasikan 100% dan lolos seluruh gerbang verifikasi.
+- **Status:** Perencanaan arsitektur tata letak Fluid Edge Editorial (terinspirasi dari Solivagant `solivagantscent.com`) untuk mengatasi padding berlebih telah rampung 100% dalam status *Execution-Ready*.
 
 ---
 
 ## Completed This Session
-- [x] **CSS Tokens & Ticker Animation (`src/app/globals.css`):**
-  - Implementasi CSS custom properties di `:root` (Light Atelier: `#FFFFFF`, `#1A00AA`) dan `[data-theme="dark"]` (Dark Noir: `#000000`, `#8F80FF`).
-  - Penambahan token keluarga wewangian (`--f-*`), token tingkatan piramida (`--l-*`), dan `@keyframes ticker` (30s marquee).
-- [x] **Anti-FOUC Script & Theme Root (`src/app/layout.tsx`):**
-  - Script inline sinkron di `<head>` untuk deteksi `localStorage('frg_theme')` dan `prefers-color-scheme` tanpa flicker putih/hitam.
-- [x] **Micro-Components:**
-  - `src/components/common/ThemeSwitcher.tsx`: Toggle pengalih tema interaktif dengan ikon SVG Sun/Moon dan sinkronisasi ke DOM & storage.
-  - `src/components/common/ApothecaryTicker.tsx`: Running banner CSS marquee dengan jeda saat hover (`hover:[animation-play-state:paused]`).
-  - `src/components/common/Header.tsx`: Header modular menyatukan brand logo, katalog navigasi, badge WhatsApp, dan Theme Switcher.
-- [x] **Catalog & Product Components Adaptation:**
-  - `HeroSection.tsx`: Selaras dengan token adaptif dan font Playfair/Atkinson.
-  - `ProductCard.tsx`: Border hairline 1px adaptif, zoom botol hover halus, dan pill aroma dengan dot warna `--f-*`.
-  - `FragrancePyramidVisual.tsx`: 3-tier piramida aroma visual (Top, Heart, Base) dengan bar warna `--l-*`.
-  - `CatalogViewer.tsx`: Styling panel filter dan empty-state adaptif.
-  - `ProductDetailClient.tsx`, `ProductGallery.tsx`, `VariantSelector.tsx`, `WhatsAppOrderButton.tsx`: Selaras dengan token tema.
-- [x] **Pages Integration (`src/app/page.tsx` & `src/app/products/[slug]/page.tsx`):**
-  - Terintegrasi dengan `<Header />`, `<ApothecaryTicker />` (diposisikan tepat di bawah navbar), dan struktur background/ink adaptif.
-- [x] **Non-Negotiable Verification Gates Passed:**
-  - `npm run drift:check`: ✅ No drift detected. All architectural invariants satisfied (<250 LOC).
-  - `npm test`: 19/19 tests passed (0 failures).
-  - `npm run build:check`: TypeScript valid, 18/18 static pages generated cleanly by Next.js Turbopack.
+- [x] **Audit & Dekonstruksi Layout Solivagant (`solivagantscent.com`):**
+  - Mengidentifikasi akar masalah "Double-Box & Triple-Padding" pada layout FRG Parfume eksisting.
+  - Menemukan formula CSS gutter dinamis Solivagant: `--page-edge: max(clamp(20px, 4vw, 56px), calc((100% - 1440px) / 2))`.
+  - Merancang de-boxing HeroSection dari kartu sempit `rounded-3xl` menjadi kanvas editorial *full-bleed* rata kiri.
+- [x] **ADR-0004 Approved:** Mengesahkan Opsi B (Fluid Edge Editorial Layout dengan formula `--page-edge` dan Full-Bleed Solivagant Hero) di [docs/adr/0004-fluid-edge-editorial-layout.md](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0004-fluid-edge-editorial-layout.md).
+- [x] **Spec-0005 Approved:** Spesifikasi teknis geometri tepi dinamis, blueprint full-bleed hero, motif kompas olfaktori, penanda gulir, dan ekspansi katalog di [docs/superpowers/specs/2026-11-18-fluid-edge-editorial-layout-design.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-18-fluid-edge-editorial-layout-design.md).
+- [x] **Plan-0005 Approved:** Roadmap implementasi 5 fase dengan mitigasi kartu melar (*stretched cards*) di [docs/superpowers/plans/2026-11-18-fluid-edge-editorial-layout.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/2026-11-18-fluid-edge-editorial-layout.md).
+- [x] **Handover Document Created:** Dokumen eksekusi presisi dengan kode exact, manifest file, urutan kerja 1–6, dan acceptance checklist di [docs/superpowers/plans/handover-fluid-edge-editorial-layout.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-fluid-edge-editorial-layout.md).
+- [x] **Verification Gates:** `drift:check` lolos (< 250 LOC per file), `npm test` lolos (19/19 tests), `build:check` lolos 0 error.
 
 ---
 
 ## Pickup Instructions for Next Session
-1. Sistem desain Adaptive Atelier telah aktif secara penuh pada katalog publik dan halaman detail wewangian.
-2. Siap untuk penambahan fitur berikutnya sesuai arahan user.
+1. **Langkah Eksekusi Implementasi (Handover-Ready):**
+   - Jalankan instruksi bernomor di [docs/superpowers/plans/handover-fluid-edge-editorial-layout.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-fluid-edge-editorial-layout.md) (Langkah 1 hingga Langkah 6).
+2. **Prioritas File Pertama:**
+   - `src/app/globals.css` (penambahan `--page-edge` & utility `.px-page-edge`).
+   - `src/components/catalog/HeroSection.tsx` (transformasi ke kanvas full-bleed editorial).
+   - `src/app/page.tsx` (pelebaran layout wrapper).
 
 ---
 
 ## Blockers / Open Questions
-- None.
+- None. Seluruh spesifikasi tata letak fluid edge telah terkunci dan divalidasi.
+
