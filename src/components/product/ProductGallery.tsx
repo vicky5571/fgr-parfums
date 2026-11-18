@@ -18,7 +18,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
         {
           id: 'placeholder',
           productId: 'default',
-          imageUrl: '/images/products/santal-royal.svg',
+          imageUrl: '/images/products/sello-cendana-01.jpeg',
           altText: productName,
           displayOrder: 1,
           isPrimary: true,

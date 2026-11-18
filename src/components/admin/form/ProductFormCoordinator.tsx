@@ -77,7 +77,7 @@ export function ProductFormCoordinator({ initialData }: ProductFormCoordinatorPr
         }))
       : [
           {
-            imageUrl: '/images/products/santal-royal.svg',
+            imageUrl: '/images/products/sello-cendana-01.jpeg',
             altText: 'FRG Parfume Botol Utama',
             displayOrder: 1,
             isPrimary: true,

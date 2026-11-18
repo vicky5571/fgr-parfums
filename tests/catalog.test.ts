@@ -11,15 +11,15 @@ import {
 
 test('getAllProducts: returns all active products', () => {
   const products = getAllProducts();
-  assert.equal(products.length, 4);
+  assert.equal(products.length, 6);
   assert.ok(products.every((p) => p.isActive));
 });
 
 test('getProductBySlug: retrieves specific product or undefined if missing', () => {
-  const santal = getProductBySlug('santal-royal');
-  assert.ok(santal);
-  assert.equal(santal?.name, 'Santal Royal');
-  assert.equal(santal?.variants?.length, 2);
+  const sello = getProductBySlug('sello-cendana');
+  assert.ok(sello);
+  assert.equal(sello?.name, 'Sello Cendana');
+  assert.equal(sello?.variants?.length, 2);
 
   const missing = getProductBySlug('non-existent-perfume');
   assert.equal(missing, undefined);
@@ -38,15 +38,15 @@ test('getAllFragranceNotes: returns deduplicated sorted list of notes', () => {
 
 test('filterProducts: filters by category and note properly', () => {
   const unisex = filterProducts('UNISEX');
-  assert.equal(unisex.length, 2);
+  assert.equal(unisex.length, 4);
   assert.ok(unisex.every((p) => p.category === 'UNISEX'));
 
   const women = filterProducts('WOMEN');
   assert.equal(women.length, 1);
-  assert.equal(women[0].slug, 'velvet-rose');
+  assert.equal(women[0].slug, 'crimson-amber');
 
   const bergamotProducts = filterProducts('ALL', 'Bergamot');
-  assert.equal(bergamotProducts.length, 2); // Velvet Rose & Citrus Mirage
+  assert.equal(bergamotProducts.length, 2); // Sello Cendana & Priyayi Heritage
 });
 
 test('mapSupabaseRowToProduct: correctly maps relational row to domain entity', () => {
