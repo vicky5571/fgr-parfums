@@ -45,7 +45,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] transition-colors">
       <Header showBackLink />
 
-      <main className="w-full px-page-edge py-8 sm:py-12">
+      <main className="page-container py-8 sm:py-12">
         <nav className="mb-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
           <Link href="/" className="hover:text-[var(--ink)] transition-colors">
             Katalog
@@ -105,9 +105,9 @@ export default async function ProductDetailPage({ params }: PageProps) {
       </main>
 
       <footer className="mt-20 border-t border-[var(--line)] bg-[var(--surface)] py-10 text-center text-xs text-[var(--muted)] font-sans">
-        <p className="w-full px-page-edge">
-          &copy; 2026 FRG Parfume. All rights reserved. Authentic Haute Perfumery.
-        </p>
+        <div className="page-container">
+          <p>&copy; 2026 FRG Parfume. All rights reserved. Authentic Haute Perfumery.</p>
+        </div>
       </footer>
     </div>
   );

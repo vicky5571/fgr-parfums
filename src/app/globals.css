@@ -71,6 +71,29 @@ body {
   animation: ticker 30s linear infinite;
 }
 
+.page-container {
+  width: 100%;
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;  /* 24px di mobile */
+  padding-right: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .page-container {
+    padding-left: 2.5rem; /* 40px di tablet */
+    padding-right: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-container {
+    padding-left: 4rem;   /* 64px di desktop — persis Solivagant */
+    padding-right: 4rem;
+  }
+}
+
 .px-page-edge {
   padding-left: var(--page-edge);
   padding-right: var(--page-edge);
