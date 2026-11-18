@@ -1,62 +1,50 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import type { Product } from '../../types/index.ts';
+import type { Product, FragrancePyramid } from '../../types/index.ts';
 import { formatRupiah, getStartingPrice, getOverallProductStatus } from '../../lib/formatters.ts';
 
 interface ProductCardProps {
   product: Product;
 }
 
-function getNoteColor(note: string): string {
-  const n = note.toLowerCase();
-  if (n.includes('citrus') || n.includes('lemon') || n.includes('grapefruit') || n.includes('bergamot') || n.includes('mandarin')) {
-    return 'var(--f-citrus)';
+function getMoodSpotlight(notes?: FragrancePyramid): string {
+  if (!notes) {
+    return 'radial-gradient(circle at 50% 65%, rgba(26, 0, 170, 0.22) 0%, rgba(12, 12, 16, 0.98) 75%)';
   }
-  if (n.includes('rose') || n.includes('jasmine') || n.includes('iris') || n.includes('violet') || n.includes('floral')) {
-    return 'var(--f-floral)';
+  const allNotes = [...notes.top, ...notes.middle, ...notes.base].join(' ').toLowerCase();
+
+  if (allNotes.includes('rose') || allNotes.includes('jasmine') || allNotes.includes('floral')) {
+    return 'radial-gradient(circle at 50% 65%, rgba(154, 116, 224, 0.25) 0%, rgba(15, 10, 18, 0.98) 75%)';
   }
-  if (n.includes('sandalwood') || n.includes('cedar') || n.includes('oud') || n.includes('patchouli') || n.includes('vetiver') || n.includes('wood')) {
-    return 'var(--f-woody)';
+  if (allNotes.includes('oud') || allNotes.includes('sandalwood') || allNotes.includes('cedar') || allNotes.includes('wood')) {
+    return 'radial-gradient(circle at 50% 65%, rgba(222, 126, 82, 0.25) 0%, rgba(20, 12, 8, 0.98) 75%)';
   }
-  if (n.includes('cardamom') || n.includes('saffron') || n.includes('nutmeg') || n.includes('spice')) {
-    return 'var(--f-spice)';
+  if (allNotes.includes('vanilla') || allNotes.includes('amber') || allNotes.includes('sweet')) {
+    return 'radial-gradient(circle at 50% 65%, rgba(190, 144, 195, 0.25) 0%, rgba(18, 10, 18, 0.98) 75%)';
   }
-  if (n.includes('vanilla') || n.includes('amber') || n.includes('sweet')) {
-    return 'var(--f-sweet)';
-  }
-  return 'var(--f-green)';
+  return 'radial-gradient(circle at 50% 65%, rgba(26, 0, 170, 0.25) 0%, rgba(10, 10, 16, 0.98) 75%)';
 }
 
 export function ProductCard({ product }: ProductCardProps) {
   const startingPrice = getStartingPrice(product.variants);
   const status = getOverallProductStatus(product.variants);
   const primaryImage = product.images?.find((img) => img.isPrimary) || product.images?.[0];
+  const primaryVariant = product.variants?.[0];
+  const hasMultipleVariants = (product.variants?.length || 0) > 1;
 
-  const statusConfig = {
-    IN_STOCK: {
-      text: 'READY',
-      badgeClass: 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10',
-      dotClass: 'bg-emerald-500',
-    },
-    PRE_ORDER: {
-      text: 'PRE-ORDER',
-      badgeClass: 'border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10',
-      dotClass: 'bg-amber-500',
-    },
-    OUT_OF_STOCK: {
-      text: 'HABIS',
-      badgeClass: 'border-rose-500/40 text-rose-600 dark:text-rose-400 bg-rose-500/10',
-      dotClass: 'bg-rose-500',
-    },
-  }[status];
+  const displaySize = primaryVariant?.sizeMl ? `${primaryVariant.sizeMl} ml` : primaryVariant?.name || '30 ml';
 
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] transition-all duration-300 shadow-sm hover:shadow-md"
+      className="group flex flex-col h-full overflow-hidden transition-all duration-300"
     >
-      <div className="relative aspect-4/5 w-full overflow-hidden bg-[var(--bg)] p-6 flex items-center justify-center border-b border-[var(--line)]">
+      {/* 4:5 Portrait Image Container with Ambient Mood Spotlight */}
+      <div
+        className="relative aspect-4/5 w-full overflow-hidden rounded-xl p-6 flex items-center justify-center border border-[var(--line)]/50"
+        style={{ background: getMoodSpotlight(product.notes) }}
+      >
         {primaryImage ? (
           <Image
             src={primaryImage.imageUrl}
@@ -67,73 +55,35 @@ export function ProductCard({ product }: ProductCardProps) {
             priority={product.isFeatured}
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-[var(--muted)] font-serif">
+          <div className="flex h-full w-full items-center justify-center text-[var(--muted)] font-serif text-2xl">
             FRG
           </div>
         )}
-
-        <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full border border-[var(--line)] px-2.5 py-1 backdrop-blur-md bg-[var(--surface)]/90 text-[var(--muted)]">
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em]">{product.category}</span>
-        </div>
-
-        <div
-          className={`absolute top-3 right-3 flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] tracking-[0.18em] backdrop-blur-md ${statusConfig.badgeClass}`}
-        >
-          <span className={`h-1.5 w-1.5 rounded-full ${statusConfig.dotClass}`} />
-          {statusConfig.text}
-        </div>
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-serif text-xl font-normal text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors tracking-tight">
+      {/* 4-Line Rhen Atelier Clean Typography Hierarchy */}
+      <div className="flex flex-col pt-3.5 pb-2 gap-1">
+        {/* Line 1: Category & Gender (+ Status Flag) */}
+        <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)] font-light">
+          Eau de Parfum · {product.category}
+          {status === 'PRE_ORDER' && <span className="ml-1.5 text-amber-500 font-semibold">[PO]</span>}
+          {status === 'OUT_OF_STOCK' && <span className="ml-1.5 text-rose-500 font-semibold">[Habis]</span>}
+        </p>
+
+        {/* Line 2: Product Name Serif */}
+        <h3 className="font-serif text-xl sm:text-2xl font-normal text-[var(--ink)] tracking-tight leading-snug group-hover:text-[var(--accent)] transition-colors">
           {product.name}
         </h3>
-        {product.tagline && (
-          <p className="mt-1.5 line-clamp-2 text-xs text-[var(--muted)] font-sans font-light leading-relaxed">
-            {product.tagline}
-          </p>
-        )}
 
-        {product.notes && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {product.notes.top.slice(0, 2).map((note) => (
-              <span
-                key={note}
-                className="inline-flex items-center gap-1 rounded border border-[var(--line)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink)] tracking-wider"
-              >
-                <span
-                  className="h-1.5 w-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: getNoteColor(note) }}
-                />
-                {note}
-              </span>
-            ))}
-            {product.notes.base.slice(0, 1).map((note) => (
-              <span
-                key={note}
-                className="inline-flex items-center gap-1 rounded border border-[var(--line)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink)] tracking-wider"
-              >
-                <span
-                  className="h-1.5 w-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: getNoteColor(note) }}
-                />
-                {note}
-              </span>
-            ))}
-          </div>
-        )}
+        {/* Line 3: Format & Price Inline */}
+        <p className="font-sans text-xs text-[var(--muted)] font-light">
+          Eau de Parfum {displaySize} · {hasMultipleVariants ? 'Mulai ' : ''}{formatRupiah(startingPrice)}
+        </p>
 
-        <div className="mt-auto pt-4 flex items-baseline justify-between border-t border-[var(--line)]">
-          <div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--muted)] block">
-              Mulai dari
-            </span>
-            <span className="text-sm sm:text-base font-semibold text-[var(--ink)] font-mono">
-              {formatRupiah(startingPrice)}
-            </span>
-          </div>
-          <span className="text-xs font-medium text-[var(--muted)] group-hover:text-[var(--ink)] group-hover:translate-x-0.5 transition-all">
-            Lihat Detail →
+        {/* Line 4: Signature Atelier Blue Link */}
+        <div className="pt-0.5">
+          <span className="inline-block font-sans text-xs font-medium text-[var(--accent)] group-hover:underline transition-all">
+            Lihat produk
           </span>
         </div>
       </div>
