@@ -113,18 +113,19 @@ html, body {
 .pcard-glow {
   position: absolute;
   z-index: -1;
-  left: -22%;
-  right: -22%;
+  left: -32%;
+  right: -32%;
   top: 0;
-  margin-top: -16%;
+  margin-top: -22%;
   aspect-ratio: 1 / 1.15;
   border-radius: 50%;
-  filter: blur(24px);
+  filter: blur(42px);
   pointer-events: none;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--c, #1F3BD6) 75%, transparent),
-    color-mix(in srgb, var(--c, #1F3BD6) 35%, transparent) 60%,
+    color-mix(in srgb, var(--c, #1F3BD6) 82%, transparent),
+    color-mix(in srgb, var(--c, #1F3BD6) 45%, transparent) 65%,
+    color-mix(in srgb, var(--c, #1F3BD6) 15%, transparent) 85%,
     transparent
   );
   opacity: 0;
@@ -135,5 +136,5 @@ html, body {
 
 .group:hover .pcard-glow {
   opacity: 1;
-  transform: scale(1);
+  transform: scale(1.22);
 }

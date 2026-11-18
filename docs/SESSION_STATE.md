@@ -1,23 +1,18 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Chromatic Ambient Hover Glow Implemented & Verified (ADR-0006 / Spec-2026-11-18 / Plan-2026-11-18 / Handover)
-- **Date:** 2026-11-18
-- **Status:** Fitur interaksi mewah Chromatic Ambient Hover Glow ala Rhen Atelier telah diimplementasikan 100%, menghadirkan pendaran cahaya atmosferik di belakang botol parfum saat kartu di-hover sesuai karakter olfactive notes wewangian, dan lolos seluruh gerbang verifikasi.
+- **Active Phase:** Chromatic Ambient Hover Glow Spread Enhanced
+- **Date:** 2026-11-19
+- **Status:** Jangkauan dan intensitas pendaran Chromatic Ambient Hover Glow diperlebar secara dramatis (blur 42px, radius 32% lebih lebar dari wadah, scale 1.22 pada saat hover) untuk menciptakan efek aura atmosferik yang lebih memikat dan hidup.
 
 ---
 
 ## Completed This Session
-- [x] **Deterministic Olfactive Color Engine (`src/lib/formatters.ts`):**
-  - Implementasi fungsi murni `getProductThemeColor(product)` yang memetakan notes wewangian ke warna atmosferik signature (Sandalwood -> `#C57A24`, Oud -> `#6E44B8`, Tobacco -> `#8C4320`, Vetiver -> `#336B4D`, Rose -> `#9E2A2B`, Citrus -> `#D48B28`, Fallback -> `#1F3BD6`).
-  - Unit test komprehensif di `tests/formatters.test.ts` (7 assertions, semua lulus).
-- [x] **CSS Ambient Glow Architecture & Overflow Guard (`src/app/globals.css`):**
-  - Menerapkan `.pcard-glow` dengan radial gradient ber-blur 24px, scale(0.85) -> scale(1), opacity 0 -> 1, serta transisi mewah 0.7s `cubic-bezier(0.16, 1, 0.3, 1)`.
-  - Guard `html, body { overflow-x: clip; }` untuk mencegah horizontal scrollbar bocor.
-- [x] **ProductCard Component Integration (`src/components/catalog/ProductCard.tsx`):**
-  - Pembungkus kartu menggunakan `relative isolate`.
-  - Menghitung `themeColor` dan merender elemen ambient orb `<span className="pcard-glow" style={{ '--c': themeColor }} />`.
-  - File tetap sangat ringkas: 100 LOC (jauh di bawah batas arsitektur 250 LOC).
+- [x] **Enhanced Hover Glow Spread (`src/app/globals.css`):**
+  - Memperluas base boundary `.pcard-glow` dari `left/right: -22%` menjadi `-32%` dan `margin-top: -22%`.
+  - Meningkatkan difusi blur dari `24px` menjadi `42px` untuk pendaran cahaya yang lebih halus dan luas tanpa tepi tajam.
+  - Memperkaya multi-stop radial gradient: `82%` di pusat, `45%` di 65%, `15%` di 85%, menuju `transparent`.
+  - Meningkatkan scale saat hover dari `scale(1)` menjadi `scale(1.22)` untuk efek mekar (*bloom outward*) yang lebih ekspansif.
 - [x] **Verification Gates Passed:**
   - `npm run drift:check`: ✅ No drift detected. All architectural invariants satisfied (<250 LOC).
   - `npm test`: 20/20 tests passed (0 failures).
@@ -26,8 +21,8 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. Interaksi Chromatic Ambient Hover Glow telah aktif penuh pada etalase katalog publik.
-2. Siap untuk penambahan fitur berikutnya sesuai arahan user.
+1. Efek glow hover telah ditingkatkan jangkauannya secara proporsional dan tetap terlindungi dari kebocoran scrollbar horizontal oleh guard `overflow-x: clip`.
+2. Siap untuk peninjauan langsung pada browser atau fitur selanjutnya.
 
 ---
 
