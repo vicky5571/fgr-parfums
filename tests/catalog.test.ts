@@ -6,6 +6,7 @@ import {
   getAllFragranceNotes,
   filterProducts,
   mapSupabaseRowToProduct,
+  getHighlightStories,
   type SupabaseProductRow,
 } from '../src/lib/catalog.ts';
 
@@ -110,4 +111,15 @@ test('mapSupabaseRowToProduct: correctly maps relational row to domain entity', 
   assert.deepEqual(domain.notes?.middle, ['Rose']);
   assert.deepEqual(domain.notes?.base, ['Oud']);
   assert.equal(domain.images?.length, 1);
+});
+
+test('getHighlightStories: returns 4 curated chapters with narrative copy and styling', () => {
+  const stories = getHighlightStories();
+  assert.equal(stories.length, 4);
+  assert.equal(stories[0].slug, 'sello-cendana');
+  assert.equal(stories[0].chapterNumber, '01 / 04');
+  assert.equal(stories[1].slug, 'noir-mystique');
+  assert.equal(stories[2].slug, 'crimson-amber');
+  assert.equal(stories[3].slug, 'priyayi-heritage');
+  assert.ok(stories.every((s) => s.ambientBg && s.ambientAccent && s.heroImage && s.priceFormatted));
 });

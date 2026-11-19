@@ -1,15 +1,15 @@
 import React from 'react';
 import Link from 'next/link';
-import { getAllProducts } from '../lib/catalog.ts';
+import { getAllProducts, getHighlightStories } from '../lib/catalog.ts';
 import { getAllArticles } from '../lib/journal.ts';
 import { Header } from '../components/common/Header.tsx';
 import { ApothecaryTicker } from '../components/common/ApothecaryTicker.tsx';
 import { HeroSection } from '../components/catalog/HeroSection.tsx';
-import { ProductCard } from '../components/catalog/ProductCard.tsx';
+import { ProductHighlightShowcase } from '../components/home/ProductHighlightShowcase.tsx';
 
 export default function HomePage() {
   const allProducts = getAllProducts();
-  const highlightProducts = allProducts.slice(0, 4);
+  const highlightStories = getHighlightStories();
   const latestArticle = getAllArticles()[0];
 
   return (
@@ -21,43 +21,20 @@ export default function HomePage() {
         {/* Full-Bleed Solivagant Hero */}
         <HeroSection />
 
-        {/* Curated Signature Line (4 Highlights) */}
-        <section id="kurasi" className="border-b border-[var(--line)] py-16 sm:py-24">
+        {/* Cinematic Product Highlight Showcase (Rhen Atelier Mirroring) */}
+        <ProductHighlightShowcase stories={highlightStories} />
+
+        {/* Action Callout to Full Catalog */}
+        <div className="py-10 text-center border-b border-[var(--line)] bg-[var(--surface)]/30">
           <div className="page-container">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
-              <div>
-                <span className="font-mono text-xs uppercase tracking-[0.25em] text-amber-500 font-medium block mb-2">
-                  Kurasi Unggulan
-                </span>
-                <h2 className="font-serif text-3xl sm:text-4xl text-[var(--ink)] font-normal">
-                  Signature Selection
-                </h2>
-              </div>
-              <Link
-                href="/catalog"
-                className="font-sans text-xs uppercase tracking-wider text-[var(--accent)] font-semibold hover:underline inline-flex items-center gap-1.5"
-              >
-                <span>Lihat Seluruh Koleksi ({allProducts.length} Wewangian)</span>
-                <span>→</span>
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {highlightProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-
-            <div className="mt-14 text-center">
-              <Link
-                href="/catalog"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] px-8 py-3.5 text-xs font-mono uppercase tracking-wider text-[var(--ink)] transition"
-              >
-                Jelajahi Seluruh Koleksi & Filter Aroma →
-              </Link>
-            </div>
+            <Link
+              href="/catalog"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] px-8 py-3.5 text-xs font-mono uppercase tracking-wider text-[var(--ink)] transition"
+            >
+              Jelajahi Seluruh Koleksi ({allProducts.length} Wewangian) & Filter Aroma →
+            </Link>
           </div>
-        </section>
+        </div>
 
         {/* Brand Manifesto Block */}
         <section className="border-b border-[var(--line)] py-20 sm:py-28 bg-[var(--surface)]">

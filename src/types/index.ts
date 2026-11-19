@@ -132,3 +132,21 @@ export interface MultiItemWhatsAppOrderPayload {
   shippingAddress?: string;
   notes?: string;
 }
+
+export interface ProductHighlightStory {
+  id: string;
+  slug: string;
+  chapterNumber: string;
+  chapterBadge: string;
+  name: string;
+  tagline: string;
+  storyProse: string;
+  accords: string;
+  priceFormatted: string;
+  volumeLabel: string;
+  heroImage: string;
+  thumbnailImage: string;
+  ambientBg: string;
+  ambientAccent: string;
+  journalSlug?: string;
+}

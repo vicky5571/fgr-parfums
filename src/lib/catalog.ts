@@ -1,7 +1,13 @@
-import type { Product, ProductVariant, ProductImage, FragrancePyramid } from '../types/index.ts';
-import { MOCK_PRODUCTS, DEFAULT_STORE_CONFIG } from './mock-data.ts';
+import type {
+  Product,
+  ProductVariant,
+  ProductImage,
+  FragrancePyramid,
+} from '../types/index.ts';
+import { MOCK_PRODUCTS, DEFAULT_STORE_CONFIG, HIGHLIGHT_STORIES } from './mock-data.ts';
+export { getHighlightStories } from './highlight-data.ts';
 
-export { DEFAULT_STORE_CONFIG, MOCK_PRODUCTS };
+export { DEFAULT_STORE_CONFIG, MOCK_PRODUCTS, HIGHLIGHT_STORIES };
 
 /**
  * Synchronous local data access (mock / fallback)
