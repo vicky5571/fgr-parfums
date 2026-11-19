@@ -51,6 +51,7 @@ test('saveProductToDatabase & deleteProductFromDatabase: adds and removes produc
       middle: ['Oud'],
       base: ['Amber'],
     },
+    noteStories: [],
     variants: [
       {
         name: '50ml',

@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import { getAllProducts, getProductBySlug } from '../../../lib/catalog.ts';
 import { ProductGallery } from '../../../components/product/ProductGallery.tsx';
 import { ProductNotesTable } from '../../../components/product/ProductNotesTable.tsx';
+import { NoteStoryScrollytelling } from '../../../components/product/NoteStoryScrollytelling.tsx';
 import { ProductDetailClient } from '../../../components/product/ProductDetailClient.tsx';
 import { Header } from '../../../components/common/Header.tsx';
 
@@ -133,6 +134,8 @@ async function ProductDetailContent({ params }: PageProps) {
           </div>
         </div>
       </div>
+
+      <NoteStoryScrollytelling product={product} />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import type { Product, WhatsAppConfig } from '../types/index.ts';
+import { MOCK_NOTE_STORIES } from './mock-note-stories.ts';
 export { HIGHLIGHT_STORIES } from './highlight-data.ts';
 
 export const DEFAULT_STORE_CONFIG: WhatsAppConfig = {
@@ -35,6 +36,7 @@ export const MOCK_PRODUCTS: Product[] = [
       middle: ['Iris', 'Violet Leaf'],
       base: ['Sandalwood', 'Cedarwood', 'Amber'],
     },
+    noteStories: MOCK_NOTE_STORIES['prod-sello-cendana'],
   },
   {
     id: 'prod-noir-mystique',
@@ -63,6 +65,7 @@ export const MOCK_PRODUCTS: Product[] = [
       middle: ['Smoky Leather', 'Incense'],
       base: ['Oud', 'Patchouli', 'Dark Amber'],
     },
+    noteStories: MOCK_NOTE_STORIES['prod-noir-mystique'],
   },
   {
     id: 'prod-priyayi-heritage',
@@ -91,6 +94,7 @@ export const MOCK_PRODUCTS: Product[] = [
       middle: ['Tobacco Leaf', 'White Jasmine'],
       base: ['Teak Wood', 'Honey', 'Tonka Bean'],
     },
+    noteStories: MOCK_NOTE_STORIES['prod-priyayi-heritage'],
   },
   {
     id: 'prod-akar-bumi',
@@ -119,6 +123,7 @@ export const MOCK_PRODUCTS: Product[] = [
       middle: ['Petrichor', 'Green Moss'],
       base: ['Vetiver', 'Oakmoss', 'Cedar'],
     },
+    noteStories: MOCK_NOTE_STORIES['prod-akar-bumi'],
   },
   {
     id: 'prod-crimson-amber',
@@ -147,6 +152,7 @@ export const MOCK_PRODUCTS: Product[] = [
       middle: ['Damask Rose', 'Cinnamon'],
       base: ['Bourbon Vanilla', 'Golden Amber', 'Benzoin'],
     },
+    noteStories: MOCK_NOTE_STORIES['prod-crimson-amber'],
   },
   {
     id: 'prod-dharma-surya',
@@ -175,5 +181,6 @@ export const MOCK_PRODUCTS: Product[] = [
       middle: ['Tuberose', 'Jasmine Tea'],
       base: ['White Musk', 'Sandalwood', 'Cashmeran'],
     },
+    noteStories: MOCK_NOTE_STORIES['prod-dharma-surya'],
   },
 ];

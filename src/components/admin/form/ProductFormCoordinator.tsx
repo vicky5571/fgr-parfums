@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { Product, GenderCategory } from '../../../types/index.ts';
+import type { Product, GenderCategory, NoteStory } from '../../../types/index.ts';
 import { saveProductAction } from '../../../actions/catalog.ts';
 import { BasicInfoFields } from './BasicInfoFields.tsx';
 import { FragrancePyramidFields } from './FragrancePyramidFields.tsx';
@@ -36,6 +36,10 @@ export function ProductFormCoordinator({ initialData }: ProductFormCoordinatorPr
     middle: initialData?.notes?.middle || [],
     base: initialData?.notes?.base || [],
   });
+
+  const [noteStories, setNoteStories] = useState<NoteStory[]>(
+    initialData?.noteStories || []
+  );
 
   const [variants, setVariants] = useState<FormVariantItem[]>(
     initialData?.variants && initialData.variants.length > 0
@@ -104,6 +108,7 @@ export function ProductFormCoordinator({ initialData }: ProductFormCoordinatorPr
         id: initialData?.id,
         ...basicInfo,
         notes,
+        noteStories,
         variants,
         images,
       };
@@ -135,7 +140,9 @@ export function ProductFormCoordinator({ initialData }: ProductFormCoordinatorPr
         topNotes={notes.top}
         middleNotes={notes.middle}
         baseNotes={notes.base}
+        noteStories={noteStories}
         onChange={setNotes}
+        onStoriesChange={setNoteStories}
       />
 
       <VariantManagerTable

@@ -1,12 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
+import type { NoteLayer, NoteStory } from '../../../types/index.ts';
+import { NoteStoryFields } from './NoteStoryFields.tsx';
 
 interface FragrancePyramidFieldsProps {
   topNotes: string[];
   middleNotes: string[];
   baseNotes: string[];
+  noteStories: NoteStory[];
   onChange: (notes: { top: string[]; middle: string[]; base: string[] }) => void;
+  onStoriesChange: (stories: NoteStory[]) => void;
 }
 
 const POPULAR_SUGGESTIONS = [
@@ -18,12 +22,14 @@ export function FragrancePyramidFields({
   topNotes,
   middleNotes,
   baseNotes,
+  noteStories,
   onChange,
+  onStoriesChange,
 }: FragrancePyramidFieldsProps) {
-  const [activeTab, setActiveTab] = useState<'top' | 'middle' | 'base'>('top');
+  const [activeTab, setActiveTab] = useState<NoteLayer>('top');
   const [inputVal, setInputVal] = useState('');
 
-  function addNote(type: 'top' | 'middle' | 'base', noteName: string) {
+  function addNote(type: NoteLayer, noteName: string) {
     const trimmed = noteName.trim();
     if (!trimmed) return;
     const currentList = type === 'top' ? topNotes : type === 'middle' ? middleNotes : baseNotes;
@@ -34,15 +40,30 @@ export function FragrancePyramidFields({
       middle: type === 'middle' ? [...middleNotes, trimmed] : middleNotes,
       base: type === 'base' ? [...baseNotes, trimmed] : baseNotes,
     });
+    onStoriesChange([
+      ...noteStories,
+      { note: trimmed, layer: type, tagline: '', paragraph: '' },
+    ]);
     setInputVal('');
   }
 
-  function removeNote(type: 'top' | 'middle' | 'base', noteName: string) {
+  function removeNote(type: NoteLayer, noteName: string) {
     onChange({
       top: type === 'top' ? topNotes.filter((n) => n !== noteName) : topNotes,
       middle: type === 'middle' ? middleNotes.filter((n) => n !== noteName) : middleNotes,
       base: type === 'base' ? baseNotes.filter((n) => n !== noteName) : baseNotes,
     });
+    onStoriesChange(
+      noteStories.filter((s) => !(s.layer === type && s.note === noteName))
+    );
+  }
+
+  function updateStory(story: NoteStory) {
+    onStoriesChange(
+      noteStories.map((s) =>
+        s.layer === story.layer && s.note === story.note ? story : s
+      )
+    );
   }
 
   return (
@@ -144,6 +165,21 @@ export function FragrancePyramidFields({
             </button>
           </span>
         ))}
+      </div>
+
+      {/* Editorial story per note (ADR-0010) */}
+      <div className="flex flex-col gap-3">
+        {noteStories
+          .filter((story) => story.layer === activeTab)
+          .map((story) => (
+            <NoteStoryFields
+              key={`${story.layer}-${story.note}`}
+              note={story.note}
+              layer={story.layer}
+              value={story}
+              onChange={updateStory}
+            />
+          ))}
       </div>
     </div>
   );

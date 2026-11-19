@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import type { Product } from '../src/types/index.ts';
+import { getNoteStory } from '../src/lib/note-story.ts';
+import { getStoryStepPalette } from '../src/lib/product-story-colors.ts';
+
+function productWithStories(noteStories: Product['noteStories']): Product {
+  return {
+    id: 'p1',
+    slug: 'p1',
+    name: 'Product One',
+    description: '',
+    category: 'UNISEX',
+    isFeatured: false,
+    isActive: true,
+    createdAt: '2026-01-01T00:00:00Z',
+    updatedAt: '2026-01-01T00:00:00Z',
+    notes: { top: ['Amber'], middle: ['Iris'], base: ['Oud'] },
+    noteStories,
+  };
+}
+
+test('getNoteStory: returns curated story when present', () => {
+  const story = {
+    note: 'Amber',
+    layer: 'top' as const,
+    tagline: 'Amber yang bersinar',
+    paragraph: 'Resin hangat yang memperlama jejak.',
+  };
+  const result = getNoteStory(productWithStories([story]), 'Amber', 'top');
+  assert.deepEqual(result, story);
+});
+
+test('getNoteStory: matches note name case-insensitively', () => {
+  const story = {
+    note: 'Amber',
+    layer: 'top' as const,
+    tagline: 'Judul kustom',
+    paragraph: 'Paragraf kustom.',
+  };
+  const result = getNoteStory(productWithStories([story]), 'amber', 'top');
+  assert.equal(result.tagline, 'Judul kustom');
+});
+
+test('getNoteStory: falls back when story is missing', () => {
+  const result = getNoteStory(productWithStories([]), 'Amber', 'base');
+  assert.equal(result.note, 'Amber');
+  assert.equal(result.layer, 'base');
+  assert.equal(result.tagline, 'Base · Amber');
+  assert.match(result.paragraph, /kulit/);
+});
+
+test('getNoteStory: falls back when story is partial (only tagline)', () => {
+  const result = getNoteStory(
+    productWithStories([{ note: 'Iris', layer: 'middle', tagline: 'Hanya judul', paragraph: '' }]),
+    'Iris',
+    'middle'
+  );
+  assert.notEqual(result.tagline, 'Hanya judul');
+  assert.equal(result.tagline, 'Heart · Iris');
+});
+
+function luminance(hex: string): number {
+  const value = hex.replace('#', '');
+  const channels = [0, 2, 4].map((i) => {
+    const c = parseInt(value.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrast(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+test('getStoryStepPalette: top is lighter than base and text contrast passes 4.5:1', () => {
+  for (const base of ['#9E2A2B', '#1F3BD6', '#C57A24', '#6E44B8']) {
+    const top = getStoryStepPalette(base, 'top');
+    const middle = getStoryStepPalette(base, 'middle');
+    const baseStep = getStoryStepPalette(base, 'base');
+
+    assert.ok(luminance(top.background) > luminance(middle.background));
+    assert.ok(luminance(middle.background) > luminance(baseStep.background));
+    for (const step of [top, middle, baseStep]) {
+      assert.ok(
+        contrast(step.background, step.foreground) >= 4.5,
+        `${base} ${step.background} vs ${step.foreground} failed contrast`
+      );
+    }
+  }
+});

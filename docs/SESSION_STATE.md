@@ -1,9 +1,22 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Rhen Atelier-style visual refresh — highlight section, header cart button, product detail page (Implemented & Verified)
-- **Date:** 2026-11-19
-- **Status:** Tiga area visual telah diredesain: (1) highlight showcase jadi panel sinematik penuh tanpa header terpisah; (2) cart button jadi icon button 44px dengan badge & focus state; (3) halaman produk jadi layout editorial borderless dengan galeri full-bleed, tabel notes inline, dan dua CTA pill. Seluruh verification gates lulus (33/33 tests, drift check, build 30/30 static pages).
+- **Active Phase:** Product Note Storytelling Section (ADR-0010) — Implemented & Verified
+- **Date:** 2026-11-20
+- **Status:** Section scrollytelling per-note ditambahkan di bawah checkout pada halaman produk, tanpa mengganti `ProductNotesTable`. Story per parfum disimpan di kolom baru pivot `product_notes`; admin bisa mengisinya; fallback generik tersedia. Seluruh verification gates lulus (39/39 tests, drift check, build sukses, runtime HTML ✅).
+
+---
+
+## Product Note Storytelling (ADR-0010) — Implemented
+- [x] **Planning artifacts:** `docs/adr/0010-per-product-note-storytelling.md`, spec `2026-11-20-product-note-storytelling-design.md`, plan `2026-11-20-product-note-storytelling.md`, handover `handover-product-note-storytelling.md`.
+- [x] **SSOT (`src/types/index.ts`):** `NoteLayer`, `NoteStory`, `Product.noteStories?`.
+- [x] **DB (`supabase/migrations/20261120000001_add_product_note_stories.sql`):** kolom nullable `story_tagline` & `story_paragraph` di `product_notes`.
+- [x] **Data:** mapper `catalog.ts` + nested select; seed 42 story di `src/lib/mock-note-stories.ts` (dipakai `mock-data.ts`); persistence Supabase diekstrak ke `src/lib/note-persistence.ts` agar `catalog-mutations.ts` tetap < 250 LOC.
+- [x] **Pure logic:** `getNoteStory()` dengan fallback Bahasa Indonesia; `getStoryStepPalette()` dengan pemilihan foreground kontras maksimal (>= 4.5:1); 5 unit test baru.
+- [x] **Admin:** `NoteStoryFields.tsx` (textarea tagline/paragraf), `FragrancePyramidFields.tsx` sinkron tambah/hapus note, `ProductFormCoordinator.tsx` state & payload.
+- [x] **UI:** `NoteStoryStage.tsx` (orb + wave SVG, palet per step) dan `NoteStoryScrollytelling.tsx` (sticky + IntersectionObserver, desktop-first SSR, mode statis untuk mobile & reduced-motion), dipasang di `src/app/products/[slug]/page.tsx` setelah grid.
+- [x] **Verifikasi:** `drift:check` ✅, `npm test` 39/39 ✅, `build:check` ✅, runtime HTML ✅ (satu panel di SSR, tabel notes lama tetap ada).
+- [ ] **Prerequisite eksternal:** Supabase belum terhubung — edit story di admin masih in-memory (reset saat restart). Perlu `.env.local` agar persist.
 
 ---
 

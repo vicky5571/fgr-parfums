@@ -90,14 +90,20 @@ test('mapSupabaseRowToProduct: correctly maps relational row to domain entity', 
       {
         note_type: 'TOP',
         fragrance_notes: { id: 'n1', name: 'Saffron' },
+        story_tagline: 'Kesan pertama',
+        story_paragraph: 'Pedas manis yang menyapa.',
       },
       {
         note_type: 'MIDDLE',
         fragrance_notes: { id: 'n2', name: 'Rose' },
+        story_tagline: null,
+        story_paragraph: null,
       },
       {
         note_type: 'BASE',
         fragrance_notes: { id: 'n3', name: 'Oud' },
+        story_tagline: 'Akar gelap',
+        story_paragraph: 'Jejak yang tinggal lama.',
       },
     ],
   };
@@ -111,6 +117,51 @@ test('mapSupabaseRowToProduct: correctly maps relational row to domain entity', 
   assert.deepEqual(domain.notes?.middle, ['Rose']);
   assert.deepEqual(domain.notes?.base, ['Oud']);
   assert.equal(domain.images?.length, 1);
+});
+
+test('mapSupabaseRowToProduct: maps note stories in pyramid order with null fallback values', () => {
+  const row: SupabaseProductRow = {
+    id: 'row-story',
+    slug: 'story-product',
+    name: 'Story Product',
+    tagline: null,
+    description: 'A product with note stories.',
+    category: 'UNISEX',
+    longevity: null,
+    sillage: null,
+    is_featured: false,
+    is_active: true,
+    created_at: '2026-11-20T00:00:00Z',
+    updated_at: '2026-11-20T00:00:00Z',
+    product_notes: [
+      {
+        note_type: 'BASE',
+        fragrance_notes: { id: 'n3', name: 'Oud' },
+        story_tagline: 'Base story',
+        story_paragraph: 'Base paragraph.',
+      },
+      {
+        note_type: 'TOP',
+        fragrance_notes: { id: 'n1', name: 'Bergamot' },
+        story_tagline: 'Top story',
+        story_paragraph: 'Top paragraph.',
+      },
+      {
+        note_type: 'MIDDLE',
+        fragrance_notes: { id: 'n2', name: 'Iris' },
+        story_tagline: null,
+        story_paragraph: null,
+      },
+    ],
+  };
+
+  const domain = mapSupabaseRowToProduct(row);
+  assert.deepEqual(
+    domain.noteStories?.map((s) => `${s.layer}:${s.note}`),
+    ['top:Bergamot', 'middle:Iris', 'base:Oud']
+  );
+  assert.equal(domain.noteStories?.[1].tagline, '');
+  assert.equal(domain.noteStories?.[2].paragraph, 'Base paragraph.');
 });
 
 test('getHighlightStories: returns 4 curated chapters with narrative copy and styling', () => {

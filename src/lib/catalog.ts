@@ -3,6 +3,8 @@ import type {
   ProductVariant,
   ProductImage,
   FragrancePyramid,
+  NoteLayer,
+  NoteStory,
 } from '../types/index.ts';
 import { MOCK_PRODUCTS, DEFAULT_STORE_CONFIG, HIGHLIGHT_STORIES } from './mock-data.ts';
 export { getHighlightStories } from './highlight-data.ts';
@@ -91,6 +93,8 @@ export interface SupabaseProductRow {
       id: string;
       name: string;
     } | null;
+    story_tagline: string | null;
+    story_paragraph: string | null;
   }>;
 }
 
@@ -99,14 +103,31 @@ export interface SupabaseProductRow {
  */
 export function mapSupabaseRowToProduct(row: SupabaseProductRow): Product {
   const notes: FragrancePyramid = { top: [], middle: [], base: [] };
+  const storyMap = new Map<string, NoteStory>();
 
   if (row.product_notes) {
     for (const item of row.product_notes) {
       if (item.fragrance_notes?.name) {
-        if (item.note_type === 'TOP') notes.top.push(item.fragrance_notes.name);
-        else if (item.note_type === 'MIDDLE') notes.middle.push(item.fragrance_notes.name);
-        else if (item.note_type === 'BASE') notes.base.push(item.fragrance_notes.name);
+        const note = item.fragrance_notes.name;
+        const layer: NoteLayer =
+          item.note_type === 'TOP' ? 'top' :
+          item.note_type === 'MIDDLE' ? 'middle' : 'base';
+        notes[layer].push(note);
+        storyMap.set(`${note.toLowerCase()}|${layer}`, {
+          note,
+          layer,
+          tagline: item.story_tagline ?? '',
+          paragraph: item.story_paragraph ?? '',
+        });
       }
+    }
+  }
+
+  const noteStories: NoteStory[] = [];
+  for (const layer of ['top', 'middle', 'base'] as const) {
+    for (const note of notes[layer]) {
+      const story = storyMap.get(`${note.toLowerCase()}|${layer}`);
+      if (story) noteStories.push(story);
     }
   }
 
@@ -146,6 +167,7 @@ export function mapSupabaseRowToProduct(row: SupabaseProductRow): Product {
     variants,
     images,
     notes,
+    noteStories,
   };
 }
 
@@ -174,6 +196,8 @@ export async function fetchLiveProducts(): Promise<Product[]> {
         images:product_images(*),
         product_notes(
           note_type,
+          story_tagline,
+          story_paragraph,
           fragrance_notes(id, name)
         )
       `)

@@ -1,4 +1,5 @@
-import type { AvailabilityStatus, GenderCategory, Product } from '../types/index.ts';
+import type { AvailabilityStatus, GenderCategory, NoteStory, Product } from '../types/index.ts';
+import { persistProductNotes } from './note-persistence.ts';
 import { MOCK_PRODUCTS } from './mock-data.ts';
 
 export interface AdminProductInput {
@@ -17,6 +18,7 @@ export interface AdminProductInput {
     middle: string[];
     base: string[];
   };
+  noteStories: NoteStory[];
   variants: Array<{
     id?: string;
     name: string;
@@ -141,6 +143,9 @@ export async function saveProductToDatabase(
       }));
       await supabase.from('product_images').insert(imageRows);
     }
+
+    // Persist fragrance notes and their editorial story on the pivot (ADR-0010).
+    await persistProductNotes(supabase, productId, input.notes, input.noteStories || []);
   }
 
   // Memory fallback
@@ -177,6 +182,7 @@ export async function saveProductToDatabase(
       isPrimary: img.isPrimary,
     })),
     notes: input.notes,
+    noteStories: input.noteStories || [],
   };
 
   if (existingIdx >= 0) {

@@ -32,6 +32,15 @@ export interface FragrancePyramid {
   base: string[];
 }
 
+export type NoteLayer = 'top' | 'middle' | 'base';
+
+export interface NoteStory {
+  note: string;
+  layer: NoteLayer;
+  tagline: string;
+  paragraph: string;
+}
+
 export interface ProductImage {
   id: string;
   productId: string;
@@ -72,6 +81,7 @@ export interface Product {
   variants?: ProductVariant[];
   images?: ProductImage[];
   notes?: FragrancePyramid;
+  noteStories?: NoteStory[];
 }
 
 export interface WhatsAppOrderPayload {
