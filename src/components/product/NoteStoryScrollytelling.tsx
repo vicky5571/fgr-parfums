@@ -143,18 +143,13 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
 
   function renderStage(activeIndex: number, progress: number) {
     const palette = getSkyPalette(progress);
+    const step = steps[activeIndex] ?? steps[0];
     return (
-      <div className="relative min-h-[420px] lg:col-span-8 lg:min-h-full">
-        {steps.map((step, i) => (
-          <div
-            key={`${step.layer}-${step.note}`}
-            className={`absolute inset-0 transition-opacity duration-700 ${
-              i === activeIndex ? 'opacity-100' : 'pointer-events-none opacity-0'
-            }`}
-          >
-            <NoteStoryStage story={step.story} palette={palette} sunProgress={progress} />
-          </div>
-        ))}
+      <div
+        className="relative min-h-[420px] lg:col-span-8 lg:min-h-full"
+        style={{ backgroundColor: palette.background }}
+      >
+        <NoteStoryStage story={step.story} palette={palette} sunProgress={progress} />
       </div>
     );
   }
