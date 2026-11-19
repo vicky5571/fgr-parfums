@@ -21,6 +21,7 @@
   - `src/components/product/VariantSelector.tsx` — pill → teks serif minimal dengan underline accent; status HABIS/PO tetap.
   - `src/components/product/WhatsAppOrderButton.tsx` — `rounded-2xl` → `rounded-full`.
   - Keputusan user: dua tombol besar tetap (checkout WhatsApp adalah channel utama sesuai business-context); dropdown "Kirim ke" **tidak** dibuat (tidak ada data ongkir internasional); notes digabung inline & section bawah dihapus.
+  - Next.js 16 Partial Prefetching fix: membungkus pembacaan `params` di dalam `<Suspense fallback={<ProductDetailSkeleton />}>` di `src/app/products/[slug]/page.tsx` sehingga rute instant shell prerender dapat dieksekusi tanpa error `instant-shell-url-data`.
   - Verifikasi: `drift:check` ✅, `npm test` 33/33 ✅, `build:check` 30/30 ✅, runtime HTML ✅ (CTA WA & keranjang hadir, "Piramida Aroma" hilang).
 
 ---

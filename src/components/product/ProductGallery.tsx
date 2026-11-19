@@ -29,8 +29,8 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Full-bleed editorial frame */}
-      <div className="relative aspect-4/5 w-full overflow-hidden bg-[var(--surface)]">
+      {/* Full-bleed editorial frame — image sits directly on the page */}
+      <div className="relative aspect-4/5 w-full overflow-hidden">
         <Image
           src={activeImage.imageUrl}
           alt={activeImage.altText || productName}
