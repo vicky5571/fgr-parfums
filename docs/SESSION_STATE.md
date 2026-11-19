@@ -12,10 +12,10 @@
 - [x] **SSOT (`src/types/index.ts`):** `NoteLayer`, `NoteStory`, `Product.noteStories?`.
 - [x] **DB (`supabase/migrations/20261120000001_add_product_note_stories.sql`):** kolom nullable `story_tagline` & `story_paragraph` di `product_notes`.
 - [x] **Data:** mapper `catalog.ts` + nested select; seed 42 story di `src/lib/mock-note-stories.ts` (dipakai `mock-data.ts`); persistence Supabase diekstrak ke `src/lib/note-persistence.ts` agar `catalog-mutations.ts` tetap < 250 LOC.
-- [x] **Pure logic:** `getNoteStory()` dengan fallback Bahasa Indonesia; `getStoryStepPalette()` dengan pemilihan foreground kontras maksimal (>= 4.5:1); 5 unit test baru.
+- [x] **Pure logic:** `getNoteStory()` dengan fallback Bahasa Indonesia; `getSkyPalette(progress)` dengan fixed sky ramp ala Rhen (`#C9A3C1` → `#C884A2` → `#A64EA4` → `#743B94` → `#3B2159`) dan foreground kontras maksimal (>= 4.5:1). Tidak bergantung pada produk/notes, sehingga warna awal & akhir identik untuk semua parfum berapa pun jumlah step-nya. File lama `product-story-colors.ts` dihapus; 6 unit test.
 - [x] **Admin:** `NoteStoryFields.tsx` (textarea tagline/paragraf), `FragrancePyramidFields.tsx` sinkron tambah/hapus note, `ProductFormCoordinator.tsx` state & payload.
-- [x] **UI:** `NoteStoryStage.tsx` (orb + wave SVG, palet per step) dan `NoteStoryScrollytelling.tsx` (sticky + IntersectionObserver, desktop-first SSR, mode statis untuk mobile & reduced-motion), dipasang di `src/app/products/[slug]/page.tsx` setelah grid.
-- [x] **Verifikasi:** `drift:check` ✅, `npm test` 39/39 ✅, `build:check` ✅, runtime HTML ✅ (satu panel di SSR, tabel notes lama tetap ada).
+- [x] **UI:** `NoteStoryStage.tsx` (orb + wave SVG, latar mengikuti `sunProgress` secara kontinu, `suppressHydrationWarning` untuk dynamic color/sun styles) dan `NoteStoryScrollytelling.tsx` (sticky + IntersectionObserver + scroll progress via rAF, desktop-first SSR, mode statis untuk mobile & reduced-motion), dipasang di `src/app/products/[slug]/page.tsx` setelah grid.
+- [x] **Verifikasi:** `drift:check` ✅, `npm test` 40/40 ✅, `build:check` 30/30 ✅, runtime HTML ✅ (zero hydration mismatch).
 - [ ] **Prerequisite eksternal:** Supabase belum terhubung — edit story di admin masih in-memory (reset saat restart). Perlu `.env.local` agar persist.
 
 ---

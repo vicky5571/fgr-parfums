@@ -4,6 +4,8 @@ import type { NoteStory, NoteLayer } from '../../types/index.ts';
 interface NoteStoryStageProps {
   story: NoteStory;
   palette: { background: string; foreground: string };
+  /** 0 → 1 across the whole section: drives the sun's continuous arc. */
+  sunProgress: number;
 }
 
 const LAYER_LABEL: Record<NoteLayer, string> = {
@@ -12,20 +14,21 @@ const LAYER_LABEL: Record<NoteLayer, string> = {
   base: 'Base notes',
 };
 
-const ORB_POSITION: Record<NoteLayer, string> = {
-  top: 'top-[14%] right-[14%]',
-  middle: 'top-[42%] right-[20%]',
-  base: 'bottom-[18%] right-[16%]',
-};
+export function NoteStoryStage({ story, palette, sunProgress }: NoteStoryStageProps) {
+  const progress = Math.min(1, Math.max(0, sunProgress));
+  const sunTop = 12 + progress * 74;
+  const sunRight = 12 + Math.sin(progress * Math.PI) * 10;
 
-export function NoteStoryStage({ story, palette }: NoteStoryStageProps) {
   return (
     <div
-      className="relative h-full w-full overflow-hidden transition-colors duration-700"
+      suppressHydrationWarning
+      className="relative h-full w-full overflow-hidden"
       style={{ backgroundColor: palette.background, color: palette.foreground }}
     >
       <div
-        className={`pointer-events-none absolute h-28 w-28 rounded-full bg-[#FFE6C7] shadow-[0_0_60px_rgba(255,230,199,0.55)] transition-all duration-700 ${ORB_POSITION[story.layer]}`}
+        suppressHydrationWarning
+        className="pointer-events-none absolute h-28 w-28 rounded-full bg-[#FFE6C7] shadow-[0_0_60px_rgba(255,230,199,0.55)]"
+        style={{ top: `${sunTop}%`, right: `${sunRight}%` }}
         aria-hidden="true"
       />
 

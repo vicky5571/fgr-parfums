@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { Product } from '../src/types/index.ts';
 import { getNoteStory } from '../src/lib/note-story.ts';
-import { getStoryStepPalette } from '../src/lib/product-story-colors.ts';
+import { getSkyPalette } from '../src/lib/story-sky-colors.ts';
 
 function productWithStories(noteStories: Product['noteStories']): Product {
   return {
@@ -75,19 +75,26 @@ function contrast(a: string, b: string): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-test('getStoryStepPalette: top is lighter than base and text contrast passes 4.5:1', () => {
-  for (const base of ['#9E2A2B', '#1F3BD6', '#C57A24', '#6E44B8']) {
-    const top = getStoryStepPalette(base, 'top');
-    const middle = getStoryStepPalette(base, 'middle');
-    const baseStep = getStoryStepPalette(base, 'base');
+test('getSkyPalette: start and end colors are fixed for every product', () => {
+  const start = getSkyPalette(0);
+  const end = getSkyPalette(1);
+  assert.equal(start.background, '#C9A3C1');
+  assert.equal(end.background, '#3B2159');
+  assert.deepEqual(getSkyPalette(0), start);
+  assert.deepEqual(getSkyPalette(1), end);
+});
 
-    assert.ok(luminance(top.background) > luminance(middle.background));
-    assert.ok(luminance(middle.background) > luminance(baseStep.background));
-    for (const step of [top, middle, baseStep]) {
-      assert.ok(
-        contrast(step.background, step.foreground) >= 4.5,
-        `${base} ${step.background} vs ${step.foreground} failed contrast`
-      );
-    }
+test('getSkyPalette: darkens monotonically with text contrast >= 4.5:1', () => {
+  let previous = Infinity;
+  for (let i = 0; i <= 20; i += 1) {
+    const progress = i / 20;
+    const step = getSkyPalette(progress);
+    const current = luminance(step.background);
+    assert.ok(current <= previous, `sky got lighter at ${progress}`);
+    assert.ok(
+      contrast(step.background, step.foreground) >= 4.5,
+      `contrast failed at ${progress}: ${step.background} vs ${step.foreground}`
+    );
+    previous = current;
   }
 });

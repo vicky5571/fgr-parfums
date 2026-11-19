@@ -3,8 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { NoteLayer, NoteStory, Product } from '../../types/index.ts';
 import { getNoteStory } from '../../lib/note-story.ts';
-import { getStoryStepPalette } from '../../lib/product-story-colors.ts';
-import { getProductThemeColor } from '../../lib/formatters.ts';
+import { getSkyPalette } from '../../lib/story-sky-colors.ts';
 import { NoteStoryStage } from './NoteStoryStage.tsx';
 
 interface NoteStoryScrollytellingProps {
@@ -13,7 +12,6 @@ interface NoteStoryScrollytellingProps {
 
 interface StoryStep {
   story: NoteStory;
-  palette: { background: string; foreground: string };
   layer: NoteLayer;
   note: string;
 }
@@ -27,13 +25,11 @@ const LAYER_LABEL: Record<NoteLayer, string> = {
 export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProps) {
   const steps = useMemo<StoryStep[]>(() => {
     if (!product.notes) return [];
-    const baseColor = getProductThemeColor(product);
     const result: StoryStep[] = [];
     for (const layer of ['top', 'middle', 'base'] as const) {
       for (const note of product.notes[layer]) {
         result.push({
           story: getNoteStory(product, note, layer),
-          palette: getStoryStepPalette(baseColor, layer),
           layer,
           note,
         });
@@ -43,6 +39,7 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
   }, [product]);
 
   const [active, setActive] = useState(0);
+  const [sunProgress, setSunProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   // Desktop-first default keeps the prerendered markup identical to the
   // primary layout; mobile switches to static panels after hydration.
@@ -86,6 +83,31 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
     return () => observer.disconnect();
   }, [staticMode, steps.length]);
 
+  // The sun follows scroll continuously instead of jumping between steps.
+  useEffect(() => {
+    if (staticMode) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const el = containerRef.current;
+      if (!el) return;
+      const scrollable = el.offsetHeight - window.innerHeight;
+      const progress = scrollable > 0 ? -el.getBoundingClientRect().top / scrollable : 0;
+      setSunProgress(Math.min(1, Math.max(0, progress)));
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [staticMode]);
+
   if (steps.length === 0) return null;
 
   function renderRail(activeIndex: number) {
@@ -119,7 +141,8 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
     );
   }
 
-  function renderStage(activeIndex: number) {
+  function renderStage(activeIndex: number, progress: number) {
+    const palette = getSkyPalette(progress);
     return (
       <div className="relative min-h-[420px] lg:col-span-8 lg:min-h-full">
         {steps.map((step, i) => (
@@ -129,18 +152,18 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
               i === activeIndex ? 'opacity-100' : 'pointer-events-none opacity-0'
             }`}
           >
-            <NoteStoryStage story={step.story} palette={step.palette} />
+            <NoteStoryStage story={step.story} palette={palette} sunProgress={progress} />
           </div>
         ))}
       </div>
     );
   }
 
-  function renderPanel(activeIndex: number) {
+  function renderPanel(activeIndex: number, progress: number) {
     return (
       <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] lg:h-[85vh] lg:grid-cols-12">
         {renderRail(activeIndex)}
-        {renderStage(activeIndex)}
+        {renderStage(activeIndex, progress)}
       </div>
     );
   }
@@ -149,7 +172,9 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
     return (
       <section className="mt-20 flex flex-col gap-6" aria-label={`Perjalanan notes ${product.name}`}>
         {steps.map((_, i) => (
-          <div key={i}>{renderPanel(i)}</div>
+          <div key={i}>
+            {renderPanel(i, steps.length > 1 ? i / (steps.length - 1) : 0)}
+          </div>
         ))}
       </section>
     );
@@ -163,7 +188,7 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
         style={{ '--story-steps': steps.length } as React.CSSProperties}
       >
         <div className="py-10 lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center lg:py-0">
-          {renderPanel(active)}
+          {renderPanel(active, sunProgress)}
         </div>
         {steps.map((_, i) => (
           <div
