@@ -69,28 +69,13 @@ export function ProductHighlightShowcase({
   return (
     <section
       id="highlight-showcase"
-      className="border-b border-[var(--line)] py-16 sm:py-24"
+      className="border-b border-[var(--line)] py-10 sm:py-16"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       aria-label="Highlight Produk — Babak Ingatan"
     >
       <div className="page-container">
-        {/* Editorial Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-12 gap-4">
-          <div>
-            <span className="font-mono text-xs uppercase tracking-[0.25em] text-amber-500 font-semibold block mb-2">
-              Highlight Produk
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-[var(--ink)] font-normal tracking-tight">
-              Temukan ingatanmu.
-            </h2>
-          </div>
-          <p className="font-sans text-xs sm:text-sm text-[var(--muted)] font-light max-w-xs sm:text-right leading-relaxed">
-            Empat wewangian signature. Empat narasi babak yang beresonansi dekat di kulit.
-          </p>
-        </div>
-
-        {/* Cinematic Slide Stage */}
+        {/* Cinematic Slide Stage — the section hero */}
         <HighlightSlideStage story={activeStory} />
 
         {/* Thumbnail Tabs & Controls Track */}

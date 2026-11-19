@@ -1,9 +1,18 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Homepage Product Highlight Showcase (Implemented & Verified)
+- **Active Phase:** Homepage Product Highlight Showcase — Rhen Atelier-style visual redesign (Implemented & Verified)
 - **Date:** 2026-11-19
-- **Status:** Fitur **Homepage Cinematic Product Highlight Showcase** telah berhasil diimplementasikan penuh sesuai dengan `handover-homepage-cinematic-product-highlight-showcase.md`, ADR-0009, dan spesifikasi terkait. Seluruh verification gates lulus tanpa error (33/33 tests pass, drift check pass, Turbopack build 30/30 static pages pass, zero emojis).
+- **Status:** Showcase telah diredesain ulang agar menyerupai highlight section Rhen Atelier: panel sinematik penuh tanpa header terpisah, judul serif besar 2 baris, gambar produk dominan dengan glow per-story, dan thumbnail kartu datar. Seluruh verification gates lulus (33/33 tests, drift check, build 30/30 static pages).
+
+---
+
+## Redesign This Session — Rhen Atelier-inspired Highlight
+- [x] `src/components/home/ProductHighlightShowcase.tsx` — blok header editorial (`HIGHLIGHT PRODUK`, `Temukan ingatanmu.`) dihapus; panel kini jadi hero satu section. Timer rotasi & smart-pause tidak berubah.
+- [x] `src/components/home/HighlightSlideStage.tsx` — kartu bersektor diganti kanvas gelap kontinu: eyebrow dengan garis tipis, judul serif `max-w-[9ch]` (wrap 2 baris), glow radial `ambientAccent`, gambar `object-cover` + `brightness-[0.78]` + overlay `mix-blend-screen`, counter `01 / 04` besar serif kanan-atas, volume label kanan-bawah.
+- [x] `src/components/home/HighlightControls.tsx` — thumbnail pill diganti kartu datar: gambar 56px, label `BABAK 0X`, progress bar berwarna `ambientAccent`, active state via opacity. Tombol pause/prev/next dipertahankan.
+- [x] Invariants: tanpa field domain baru (memakai `chapterNumber`, `chapterBadge`, dll.), semua file < 250 LOC, zero-emoji, responsif, pause control tetap ada.
+- [x] Verifikasi: `drift:check` ✅, `npm test` 33/33 ✅, `build:check` 30/30 ✅, runtime HTML ✅.
 
 ---
 

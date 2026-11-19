@@ -10,95 +10,113 @@ interface HighlightSlideStageProps {
 }
 
 export function HighlightSlideStage({ story }: HighlightSlideStageProps) {
+  const [chapterIndex, chapterTotal] = story.chapterNumber.split('/').map((part) => part.trim());
+
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] transition-all duration-700">
-      <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-[520px]">
-        {/* Left Column: Narrative & Product Spec */}
-        <div className="flex flex-col justify-between p-8 sm:p-12 lg:p-16 lg:col-span-6 z-10">
-          <div className="flex flex-col gap-4">
+    <div
+      className="relative min-h-[560px] overflow-hidden transition-all duration-700 lg:min-h-[640px]"
+      style={{ backgroundColor: story.ambientBg }}
+    >
+      {/* Chromatic ambient light pooled toward the product corner */}
+      <div
+        className="pointer-events-none absolute inset-0 transition-all duration-700"
+        style={{
+          background: `radial-gradient(ellipse 75% 95% at 86% 86%, ${story.ambientAccent}4D 0%, ${story.ambientAccent}14 45%, transparent 75%)`,
+        }}
+      />
+
+      <div className="relative grid min-h-[560px] grid-cols-1 lg:min-h-[640px] lg:grid-cols-12">
+        {/* Narrative column */}
+        <div className="z-10 flex flex-col justify-center px-8 py-14 sm:px-12 lg:col-span-6 lg:px-14 xl:px-20">
+          <div className="mb-8 flex items-center gap-4">
+            <span className="h-px w-9 bg-white/40" />
             <span
-              className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.25em] font-semibold"
+              className="font-mono text-[10px] font-semibold uppercase tracking-[0.28em]"
               style={{ color: story.ambientAccent }}
             >
-              — {story.chapterBadge}
+              {story.chapterBadge}
             </span>
-
-            <div>
-              <h3 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-[var(--ink)] tracking-tight">
-                {story.name}
-              </h3>
-              <p className="mt-2 font-serif italic text-base sm:text-lg text-[var(--accent)] font-normal">
-                {story.tagline}
-              </p>
-            </div>
-
-            <p className="font-sans text-xs sm:text-sm text-[var(--muted)] leading-relaxed font-light max-w-md pt-1">
-              {story.storyProse}
-            </p>
-
-            <div className="pt-2">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
-                {story.accords}
-              </span>
-            </div>
           </div>
 
-          <div className="flex flex-col gap-6 pt-8 border-t border-[var(--line)]/60 mt-6">
-            <div className="flex items-baseline justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
-                Harga Formulasi
-              </span>
-              <span className="font-mono text-lg sm:text-xl font-semibold text-[var(--ink)]">
-                {story.priceFormatted}
-              </span>
-            </div>
+          <h3 className="max-w-[9ch] font-serif text-5xl font-normal leading-[0.95] tracking-tight text-white sm:text-6xl lg:text-7xl xl:text-[5.25rem]">
+            {story.name}
+          </h3>
 
-            <div className="flex flex-wrap items-center gap-4">
+          <p className="mt-5 max-w-md font-serif text-xl font-normal leading-snug text-white/85 italic sm:text-2xl">
+            {story.tagline}
+          </p>
+
+          <p className="mt-6 max-w-[46ch] font-sans text-xs font-light leading-relaxed text-white/65 sm:text-sm">
+            {story.storyProse}
+          </p>
+
+          <span
+            className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em]"
+            style={{ color: story.ambientAccent }}
+          >
+            {story.accords}
+          </span>
+
+          <p className="mt-8 font-sans text-lg font-light tracking-wide text-white">
+            {story.priceFormatted}
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-6">
+            <Link
+              href={`/products/${story.slug}`}
+              className="inline-flex items-center justify-center rounded-full bg-white px-8 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-black transition-colors hover:bg-white/85"
+            >
+              Lihat produk
+            </Link>
+            {story.journalSlug && (
               <Link
-                href={`/products/${story.slug}`}
-                className="inline-flex items-center justify-center rounded-full border border-[var(--ink)] bg-[var(--ink)] px-7 py-3 font-mono text-xs uppercase tracking-wider text-[var(--bg)] hover:bg-transparent hover:text-[var(--ink)] transition-colors"
+                href={`/journal/${story.journalSlug}`}
+                className="inline-flex items-center gap-2 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-white/75 transition-colors hover:text-white"
               >
-                Lihat produk
+                <span>Baca ceritanya</span>
+                <span aria-hidden="true" className="text-sm">↗</span>
               </Link>
-              {story.journalSlug && (
-                <Link
-                  href={`/journal/${story.journalSlug}`}
-                  className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wider text-[var(--accent)] hover:underline py-2"
-                >
-                  <span>Baca ceritanya</span>
-                  <span className="text-sm">↗</span>
-                </Link>
-              )}
-            </div>
+            )}
           </div>
         </div>
 
-        {/* Right Column: Heroic Bottle Presentation & Atmospheric Glow */}
-        <div
-          className="relative lg:col-span-6 min-h-[380px] lg:min-h-full flex items-center justify-center overflow-hidden border-t lg:border-t-0 lg:border-l border-[var(--line)]"
-          style={{
-            background: `radial-gradient(circle at 50% 50%, ${story.ambientAccent}22 0%, ${story.ambientBg} 85%)`,
-          }}
-        >
-          {/* Top-Right Chapter Index */}
-          <div className="absolute top-6 right-6 font-mono text-xs tracking-widest text-[var(--muted)]/80 select-none">
-            {story.chapterNumber}
+        {/* Product image column */}
+        <div className="relative min-h-[360px] lg:col-span-6 lg:min-h-full">
+          <Image
+            src={story.heroImage}
+            alt={story.name}
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-cover object-center brightness-[0.78] transition-all duration-700"
+          />
+
+          {/* Chromatic glow layered over the photograph */}
+          <div
+            className="pointer-events-none absolute inset-0 mix-blend-screen"
+            style={{
+              background: `radial-gradient(ellipse 70% 80% at 78% 82%, ${story.ambientAccent}3D 0%, transparent 70%)`,
+            }}
+          />
+
+          {/* Seam blend back into the ambient canvas */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: `linear-gradient(to right, ${story.ambientBg} 0%, transparent 32%), linear-gradient(to top, ${story.ambientBg}80 0%, transparent 28%)`,
+            }}
+          />
+
+          {/* Chapter counter */}
+          <div className="absolute right-7 top-7 z-10 flex items-baseline gap-2 font-serif text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
+            <span className="text-4xl leading-none">{chapterIndex}</span>
+            <span className="font-mono text-[11px] tracking-widest text-white/70">
+              / {chapterTotal}
+            </span>
           </div>
 
-          {/* Centered Hero Bottle Image */}
-          <div className="relative w-4/5 h-[320px] sm:h-[400px] lg:h-[440px] transition-transform duration-700 ease-out hover:scale-105">
-            <Image
-              src={story.heroImage}
-              alt={story.name}
-              fill
-              priority
-              sizes="(max-width: 1024px) 80vw, 40vw"
-              className="object-contain drop-shadow-2xl"
-            />
-          </div>
-
-          {/* Bottom-Right Volume Spec */}
-          <div className="absolute bottom-6 right-6 font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--muted)]/70 select-none">
+          {/* Volume spec */}
+          <div className="absolute bottom-7 right-7 z-10 font-mono text-[9px] uppercase tracking-[0.22em] text-white/80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
             {story.volumeLabel}
           </div>
         </div>

@@ -26,9 +26,9 @@ export function HighlightControls({
   onNext,
 }: HighlightControlsProps) {
   return (
-    <div className="mt-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-      {/* 4 Thumbnail Tabs with Progress Track */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
+    <div className="mt-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6">
+      {/* Flat memory-line tabs */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 flex-1">
         {stories.map((story, index) => {
           const isActive = index === currentIndex;
           const currentProgress = isActive ? progress : index < currentIndex ? 100 : 0;
@@ -38,38 +38,40 @@ export function HighlightControls({
               key={story.id}
               type="button"
               onClick={() => onSelect(index)}
-              className={`group flex flex-col gap-2 rounded-2xl border p-3 text-left transition-all cursor-pointer ${
-                isActive
-                  ? 'border-[var(--ink)] bg-[var(--surface)] shadow-md'
-                  : 'border-[var(--line)] bg-[var(--surface)]/50 hover:border-[var(--ink)]/40 hover:bg-[var(--surface)]'
+              className={`group flex flex-col gap-3 pb-3 text-left transition-opacity cursor-pointer ${
+                isActive ? 'opacity-100' : 'opacity-55 hover:opacity-100'
               }`}
               aria-label={`Pilih babak ${story.chapterNumber}: ${story.name}`}
+              aria-current={isActive ? 'true' : undefined}
             >
               <div className="flex items-center gap-3">
-                <div className="relative h-8 w-8 flex-shrink-0 overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--bg)]">
+                <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-sm border border-[var(--line)] bg-[var(--surface)]">
                   <Image
                     src={story.thumbnailImage}
                     alt={story.name}
                     fill
-                    sizes="32px"
+                    sizes="56px"
                     className="object-cover"
                   />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--muted)] truncate">
-                    0{index + 1} · BABAK
+                  <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--muted)]">
+                    Babak 0{index + 1}
                   </span>
-                  <span className="font-serif text-xs font-medium text-[var(--ink)] truncate">
+                  <span className="font-serif text-sm font-medium text-[var(--ink)] truncate">
                     {story.name}
                   </span>
                 </div>
               </div>
 
-              {/* Linear Progress Bar */}
-              <div className="h-0.5 w-full bg-[var(--line)] rounded-full overflow-hidden">
+              {/* Linear progress track */}
+              <div className="h-px w-full bg-[var(--line)] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[var(--accent)] transition-all duration-100 ease-linear"
-                  style={{ width: `${currentProgress}%` }}
+                  className="h-full transition-all duration-100 ease-linear"
+                  style={{
+                    width: `${currentProgress}%`,
+                    backgroundColor: story.ambientAccent,
+                  }}
                 />
               </div>
             </button>
@@ -77,7 +79,7 @@ export function HighlightControls({
         })}
       </div>
 
-      {/* Play/Pause & Prev/Next Action Buttons */}
+      {/* Play/Pause & Prev/Next action buttons */}
       <div className="flex items-center justify-center md:justify-end gap-2 shrink-0">
         <button
           type="button"
