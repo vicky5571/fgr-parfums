@@ -17,42 +17,44 @@ export function VariantSelector({
   if (variants.length <= 1) return null;
 
   return (
-    <div className="flex flex-col gap-3">
-      <label className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
-        Pilih Ukuran Varian:
-      </label>
-      <div className="flex flex-wrap gap-3">
-        {variants.map((v) => {
-          const isSelected = selectedVariant.id === v.id;
-          const isOutOfStock = v.status === 'OUT_OF_STOCK';
-          const isPreOrder = v.status === 'PRE_ORDER';
+    <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-[var(--line)] pb-4">
+      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
+        Ukuran
+      </span>
+      {variants.map((v) => {
+        const isSelected = selectedVariant.id === v.id;
+        const isOutOfStock = v.status === 'OUT_OF_STOCK';
+        const isPreOrder = v.status === 'PRE_ORDER';
 
-          return (
-            <button
-              key={v.id}
-              type="button"
-              onClick={() => onSelectVariant(v)}
-              className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-mono uppercase tracking-wider transition cursor-pointer ${
-                isSelected
-                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-bold shadow-sm'
-                  : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--muted)] hover:bg-[var(--surface-hover)] font-medium'
-              } ${isOutOfStock ? 'opacity-50 line-through' : ''}`}
-            >
-              <span>{v.name}</span>
-              {isPreOrder && (
-                <span className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[9px] font-mono tracking-[0.15em] text-[var(--accent)] border border-[var(--accent)]/30">
-                  PO
-                </span>
-              )}
-              {isOutOfStock && (
-                <span className="rounded bg-rose-500/10 px-1.5 py-0.5 text-[9px] font-mono tracking-[0.15em] text-rose-500 border border-rose-500/30">
-                  HABIS
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+        return (
+          <button
+            key={v.id}
+            type="button"
+            onClick={() => onSelectVariant(v)}
+            className={`relative pb-1 font-serif text-lg transition cursor-pointer ${
+              isSelected
+                ? 'text-[var(--ink)]'
+                : 'text-[var(--muted)] hover:text-[var(--ink)]'
+            } ${isOutOfStock ? 'opacity-40 line-through' : ''}`}
+            aria-pressed={isSelected}
+          >
+            <span>{v.name}</span>
+            {isPreOrder && (
+              <span className="ml-1.5 font-mono text-[9px] uppercase tracking-wider text-[var(--accent)]">
+                PO
+              </span>
+            )}
+            {isOutOfStock && (
+              <span className="ml-1.5 font-mono text-[9px] uppercase tracking-wider text-rose-500">
+                Habis
+              </span>
+            )}
+            {isSelected && (
+              <span className="absolute bottom-0 left-0 right-0 h-px bg-[var(--accent)]" />
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 }

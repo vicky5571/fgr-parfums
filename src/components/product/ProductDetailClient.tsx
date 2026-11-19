@@ -53,12 +53,13 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   };
 
   return (
-    <div className="flex flex-col gap-6 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8 transition-colors relative">
+    <div className="relative flex flex-col">
+      {/* Price — editorial serif, not a card */}
       <div className="flex items-baseline justify-between border-b border-[var(--line)] pb-4">
-        <span className="text-xs uppercase tracking-wider text-[var(--muted)] font-medium">
-          Harga Varian
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
+          Harga Formulasi
         </span>
-        <span className="text-2xl sm:text-3xl font-bold font-mono text-[var(--accent)]">
+        <span className="font-serif text-4xl font-normal text-[var(--ink)] sm:text-5xl">
           {formatRupiah(selectedVariant.price)}
         </span>
       </div>
@@ -70,16 +71,16 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       />
 
       {/* Quantity Stepper */}
-      <div className="flex items-center justify-between border-y border-[var(--line)] py-3">
-        <span className="text-xs uppercase tracking-wider text-[var(--muted)] font-medium">
+      <div className="flex items-center justify-between border-b border-[var(--line)] py-4">
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
           Kuantitas
         </span>
-        <div className="flex items-center rounded-xl border border-[var(--line)] bg-[var(--bg)] p-1">
+        <div className="flex items-center rounded-full border border-[var(--line)] bg-[var(--surface)] p-1">
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             disabled={isOutOfStock || quantity <= 1}
-            className="h-8 w-8 rounded-lg flex items-center justify-center font-mono text-base text-[var(--ink)] hover:bg-[var(--surface)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="h-8 w-8 rounded-full flex items-center justify-center font-mono text-base text-[var(--ink)] hover:bg-[var(--surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
             aria-label="Kurangi kuantitas"
           >
             −
@@ -91,7 +92,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             type="button"
             onClick={() => setQuantity((q) => q + 1)}
             disabled={isOutOfStock}
-            className="h-8 w-8 rounded-lg flex items-center justify-center font-mono text-base text-[var(--ink)] hover:bg-[var(--surface)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="h-8 w-8 rounded-full flex items-center justify-center font-mono text-base text-[var(--ink)] hover:bg-[var(--surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
             aria-label="Tambah kuantitas"
           >
             +
@@ -99,13 +100,13 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         </div>
       </div>
 
-      {/* Dual CTAs: Add to Cart + Direct WhatsApp */}
-      <div className="flex flex-col gap-3 pt-1">
+      {/* Dual CTAs */}
+      <div className="flex flex-col gap-3 pt-6">
         <button
           type="button"
           disabled={isOutOfStock}
           onClick={handleAddToCart}
-          className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[var(--ink)] bg-transparent py-3.5 px-6 font-mono text-xs uppercase tracking-wider text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--bg)] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+          className="flex w-full items-center justify-center gap-2.5 rounded-full border border-[var(--ink)] bg-transparent py-4 px-6 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--bg)] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
         >
           <svg
             className="w-4 h-4 stroke-current"
@@ -114,6 +115,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
+            aria-hidden="true"
           >
             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
             <line x1="3" y1="6" x2="21" y2="6" />
@@ -129,7 +131,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         />
       </div>
 
-      <p className="text-center text-[11px] text-[var(--muted)]">
+      <p className="mt-4 text-center text-[11px] text-[var(--muted)]">
         Pemesanan diproses langsung oleh tim official FRG Parfume via WhatsApp.
       </p>
 
@@ -139,7 +141,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           role="status"
           className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-5 py-3.5 shadow-2xl backdrop-blur-md text-xs font-mono text-[var(--ink)] animate-in fade-in slide-in-from-bottom-2 duration-200"
         >
-          <svg className="w-4 h-4 text-emerald-500 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2">
+          <svg className="w-4 h-4 text-emerald-500 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
           <span>

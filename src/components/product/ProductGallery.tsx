@@ -28,37 +28,40 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
   const activeImage = displayImages[selectedIndex] || displayImages[0];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="relative aspect-4/5 w-full overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-8 flex items-center justify-center shadow-lg transition-colors">
+    <div className="flex flex-col gap-3">
+      {/* Full-bleed editorial frame */}
+      <div className="relative aspect-4/5 w-full overflow-hidden bg-[var(--surface)]">
         <Image
           src={activeImage.imageUrl}
           alt={activeImage.altText || productName}
-          width={400}
-          height={500}
-          className="h-full w-full object-contain transition duration-300"
+          fill
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className="object-cover object-center transition-opacity duration-300"
           priority
         />
       </div>
 
       {displayImages.length > 1 && (
-        <div className="flex items-center gap-3 overflow-x-auto pb-2">
+        <div className="flex gap-3">
           {displayImages.map((img, idx) => (
             <button
               key={img.id}
               type="button"
               onClick={() => setSelectedIndex(idx)}
-              className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-xl border p-2 transition cursor-pointer ${
+              className={`relative aspect-4/3 flex-1 overflow-hidden border-2 transition cursor-pointer ${
                 selectedIndex === idx
-                  ? 'border-[var(--accent)] bg-[var(--surface-hover)] shadow-sm'
-                  : 'border-[var(--line)] bg-[var(--surface)] opacity-70 hover:opacity-100 hover:border-[var(--muted)]'
+                  ? 'border-[var(--accent)]'
+                  : 'border-transparent opacity-70 hover:opacity-100'
               }`}
+              aria-label={`Lihat gambar ${idx + 1} ${productName}`}
+              aria-pressed={selectedIndex === idx}
             >
               <Image
                 src={img.imageUrl}
                 alt={img.altText || `${productName} thumbnail ${idx + 1}`}
-                width={60}
-                height={75}
-                className="h-full w-full object-contain"
+                fill
+                sizes="180px"
+                className="object-cover object-center"
               />
             </button>
           ))}

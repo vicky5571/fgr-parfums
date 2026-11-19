@@ -1,9 +1,9 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Homepage Product Highlight Showcase — Rhen Atelier-style visual redesign (Implemented & Verified)
+- **Active Phase:** Rhen Atelier-style visual refresh — highlight section, header cart button, product detail page (Implemented & Verified)
 - **Date:** 2026-11-19
-- **Status:** Showcase telah diredesain ulang agar menyerupai highlight section Rhen Atelier: panel sinematik penuh tanpa header terpisah, judul serif besar 2 baris, gambar produk dominan dengan glow per-story, dan thumbnail kartu datar. Seluruh verification gates lulus (33/33 tests, drift check, build 30/30 static pages).
+- **Status:** Tiga area visual telah diredesain: (1) highlight showcase jadi panel sinematik penuh tanpa header terpisah; (2) cart button jadi icon button 44px dengan badge & focus state; (3) halaman produk jadi layout editorial borderless dengan galeri full-bleed, tabel notes inline, dan dua CTA pill. Seluruh verification gates lulus (33/33 tests, drift check, build 30/30 static pages).
 
 ---
 
@@ -13,7 +13,15 @@
 - [x] `src/components/home/HighlightControls.tsx` — thumbnail pill diganti kartu datar: gambar 56px, label `BABAK 0X`, progress bar berwarna `ambientAccent`, active state via opacity. Tombol pause/prev/next dipertahankan.
 - [x] Invariants: tanpa field domain baru (memakai `chapterNumber`, `chapterBadge`, dll.), semua file < 250 LOC, zero-emoji, responsif, pause control tetap ada.
 - [x] `src/components/common/Header.tsx` — cart button di-upgrade: pill tipis → icon button lingkaran 44px dengan badge jumlah di pojok (`9+` cap), `active:scale-95`, `focus-visible` outline, badge hanya muncul setelah hidrasi & count > 0 (menghilangkan flash `0`). "WA Ready" direduksi jadi status dot + teks ghost tanpa pill. Urutan utilitas: WA Ready → theme → cart → menu.
-- [x] Verifikasi: `drift:check` ✅, `npm test` 33/33 ✅, `build:check` 30/30 ✅, runtime HTML ✅.
+- [x] **Product Detail Page redesign (Rhen Atelier-inspired):**
+  - `src/app/products/[slug]/page.tsx` — editorial borderless right column: ikon botanis SVG, eyebrow `KATEGORI · EAU DE PARFUM · {varian}`, judul serif 7xl, tabel notes inline; section "Piramida Aroma" bawah dihapus.
+  - `src/components/product/ProductNotesTable.tsx` (baru) — baris Top/Heart/Base dengan divider accent + link edukatif ke journal `arsitektur-piramida-wewangian`; longevity/sillage jadi baris ringkas.
+  - `src/components/product/ProductGallery.tsx` — frame full-bleed `aspect-4/5` + `object-cover`; thumbnail persegi panjang rapat tanpa padding.
+  - `src/components/product/ProductDetailClient.tsx` — kartu besar dilepas; harga serif inline, varian/qty pakai divider, dua CTA tetap (pill) + toast.
+  - `src/components/product/VariantSelector.tsx` — pill → teks serif minimal dengan underline accent; status HABIS/PO tetap.
+  - `src/components/product/WhatsAppOrderButton.tsx` — `rounded-2xl` → `rounded-full`.
+  - Keputusan user: dua tombol besar tetap (checkout WhatsApp adalah channel utama sesuai business-context); dropdown "Kirim ke" **tidak** dibuat (tidak ada data ongkir internasional); notes digabung inline & section bawah dihapus.
+  - Verifikasi: `drift:check` ✅, `npm test` 33/33 ✅, `build:check` 30/30 ✅, runtime HTML ✅ (CTA WA & keranjang hadir, "Piramida Aroma" hilang).
 
 ---
 

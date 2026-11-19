@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getAllProducts, getProductBySlug } from '../../../lib/catalog.ts';
 import { ProductGallery } from '../../../components/product/ProductGallery.tsx';
-import { FragrancePyramidVisual } from '../../../components/product/FragrancePyramidVisual.tsx';
+import { ProductNotesTable } from '../../../components/product/ProductNotesTable.tsx';
 import { ProductDetailClient } from '../../../components/product/ProductDetailClient.tsx';
 import { Header } from '../../../components/common/Header.tsx';
 
@@ -46,7 +46,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
       <Header showBackLink />
 
       <main className="page-container py-8 sm:py-12">
-        <nav className="mb-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
+        <nav className="mb-8 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
           <Link href="/" className="hover:text-[var(--ink)] transition-colors">
             Katalog
           </Link>
@@ -56,51 +56,65 @@ export default async function ProductDetailPage({ params }: PageProps) {
           <span className="text-[var(--accent)] font-medium">{product.name}</span>
         </nav>
 
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Visual Gallery */}
           <div className="lg:col-span-6">
             <ProductGallery images={product.images} productName={product.name} />
           </div>
 
-          {/* Product Info & Order Form */}
-          <div className="flex flex-col gap-6 lg:col-span-6">
-            <div className="flex items-center gap-2">
-              <span className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
-                {product.category}
-              </span>
-              {product.isFeatured && (
-                <span className="rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-                  Signature Scent
-                </span>
-              )}
+          {/* Editorial product story & order form */}
+          <div className="flex flex-col lg:col-span-6">
+            <div className="mb-7 text-[var(--accent)]" aria-hidden="true">
+              <svg
+                width="46"
+                height="46"
+                viewBox="0 0 48 48"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M24 43V22" />
+                <path d="M24 35c-7 0-12-5-13-13 8 0 13 5 13 13Z" />
+                <path d="M24 29c7 0 12-5 13-13-8 0-13 5-13 13Z" />
+                <path d="M24 22c-5-3-7-9-5-15 5 3 7 9 5 15Z" />
+                <path d="M24 22c5-3 7-9 5-15-5 3-7 9-5 15Z" />
+                <path d="M24 22c0-6 3-10 8-12 0 6-3 10-8 12Z" />
+                <path d="M13 43h22" />
+              </svg>
             </div>
 
-            <div>
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-[var(--ink)] tracking-tight">
-                {product.name}
-              </h1>
-              {product.tagline && (
-                <p className="mt-2 font-serif italic text-[var(--accent)] text-sm sm:text-base font-normal">
-                  {product.tagline}
-                </p>
-              )}
-            </div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
+              {product.category} · Eau de Parfum · {product.variants?.[0]?.name ?? '30 ml'}
+            </p>
 
-            <p className="font-sans text-sm sm:text-base text-[var(--muted)] leading-relaxed font-light">
+            <h1 className="mt-4 font-serif text-5xl font-normal tracking-tight text-[var(--ink)] sm:text-6xl lg:text-7xl">
+              {product.name}
+            </h1>
+
+            {product.tagline && (
+              <p className="mt-4 font-serif text-lg font-normal italic text-[var(--muted)]">
+                {product.tagline}
+              </p>
+            )}
+
+            <p className="mt-6 font-sans text-sm sm:text-base font-light leading-relaxed text-[var(--muted)]">
               {product.description}
             </p>
 
-            <ProductDetailClient product={product} />
-          </div>
-        </div>
+            <div className="mt-10">
+              <ProductNotesTable
+                notes={product.notes}
+                longevity={product.longevity}
+                sillage={product.sillage}
+              />
+            </div>
 
-        {/* Fragrance Pyramid Section */}
-        <div className="mt-16">
-          <FragrancePyramidVisual
-            notes={product.notes}
-            longevity={product.longevity}
-            sillage={product.sillage}
-          />
+            <div className="mt-10">
+              <ProductDetailClient product={product} />
+            </div>
+          </div>
         </div>
       </main>
 

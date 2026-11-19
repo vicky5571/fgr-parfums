@@ -38,7 +38,7 @@ export function WhatsAppOrderButton({
       <button
         type="button"
         disabled
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-4 px-6 text-sm font-semibold text-[var(--muted)] cursor-not-allowed opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] py-4 px-6 text-sm font-semibold text-[var(--muted)] cursor-not-allowed opacity-60"
       >
         Varian Ini Sedang Habis
       </button>
@@ -50,7 +50,7 @@ export function WhatsAppOrderButton({
       href={whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className={`flex w-full items-center justify-center gap-3 rounded-2xl py-4 px-6 text-sm sm:text-base font-semibold transition shadow-xl cursor-pointer ${
+      className={`flex w-full items-center justify-center gap-3 rounded-full py-4 px-6 text-sm sm:text-base font-semibold transition shadow-xl cursor-pointer ${
         isPreOrder
           ? 'bg-amber-600 hover:bg-amber-500 text-neutral-950 shadow-amber-600/20'
           : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/20'
