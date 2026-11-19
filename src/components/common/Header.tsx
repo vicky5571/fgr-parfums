@@ -66,14 +66,25 @@ export function Header({ showBackLink = false }: HeaderProps) {
             </Link>
           )}
 
-          {/* Cart Badge */}
+          {/* WhatsApp availability — passive status, deliberately low-weight */}
+          <span
+            className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[var(--muted)]"
+            title="Pemesanan WhatsApp tersedia"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            WA Ready
+          </span>
+
+          <ThemeSwitcher />
+
+          {/* Cart — primary commerce action */}
           <Link
             href="/cart"
-            className="flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+            className="relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-all hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             aria-label={`Keranjang Belanja (${isHydrated ? totalCount : 0} item)`}
           >
             <svg
-              className="w-3.5 h-3.5 stroke-current"
+              className="h-[18px] w-[18px] stroke-current"
               viewBox="0 0 24 24"
               fill="none"
               strokeWidth="1.5"
@@ -84,14 +95,12 @@ export function Header({ showBackLink = false }: HeaderProps) {
               <line x1="3" y1="6" x2="21" y2="6" />
               <path d="M16 10a4 4 0 0 1-8 0" />
             </svg>
-            <span className="font-semibold">{isHydrated ? totalCount : 0}</span>
+            {isHydrated && totalCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber-500 px-1 font-mono text-[9px] font-bold leading-none text-black">
+                {totalCount > 9 ? '9+' : totalCount}
+              </span>
+            )}
           </Link>
-
-          <span className="hidden sm:inline-block rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[var(--muted)]">
-            WA Ready
-          </span>
-
-          <ThemeSwitcher />
 
           {/* Mobile Menu Toggle */}
           <button
@@ -129,7 +138,7 @@ export function Header({ showBackLink = false }: HeaderProps) {
           <Link
             href="/cart"
             onClick={() => setMobileMenuOpen(false)}
-            className="font-mono text-xs uppercase tracking-wider py-2 flex items-center justify-between text-[var(--ink)] border-t border-[var(--line)] pt-3"
+            className="font-mono text-xs uppercase tracking-wider py-2 flex items-center justify-between text-[var(--ink)] border-t border-[var(--line)] pt-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
             <span>Keranjang Belanja</span>
             <span className="rounded-full bg-[var(--accent)]/15 px-2 py-0.5 text-[10px] font-bold text-[var(--accent)]">

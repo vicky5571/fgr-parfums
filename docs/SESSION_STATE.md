@@ -12,6 +12,7 @@
 - [x] `src/components/home/HighlightSlideStage.tsx` — kartu bersektor diganti kanvas gelap kontinu: eyebrow dengan garis tipis, judul serif `max-w-[9ch]` (wrap 2 baris), glow radial `ambientAccent`, gambar `object-cover` + `brightness-[0.78]` + overlay `mix-blend-screen`, counter `01 / 04` besar serif kanan-atas, volume label kanan-bawah.
 - [x] `src/components/home/HighlightControls.tsx` — thumbnail pill diganti kartu datar: gambar 56px, label `BABAK 0X`, progress bar berwarna `ambientAccent`, active state via opacity. Tombol pause/prev/next dipertahankan.
 - [x] Invariants: tanpa field domain baru (memakai `chapterNumber`, `chapterBadge`, dll.), semua file < 250 LOC, zero-emoji, responsif, pause control tetap ada.
+- [x] `src/components/common/Header.tsx` — cart button di-upgrade: pill tipis → icon button lingkaran 44px dengan badge jumlah di pojok (`9+` cap), `active:scale-95`, `focus-visible` outline, badge hanya muncul setelah hidrasi & count > 0 (menghilangkan flash `0`). "WA Ready" direduksi jadi status dot + teks ghost tanpa pill. Urutan utilitas: WA Ready → theme → cart → menu.
 - [x] Verifikasi: `drift:check` ✅, `npm test` 33/33 ✅, `build:check` 30/30 ✅, runtime HTML ✅.
 
 ---
