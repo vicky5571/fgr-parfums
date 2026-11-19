@@ -1,39 +1,36 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Multi-Route Editorial Architecture Implemented & Verified (ADR-0007 / Spec-2026-11-19 / Plan-2026-11-19 / Handover)
+- **Active Phase:** Multi-Route & Cart System (Planning-Only Mode Complete)
 - **Date:** 2026-11-19
-- **Status:** Transformasi arsitektur multi-rute editorial (Katalog Lengkap di `/catalog`, Jurnal Olfaktori di `/journal` & `/journal/[slug]`, dan Layanan Privat di `/bespoke`) telah selesai diimplementasikan 100%, teruji, dan lolos seluruh gerbang verifikasi.
+- **Status:** Dua paket dokumen perencanaan besar telah selesai disusun dan terverifikasi penuh:
+  1. **Multi-Route Editorial Architecture (ADR-0007 / Spec / Plan / Handover):** Halaman `/catalog`, `/journal`, `/bespoke`.
+  2. **Client-Side WhatsApp Bundle Cart (ADR-0008 / Spec / Plan / Handover):** Halaman `/cart` dengan state `localStorage`, badge cart di Header, dual action CTAs di halaman produk, dan generator pesan WhatsApp bundel pesanan multi-item.
+  Kode aplikasi belum disentuh sama sekali sesuai arahan user ("don't code yet").
 
 ---
 
 ## Completed This Session
-- [x] **Domain SSOT Types & Contracts (`src/types/index.ts` & `src/lib/whatsapp.ts`):**
-  - Entitas `JournalArticle` dan `BespokeInquiryPayload` terdaftar di SSOT `src/types/index.ts`.
-  - Fungsi murni `generateBespokeInquiryUrl(config, payload)` terpasang di `src/lib/whatsapp.ts` dan terverifikasi via `tests/whatsapp.test.ts`.
-- [x] **Artisanal Journal Engine (`src/lib/mock-journal.ts`, `src/lib/journal.ts`, `tests/journal.test.ts`):**
-  - Dataset 3 artikel esai wewangian (Cendana Nusantara, Piramida Aroma, Ritual Pemakaian).
-  - Helper fungsi `getAllArticles()` dan `getArticleBySlug()`.
-- [x] **Dedicated Full Catalog Page (`src/app/catalog/page.tsx`):**
-  - Rute khusus `/catalog` dengan header editorial koleksi dan komponen interaktif `<CatalogViewer />`.
-- [x] **Bespoke Perfumery Portal (`src/app/bespoke/page.tsx`):**
-  - Landing page layanan aroma kustom dengan metodologi 4 tahap kreasi dan tombol WhatsApp VIP Concierge.
-- [x] **Journal Magazine Feed & Reader (`src/app/journal/page.tsx` & `src/app/journal/[slug]/page.tsx`):**
-  - Tampilan feed majalah editorial (1 hero featured + 2 grid cards).
-  - Pembaca artikel dinamis dengan drop-caps dan kartu rekomendasi wewangian terkait.
-- [x] **Multi-Route Navigation & Flagship Homepage (`src/components/common/Header.tsx` & `src/app/page.tsx`):**
-  - Header dengan tautan aktif (`/catalog`, `/journal`, `/bespoke`) dan drawer navigasi mobile responsif.
-  - Beranda `/` bertransformasi menjadi portal kurasi flagship (Hero, 4 highlight perfumes, Manifesto Butik, dan Teaser Jurnal & Bespoke).
-- [x] **Verification Gates Passed:**
-  - `npm run drift:check`: ✅ No drift detected. All architectural invariants satisfied (<250 LOC).
-  - `npm test`: 23/23 tests passed (0 failures).
-  - `npm run build:check`: TypeScript valid, 29/29 static pages generated cleanly by Next.js Turbopack.
+- [x] **Planning Artifacts Produced (Multi-Route):**
+  - [docs/adr/0007-multi-route-editorial-architecture.md](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0007-multi-route-editorial-architecture.md) (68 LOC)
+  - [docs/superpowers/specs/2026-11-19-multi-route-editorial-architecture-design.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-19-multi-route-editorial-architecture-design.md) (136 LOC)
+  - [docs/superpowers/plans/2026-11-19-multi-route-editorial-architecture.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/2026-11-19-multi-route-editorial-architecture.md) (78 LOC)
+  - [docs/superpowers/plans/handover-multi-route-editorial-architecture.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-multi-route-editorial-architecture.md) (135 LOC)
+- [x] **Planning Artifacts Produced (Cart System):**
+  - [docs/adr/0008-client-side-whatsapp-cart-system.md](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0008-client-side-whatsapp-cart-system.md) (73 LOC)
+  - [docs/superpowers/specs/2026-11-19-client-side-whatsapp-cart-design.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-19-client-side-whatsapp-cart-design.md) (124 LOC)
+  - [docs/superpowers/plans/2026-11-19-client-side-whatsapp-cart.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/2026-11-19-client-side-whatsapp-cart.md) (66 LOC)
+  - [docs/superpowers/plans/handover-client-side-whatsapp-cart.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-client-side-whatsapp-cart.md) (149 LOC)
+- [x] **Verification:**
+  - `npm run drift:check`: ✅ Passed (0 drift detected, all files < 250 LOC).
 
 ---
 
 ## Pickup Instructions for Next Session
-1. Seluruh rute `/`, `/catalog`, `/journal`, `/journal/[slug]`, dan `/bespoke` telah aktif dan terhubung sempurna.
-2. Siap untuk penambahan fitur berikutnya sesuai arahan user.
+1. Tersedia 2 dokumen handover siap eksekusi:
+   - [handover-multi-route-editorial-architecture.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-multi-route-editorial-architecture.md)
+   - [handover-client-side-whatsapp-cart.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-client-side-whatsapp-cart.md)
+2. Siap dieksekusi begitu user memberikan aba-aba untuk memulai coding.
 
 ---
 
