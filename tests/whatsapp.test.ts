@@ -1,7 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateWhatsAppOrderText, generateWhatsAppOrderUrl, generateBespokeInquiryUrl } from '../src/lib/whatsapp.ts';
-import type { WhatsAppOrderPayload, WhatsAppConfig, BespokeInquiryPayload } from '../src/types/index.ts';
+import {
+  generateWhatsAppOrderText,
+  generateWhatsAppOrderUrl,
+  generateBespokeInquiryUrl,
+  generateMultiItemWhatsAppOrderText,
+  generateMultiItemWhatsAppOrderUrl,
+} from '../src/lib/whatsapp.ts';
+import { formatRupiah } from '../src/lib/formatters.ts';
+import type {
+  WhatsAppOrderPayload,
+  WhatsAppConfig,
+  BespokeInquiryPayload,
+  MultiItemWhatsAppOrderPayload,
+} from '../src/types/index.ts';
 
 test('generateWhatsAppOrderText: creates properly structured order message', () => {
   const payload: WhatsAppOrderPayload = {
@@ -85,4 +97,85 @@ test('generateBespokeInquiryUrl: creates tailored wa.me inquiry link for bespoke
   const detailedUrl = generateBespokeInquiryUrl(config, payload);
   assert.ok(decodeURIComponent(detailedUrl).includes('Preferensi Aroma: Woody, Incense, Amber'));
   assert.ok(decodeURIComponent(detailedUrl).includes('Tujuan Pemakaian: Pernikahan & Signature Harian'));
+});
+
+test('generateMultiItemWhatsAppOrderText: creates itemized list with subtotal and customer info', () => {
+  const config: WhatsAppConfig = {
+    phoneNumber: '+62 812-9999-0000',
+    storeName: 'FRG Parfume',
+  };
+
+  const payload: MultiItemWhatsAppOrderPayload = {
+    items: [
+      {
+        productId: 'prod-1',
+        productSlug: 'santal-royal',
+        productName: 'Santal Royal',
+        variantId: 'var-1',
+        variantName: '50ml',
+        sizeMl: 50,
+        unitPrice: 289000,
+        quantity: 2,
+      },
+      {
+        productId: 'prod-2',
+        productSlug: 'solivagant',
+        productName: 'Solivagant',
+        variantId: 'var-2',
+        variantName: '30ml',
+        sizeMl: 30,
+        unitPrice: 199000,
+        quantity: 1,
+        isPreOrder: true,
+      },
+    ],
+    customerName: 'Aditya Pratama',
+    shippingAddress: 'Jl. Senopati No. 12, Jakarta',
+    notes: 'Mohon bubble wrap tebal',
+  };
+
+  const text = generateMultiItemWhatsAppOrderText(config, payload);
+
+  assert.ok(text.includes('Halo FRG Parfume, saya ingin memesan:'));
+  assert.ok(text.includes(`1. Santal Royal · 50ml (2x) — ${formatRupiah(578000)}`));
+  assert.ok(text.includes(`2. Solivagant · 30ml (1x) — ${formatRupiah(199000)} [PRE-ORDER]`));
+  assert.ok(text.includes(`Total (3 botol): ${formatRupiah(777000)}`));
+  assert.ok(text.includes('Nama: Aditya Pratama'));
+  assert.ok(text.includes('Alamat Pengiriman: Jl. Senopati No. 12, Jakarta'));
+  assert.ok(text.includes('Catatan: Mohon bubble wrap tebal'));
+});
+
+test('generateMultiItemWhatsAppOrderText: handles empty items gracefully', () => {
+  const config: WhatsAppConfig = {
+    phoneNumber: '+62 812-9999-0000',
+    storeName: 'FRG Parfume',
+  };
+
+  const text = generateMultiItemWhatsAppOrderText(config, { items: [] });
+  assert.ok(text.includes('Halo FRG Parfume, saya ingin menanyakan koleksi parfum.'));
+});
+
+test('generateMultiItemWhatsAppOrderUrl: generates clean wa.me URL for multi-item cart', () => {
+  const config: WhatsAppConfig = {
+    phoneNumber: '+62 812-9999-0000',
+    storeName: 'FRG Parfume',
+  };
+
+  const payload: MultiItemWhatsAppOrderPayload = {
+    items: [
+      {
+        productId: 'prod-1',
+        productSlug: 'santal-royal',
+        productName: 'Santal Royal',
+        variantId: 'var-1',
+        variantName: '50ml',
+        unitPrice: 289000,
+        quantity: 1,
+      },
+    ],
+  };
+
+  const url = generateMultiItemWhatsAppOrderUrl(config, payload);
+  assert.ok(url.startsWith('https://wa.me/6281299990000?text='));
+  assert.ok(decodeURIComponent(url).includes(`1. Santal Royal · 50ml (1x) — ${formatRupiah(289000)}`));
 });

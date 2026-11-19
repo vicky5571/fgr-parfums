@@ -112,3 +112,23 @@ export interface BespokeInquiryPayload {
   occasion?: string;
   notes?: string;
 }
+
+export interface CartItem {
+  productId: string;
+  productSlug: string;
+  productName: string;
+  variantId: string;
+  variantName: string;
+  sizeMl?: number;
+  unitPrice: number;
+  quantity: number;
+  imageUrl?: string;
+  isPreOrder?: boolean;
+}
+
+export interface MultiItemWhatsAppOrderPayload {
+  items: CartItem[];
+  customerName?: string;
+  shippingAddress?: string;
+  notes?: string;
+}

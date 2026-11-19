@@ -1,36 +1,45 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Multi-Route & Cart System (Planning-Only Mode Complete)
+- **Active Phase:** Client-Side WhatsApp Bundle Cart (Implemented & Verified)
 - **Date:** 2026-11-19
-- **Status:** Dua paket dokumen perencanaan besar telah selesai disusun dan terverifikasi penuh:
-  1. **Multi-Route Editorial Architecture (ADR-0007 / Spec / Plan / Handover):** Halaman `/catalog`, `/journal`, `/bespoke`.
-  2. **Client-Side WhatsApp Bundle Cart (ADR-0008 / Spec / Plan / Handover):** Halaman `/cart` dengan state `localStorage`, badge cart di Header, dual action CTAs di halaman produk, dan generator pesan WhatsApp bundel pesanan multi-item.
-  Kode aplikasi belum disentuh sama sekali sesuai arahan user ("don't code yet").
+- **Status:** Fitur **Client-Side WhatsApp Bundle Cart** telah berhasil diimplementasikan penuh sesuai dengan `handover-client-side-whatsapp-cart.md`, ADR-0008, dan spec terkait. Semua verification gates lulus tanpa error (32/32 tests pass, drift check pass, Turbopack build 30/30 static pages pass).
 
 ---
 
 ## Completed This Session
-- [x] **Planning Artifacts Produced (Multi-Route):**
-  - [docs/adr/0007-multi-route-editorial-architecture.md](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0007-multi-route-editorial-architecture.md) (68 LOC)
-  - [docs/superpowers/specs/2026-11-19-multi-route-editorial-architecture-design.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-19-multi-route-editorial-architecture-design.md) (136 LOC)
-  - [docs/superpowers/plans/2026-11-19-multi-route-editorial-architecture.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/2026-11-19-multi-route-editorial-architecture.md) (78 LOC)
-  - [docs/superpowers/plans/handover-multi-route-editorial-architecture.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-multi-route-editorial-architecture.md) (135 LOC)
-- [x] **Planning Artifacts Produced (Cart System):**
-  - [docs/adr/0008-client-side-whatsapp-cart-system.md](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0008-client-side-whatsapp-cart-system.md) (73 LOC)
-  - [docs/superpowers/specs/2026-11-19-client-side-whatsapp-cart-design.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/specs/2026-11-19-client-side-whatsapp-cart-design.md) (124 LOC)
-  - [docs/superpowers/plans/2026-11-19-client-side-whatsapp-cart.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/2026-11-19-client-side-whatsapp-cart.md) (66 LOC)
-  - [docs/superpowers/plans/handover-client-side-whatsapp-cart.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-client-side-whatsapp-cart.md) (149 LOC)
+- [x] **SSOT Domain Types (`src/types/index.ts`):**
+  - Ditambahkan interface `CartItem` dan `MultiItemWhatsAppOrderPayload`.
+- [x] **Multi-Item WhatsApp Formatter & Tests (`src/lib/whatsapp.ts`, `tests/whatsapp.test.ts`):**
+  - `generateMultiItemWhatsAppOrderText`: Formatter rapi dengan subtotal, total botol, tag pre-order, dan data pengiriman.
+  - `generateMultiItemWhatsAppOrderUrl`: Generator URL `https://wa.me/...` ter-encode dengan aman.
+  - 3 unit test baru ditambahkan di `tests/whatsapp.test.ts`.
+- [x] **Cart Store Hook & Unit Tests (`src/lib/cart-store.ts`, `tests/cart.test.ts`):**
+  - Implementasi fungsi murni: `addItemToCart`, `removeItemFromCart`, `updateCartItemQuantity`, `calculateCartSubtotal`, `calculateCartTotalCount`.
+  - Reaktif `useCart()` hook dengan `useSyncExternalStore` + `localStorage` persistence, safe hydration handling.
+  - 6 unit test baru ditambahkan di `tests/cart.test.ts`.
+- [x] **Header Live Cart Badge (`src/components/common/Header.tsx`):**
+  - Menampilkan badge counter keranjang `[👜 N]` yang link ke `/cart` (desktop + drawer navigasi mobile).
+- [x] **Product Detail Dual CTAs (`src/components/product/ProductDetailClient.tsx`, `WhatsAppOrderButton.tsx`):**
+  - Stepper kuantitas botol (`− [ 1 ] +`).
+  - Tombol sekunder "Tambah ke Keranjang" dengan feedback alert toast interaktif.
+  - Tombol primer "Beli Langsung via WA" tetap aktif mendukung kuantitas yang dipilih.
+- [x] **Dedicated `/cart` Page & Subcomponents:**
+  - `src/components/cart/CartEmptyState.tsx`: Tampilan minimalis ketika keranjang kosong dengan CTA ke katalog.
+  - `src/components/cart/CartItemList.tsx`: Rincian item dengan thumbnail botol, varian, harga per botol, stepper, dan tombol hapus.
+  - `src/components/cart/CartSummaryCard.tsx`: Ringkasan kuantitas botol, subtotal rupiah, input nama/alamat/catatan opsional, dan CTA "Pesan Semua lewat WhatsApp".
+  - `src/components/cart/CartView.tsx`: Client coordinator responsif 2-kolom.
+  - `src/app/cart/page.tsx`: Route halaman `/cart` server metadata + layout.
 - [x] **Verification:**
-  - `npm run drift:check`: ✅ Passed (0 drift detected, all files < 250 LOC).
+  - `npm run drift:check`: ✅ Passed (0 drift detected, semua file < 250 LOC).
+  - `npm test`: ✅ Passed (32/32 tests pass).
+  - `npm run build:check`: ✅ Passed (Turbopack 30/30 static pages prerendered).
 
 ---
 
 ## Pickup Instructions for Next Session
-1. Tersedia 2 dokumen handover siap eksekusi:
-   - [handover-multi-route-editorial-architecture.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-multi-route-editorial-architecture.md)
-   - [handover-client-side-whatsapp-cart.md](file:///Users/mac/Web%20Development/frg-parfume/docs/superpowers/plans/handover-client-side-whatsapp-cart.md)
-2. Siap dieksekusi begitu user memberikan aba-aba untuk memulai coding.
+1. Semua fitur inti (Milestone 1 s.d. Milestone 9) telah selesai dan terintegrasi penuh.
+2. Siap untuk pengujian pengguna atau penambahan fitur selanjutnya.
 
 ---
 

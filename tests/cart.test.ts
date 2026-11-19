@@ -1,0 +1,151 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  addItemToCart,
+  removeItemFromCart,
+  updateCartItemQuantity,
+  calculateCartSubtotal,
+  calculateCartTotalCount,
+} from '../src/lib/cart-store.ts';
+import type { CartItem } from '../src/types/index.ts';
+
+test('addItemToCart: adds new item with default quantity 1', () => {
+  const initial: CartItem[] = [];
+  const newItem = {
+    productId: 'p-1',
+    productSlug: 'santal-royal',
+    productName: 'Santal Royal',
+    variantId: 'v-1',
+    variantName: '50ml',
+    unitPrice: 289000,
+  };
+
+  const result = addItemToCart(initial, newItem);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].quantity, 1);
+  assert.equal(result[0].variantId, 'v-1');
+});
+
+test('addItemToCart: adds item with specified quantity', () => {
+  const initial: CartItem[] = [];
+  const newItem = {
+    productId: 'p-1',
+    productSlug: 'santal-royal',
+    productName: 'Santal Royal',
+    variantId: 'v-1',
+    variantName: '50ml',
+    unitPrice: 289000,
+    quantity: 3,
+  };
+
+  const result = addItemToCart(initial, newItem);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].quantity, 3);
+});
+
+test('addItemToCart: increments quantity when adding duplicate variant', () => {
+  const initial: CartItem[] = [
+    {
+      productId: 'p-1',
+      productSlug: 'santal-royal',
+      productName: 'Santal Royal',
+      variantId: 'v-1',
+      variantName: '50ml',
+      unitPrice: 289000,
+      quantity: 2,
+    },
+  ];
+
+  const result = addItemToCart(initial, {
+    productId: 'p-1',
+    productSlug: 'santal-royal',
+    productName: 'Santal Royal',
+    variantId: 'v-1',
+    variantName: '50ml',
+    unitPrice: 289000,
+    quantity: 3,
+  });
+
+  assert.equal(result.length, 1);
+  assert.equal(result[0].quantity, 5);
+});
+
+test('removeItemFromCart: removes item matching variantId', () => {
+  const initial: CartItem[] = [
+    {
+      productId: 'p-1',
+      productSlug: 'santal-royal',
+      productName: 'Santal Royal',
+      variantId: 'v-1',
+      variantName: '50ml',
+      unitPrice: 289000,
+      quantity: 2,
+    },
+    {
+      productId: 'p-2',
+      productSlug: 'solivagant',
+      productName: 'Solivagant',
+      variantId: 'v-2',
+      variantName: '30ml',
+      unitPrice: 199000,
+      quantity: 1,
+    },
+  ];
+
+  const result = removeItemFromCart(initial, 'v-1');
+  assert.equal(result.length, 1);
+  assert.equal(result[0].variantId, 'v-2');
+});
+
+test('updateCartItemQuantity: updates item quantity or removes if <= 0', () => {
+  const initial: CartItem[] = [
+    {
+      productId: 'p-1',
+      productSlug: 'santal-royal',
+      productName: 'Santal Royal',
+      variantId: 'v-1',
+      variantName: '50ml',
+      unitPrice: 289000,
+      quantity: 2,
+    },
+  ];
+
+  const updated = updateCartItemQuantity(initial, 'v-1', 4);
+  assert.equal(updated[0].quantity, 4);
+
+  const removed = updateCartItemQuantity(initial, 'v-1', 0);
+  assert.equal(removed.length, 0);
+
+  const negativeRemoved = updateCartItemQuantity(initial, 'v-1', -1);
+  assert.equal(negativeRemoved.length, 0);
+});
+
+test('calculateCartSubtotal & calculateCartTotalCount: correctly aggregates price and bottle count', () => {
+  const items: CartItem[] = [
+    {
+      productId: 'p-1',
+      productSlug: 'santal-royal',
+      productName: 'Santal Royal',
+      variantId: 'v-1',
+      variantName: '50ml',
+      unitPrice: 289000,
+      quantity: 2,
+    },
+    {
+      productId: 'p-2',
+      productSlug: 'solivagant',
+      productName: 'Solivagant',
+      variantId: 'v-2',
+      variantName: '30ml',
+      unitPrice: 199000,
+      quantity: 1,
+    },
+  ];
+
+  // 2 * 289.000 + 1 * 199.000 = 578.000 + 199.000 = 777.000
+  assert.equal(calculateCartSubtotal(items), 777000);
+  assert.equal(calculateCartTotalCount(items), 3);
+
+  assert.equal(calculateCartSubtotal([]), 0);
+  assert.equal(calculateCartTotalCount([]), 0);
+});

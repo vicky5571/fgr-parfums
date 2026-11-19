@@ -5,6 +5,7 @@ import type { Product, ProductVariant } from '../../types/index.ts';
 import { formatRupiah } from '../../lib/formatters.ts';
 import { VariantSelector } from './VariantSelector.tsx';
 import { WhatsAppOrderButton } from './WhatsAppOrderButton.tsx';
+import { useCart } from '../../lib/cart-store.ts';
 
 interface ProductDetailClientProps {
   product: Product;
@@ -23,9 +24,36 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     };
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(defaultVariant);
+  const [quantity, setQuantity] = useState(1);
+  const [toastVisible, setToastVisible] = useState(false);
+  const { addItem } = useCart();
+
+  const isOutOfStock = selectedVariant.status === 'OUT_OF_STOCK';
+
+  const handleAddToCart = () => {
+    if (isOutOfStock) return;
+
+    addItem({
+      productId: product.id,
+      productSlug: product.slug,
+      productName: product.name,
+      variantId: selectedVariant.id,
+      variantName: selectedVariant.name,
+      sizeMl: selectedVariant.sizeMl,
+      unitPrice: selectedVariant.price,
+      quantity,
+      imageUrl: product.images?.[0]?.imageUrl,
+      isPreOrder: selectedVariant.status === 'PRE_ORDER',
+    });
+
+    setToastVisible(true);
+    setTimeout(() => {
+      setToastVisible(false);
+    }, 2800);
+  };
 
   return (
-    <div className="flex flex-col gap-6 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8 transition-colors">
+    <div className="flex flex-col gap-6 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8 transition-colors relative">
       <div className="flex items-baseline justify-between border-b border-[var(--line)] pb-4">
         <span className="text-xs uppercase tracking-wider text-[var(--muted)] font-medium">
           Harga Varian
@@ -41,13 +69,71 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         onSelectVariant={setSelectedVariant}
       />
 
-      <div className="pt-2">
-        <WhatsAppOrderButton product={product} variant={selectedVariant} />
+      {/* Quantity Stepper */}
+      <div className="flex items-center justify-between border-y border-[var(--line)] py-3">
+        <span className="text-xs uppercase tracking-wider text-[var(--muted)] font-medium">
+          Kuantitas
+        </span>
+        <div className="flex items-center rounded-xl border border-[var(--line)] bg-[var(--bg)] p-1">
+          <button
+            type="button"
+            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+            disabled={isOutOfStock || quantity <= 1}
+            className="h-8 w-8 rounded-lg flex items-center justify-center font-mono text-base text-[var(--ink)] hover:bg-[var(--surface)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            aria-label="Kurangi kuantitas"
+          >
+            −
+          </button>
+          <span className="w-10 text-center font-mono text-sm font-semibold text-[var(--ink)]">
+            {quantity}
+          </span>
+          <button
+            type="button"
+            onClick={() => setQuantity((q) => q + 1)}
+            disabled={isOutOfStock}
+            className="h-8 w-8 rounded-lg flex items-center justify-center font-mono text-base text-[var(--ink)] hover:bg-[var(--surface)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            aria-label="Tambah kuantitas"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      {/* Dual CTAs: Add to Cart + Direct WhatsApp */}
+      <div className="flex flex-col gap-3 pt-1">
+        <button
+          type="button"
+          disabled={isOutOfStock}
+          onClick={handleAddToCart}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[var(--ink)] bg-transparent py-3.5 px-6 font-mono text-xs uppercase tracking-wider text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--bg)] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+        >
+          <span>👜</span>
+          <span>Tambah ke Keranjang</span>
+        </button>
+
+        <WhatsAppOrderButton
+          product={product}
+          variant={selectedVariant}
+          quantity={quantity}
+        />
       </div>
 
       <p className="text-center text-[11px] text-[var(--muted)]">
         Pemesanan diproses langsung oleh tim official FRG Parfume via WhatsApp.
       </p>
+
+      {/* Toast Notification */}
+      {toastVisible && (
+        <div
+          role="status"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-5 py-3.5 shadow-2xl backdrop-blur-md text-xs font-mono text-[var(--ink)] animate-in fade-in slide-in-from-bottom-2 duration-200"
+        >
+          <span className="text-emerald-500 font-bold">✓</span>
+          <span>
+            {quantity}x {product.name} dimasukkan ke keranjang
+          </span>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,9 @@
-import type { WhatsAppOrderPayload, WhatsAppConfig, BespokeInquiryPayload } from '../types/index.ts';
+import type {
+  WhatsAppOrderPayload,
+  WhatsAppConfig,
+  BespokeInquiryPayload,
+  MultiItemWhatsAppOrderPayload,
+} from '../types/index.ts';
 import { formatRupiah } from './formatters.ts';
 
 /**
@@ -56,4 +61,57 @@ export function generateBespokeInquiryUrl(
   }
   const sanitizedPhone = config.phoneNumber.replace(/[^0-9]/g, '');
   return `https://wa.me/${sanitizedPhone}?text=${encodeURIComponent(message)}`;
+}
+
+/**
+ * Menghasilkan teks template pesanan WhatsApp untuk multiple items (keranjang belanja).
+ */
+export function generateMultiItemWhatsAppOrderText(
+  config: WhatsAppConfig,
+  payload: MultiItemWhatsAppOrderPayload
+): string {
+  if (!payload.items || payload.items.length === 0) {
+    return `Halo ${config.storeName}, saya ingin menanyakan koleksi parfum.`;
+  }
+
+  let text = `Halo ${config.storeName}, saya ingin memesan:\n\n`;
+  let subtotal = 0;
+  let totalBottles = 0;
+
+  payload.items.forEach((item, index) => {
+    const lineTotal = item.unitPrice * item.quantity;
+    subtotal += lineTotal;
+    totalBottles += item.quantity;
+
+    const sizeStr = item.sizeMl ? `${item.sizeMl}ml` : item.variantName;
+    const poTag = item.isPreOrder ? ' [PRE-ORDER]' : '';
+    text += `${index + 1}. ${item.productName} · ${sizeStr} (${item.quantity}x) — ${formatRupiah(lineTotal)}${poTag}\n`;
+  });
+
+  text += `\nTotal (${totalBottles} botol): ${formatRupiah(subtotal)}`;
+
+  if (payload.customerName?.trim()) {
+    text += `\n\nNama: ${payload.customerName.trim()}`;
+  }
+  if (payload.shippingAddress?.trim()) {
+    text += `\nAlamat Pengiriman: ${payload.shippingAddress.trim()}`;
+  }
+  if (payload.notes?.trim()) {
+    text += `\nCatatan: ${payload.notes.trim()}`;
+  }
+
+  text += `\n\nMohon konfirmasi ketersediaan stok, ongkir, dan nomor rekening pembayaran. Terima kasih.`;
+  return text;
+}
+
+/**
+ * Menghasilkan link wa.me terstruktur untuk pesanan multiple items.
+ */
+export function generateMultiItemWhatsAppOrderUrl(
+  config: WhatsAppConfig,
+  payload: MultiItemWhatsAppOrderPayload
+): string {
+  const text = generateMultiItemWhatsAppOrderText(config, payload);
+  const sanitizedPhone = config.phoneNumber.replace(/[^0-9]/g, '');
+  return `https://wa.me/${sanitizedPhone}?text=${encodeURIComponent(text)}`;
 }

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeSwitcher } from './ThemeSwitcher.tsx';
+import { useCart } from '../../lib/cart-store.ts';
 
 interface HeaderProps {
   showBackLink?: boolean;
@@ -12,6 +13,7 @@ interface HeaderProps {
 export function Header({ showBackLink = false }: HeaderProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { totalCount, isHydrated } = useCart();
 
   const navLinks = [
     { label: 'Katalog', href: '/catalog', active: pathname.startsWith('/catalog') },
@@ -64,6 +66,16 @@ export function Header({ showBackLink = false }: HeaderProps) {
             </Link>
           )}
 
+          {/* Cart Badge */}
+          <Link
+            href="/cart"
+            className="flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+            aria-label={`Keranjang Belanja (${isHydrated ? totalCount : 0} item)`}
+          >
+            <span className="text-xs">👜</span>
+            <span className="font-semibold">{isHydrated ? totalCount : 0}</span>
+          </Link>
+
           <span className="hidden sm:inline-block rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[var(--muted)]">
             WA Ready
           </span>
@@ -103,6 +115,16 @@ export function Header({ showBackLink = false }: HeaderProps) {
               {link.label}
             </Link>
           ))}
+          <Link
+            href="/cart"
+            onClick={() => setMobileMenuOpen(false)}
+            className="font-mono text-xs uppercase tracking-wider py-2 flex items-center justify-between text-[var(--ink)] border-t border-[var(--line)] pt-3"
+          >
+            <span>Keranjang Belanja</span>
+            <span className="rounded-full bg-[var(--accent)]/15 px-2 py-0.5 text-[10px] font-bold text-[var(--accent)]">
+              {isHydrated ? totalCount : 0} item
+            </span>
+          </Link>
           {showBackLink && (
             <Link
               href="/catalog"

@@ -8,23 +8,26 @@ import { DEFAULT_STORE_CONFIG } from '../../lib/mock-data.ts';
 interface WhatsAppOrderButtonProps {
   product: Product;
   variant: ProductVariant;
+  quantity?: number;
   config?: WhatsAppConfig;
 }
 
 export function WhatsAppOrderButton({
   product,
   variant,
+  quantity = 1,
   config = DEFAULT_STORE_CONFIG,
 }: WhatsAppOrderButtonProps) {
   const isOutOfStock = variant.status === 'OUT_OF_STOCK';
   const isPreOrder = variant.status === 'PRE_ORDER';
+  const effectiveQty = Math.max(1, quantity);
 
   const orderPayload: WhatsAppOrderPayload = {
     productName: product.name,
     variantName: variant.name,
-    qty: 1,
+    qty: effectiveQty,
     unitPrice: variant.price,
-    totalPrice: variant.price,
+    totalPrice: variant.price * effectiveQty,
     isPreOrder,
   };
 
