@@ -5,6 +5,7 @@ import type { NoteLayer, NoteStory, Product } from '../../types/index.ts';
 import { getNoteStory } from '../../lib/note-story.ts';
 import { getSkyPalette } from '../../lib/story-sky-colors.ts';
 import { NoteStoryStage } from './NoteStoryStage.tsx';
+import { NoteStorySky } from './NoteStorySky.tsx';
 
 interface NoteStoryScrollytellingProps {
   product: Product;
@@ -116,20 +117,20 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
         <h2 className="font-serif text-3xl leading-tight sm:text-4xl">
           Dari awal sampai jejak akhir
         </h2>
-        <p className="mt-3 max-w-xs font-sans text-xs leading-relaxed text-[var(--muted)]">
+        <p className="mt-3 max-w-xs font-sans text-xs leading-relaxed opacity-70">
           Urutan notes {product.name}, dari kepala penuh sampai hangat di kulit.
         </p>
         <ul className="mt-8 flex flex-col gap-3">
           {steps.map((step, i) => (
             <li key={`${step.layer}-${step.note}`} className="flex items-baseline gap-3">
-              <span className="w-10 font-mono text-[9px] uppercase tracking-wider text-[var(--muted)]">
+              <span className="w-10 font-mono text-[9px] uppercase tracking-wider opacity-50">
                 {LAYER_LABEL[step.layer]}
               </span>
               <span
                 className={`font-serif text-sm transition-opacity ${
                   i === activeIndex
-                    ? 'font-semibold text-[var(--ink)] underline underline-offset-4'
-                    : 'text-[var(--muted)] opacity-60'
+                    ? 'font-semibold underline underline-offset-4'
+                    : 'opacity-55'
                 }`}
               >
                 {step.note}
@@ -141,24 +142,22 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
     );
   }
 
-  function renderStage(activeIndex: number, progress: number) {
+  function renderPanel(activeIndex: number, progress: number) {
     const palette = getSkyPalette(progress);
     const step = steps[activeIndex] ?? steps[0];
     return (
       <div
-        className="relative min-h-[420px] lg:col-span-8 lg:min-h-full"
-        style={{ backgroundColor: palette.background }}
+        suppressHydrationWarning
+        className="relative overflow-hidden rounded-2xl lg:h-[85vh]"
+        style={{ backgroundColor: palette.background, color: palette.foreground }}
       >
-        <NoteStoryStage story={step.story} palette={palette} sunProgress={progress} />
-      </div>
-    );
-  }
-
-  function renderPanel(activeIndex: number, progress: number) {
-    return (
-      <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] lg:h-[85vh] lg:grid-cols-12">
-        {renderRail(activeIndex)}
-        {renderStage(activeIndex, progress)}
+        <NoteStorySky sunProgress={progress} />
+        <div className="relative grid min-h-[520px] grid-cols-1 lg:h-full lg:grid-cols-12">
+          {renderRail(activeIndex)}
+          <div className="flex items-center px-8 pb-24 sm:px-12 lg:col-span-8 lg:px-16 lg:pb-0">
+            <NoteStoryStage story={step.story} />
+          </div>
+        </div>
       </div>
     );
   }
