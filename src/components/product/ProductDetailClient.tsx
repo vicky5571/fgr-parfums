@@ -105,9 +105,20 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           type="button"
           disabled={isOutOfStock}
           onClick={handleAddToCart}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[var(--ink)] bg-transparent py-3.5 px-6 font-mono text-xs uppercase tracking-wider text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--bg)] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+          className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[var(--ink)] bg-transparent py-3.5 px-6 font-mono text-xs uppercase tracking-wider text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--bg)] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
         >
-          <span>👜</span>
+          <svg
+            className="w-4 h-4 stroke-current"
+            viewBox="0 0 24 24"
+            fill="none"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
           <span>Tambah ke Keranjang</span>
         </button>
 
@@ -128,7 +139,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           role="status"
           className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-5 py-3.5 shadow-2xl backdrop-blur-md text-xs font-mono text-[var(--ink)] animate-in fade-in slide-in-from-bottom-2 duration-200"
         >
-          <span className="text-emerald-500 font-bold">✓</span>
+          <svg className="w-4 h-4 text-emerald-500 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
           <span>
             {quantity}x {product.name} dimasukkan ke keranjang
           </span>

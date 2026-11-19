@@ -56,3 +56,7 @@
   - Public Read: Katalog produk, varian, dan catatan aroma (hanya untuk item yang berstatus publik/aktif).
   - Admin Read/Write: Dilindungi kebijakan RLS berbasis Supabase Auth role admin.
 - Kredensial service-role tidak boleh pernah bocor ke client-side (`NEXT_PUBLIC_`).
+
+### 2.6 Zero-Emoji Aesthetic Constraint
+- Sesuai identitas brand Haute Perfumery & Atelier, **dilarang menggunakan emoji** dalam kode aplikasi, komponen UI, notifikasi toast, maupun template pesan WhatsApp.
+- Representasi visual wajib menggunakan icon SVG minimalis atau tipografi/simbol editorial.

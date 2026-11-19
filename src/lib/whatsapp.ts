@@ -15,7 +15,7 @@ export function generateWhatsAppOrderText(
 ): string {
   const total = payload.totalPrice || payload.unitPrice * payload.qty;
   const priceFormatted = formatRupiah(total);
-  const statusNote = payload.isPreOrder ? '\n⚠️ *Status Pesanan:* PRE-ORDER (Estimasi Pengiriman 3-7 Hari)' : '';
+  const statusNote = payload.isPreOrder ? '\n*Status Pesanan:* PRE-ORDER (Estimasi Pengiriman 3-7 Hari)' : '';
 
   return `Halo ${storeName}, saya ingin memesan wewangian berikut:
 

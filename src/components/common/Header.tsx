@@ -69,10 +69,21 @@ export function Header({ showBackLink = false }: HeaderProps) {
           {/* Cart Badge */}
           <Link
             href="/cart"
-            className="flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+            className="flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
             aria-label={`Keranjang Belanja (${isHydrated ? totalCount : 0} item)`}
           >
-            <span className="text-xs">👜</span>
+            <svg
+              className="w-3.5 h-3.5 stroke-current"
+              viewBox="0 0 24 24"
+              fill="none"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
             <span className="font-semibold">{isHydrated ? totalCount : 0}</span>
           </Link>
 

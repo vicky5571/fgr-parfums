@@ -56,6 +56,16 @@ function checkDirectoryLOC(dirPath: string) {
           message: `File exceeds maximum ${MAX_LOC} lines of code (found ${lines} lines). Use Strangler pattern to decompose.`,
         });
       }
+
+      // Check Zero-Emoji invariant
+      const emojiRegex = /[\u{1F300}-\u{1FAD6}\u{1F900}-\u{1F9FF}\u{2600}-\u{27BF}\u{1F600}-\u{1F64F}\u{1F680}-\u{1F6FF}\u{1F45C}\u{23F3}]/u;
+      if (emojiRegex.test(content)) {
+        errors.push({
+          type: 'EMOJI_DETECTED',
+          file: path.relative(ROOT_DIR, fullPath),
+          message: `File contains emoji characters. Zero-emoji aesthetic constraint violated. Use SVG icons or typography.`,
+        });
+      }
     }
   }
 }

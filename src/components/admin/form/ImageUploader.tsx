@@ -180,7 +180,14 @@ export function ImageUploader({ images, onChange }: ImageUploaderProps) {
             disabled={uploading}
             className="hidden"
           />
-          <span className="text-2xl text-neutral-500 mb-1">{uploading ? '⏳' : '+'}</span>
+          {uploading ? (
+            <svg className="w-6 h-6 animate-spin text-neutral-500 mb-1" fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+            </svg>
+          ) : (
+            <span className="text-2xl text-neutral-500 mb-1">+</span>
+          )}
           <span className="text-xs font-semibold text-neutral-300">
             {uploading ? 'Mengunggah...' : 'Upload Foto'}
           </span>

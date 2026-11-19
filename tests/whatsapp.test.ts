@@ -51,7 +51,7 @@ test('generateWhatsAppOrderText: appends pre-order tag when isPreOrder is true',
   };
 
   const text = generateWhatsAppOrderText(payload);
-  assert.ok(text.includes('⚠️ *Status Pesanan:* PRE-ORDER (Estimasi Pengiriman 3-7 Hari)'));
+  assert.ok(text.includes('*Status Pesanan:* PRE-ORDER (Estimasi Pengiriman 3-7 Hari)'));
 });
 
 test('generateWhatsAppOrderUrl: generates clean wa.me URL with encoded payload and sanitized phone', () => {

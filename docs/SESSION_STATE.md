@@ -30,8 +30,11 @@
   - `src/components/cart/CartSummaryCard.tsx`: Ringkasan kuantitas botol, subtotal rupiah, input nama/alamat/catatan opsional, dan CTA "Pesan Semua lewat WhatsApp".
   - `src/components/cart/CartView.tsx`: Client coordinator responsif 2-kolom.
   - `src/app/cart/page.tsx`: Route halaman `/cart` server metadata + layout.
+- [x] **Zero-Emoji Luxury Aesthetic Enforcement:**
+  - Seluruh emoji di proyek dieliminasi (`👜`, `⏳`, `✓`, `⚠️`) dan diganti dengan icon SVG minimalis atau tipografi editorial Haute Perfumery.
+  - Ditambahkan automated invariant check di `scripts/drift-check.ts` dan klausul 2.6 di `docs/architecture-system-invariants.md`.
 - [x] **Verification:**
-  - `npm run drift:check`: ✅ Passed (0 drift detected, semua file < 250 LOC).
+  - `npm run drift:check`: ✅ Passed (0 drift detected, semua file < 250 LOC, 0 emoji di `src/`).
   - `npm test`: ✅ Passed (32/32 tests pass).
   - `npm run build:check`: ✅ Passed (Turbopack 30/30 static pages prerendered).
 
