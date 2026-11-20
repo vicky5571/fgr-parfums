@@ -141,3 +141,18 @@ noteStories?: NoteStory[];
 - `NoteStory` menambah satu interface di SSOT; ini disengaja karena berbeda dengan kasus warna di ADR-0006 — story adalah **konten bisnis yang dikelola**, bukan derivasi visual.
 
 ---
+
+## 7. Post-Implementation Visual Refinement (Addendum 2026-11-21)
+
+Selama implementasi dan pengujian visual, arsitektur visual scrollytelling disempurnakan dengan keputusan berikut:
+
+1. **Fixed Sky Ramp (`getSkyPalette`) Menggantikan `getProductThemeColor`**:
+   - *Problem*: Mengaitkan warna langit dengan `getProductThemeColor()` menghasilkan warna yang tidak terprediksi, potensi kegagalan kontras teks (< 4.5:1), serta "dark blink" / kedip hitam saat transisi antar note.
+   - *Decision*: Menggunakan fixed 5-stop Rhen sky ramp (`#C9A3C1` -> `#C884A2` -> `#A64EA4` -> `#743B94` -> `#3B2159`) di `src/lib/story-sky-colors.ts`. Warna awal dan akhir identik untuk semua wewangian, menjamin atmosfer senja atelier yang seragam dan kontras teks yang selalu terjaga. Modul lama `product-story-colors.ts` dihapus.
+2. **Continuous Sun Arc (`sunProgress`)**:
+   - Posisi matahari tidak lagi melompat per-layer, melainkan mengikuti scroll progress linier (0.0 s.d. 1.0) dengan kurva parabola (`top: 15% + 40% * sin(progress * PI)`).
+3. **Unified Sky Canvas (`NoteStorySky.tsx`)**:
+   - Rail navigasi kiri dan stage narasi kanan disatukan dalam satu kanvas langit penuh tanpa pemisah latar gelap (`1ff33f5`), menciptakan kedalaman visual atmosferik yang bersih.
+   - Penambahan `suppressHydrationWarning` pada elemen dynamic style untuk mencegah warning rekonsiliasi DOM (hex vs rgb).
+
+---

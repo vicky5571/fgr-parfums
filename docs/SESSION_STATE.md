@@ -1,9 +1,21 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Product Note Storytelling Section (ADR-0010) — Implemented & Verified
-- **Date:** 2026-11-20
-- **Status:** Section scrollytelling per-note ditambahkan di bawah checkout pada halaman produk, tanpa mengganti `ProductNotesTable`. Story per parfum disimpan di kolom baru pivot `product_notes`; admin bisa mengisinya; fallback generik tersedia. Seluruh verification gates lulus (39/39 tests, drift check, build sukses, runtime HTML ✅).
+- **Active Phase:** Full Documentation Formalization (ADR-0011 s.d. ADR-0014, Spec, & Plan) — Complete
+- **Date:** 2026-11-21
+- **Status:** Seluruh pekerjaan sesi 19-21 November 2026 yang sebelumnya diimplementasikan tanpa dokumen formal kini telah memiliki ADR, Spec, dan Plan lengkap yang selaras dengan kode aktual. Seluruh verification gates lulus (40/40 tests, drift check, build 30/30 halaman sukses).
+
+---
+
+## Process Audit & ADR/Spec/Plan Formalization — Completed
+- [x] ADR-0011 (`docs/adr/0011-editorial-teasers-shared-canvas-architecture.md`), Spec, dan Plan untuk Editorial Teasers 2-kolom shared canvas.
+- [x] ADR-0012 (`docs/adr/0012-unified-atelier-editorial-surface-architecture.md`), Spec, dan Plan untuk Rhen Atelier Editorial Surface di seluruh rute publik (/products/[slug], /catalog, /bespoke, /journal).
+- [x] ADR-0013 (`docs/adr/0013-parallax-brand-manifesto-architecture.md`), Spec, dan Plan untuk Parallax Brand Manifesto (3-tier layering, IntersectionObserver-gated rAF).
+- [x] ADR-0014 (`docs/adr/0014-polymorphic-interactive-hover-button-and-cart-action.md`), Spec, dan Plan untuk Polymorphic Interactive Hover Button & Header Cart action.
+- [x] ADR-0010 & Spec Storytelling disinkronkan dengan fixed sky ramp (`getSkyPalette`), continuous sun arc (`sunProgress`), dan single canvas (`NoteStorySky.tsx`).
+- [x] ADR-0009 & Spec Showcase disinkronkan dengan Rhen Atelier dark canvas hero dan thumbnail flat cards.
+- [x] Index `docs/adr/README.md` diperbarui lengkap (ADR-0001 s.d. ADR-0014).
+- [x] Seluruh verification gates lulus: drift check lolos, 40/40 tests lolos, build 30/30 halaman lolos.
 
 ---
 

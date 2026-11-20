@@ -10,7 +10,7 @@
 
 Menambahkan section *scrollytelling* pada halaman detail produk yang bercerita satu aroma note per viewport. Section ini bersifat **komplemen** — tabel `ProductNotesTable` yang sudah ada tidak dihapus atau diganti. Copy story dikelola per parfum melalui form admin dan disimpan pada kolom baru di tabel pivot `product_notes` (ADR-0010).
 
-Section dirender **full-width di bawah checkout section**, memakai `position: sticky` + `IntersectionObserver` native (tanpa dependency baru), dengan palet yang diturunkan dari `getProductThemeColor(product)`.
+Section dirender **full-width di bawah checkout section**, memakai `position: sticky` + `IntersectionObserver` native (tanpa dependency baru), dengan palet langit kontinu fixed ramp ala Rhen (`#C9A3C1` s.d. `#3B2159`) dan busur matahari (`sunProgress` 0.0 s.d. 1.0).
 
 ---
 
@@ -18,9 +18,9 @@ Section dirender **full-width di bawah checkout section**, memakai `position: st
 
 1. Pembeli membuka `/products/[slug]`, melihat galeri + deskripsi + tabel notes + dua CTA checkout seperti saat ini.
 2. Melanjutkan scroll ke bawah grid produk → masuk ke panel storytelling.
-3. Panel sticky menempati viewport; rail kiri menampilkan judul, sub-judul, dan daftar semua note produk (urutan Top → Heart → Base).
+3. Panel sticky menempati viewport; rail navigasi kiri dan stage kanan berbagi satu kanvas langit terpadu (tanpa pemisah gelap), menampilkan urutan Top → Heart → Base.
 4. Stage kanan menampilkan satu note aktif: label layer, nama note besar serif, tagline italic, paragraf narasi.
-5. Saat pembeli scroll, step aktif berganti: underline pada rail kiri berpindah, teks stage berganti, warna latar bertransisi dari terang ke gelap, dan orb bergerak dari kanan-atas ke kanan-bawah.
+5. Saat pembeli scroll, step aktif berganti: underline pada rail kiri berpindah, teks stage berganti, warna latar langit bertransisi kontinu mengikuti scroll progress linier, dan sun orb bergerak melengkung mengikuti busur matahari senja.
 6. Wave layer di dasar panel memberi kesan horizon.
 7. Setelah note terakhir, panel dilepas dan halaman berlanjut ke footer.
 
@@ -92,16 +92,25 @@ export function getNoteStory(
 - Fungsi murni, tanpa efek samping, dapat di-unit-test.
 
 ```typescript
-// src/lib/product-story-colors.ts (atau bagian dari komponen)
-export function getStoryStepPalette(baseColor: string, layer: NoteLayer): {
+// src/lib/story-sky-colors.ts
+export interface SkyPalette {
   background: string;
   foreground: string;
-};
+  contrastRatio: number;
+}
+
+export function getSkyPalette(progress: number): SkyPalette;
 ```
 
-- `baseColor` berasal dari `getProductThemeColor(product)`.
-- Layer menentukan tahap gradasi: `top` paling terang → `base` paling gelap.
-- `foreground` ditentukan dari luminansi `background` (teks gelap untuk latar terang, putih untuk latar gelap) — wajib lolos kontras 4.5:1 untuk teks normal.
+- Progress dinormalisasi antara `0.0` (awal scroll) s.d. `1.0` (akhir scroll).
+- Menginterpolasi warna secara linier melintasi 5-stop fixed ramp:
+  - Stop 0.00: `#C9A3C1` (Lilac senja awal)
+  - Stop 0.25: `#C884A2` (Rose plum)
+  - Stop 0.50: `#A64EA4` (Amethyst)
+  - Stop 0.75: `#743B94` (Deep violet)
+  - Stop 1.00: `#3B2159` (Night sky)
+- `foreground` ditentukan dari luminansi `background` (kontras teks ≥ 4.5:1 untuk menjamin keterbacaan WCAG AA).
+- Warna langit identik dan stabil untuk semua parfum; tidak bergantung pada warna tema produk per-botol.
 
 ---
 
@@ -109,17 +118,19 @@ export function getStoryStepPalette(baseColor: string, layer: NoteLayer): {
 
 | File | Peran | LOC estimate |
 | :--- | :--- | :--- |
-| `src/components/product/NoteStoryScrollytelling.tsx` | Coordinator: sticky panel, rail kiri, stage kanan, IntersectionObserver, state step aktif | < 200 |
-| `src/components/product/NoteStoryStage.tsx` | Presentasional: label, nama note, tagline, paragraf, orb, wave | < 120 |
+| `src/components/product/NoteStoryScrollytelling.tsx` | Coordinator: sticky panel, rail kiri, stage kanan, IntersectionObserver, scroll progress listener, state step aktif | < 200 |
+| `src/components/product/NoteStoryStage.tsx` | Presentasional: label, nama note, tagline, paragraf (menerima `sunProgress`) | < 120 |
+| `src/components/product/NoteStorySky.tsx` | Kanvas visual langit: background dinamis, sun orb parabolik, wave horizon SVG (`suppressHydrationWarning`) | < 100 |
+| `src/lib/story-sky-colors.ts` | Pure helper fixed sky ramp + penghitung luminansi/kontras | < 80 |
 | `src/lib/note-story.ts` | Pure helper `getNoteStory` + fallback generator | < 80 |
 
 **Perilaku:**
 - Coordinator menerima `product: Product`. Jika `!product.notes` → return `null`.
 - Daftar step dibangun dari `notes.top`, `notes.middle`, `notes.base` (tanpa deduplikasi antar layer).
-- `IntersectionObserver` dengan `threshold` bertahap pada step-sensor invisible; satu observer untuk semua step, di-unmount saat komponen dibongkar.
+- `IntersectionObserver` memantau step aktif; event scroll pasif menghitung progress linier `sunProgress` (0.0 ke 1.0).
 - `prefers-reduced-motion` → semua step dirender statis bertumpuk, observer tidak dipasang.
 - Mobile (`< lg`) → panel sticky dimatikan; tiap step blok statis.
-- Transisi warna latar & teks memakai CSS `transition-colors duration-700`.
+- Rail navigasi kiri dan stage kanan disatukan di atas kanvas `NoteStorySky` tanpa pemisah latar belakang hitam.
 
 ---
 
@@ -154,27 +165,30 @@ noteStories: NoteStory[];
 
 ## 7. Acceptance Criteria
 
-- [ ] `NoteStory` dan `noteStories` tersedia di `src/types/index.ts`.
-- [ ] Migrasi SQL menambah dua kolom nullable di `product_notes`.
-- [ ] Mapper menghasilkan `noteStories` dengan urutan Top → Heart → Base.
-- [ ] `getNoteStory` mengembalikan story kustom bila ada, fallback generik bila kosong.
-- [ ] Section storytelling tampil di bawah checkout, tabel notes lama tetap ada.
-- [ ] Sticky panel + pergantian step aktif berjalan di desktop.
-- [ ] Orb bergerak & warna latar bertransisi per step.
-- [ ] `prefers-reduced-motion` dan mobile menampilkan versi statis tanpa observer.
-- [ ] Admin dapat mengisi tagline & paragraf per note; penghapusan note menghapus story.
-- [ ] Kontras teks ≥ 4.5:1 pada semua tahap palet.
-- [ ] `npm run drift:check`, `npm test`, `npm run build:check` lolos.
+- [x] `NoteStory` dan `noteStories` tersedia di `src/types/index.ts`.
+- [x] Migrasi SQL menambah dua kolom nullable di `product_notes`.
+- [x] Mapper menghasilkan `noteStories` dengan urutan Top → Heart → Base.
+- [x] `getNoteStory` mengembalikan story kustom bila ada, fallback generik bila kosong.
+- [x] Section storytelling tampil di bawah checkout, tabel notes lama tetap ada.
+- [x] Sticky panel + pergantian step aktif berjalan di desktop.
+- [x] Sun orb bergerak melengkung parabolik & warna latar langit bertransisi kontinu via fixed sky ramp.
+- [x] Rail navigasi dan stage narasi berbagi satu kanvas visual langit tanpa pemisah gelap.
+- [x] `prefers-reduced-motion` dan mobile menampilkan versi statis tanpa observer.
+- [x] Admin dapat mengisi tagline & paragraf per note; penghapusan note menghapus story.
+- [x] Kontras teks ≥ 4.5:1 pada semua tahap palet langit.
+- [x] Zero hydration mismatch warning pada initial SSR render.
+- [x] `npm run drift:check`, `npm test`, `npm run build:check` lolos.
 
 ---
 
 ## 8. Verification Checklist
 
-- [ ] Unit test: `getNoteStory` custom, kosong, dan partial (hanya tagline).
-- [ ] Unit test: `mapSupabaseRowToProduct` dengan story columns.
-- [ ] `npm run drift:check` → ✅ No drift detected.
-- [ ] `npm test` → 0 failures.
-- [ ] `npm run build:check` → build sukses, 0 error.
-- [ ] Runtime HTML: section hadir di `/products/crimson-amber`, tabel notes lama masih ada.
+- [x] Unit test: `getNoteStory` custom, kosong, dan partial (hanya tagline).
+- [x] Unit test: `mapSupabaseRowToProduct` dengan story columns.
+- [x] Unit test: `getSkyPalette` start/end stability dan monotonic darkening dengan kontras ≥ 4.5:1.
+- [x] `npm run drift:check` → No drift detected.
+- [x] `npm test` → 0 failures (40/40 tests).
+- [x] `npm run build:check` → build sukses, 0 error (30/30 pages).
+- [x] Runtime HTML: section hadir di `/products/sello-cendana`, tabel notes lama masih ada.
 
 ---

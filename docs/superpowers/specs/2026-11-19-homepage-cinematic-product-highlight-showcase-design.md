@@ -127,10 +127,25 @@ To prevent god files and strictly maintain all files under the 250 LOC invariant
 ---
 
 ## 6. Verification Checklist
-- [ ] Autoplay cycles every 6000ms with a smooth linear progress bar.
-- [ ] Hovering over the stage pauses the timer cleanly.
-- [ ] Clicking any thumbnail tab immediately activates that slide.
-- [ ] Mobile view stacks vertically with 0 horizontal overflow.
-- [ ] Zero emojis used anywhere in the component (strict project invariant).
-- [ ] All 3 components strictly < 250 LOC (`npm run drift:check`).
-- [ ] Clean build and prerender on Next.js Turbopack (`npm run build:check`).
+- [x] Autoplay cycles every 6000ms with a smooth linear progress bar.
+- [x] Hovering over the stage pauses the timer cleanly.
+- [x] Clicking any thumbnail tab immediately activates that slide.
+- [x] Mobile view stacks vertically with 0 horizontal overflow.
+- [x] Zero emojis used anywhere in the component (strict project invariant).
+- [x] All 3 components strictly < 250 LOC (`npm run drift:check`).
+- [x] Clean build and prerender on Next.js Turbopack (`npm run build:check`).
+
+---
+
+## 7. Post-Implementation Refinement (Addendum 2026-11-20, Commit `cd8f2f6`)
+
+Selama penyempurnaan desain visual agar selaras dengan estetika Rhen Atelier, diterapkan perubahan berikut:
+1. **Penyatuan Kanvas Gelap Kontinu**:
+   - Blok header editorial mandiri (`HIGHLIGHT PRODUK`, `Temukan ingatanmu.`) di atas carousel dihapus. Seluruh showcase kini menjadi satu section hero berlatar belakang gelap pekat kontinu tanpa jeda header terpisah.
+2. **Refinement Stage (`HighlightSlideStage.tsx`)**:
+   - Judul parfum diformat serif besar dengan batasan lebar `max-w-[9ch]` untuk wrap 2 baris yang teratur.
+   - Penambahan radial glow `ambientAccent`, counter chapter `01 / 04` besar di pojok kanan atas, serta label volume di pojok kanan bawah.
+   - Hero image produk diberi blend `mix-blend-screen` dan filter `brightness-[0.78]` agar menyatu dengan latar belakang gelap.
+3. **Refinement Kontrol Thumbnail (`HighlightControls.tsx`)**:
+   - Bentuk pill diganti dengan kartu datar 56px dengan teks `BABAK 0X`, bar progres berwarna `ambientAccent`, dan transisi opacity untuk kartu aktif.
+   - Tombol jeda/putar dan navigasi panah tetap dipertahankan dengan icon SVG native.
