@@ -19,4 +19,5 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0012](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0012-unified-atelier-editorial-surface-architecture.md) | Unified Rhen Atelier Editorial Surface Architecture across Public Routes | Accepted |
 | [0013](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0013-parallax-brand-manifesto-architecture.md) | Parallax Brand Manifesto Layering and Scroll Architecture | Accepted |
 | [0014](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0014-polymorphic-interactive-hover-button-and-cart-action.md) | Polymorphic Interactive Hover Button and Header Cart Micro-Interactions | Accepted |
+| [0015](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0015-full-bleed-video-scrollytelling-hero.md) | Full-Bleed Video Scrollytelling Hero Architecture | Accepted |
 

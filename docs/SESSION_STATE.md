@@ -1,9 +1,18 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Header Home Link & Expanding Underline Active Animation — Complete
+- **Active Phase:** Full-Bleed Video Scrollytelling Hero (ADR-0015) — Planning Phase Complete (Execution-Ready)
 - **Date:** 2026-11-21
-- **Status:** Menu navigasi utama pada Header kini menyertakan rute 'Home' (/), serta dilengkapi animasi expanding underline bloom (scale-x-0 ke scale-x-100 dari center) berwarna amber pada rute aktif dengan preview hover lembut. ADR-0007, Spec, dan SESSION_STATE disinkronkan. Seluruh verification gates lulus (40/40 tests, drift check, build 30/30 halaman sukses).
+- **Status:** Seluruh artefak perencanaan arsitektur untuk Full-Bleed Video Scrollytelling Hero telah selesai disusun secara bertahap dan diverifikasi (ADR-0015, Spec, Plan, dan Handover artifact). Sesi mematuhi direktif 'don't code yet' (zero code modification). Siap dieksekusi saat user memberikan instruksi mulai.
+
+---
+
+## Full-Bleed Video Scrollytelling Hero (ADR-0015) — Planning Phase Complete
+- [x] ADR-0015 (`docs/adr/0015-full-bleed-video-scrollytelling-hero.md`) — memformalkan arsitektur scrollytelling hero 300vh dengan pinned 100dvh viewport, continuous video background loop, dark scrim, dan 3 babak narasi puitis.
+- [x] Spec (`docs/superpowers/specs/2026-11-21-full-bleed-video-scrollytelling-hero-design.md`) — merinci state machine, rentang matematis P in [0.0, 1.0], kontrak layout, fallback poster, dan mitigasi Low Power Mode.
+- [x] Plan (`docs/superpowers/plans/2026-11-21-full-bleed-video-scrollytelling-hero.md`) — strategi 3 fase implementasi berurutan dengan estimasi LOC dan checklist verifikasi.
+- [x] Handover (`docs/superpowers/handover-full-bleed-video-scrollytelling-hero.md`) — blueprint siap eksekusi memuat kode lengkap `VideoStoryHero.tsx` (~170 LOC), modifikasi `page.tsx`, daftar do-not-touch, dan acceptance criteria.
+- [x] Status: Zero code modified in this turn per user directive ("don't code yet").
 
 ---
 
