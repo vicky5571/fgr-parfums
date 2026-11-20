@@ -41,7 +41,7 @@ This specification defines the comprehensive presentational restructuring of FRG
 
 ### 2.2 Catalog Route (`/catalog`)
 - **Unboxed Header**: The title `"Koleksi Wewangian"` and count tally render flush on the canvas without card container wrappers.
-- **Category Filter Tabs (`CategoryFilter.tsx`)**: Replaces heavy pill buttons with minimalist mono tabs featuring a bottom hairline indicator (`border-b-2 border-[var(--ink)]`).
+- **Category Filter Tabs (`CategoryFilter.tsx`)**: Replaces heavy pill buttons with minimalist mono tabs featuring a shared gliding active underline indicator (`transform: translate3d(...)` with easing `cubic-bezier(0.16, 1, 0.3, 1)` and responsive window resize recalculation). Includes static SSR fallback and `motion-reduce:transition-none` for accessibility.
 - **Olfactory Tag Wrap (`FragranceNoteFilter.tsx`)**: Replaces the overflowing horizontal scroll container with a responsive wrapping flexbox layout (`flex-wrap gap-2`). Implements a clean disclosure toggle (`"Tampilkan N aroma lainnya"`) defaulting to 14 tags, while ensuring any currently active tag is guaranteed visible.
 
 ### 2.3 Bespoke Route (`/bespoke`)

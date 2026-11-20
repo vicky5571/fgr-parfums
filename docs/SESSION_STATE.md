@@ -1,9 +1,16 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Highlight Showcase Hover Pause Boundary Bugfix — Complete
+- **Active Phase:** Catalog Category Filter Gliding Active Indicator — Complete
 - **Date:** 2026-11-21
-- **Status:** Bug listener boundary pada showcase homepage telah diperbaiki; hover pause kini terbatas pada area kartu aktif dan kontrol. ADR-0009, Spec, dan Plan telah disinkronkan. Seluruh verification gates lulus (40/40 tests, drift check, build 30/30 halaman sukses).
+- **Status:** CategoryFilter pada halaman katalog (/catalog) kini dilengkapi animasi transisi shared underline indicator yang meluncur mulus (gliding) dan menyesuaikan lebar teks antar-tab saat diklik, dengan fallback SSR statis dan dukungan prefers-reduced-motion. ADR-0012 dan Spec disinkronkan. Seluruh verification gates lulus (40/40 tests, drift check, build 30/30 halaman sukses).
+
+---
+
+## Catalog Category Filter Gliding Active Indicator — Implemented
+- [x] `src/components/catalog/CategoryFilter.tsx` (100 LOC) — menggantikan pergantian hard-cut garis bawah statis dengan indikator underline tunggal yang meluncur mulus (gliding) antar tab menggunakan `translate3d(x, y, 0)` dan `transition: all 300ms cubic-bezier(0.16, 1, 0.3, 1)`. Lebar dan posisi X/Y dihitung secara reaktif dari bounding layout tab aktif, lengkap dengan event listener resize window dan fallback SSR statis saat initial prerender untuk mencegah hydration mismatch.
+- [x] ADR-0012 dan Spec disinkronkan dengan deskripsi indikator aktif dinamis.
+- [x] Verifikasi: drift check lolos, 40/40 tests lolos, build 30/30 halaman sukses.
 
 ---
 

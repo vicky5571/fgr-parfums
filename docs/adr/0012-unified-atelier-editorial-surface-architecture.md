@@ -83,7 +83,7 @@ We adopt Option 1. The public presentation layer is unified under borderless, ha
 
 #### B. Catalog Viewer (`src/components/catalog/`)
 - `CatalogViewer.tsx`: Header and result tally rendered directly onto the background canvas.
-- `CategoryFilter.tsx`: Tab-based navigation with `border-b border-[var(--line)]` and active line indicator.
+- `CategoryFilter.tsx`: Tab-based navigation with `border-b border-[var(--line)]` and a shared gliding active indicator (`transform: translate3d(...)` and width transition `cubic-bezier(0.16, 1, 0.3, 1)`) with SSR static fallback and `motion-reduce:transition-none`.
 - `FragranceNoteFilter.tsx`: Wrapping flex list with disclosure toggle (`maxTags = 14`), preserving active note state during collapse.
 
 #### C. Bespoke Experience (`src/app/bespoke/page.tsx`)
