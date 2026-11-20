@@ -16,6 +16,7 @@ export function Header({ showBackLink = false }: HeaderProps) {
   const { totalCount, isHydrated } = useCart();
 
   const navLinks = [
+    { label: 'Home', href: '/', active: pathname === '/' },
     { label: 'Katalog', href: '/catalog', active: pathname.startsWith('/catalog') },
     { label: 'Jurnal', href: '/journal', active: pathname.startsWith('/journal') },
     { label: 'Bespoke', href: '/bespoke', active: pathname.startsWith('/bespoke') },
@@ -42,16 +43,21 @@ export function Header({ showBackLink = false }: HeaderProps) {
             <Link
               key={link.href}
               href={link.href}
-              className={`transition-colors py-1 relative ${
+              className={`group relative py-1 transition-colors ${
                 link.active
                   ? 'text-amber-500 font-medium'
                   : 'text-[var(--muted)] hover:text-[var(--ink)]'
               }`}
             >
               {link.label}
-              {link.active && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-500 rounded-full" />
-              )}
+              <span
+                className={`absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-amber-500 origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+                  link.active
+                    ? 'scale-x-100 opacity-100'
+                    : 'scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-50'
+                }`}
+                aria-hidden="true"
+              />
             </Link>
           ))}
         </nav>

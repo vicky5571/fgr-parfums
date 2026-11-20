@@ -37,10 +37,11 @@ src/app/
 
 ### 2.2 Header Navigation System (`src/components/common/Header.tsx`)
 - **Desktop Nav:**
-  - `Koleksi` / `Katalog` (`/catalog`)
+  - `Home` (`/`)
+  - `Katalog` (`/catalog`)
   - `Jurnal` (`/journal`)
-  - `Bespoke Perfumery` (`/bespoke`)
-  - Active path indicator: Bottom border / dot accent in `var(--accent)`.
+  - `Bespoke` (`/bespoke`)
+  - Active path indicator: Expanding amber underline bloom (`bg-amber-500 rounded-full h-0.5 origin-center`) with smooth transition and hover preview.
 - **Mobile Nav:**
   - Minimal hamburger button opening a luxury full-screen or slide-down navigation drawer.
 

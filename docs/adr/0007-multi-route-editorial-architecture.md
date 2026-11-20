@@ -53,9 +53,9 @@ Adopt **Option 1**: Pure Multi-Route Editorial Architecture.
    - Add `JournalArticle` entity to SSOT for article metadata (title, slug, excerpt, readingTime, publishedAt, coverImage, author).
    - Mock articles stored in `src/lib/mock-journal.ts` (YAGNI, static first).
 3. **Navigation & Header (`src/components/common/Header.tsx`):**
-   - Multi-link navigation bar: `Katalog`, `Jurnal`, `Bespoke`.
+   - Multi-link navigation bar: `Home` (`/`), `Katalog` (`/catalog`), `Jurnal` (`/journal`), `Bespoke` (`/bespoke`).
    - Responsive desktop & mobile drawer/menu.
-   - Clean active path state highlighting.
+   - Clean active path state highlighting with expanding underline bloom animation.
 4. **Bespoke WhatsApp Integration (`src/lib/whatsapp.ts`):**
    - Add pure helper `generateBespokeInquiryUrl(payload: BespokeInquiryPayload): string` generating tailored concierge messages for custom orders.
 

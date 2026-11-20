@@ -1,9 +1,16 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Fragrance Note Filter Ink Bleed Active Animation — Complete
+- **Active Phase:** Header Home Link & Expanding Underline Active Animation — Complete
 - **Date:** 2026-11-21
-- **Status:** FragranceNoteFilter pada halaman katalog (/catalog) kini dilengkapi animasi aktif Ink Bleed / Perfume Blotter Absorption (ekspansi lapisan warna aksen dari tengah, feedback taktil active:scale-[0.96], ambient halo glow, dan hover pre-tint). ADR-0012 dan Spec disinkronkan. Seluruh verification gates lulus (40/40 tests, drift check, build 30/30 halaman sukses).
+- **Status:** Menu navigasi utama pada Header kini menyertakan rute 'Home' (/), serta dilengkapi animasi expanding underline bloom (scale-x-0 ke scale-x-100 dari center) berwarna amber pada rute aktif dengan preview hover lembut. ADR-0007, Spec, dan SESSION_STATE disinkronkan. Seluruh verification gates lulus (40/40 tests, drift check, build 30/30 halaman sukses).
+
+---
+
+## Header Home Link & Expanding Underline Active Animation — Implemented
+- [x] `src/components/common/Header.tsx` (167 LOC) — menambahkan link navigasi `Home` (`href="/"`, aktif saat `pathname === '/'`) di desktop nav dan mobile drawer menu. Memperbarui animasi underline indikator aktif menjadi expanding bloom dari titik tengah (`origin-center`, `scale-x-100 opacity-100` saat aktif, dan `scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-50` saat hover) dengan transisi `cubic-bezier(0.16, 1, 0.3, 1)` durasi 300ms serta `motion-reduce:transition-none`.
+- [x] ADR-0007 dan Spec disinkronkan.
+- [x] Verifikasi: drift check lolos, 40/40 tests lolos, build 30/30 halaman sukses.
 
 ---
 
@@ -11,8 +18,6 @@
 - [x] `src/components/catalog/FragranceNoteFilter.tsx` (107 LOC) — mengintegrasikan subkomponen `NotePill` dengan efek penyerapan tetesan wewangian (ink bleed): lapisan latar `span` terisolasi mekar dari tengah (`scale-0` ke `scale-100` dengan `bg-[var(--accent-soft)]`), feedback taktil klik (`active:scale-[0.96]`), ambient halo glow lembut, dan hover pre-tint lembut. Zero layout shift pada multi-row flex-wrap, 100% pure CSS Tailwind v4, dan aman prefers-reduced-motion.
 - [x] ADR-0012 dan Spec disinkronkan dengan deskripsi ink bleed active animation.
 - [x] Verifikasi: drift check lolos, 40/40 tests lolos, build 30/30 halaman sukses.
-
----
 
 ---
 
