@@ -1,18 +1,17 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Full-Bleed Video Scrollytelling Hero (ADR-0015) — Planning Phase Complete (Execution-Ready)
+- **Active Phase:** Full-Bleed Video Scrollytelling Hero (ADR-0015) — Complete
 - **Date:** 2026-11-21
-- **Status:** Seluruh artefak perencanaan arsitektur untuk Full-Bleed Video Scrollytelling Hero telah selesai disusun secara bertahap dan diverifikasi (ADR-0015, Spec, Plan, dan Handover artifact). Sesi mematuhi direktif 'don't code yet' (zero code modification). Siap dieksekusi saat user memberikan instruksi mulai.
+- **Status:** Komponen VideoStoryHero telah berhasil diimplementasikan di homepage (/), menggantikan HeroSection lama. Menyajikan scrollytelling 300vh dengan pinned stage 100dvh, continuous background video loop dengan poster fallback resolusi tinggi, scrim gelap berstandar WCAG AA, tombol playback di pojok kanan bawah, dan narasi 3 babak yang bertransisi mulus via scroll. Seluruh verification gates lulus (40/40 tests, drift check, build 30/30 halaman sukses).
 
 ---
 
-## Full-Bleed Video Scrollytelling Hero (ADR-0015) — Planning Phase Complete
-- [x] ADR-0015 (`docs/adr/0015-full-bleed-video-scrollytelling-hero.md`) — memformalkan arsitektur scrollytelling hero 300vh dengan pinned 100dvh viewport, continuous video background loop, dark scrim, dan 3 babak narasi puitis.
-- [x] Spec (`docs/superpowers/specs/2026-11-21-full-bleed-video-scrollytelling-hero-design.md`) — merinci state machine, rentang matematis P in [0.0, 1.0], kontrak layout, fallback poster, dan mitigasi Low Power Mode.
-- [x] Plan (`docs/superpowers/plans/2026-11-21-full-bleed-video-scrollytelling-hero.md`) — strategi 3 fase implementasi berurutan dengan estimasi LOC dan checklist verifikasi.
-- [x] Handover (`docs/superpowers/handover-full-bleed-video-scrollytelling-hero.md`) — blueprint siap eksekusi memuat kode lengkap `VideoStoryHero.tsx` (~170 LOC), modifikasi `page.tsx`, daftar do-not-touch, dan acceptance criteria.
-- [x] Status: Zero code modified in this turn per user directive ("don't code yet").
+## Full-Bleed Video Scrollytelling Hero (ADR-0015) — Implemented
+- [x] `src/components/home/VideoStoryHero.tsx` (209 LOC) — komponen scrollytelling setinggi 300vh dengan pinned stage 100dvh terisolasi, pemutar video latar loop + fallback poster gambar produk resolusi tinggi (`sello-cendana-01.jpeg`), scrim gelap `bg-black/45` untuk kontras WCAG AA, tombol toggle playback di pojok kanan bawah ("Jeda video" / "Putar video"), dan interpolasi matematis rAF progress scroll untuk transisi 3 babak narasi (Brand Manifesto, After Sunrise Spotlight, Inline Pyramid Notes Breakdown).
+- [x] `src/app/page.tsx` (52 LOC) — menggantikan import dan mount `<HeroSection />` lama dengan `<VideoStoryHero />` di paling atas halaman depan, mempertahankan `ProductHighlightShowcase` tepat di bawahnya.
+- [x] ADR-0015, Spec, Plan, dan Handover telah lengkap dan tersinkronisasi.
+- [x] Verifikasi: drift check lolos, 40/40 tests lolos, build 30/30 halaman sukses.
 
 ---
 

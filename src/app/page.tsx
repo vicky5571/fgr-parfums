@@ -3,7 +3,7 @@ import { getAllProducts, getHighlightStories } from '../lib/catalog.ts';
 import { getAllArticles } from '../lib/journal.ts';
 import { Header } from '../components/common/Header.tsx';
 import { ApothecaryTicker } from '../components/common/ApothecaryTicker.tsx';
-import { HeroSection } from '../components/catalog/HeroSection.tsx';
+import { VideoStoryHero } from '../components/home/VideoStoryHero.tsx';
 import { ProductHighlightShowcase } from '../components/home/ProductHighlightShowcase.tsx';
 import { BrandManifesto } from '../components/home/BrandManifesto.tsx';
 import { InteractiveHoverButton } from '../components/ui/InteractiveHoverButton.tsx';
@@ -20,8 +20,8 @@ export default function HomePage() {
       <ApothecaryTicker />
 
       <main className="w-full pb-24">
-        {/* Full-Bleed Solivagant Hero */}
-        <HeroSection />
+        {/* Full-Bleed Video Scrollytelling Hero */}
+        <VideoStoryHero />
 
         {/* Cinematic Product Highlight Showcase (Rhen Atelier Mirroring) */}
         <ProductHighlightShowcase stories={highlightStories} />

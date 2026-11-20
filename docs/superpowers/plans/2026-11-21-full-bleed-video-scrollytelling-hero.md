@@ -10,16 +10,16 @@
 ## 1. Executive Roadmap & Phased Implementation Tasks
 
 ### Phase 1: Component Scaffolding & Media Resilient Subsystem
-- [ ] Task 1.1: Create `src/components/home/VideoStoryHero.tsx` with layout geometry:
+- [x] Task 1.1: Create `src/components/home/VideoStoryHero.tsx` with layout geometry:
   - Outer scroll container: `relative w-full h-[300vh]`.
   - Pinned viewport stage: `sticky top-0 h-[100dvh] w-full overflow-hidden`.
-- [ ] Task 1.2: Embed `<video>` element with mandatory attributes:
+- [x] Task 1.2: Embed `<video>` element with mandatory attributes:
   - `autoPlay`, `loop`, `muted`, `playsInline`.
   - `poster="/images/products/sello-cendana-01.jpeg"` fallback.
   - Absolute positioning: `absolute inset-0 h-full w-full object-cover z-0 pointer-events-none`.
-- [ ] Task 1.3: Overlay dark scrim layer:
+- [x] Task 1.3: Overlay dark scrim layer:
   - `absolute inset-0 bg-black/45 z-10 pointer-events-none`.
-- [ ] Task 1.4: Implement playback toggle control:
+- [x] Task 1.4: Implement playback toggle control:
   - Position: `absolute bottom-8 right-8 z-30`.
   - State toggle: `paused` vs `playing` with `videoRef.current.play().catch(...)`.
   - Label: `Jeda video` (`||`) / `Putar video` (`▶`).
@@ -28,24 +28,24 @@
 ---
 
 ### Phase 2: Mathematical Scroll Engine & Three-Act Presentation
-- [ ] Task 2.1: Implement normalized scroll progress computation:
+- [x] Task 2.1: Implement normalized scroll progress computation:
   - Setup `IntersectionObserver` to activate listener only when track is visible.
   - Passive `scroll` event listener with `requestAnimationFrame` calculating:
     $$P = \frac{\text{scrollY} - \text{offsetTop}}{\text{containerHeight} - \text{viewportHeight}}$$
   - Bound $P$ strictly to $[0.0, 1.0]$.
-- [ ] Task 2.2: Implement Act 1 (Brand Philosophy):
+- [x] Task 2.2: Implement Act 1 (Brand Philosophy):
   - Active range: $0.00 \le P < 0.33$.
   - Headline: "Wangi yang menyimpan ingatan."
   - Paragraph: "FRG Parfume meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi."
   - Dual CTAs: `<InteractiveHoverButton href="/catalog">` ("Kenali Koleksi") + secondary journal link ("Baca Cerita Wewangian").
   - Clickable scroll prompt: "Gulir untuk melanjutkan ↓" (smooth-scrolls down).
-- [ ] Task 2.3: Implement Act 2 (Fragrance Spotlight):
+- [x] Task 2.3: Implement Act 2 (Fragrance Spotlight):
   - Active range: $0.33 \le P < 0.66$.
   - Eyebrow: `Memory Line 01`.
   - Title: `After Sunrise`.
   - Subtitle: `Eau de Parfum, 50 ml`.
   - Narrative prose describing the morning blue hour and warmth on skin.
-- [ ] Task 2.4: Implement Act 3 (Olfactory Breakdown):
+- [x] Task 2.4: Implement Act 3 (Olfactory Breakdown):
   - Active range: $0.66 \le P \le 1.00$.
   - Headline: "Dari citrus dingin sampai musk."
   - Two-column inline pyramid table (`Top`, `Heart`, `Base`).
@@ -54,14 +54,14 @@
 ---
 
 ### Phase 3: Homepage Integration & Verification
-- [ ] Task 3.1: Mount `VideoStoryHero` into `src/app/page.tsx`:
+- [x] Task 3.1: Mount `VideoStoryHero` into `src/app/page.tsx`:
   - Replace `<HeroSection />` with `<VideoStoryHero />`.
   - Retain `ProductHighlightShowcase` directly beneath `VideoStoryHero`.
-- [ ] Task 3.2: Run verification gates:
+- [x] Task 3.2: Run verification gates:
   - `npm run drift:check` (verify all invariants, file length < 250 LOC, zero emojis).
   - `npm test` (verify 40/40 tests pass).
   - `npm run build:check` (verify 30/30 static pages prerender cleanly).
-- [ ] Task 3.3: Update `docs/SESSION_STATE.md`.
+- [x] Task 3.3: Update `docs/SESSION_STATE.md`.
 
 ---
 
