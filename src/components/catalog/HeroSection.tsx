@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { InteractiveHoverButton } from '../ui/InteractiveHoverButton.tsx';
 
 export function HeroSection() {
   return (
@@ -25,12 +26,13 @@ export function HeroSection() {
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Link
+              <InteractiveHoverButton
                 href="/catalog"
-                className="rounded-full bg-amber-500 px-8 py-3.5 text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 shadow-md cursor-pointer"
+                variant="amber"
+                className="px-8 py-3.5"
               >
-                Jelajahi Katalog →
-              </Link>
+                Jelajahi Katalog
+              </InteractiveHoverButton>
               <Link
                 href="/bespoke"
                 className="rounded-full border border-[var(--line)] px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--muted)] transition"

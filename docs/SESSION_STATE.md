@@ -7,6 +7,13 @@
 
 ---
 
+## Hero Catalog Interactive Hover Button — Implemented
+- [x] `src/components/ui/InteractiveHoverButton.tsx` (125 LOC) — ditingkatkan menjadi polymorphic (mendukung `href` SPA Link dan native `<button>`), zero-dependency dengan inline SVG panah native (menggantikan kebutuhan `lucide-react` dan `@/lib/utils`), varian token (`amber`, `default`, `accent`), dan animasi ekspansi dot `scale-[100.8]`.
+- [x] `src/components/catalog/HeroSection.tsx` (70 LOC) — tombol utama "Jelajahi Katalog" diganti dari `<Link>` statis menjadi `<InteractiveHoverButton href="/catalog" variant="amber">` dengan titik amber yang mekar memenuhi pill saat hover.
+- [x] Verifikasi: drift check lolos, 40/40 test lolos, build 30/30 halaman lolos.
+
+---
+
 ## Editorial Teasers Restyle — Implemented
 - [x] Plan: `docs/superpowers/plans/2026-11-21-editorial-teasers-restyle.md` (checkpoint 3 disetujui).
 - [x] `src/components/home/EditorialTeasers.tsx` (baru, 75 LOC) — dua kolom hairline (divide-x/y) tanpa kartu; eyebrow violet, judul serif, link `↗` konsisten; thumbnail cover jurnal dari JPEG nyata; kolom bespoke dengan tint `var(--accent)` halus.
