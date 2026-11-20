@@ -7,6 +7,12 @@
 
 ---
 
+## Bespoke Page Restyle — Implemented
+- [x] `src/app/bespoke/page.tsx` — kartu process & concierge dihapus; hero atmospheric dengan radial glow `var(--accent-soft)` + headline serif dua baris; 4 langkah jadi editorial numbered timeline dengan hairline (tanpa box); CTA tunggal berulang (pill `var(--ink)` + `↗`) — amber & hijau dihapus, badge "Slot Terbatas" dihapus. Copy dipecah jadi paragraf pendek. 182 LOC.
+- [x] Verifikasi: drift ✅, test 40/40 ✅, build ✅, runtime HTML ✅ (tidak ada amber/green CTA, kartu, atau badge lama).
+
+---
+
 ## Catalog Filter Restyle — Implemented
 - [x] `src/components/catalog/CatalogViewer.tsx` — kartu filter `rounded-2xl border bg-surface` dihapus; judul "Koleksi / Katalog Wewangian" + jumlah hasil jadi header editorial langsung di kanvas.
 - [x] `src/components/catalog/CategoryFilter.tsx` — tombol pill ungu terisi → tab editorial mono dengan underline accent, hairline border bawah.

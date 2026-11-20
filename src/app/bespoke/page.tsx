@@ -41,6 +41,9 @@ const BESPOKE_STEPS = [
   },
 ];
 
+const CTA_CLASS =
+  'inline-flex items-center gap-3 rounded-full bg-[var(--ink)] px-8 py-3.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--bg)] transition-colors hover:bg-[var(--ink)]/85 cursor-pointer';
+
 export default function BespokePage() {
   const whatsappUrl = generateBespokeInquiryUrl(DEFAULT_STORE_CONFIG);
 
@@ -50,67 +53,88 @@ export default function BespokePage() {
       <ApothecaryTicker />
 
       <main className="w-full pb-24">
-        {/* Editorial Bespoke Hero */}
-        <section className="border-b border-[var(--line)] py-16 sm:py-24">
-          <div className="page-container">
+        {/* Atmospheric hero */}
+        <section className="relative overflow-hidden border-b border-[var(--line)]">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 65% 80% at 78% 28%, var(--accent-soft) 0%, transparent 72%)',
+            }}
+            aria-hidden="true"
+          />
+          <div className="page-container relative py-20 sm:py-28">
             <div className="max-w-3xl">
-              <div className="flex items-center gap-3 mb-6">
-                <span className="h-px w-8 bg-amber-500" />
-                <span className="font-mono text-xs uppercase tracking-[0.25em] text-amber-500 font-medium">
+              <div className="mb-8 flex items-center gap-4">
+                <span className="h-px w-10 bg-[var(--accent)]" />
+                <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[var(--accent)]">
                   Layanan Personalisasi Aroma Privat
                 </span>
               </div>
-              <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl font-normal leading-[1.05] tracking-tight text-[var(--ink)]">
-                Bespoke Perfumery.
+
+              <h1 className="font-serif text-6xl font-normal leading-[0.95] tracking-tight sm:text-7xl lg:text-[5.5rem]">
+                Bespoke
+                <br />
+                Perfumery.
               </h1>
-              <p className="mt-6 font-sans text-base sm:text-lg text-[var(--muted)] font-light leading-relaxed">
-                Sebuah karya seni cair yang diciptakan hanya untuk satu orang di dunia. Kami merancang formula personal yang menyatu dengan kimia tubuh Anda, menjadi tanda tangan aroma yang tak tergantikan.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full bg-amber-500 px-8 py-3.5 text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 shadow-md cursor-pointer inline-flex items-center gap-2"
-                >
-                  Jadwalkan Konsultasi VIP →
-                </a>
-                <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)] border border-[var(--line)] px-5 py-3.5 rounded-full">
-                  Slot Terbatas per Bulan
-                </span>
+
+              <div className="mt-8 max-w-xl space-y-4">
+                <p className="font-sans text-sm sm:text-base font-light leading-relaxed text-[var(--muted)]">
+                  Sebuah karya seni cair yang diciptakan hanya untuk satu orang di dunia.
+                </p>
+                <p className="font-sans text-sm sm:text-base font-light leading-relaxed text-[var(--muted)]">
+                  Kami merancang formula personal yang menyatu dengan kimia tubuh Anda — tanda tangan aroma yang tak tergantikan.
+                </p>
               </div>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`mt-10 ${CTA_CLASS}`}
+              >
+                Jadwalkan Konsultasi
+                <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </div>
         </section>
 
-        {/* 4-Step Formulation Process */}
-        <section className="py-20 border-b border-[var(--line)]">
+        {/* Editorial formulation timeline */}
+        <section className="border-b border-[var(--line)] py-20 sm:py-28">
           <div className="page-container">
-            <div className="mb-14">
-              <span className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--muted)] block mb-2">
-                Metodologi Kreasi
+            <div className="mb-14 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <span className="block font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--muted)]">
+                  Metodologi Kreasi
+                </span>
+                <h2 className="mt-3 font-serif text-3xl font-normal sm:text-4xl">
+                  Empat Tahap Menuju Aroma Pribadi
+                </h2>
+              </div>
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--muted)]">
+                01 — 04
               </span>
-              <h2 className="font-serif text-3xl sm:text-4xl text-[var(--ink)] font-normal">
-                Empat Tahap Menuju Aroma Pribadi
-              </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="border-t border-[var(--line)]">
               {BESPOKE_STEPS.map((step) => (
                 <div
                   key={step.number}
-                  className="flex flex-col border border-[var(--line)] bg-[var(--surface)] p-8 rounded-2xl relative"
+                  className="grid grid-cols-1 gap-4 border-b border-[var(--line)] py-8 sm:grid-cols-12 sm:gap-8"
                 >
-                  <span className="font-mono text-3xl font-light text-amber-500 mb-6 block">
+                  <span className="font-mono text-xs text-[var(--accent)] sm:col-span-1">
                     {step.number}
                   </span>
-                  <h3 className="font-serif text-xl font-normal text-[var(--ink)] mb-2">
-                    {step.title}
-                  </h3>
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-amber-500/90 mb-4 block">
-                    {step.tagline}
-                  </span>
-                  <p className="font-sans text-xs text-[var(--muted)] leading-relaxed font-light">
+                  <div className="sm:col-span-5">
+                    <h3 className="font-serif text-2xl font-normal sm:text-3xl">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 font-serif text-sm italic text-[var(--muted)]">
+                      {step.tagline}
+                    </p>
+                  </div>
+                  <p className="font-sans text-xs leading-relaxed text-[var(--muted)] sm:col-span-6 sm:text-sm">
                     {step.description}
                   </p>
                 </div>
@@ -119,27 +143,29 @@ export default function BespokePage() {
           </div>
         </section>
 
-        {/* Concierge Action Card */}
-        <section className="py-20">
+        {/* Concierge */}
+        <section className="py-20 sm:py-28">
           <div className="page-container">
-            <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-8 sm:p-14 text-center max-w-3xl mx-auto">
-              <span className="font-mono text-xs uppercase tracking-[0.25em] text-amber-500 font-semibold mb-4 block">
-                Privilege & Eksklusivitas
-              </span>
-              <h2 className="font-serif text-3xl sm:text-4xl text-[var(--ink)] font-normal mb-4">
-                Siap Menemukan Jejak Aroma Anda?
-              </h2>
-              <p className="font-sans text-sm sm:text-base text-[var(--muted)] font-light leading-relaxed mb-8 max-w-xl mx-auto">
-                Konsultasi awal dilakukan secara daring atau tatap muka di atelier kami. Formula Anda akan dirahasiakan dan tidak akan pernah diproduksi ulang untuk pihak lain.
-              </p>
+            <div className="flex flex-col items-start gap-8 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-xl">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--muted)]">
+                  Privilege & Eksklusivitas
+                </span>
+                <h2 className="mt-3 font-serif text-3xl font-normal sm:text-4xl">
+                  Siap Menemukan Jejak Aroma Anda?
+                </h2>
+                <p className="mt-4 font-sans text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
+                  Konsultasi awal daring atau tatap muka di atelier kami. Formula Anda akan dirahasiakan dan tidak akan pernah diproduksi ulang untuk pihak lain.
+                </p>
+              </div>
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white px-9 py-4 font-semibold text-sm sm:text-base shadow-xl transition cursor-pointer"
+                className={CTA_CLASS}
               >
-                <span>Hubungi Concierge via WhatsApp</span>
-                <span>→</span>
+                Hubungi Concierge
+                <span aria-hidden="true">↗</span>
               </a>
             </div>
           </div>
