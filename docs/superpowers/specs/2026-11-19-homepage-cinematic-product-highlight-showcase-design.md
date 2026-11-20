@@ -153,3 +153,7 @@ Selama penyempurnaan desain visual agar selaras dengan estetika Rhen Atelier, di
 4. **Koreksi Boundary Hover Listener (`ProductHighlightShowcase.tsx`)**:
    - Listener `onMouseEnter` dan `onMouseLeave` dipindahkan dari elemen terluar `<section>` ke wrapper konten di dalam `.page-container`.
    - Mencegah jeda palsu (*false pause*) saat kursor mouse berada di gutter kosong layar lebar atau padding vertikal di luar kartu highlight dan thumbnail.
+5. **State-Driven Styling pada Tombol Play/Pause (`HighlightControls.tsx`)**:
+   - Tombol play/pause bertransisi dinamis mengikuti status `isPaused`:
+     - Playing (`isPaused = false`): Subtle outline netral `border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]` dengan icon `||`.
+     - Paused (`isPaused = true`): High-visibility amber accent `border-amber-500/60 bg-amber-500/15 text-amber-500 dark:text-amber-400 shadow-sm` dengan icon `▶` (play).

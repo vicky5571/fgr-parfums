@@ -40,6 +40,7 @@
 - [x] Visual restyle to Rhen Atelier continuous dark canvas hero without standalone header box (`cd8f2f6`).
 - [x] Replace pill tabs with flat 56px thumbnail cards with ambient accent progress bars.
 - [x] Move `onMouseEnter`/`onMouseLeave` boundary from outer `<section>` to inner content container inside `page-container` to eliminate false pause on empty gutters.
+- [x] Implement dynamic state-driven styling for play/pause toggle button in `HighlightControls.tsx` (amber accent when paused, neutral outline when playing).
 
 ### Phase 6: Verification Gates & Session Handoff
 - [x] Run `npm run drift:check` (0 drift, all files < 250 LOC, zero emojis).

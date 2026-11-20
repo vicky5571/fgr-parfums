@@ -77,3 +77,8 @@ Adopt **Option 1**: Replace the static grid on `src/app/page.tsx` with `<Product
 2. **Hover Pause Event Boundary Correction**:
    - *Problem*: `onMouseEnter` and `onMouseLeave` were originally bound to the outermost `<section>` element. Because `<section>` spans 100vw with `py-10 sm:py-16` padding, hovering on the vast empty gutters/margins outside the card triggered `isHovered = true` and paused rotation unexpectedly.
    - *Fix*: The hover listener boundary was moved from `<section>` to the inner content wrapper inside `.page-container`, strictly bounding pause detection to the active stage card and the 4 thumbnail controls.
+3. **Dynamic Play/Pause Button State Highlighting (`HighlightControls.tsx`)**:
+   - *Problem*: The play/pause toggle button previously retained an identical neutral styling (`border-[var(--line)] bg-[var(--surface)]`) regardless of status, providing weak visual feedback when playback was held.
+   - *Fix*: The button dynamically transitions based on `isPaused`:
+     - Playing: neutral outline (`border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]`) with `||` icon.
+     - Paused: high-visibility amber accent (`border-amber-500/60 bg-amber-500/15 text-amber-500 dark:text-amber-400 shadow-sm`) with `▶` play icon, providing immediate tactile clarity.

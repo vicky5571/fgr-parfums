@@ -7,9 +7,10 @@
 
 ---
 
-## Highlight Showcase Hover Pause Boundary Bugfix — Implemented
+## Highlight Showcase Hover Pause Boundary & Button State — Implemented
 - [x] `src/components/home/ProductHighlightShowcase.tsx` (99 LOC) — memindahkan listener `onMouseEnter` dan `onMouseLeave` dari `<section>` terluar ke wrapper `div` di dalam `.page-container` yang tepat membungkus kartu highlight dan 4 thumbnail controls. Mencegah rotasi otomatis terjeda saat kursor berada di area kosong/gutter hitam di luar kartu.
-- [x] ADR-0009, Spec, dan Plan diperbarui dengan addendum koreksi event listener boundary.
+- [x] `src/components/home/HighlightControls.tsx` (132 LOC) — tombol play/pause kini bertransisi visual dinamis: saat autoplay aktif (`isPaused = false`) tampil netral subtle dengan icon `||`, saat dijeda (`isPaused = true`) tampil ter-highlight warna aksen amber (`border-amber-500/60 bg-amber-500/15 text-amber-500`) dengan icon `▶`.
+- [x] ADR-0009, Spec, dan Plan diperbarui dengan addendum koreksi event listener boundary dan play/pause button state styling.
 - [x] Verifikasi: drift check lolos, 40/40 tests lolos, build 30/30 halaman sukses.
 
 ---

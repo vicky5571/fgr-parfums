@@ -84,7 +84,11 @@ export function HighlightControls({
         <button
           type="button"
           onClick={onTogglePause}
-          className="h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
+          className={`h-11 w-11 rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer ${
+            isPaused
+              ? 'border-amber-500/60 bg-amber-500/15 text-amber-500 dark:text-amber-400 shadow-sm'
+              : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)]'
+          }`}
           aria-label={isPaused ? 'Lanjutkan rotasi otomatis' : 'Jeda rotasi otomatis'}
           title={isPaused ? 'Play' : 'Pause'}
         >
@@ -102,7 +106,7 @@ export function HighlightControls({
         <button
           type="button"
           onClick={onPrev}
-          className="h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
+          className="h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
           aria-label="Babak sebelumnya"
           title="Sebelumnya"
         >
@@ -114,7 +118,7 @@ export function HighlightControls({
         <button
           type="button"
           onClick={onNext}
-          className="h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
+          className="h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
           aria-label="Babak selanjutnya"
           title="Selanjutnya"
         >
