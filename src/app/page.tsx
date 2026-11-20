@@ -7,6 +7,7 @@ import { ApothecaryTicker } from '../components/common/ApothecaryTicker.tsx';
 import { HeroSection } from '../components/catalog/HeroSection.tsx';
 import { ProductHighlightShowcase } from '../components/home/ProductHighlightShowcase.tsx';
 import { BrandManifesto } from '../components/home/BrandManifesto.tsx';
+import { InteractiveHoverButton } from '../components/ui/InteractiveHoverButton.tsx';
 
 export default function HomePage() {
   const allProducts = getAllProducts();
@@ -28,12 +29,9 @@ export default function HomePage() {
         {/* Action Callout to Full Catalog */}
         <div className="py-10 text-center border-b border-[var(--line)] bg-[var(--surface)]/30">
           <div className="page-container">
-            <Link
-              href="/catalog"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] px-8 py-3.5 text-xs font-mono uppercase tracking-wider text-[var(--ink)] transition"
-            >
-              Jelajahi Seluruh Koleksi ({allProducts.length} Wewangian) & Filter Aroma →
-            </Link>
+            <InteractiveHoverButton href="/catalog">
+              Jelajahi Seluruh Koleksi ({allProducts.length} Wewangian)
+            </InteractiveHoverButton>
           </div>
         </div>
 
