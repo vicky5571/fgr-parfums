@@ -1,8 +1,9 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getAllArticles, getArticleBySlug } from '../../../lib/journal.ts';
+import { getAllArticles, getArticleBySlug, formatArticleDate } from '../../../lib/journal.ts';
 import { getProductBySlug } from '../../../lib/catalog.ts';
 import { Header } from '../../../components/common/Header.tsx';
 import { ApothecaryTicker } from '../../../components/common/ApothecaryTicker.tsx';
@@ -59,7 +60,9 @@ export default async function JournalArticlePage({ params }: PageProps) {
               Jurnal
             </Link>
             <span>/</span>
-            <span className="text-amber-500 font-medium">{article.category}</span>
+            <span className="text-[var(--accent)] font-medium">
+              {article.category.replace(/_/g, ' ')}
+            </span>
           </nav>
 
           <header className="mb-12 border-b border-[var(--line)] pb-8">
@@ -76,9 +79,20 @@ export default async function JournalArticlePage({ params }: PageProps) {
               <span>·</span>
               <span>{article.readingTime}</span>
               <span>·</span>
-              <span>Dipublikasikan {article.publishedAt}</span>
+              <span>Dipublikasikan {formatArticleDate(article.publishedAt)}</span>
             </div>
           </header>
+
+          <div className="relative mb-12 aspect-16/9 overflow-hidden">
+            <Image
+              src={article.coverImage}
+              alt={article.title}
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 768px"
+              className="object-cover"
+            />
+          </div>
 
           {/* Article Prose Content with Drop Cap */}
           <div className="prose prose-neutral dark:prose-invert max-w-none">
@@ -87,7 +101,7 @@ export default async function JournalArticlePage({ params }: PageProps) {
                 key={index}
                 className={`font-sans text-base sm:text-lg text-[var(--ink)]/90 leading-relaxed font-light mb-6 ${
                   index === 0
-                    ? 'first-letter:text-5xl first-letter:font-serif first-letter:float-left first-letter:mr-3 first-letter:text-amber-500'
+                    ? 'first-letter:text-5xl first-letter:font-serif first-letter:float-left first-letter:mr-3 first-letter:text-[var(--accent)]'
                     : ''
                 }`}
               >
@@ -99,7 +113,7 @@ export default async function JournalArticlePage({ params }: PageProps) {
           {/* Related Perfumes Spotlight Banner */}
           {relatedProducts.length > 0 && (
             <div className="mt-16 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8">
-              <span className="font-mono text-xs uppercase tracking-[0.25em] text-amber-500 font-medium block mb-4">
+              <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[var(--accent)] font-medium block mb-4">
                 Wewangian Terkait Esai Ini
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -107,7 +121,7 @@ export default async function JournalArticlePage({ params }: PageProps) {
                   <Link
                     key={p.id}
                     href={`/products/${p.slug}`}
-                    className="flex items-center justify-between p-4 rounded-xl border border-[var(--line)] bg-[var(--bg)] hover:border-amber-500/50 transition group"
+                    className="flex items-center justify-between p-4 rounded-xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--accent)]/50 transition group"
                   >
                     <div>
                       <h4 className="font-serif text-base text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">

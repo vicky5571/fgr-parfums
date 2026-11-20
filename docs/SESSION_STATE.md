@@ -7,6 +7,15 @@
 
 ---
 
+## Journal Restyle — Implemented
+- [x] `src/lib/mock-journal.ts` — perbaikan bug: `coverImage` pointing ke file `.svg` yang tidak ada → JPEG produk nyata (`sello-cendana-01`, `noir-mystique-01`, `crimson-amber-01`).
+- [x] `src/lib/journal.ts` — helper murni `formatArticleDate()` (UTC-stable, Bahasa Indonesia) dipakai feed & detail.
+- [x] `src/app/journal/page.tsx` — placeholder "FRG Atelier Archives" diganti `next/image` full-bleed; kartu featured/secondary dihapus → artikel unggulan + daftar arsip bercahaya hairline; amber → `var(--accent)`; CTA disatukan jadi "Baca esai ↗".
+- [x] `src/app/journal/[slug]/page.tsx` — cover image ditambahkan, tanggal diformat, drop cap & related banner memakai `var(--accent)`.
+- [x] Verifikasi: drift ✅, test 40/40 ✅, build ✅, runtime HTML ✅ (tidak ada placeholder/.svg/ISO date; gambar & CTA baru tampil).
+
+---
+
 ## Bespoke Page Restyle — Implemented
 - [x] `src/app/bespoke/page.tsx` — kartu process & concierge dihapus; hero atmospheric dengan radial glow `var(--accent-soft)` + headline serif dua baris; 4 langkah jadi editorial numbered timeline dengan hairline (tanpa box); CTA tunggal berulang (pill `var(--ink)` + `↗`) — amber & hijau dihapus, badge "Slot Terbatas" dihapus. Copy dipecah jadi paragraf pendek. 182 LOC.
 - [x] Verifikasi: drift ✅, test 40/40 ✅, build ✅, runtime HTML ✅ (tidak ada amber/green CTA, kartu, atau badge lama).
