@@ -70,25 +70,29 @@ export function ProductHighlightShowcase({
     <section
       id="highlight-showcase"
       className="border-b border-[var(--line)] py-10 sm:py-16"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       aria-label="Highlight Produk — Babak Ingatan"
     >
       <div className="page-container">
-        {/* Cinematic Slide Stage — the section hero */}
-        <HighlightSlideStage story={activeStory} />
+        {/* Hover interaction boundary: restricted to actual stage and controls, avoiding empty section gutters */}
+        <div
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
+          {/* Cinematic Slide Stage — the section hero */}
+          <HighlightSlideStage story={activeStory} />
 
-        {/* Thumbnail Tabs & Controls Track */}
-        <HighlightControls
-          stories={stories}
-          currentIndex={currentIndex}
-          isPaused={isPaused}
-          progress={progress}
-          onSelect={handleSelect}
-          onTogglePause={handleTogglePause}
-          onPrev={handlePrev}
-          onNext={handleNext}
-        />
+          {/* Thumbnail Tabs & Controls Track */}
+          <HighlightControls
+            stories={stories}
+            currentIndex={currentIndex}
+            isPaused={isPaused}
+            progress={progress}
+            onSelect={handleSelect}
+            onTogglePause={handleTogglePause}
+            onPrev={handlePrev}
+            onNext={handleNext}
+          />
+        </div>
       </div>
     </section>
   );

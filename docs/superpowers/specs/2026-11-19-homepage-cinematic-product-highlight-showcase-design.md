@@ -39,7 +39,8 @@ This specification defines the visual architecture, data model, and interaction 
 - **Slide Duration:** 6000ms (`HL_DURATION = 6000`).
 - **Progress Track:** Active tab shows an animated horizontal bar growing linearly from `0%` to `100%` over 6000ms using CSS transition or requestAnimationFrame.
 - **Smart Pause on Interaction:**
-  - Timer pauses when mouse hovers over the showcase body or when any control button receives focus.
+  - Timer pauses when mouse hovers over the active content container (`HighlightSlideStage` and `HighlightControls`) or when any control button receives focus.
+  - Hovering on empty viewport gutters or outer section vertical padding does **not** pause the slideshow.
   - Clicking a thumbnail tab or `<` / `>` button immediately transitions to that slide and resets the progress timer to 0.
   - Clicking the pause button `||` toggles autoplay on/off (icon toggles to `▶`).
 - **Motion Accessibility:** Honors `prefers-reduced-motion` by disabling automatic slide transitions and crossfade effects.
@@ -149,3 +150,6 @@ Selama penyempurnaan desain visual agar selaras dengan estetika Rhen Atelier, di
 3. **Refinement Kontrol Thumbnail (`HighlightControls.tsx`)**:
    - Bentuk pill diganti dengan kartu datar 56px dengan teks `BABAK 0X`, bar progres berwarna `ambientAccent`, dan transisi opacity untuk kartu aktif.
    - Tombol jeda/putar dan navigasi panah tetap dipertahankan dengan icon SVG native.
+4. **Koreksi Boundary Hover Listener (`ProductHighlightShowcase.tsx`)**:
+   - Listener `onMouseEnter` dan `onMouseLeave` dipindahkan dari elemen terluar `<section>` ke wrapper konten di dalam `.page-container`.
+   - Mencegah jeda palsu (*false pause*) saat kursor mouse berada di gutter kosong layar lebar atau padding vertikal di luar kartu highlight dan thumbnail.

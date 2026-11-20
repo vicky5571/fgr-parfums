@@ -1,9 +1,16 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Full Documentation Formalization (ADR-0011 s.d. ADR-0014, Spec, & Plan) — Complete
+- **Active Phase:** Highlight Showcase Hover Pause Boundary Bugfix — Complete
 - **Date:** 2026-11-21
-- **Status:** Seluruh pekerjaan sesi 19-21 November 2026 yang sebelumnya diimplementasikan tanpa dokumen formal kini telah memiliki ADR, Spec, dan Plan lengkap yang selaras dengan kode aktual. Seluruh verification gates lulus (40/40 tests, drift check, build 30/30 halaman sukses).
+- **Status:** Bug listener boundary pada showcase homepage telah diperbaiki; hover pause kini terbatas pada area kartu aktif dan kontrol. ADR-0009, Spec, dan Plan telah disinkronkan. Seluruh verification gates lulus (40/40 tests, drift check, build 30/30 halaman sukses).
+
+---
+
+## Highlight Showcase Hover Pause Boundary Bugfix — Implemented
+- [x] `src/components/home/ProductHighlightShowcase.tsx` (99 LOC) — memindahkan listener `onMouseEnter` dan `onMouseLeave` dari `<section>` terluar ke wrapper `div` di dalam `.page-container` yang tepat membungkus kartu highlight dan 4 thumbnail controls. Mencegah rotasi otomatis terjeda saat kursor berada di area kosong/gutter hitam di luar kartu.
+- [x] ADR-0009, Spec, dan Plan diperbarui dengan addendum koreksi event listener boundary.
+- [x] Verifikasi: drift check lolos, 40/40 tests lolos, build 30/30 halaman sukses.
 
 ---
 

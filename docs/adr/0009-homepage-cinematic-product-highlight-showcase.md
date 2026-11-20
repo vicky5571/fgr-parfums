@@ -66,3 +66,14 @@ Adopt **Option 1**: Replace the static grid on `src/app/page.tsx` with `<Product
   - Modular decomposition keeps all files strictly under 250 LOC.
 - **Negative / Accepted Trade-off:**
   - Requires maintaining curated highlight story copy in addition to baseline product descriptions.
+
+---
+
+## Post-Implementation Refinement & Interaction Boundaries (Addendum 2026-11-21)
+
+1. **Rhen Atelier Visual Convergence (`cd8f2f6`)**:
+   - The standalone header block (`HIGHLIGHT PRODUK`, `Temukan ingatanmu.`) was removed; the carousel now renders as a seamless full-width dark canvas hero section.
+   - Thumbnails evolved from floating pills into structured 56px flat cards with chapter markers (`BABAK 0X`) and ambient accent progress bars.
+2. **Hover Pause Event Boundary Correction**:
+   - *Problem*: `onMouseEnter` and `onMouseLeave` were originally bound to the outermost `<section>` element. Because `<section>` spans 100vw with `py-10 sm:py-16` padding, hovering on the vast empty gutters/margins outside the card triggered `isHovered = true` and paused rotation unexpectedly.
+   - *Fix*: The hover listener boundary was moved from `<section>` to the inner content wrapper inside `.page-container`, strictly bounding pause detection to the active stage card and the 4 thumbnail controls.
