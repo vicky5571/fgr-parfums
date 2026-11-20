@@ -7,6 +7,15 @@
 
 ---
 
+## Parallax Brand Manifesto — Implemented
+- [x] `src/components/home/BrandManifesto.tsx` (baru, 159 LOC) — section full-bleed ~85vh dengan tiga layer parallax: radial glow ungu (`var(--accent)` via `color-mix`, drift 0.25×), orbit rings (drift 0.10×), dan grain SVG `feTurbulence` statis. Copy identik, eyebrow violet (amber dihapus), quote 3 baris, progress hairline mengikuti scroll.
+- [x] Scroll listener passive + rAF, di-gate `IntersectionObserver` (tidak bekerja saat offscreen), di-disconnect saat unmount. `prefers-reduced-motion` mematikan transform & entrance animation.
+- [x] `src/app/page.tsx` — blok manifesto statis diganti `<BrandManifesto />`.
+- [x] Keputusan user: abstract gradient (bukan foto produk), motivasi parallax (bukan scrollytelling panjang).
+- [x] Verifikasi: drift ✅, test 40/40 ✅, build ✅, runtime HTML ✅ (glow, rings, grain, copy baru tampil).
+
+---
+
 ## Journal Restyle — Implemented
 - [x] `src/lib/mock-journal.ts` — perbaikan bug: `coverImage` pointing ke file `.svg` yang tidak ada → JPEG produk nyata (`sello-cendana-01`, `noir-mystique-01`, `crimson-amber-01`).
 - [x] `src/lib/journal.ts` — helper murni `formatArticleDate()` (UTC-stable, Bahasa Indonesia) dipakai feed & detail.

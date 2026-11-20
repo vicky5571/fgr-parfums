@@ -6,6 +6,7 @@ import { Header } from '../components/common/Header.tsx';
 import { ApothecaryTicker } from '../components/common/ApothecaryTicker.tsx';
 import { HeroSection } from '../components/catalog/HeroSection.tsx';
 import { ProductHighlightShowcase } from '../components/home/ProductHighlightShowcase.tsx';
+import { BrandManifesto } from '../components/home/BrandManifesto.tsx';
 
 export default function HomePage() {
   const allProducts = getAllProducts();
@@ -36,20 +37,8 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Brand Manifesto Block */}
-        <section className="border-b border-[var(--line)] py-20 sm:py-28 bg-[var(--surface)]">
-          <div className="page-container text-center max-w-3xl mx-auto">
-            <span className="font-mono text-xs uppercase tracking-[0.3em] text-amber-500 font-semibold mb-6 block">
-              Manifesto Butik
-            </span>
-            <blockquote className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[var(--ink)] font-normal leading-relaxed italic">
-              &ldquo;Wewangian sejati tidak berteriak untuk mencari perhatian. Ia berbicara pelan melalui kehangatan kulit, meninggalkan jejak ingatan yang abadi.&rdquo;
-            </blockquote>
-            <p className="mt-8 font-sans text-sm sm:text-base text-[var(--muted)] font-light leading-relaxed max-w-xl mx-auto">
-              Setiap formula FRG Parfume diracik tangan dari distilasi bahan alami Nusantara dan belahan dunia. Diproduksi dalam batch terbatas untuk menjaga kemurnian dan kedalaman emosional aroma.
-            </p>
-          </div>
-        </section>
+        {/* Parallax Brand Manifesto */}
+        <BrandManifesto />
 
         {/* Editorial Teasers: Journal & Bespoke */}
         <section className="py-20">
