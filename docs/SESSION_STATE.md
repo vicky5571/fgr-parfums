@@ -7,6 +7,14 @@
 
 ---
 
+## Editorial Teasers Restyle — Implemented
+- [x] Plan: `docs/superpowers/plans/2026-11-21-editorial-teasers-restyle.md` (checkpoint 3 disetujui).
+- [x] `src/components/home/EditorialTeasers.tsx` (baru, 75 LOC) — dua kolom hairline (divide-x/y) tanpa kartu; eyebrow violet, judul serif, link `↗` konsisten; thumbnail cover jurnal dari JPEG nyata; kolom bespoke dengan tint `var(--accent)` halus.
+- [x] `src/app/page.tsx` — blok teaser lama diganti `<EditorialTeasers latestArticle={latestArticle} />`; import `Link` yang sudah tidak dipakai dihapus (52 LOC).
+- [x] Verifikasi: drift ✅, test 40/40 ✅, build ✅, runtime HTML ✅ (tidak ada kartu lama/arrow `→`, cover `crimson-amber-01.jpeg` tampil).
+
+---
+
 ## Parallax Brand Manifesto — Implemented
 - [x] `src/components/home/BrandManifesto.tsx` (baru, 159 LOC) — section full-bleed ~85vh dengan tiga layer parallax: radial glow ungu (`var(--accent)` via `color-mix`, drift 0.25×), orbit rings (drift 0.10×), dan grain SVG `feTurbulence` statis. Copy identik, eyebrow violet (amber dihapus), quote 3 baris, progress hairline mengikuti scroll.
 - [x] Scroll listener passive + rAF, di-gate `IntersectionObserver` (tidak bekerja saat offscreen), di-disconnect saat unmount. `prefers-reduced-motion` mematikan transform & entrance animation.
