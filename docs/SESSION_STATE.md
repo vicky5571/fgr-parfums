@@ -1,9 +1,18 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Catalog Category Filter Gliding Active Indicator — Complete
+- **Active Phase:** Fragrance Note Filter Ink Bleed Active Animation — Complete
 - **Date:** 2026-11-21
-- **Status:** CategoryFilter pada halaman katalog (/catalog) kini dilengkapi animasi transisi shared underline indicator yang meluncur mulus (gliding) dan menyesuaikan lebar teks antar-tab saat diklik, dengan fallback SSR statis dan dukungan prefers-reduced-motion. ADR-0012 dan Spec disinkronkan. Seluruh verification gates lulus (40/40 tests, drift check, build 30/30 halaman sukses).
+- **Status:** FragranceNoteFilter pada halaman katalog (/catalog) kini dilengkapi animasi aktif Ink Bleed / Perfume Blotter Absorption (ekspansi lapisan warna aksen dari tengah, feedback taktil active:scale-[0.96], ambient halo glow, dan hover pre-tint). ADR-0012 dan Spec disinkronkan. Seluruh verification gates lulus (40/40 tests, drift check, build 30/30 halaman sukses).
+
+---
+
+## Fragrance Note Filter Ink Bleed Active Animation — Implemented
+- [x] `src/components/catalog/FragranceNoteFilter.tsx` (107 LOC) — mengintegrasikan subkomponen `NotePill` dengan efek penyerapan tetesan wewangian (ink bleed): lapisan latar `span` terisolasi mekar dari tengah (`scale-0` ke `scale-100` dengan `bg-[var(--accent-soft)]`), feedback taktil klik (`active:scale-[0.96]`), ambient halo glow lembut, dan hover pre-tint lembut. Zero layout shift pada multi-row flex-wrap, 100% pure CSS Tailwind v4, dan aman prefers-reduced-motion.
+- [x] ADR-0012 dan Spec disinkronkan dengan deskripsi ink bleed active animation.
+- [x] Verifikasi: drift check lolos, 40/40 tests lolos, build 30/30 halaman sukses.
+
+---
 
 ---
 
