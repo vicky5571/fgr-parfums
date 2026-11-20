@@ -19,7 +19,7 @@ export function CategoryFilter({
   onSelectCategory,
 }: CategoryFilterProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-x-9 gap-y-3 border-b border-[var(--line)] pb-3">
       {CATEGORIES.map((cat) => {
         const isActive = selectedCategory === cat.key;
         return (
@@ -27,13 +27,17 @@ export function CategoryFilter({
             key={cat.key}
             type="button"
             onClick={() => onSelectCategory(cat.key)}
-            className={`rounded-full px-5 py-2 text-xs sm:text-sm font-medium transition cursor-pointer ${
+            className={`relative pb-3 font-mono text-[10px] uppercase tracking-[0.18em] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
               isActive
-                ? 'bg-[var(--accent)] text-white font-semibold shadow-sm'
-                : 'bg-[var(--bg)] text-[var(--muted)] border border-[var(--line)] hover:border-[var(--accent)] hover:text-[var(--ink)]'
+                ? 'text-[var(--ink)]'
+                : 'text-[var(--muted)] hover:text-[var(--ink)]'
             }`}
+            aria-pressed={isActive}
           >
             {cat.label}
+            {isActive && (
+              <span className="absolute bottom-0 left-0 right-0 h-px bg-[var(--accent)]" />
+            )}
           </button>
         );
       })}

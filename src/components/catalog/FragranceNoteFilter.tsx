@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 
 interface FragranceNoteFilterProps {
   notes: string[];
@@ -8,58 +8,77 @@ interface FragranceNoteFilterProps {
   onSelectNote: (note: string) => void;
 }
 
+const VISIBLE_LIMIT = 14;
+
 export function FragranceNoteFilter({
   notes,
   selectedNote,
   onSelectNote,
 }: FragranceNoteFilterProps) {
+  const [expanded, setExpanded] = useState(false);
+
+  const visibleNotes = expanded
+    ? notes
+    : notes.filter((note, index) => note === selectedNote || index < VISIBLE_LIMIT);
+  const hiddenCount = notes.length - visibleNotes.length;
+
+  const tagClass = (isActive: boolean) =>
+    `rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+      isActive
+        ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]'
+        : 'border-[var(--line)] text-[var(--muted)] hover:border-[var(--ink)]/40 hover:text-[var(--ink)]'
+    }`;
+
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
-        <label className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
-          Filter Aroma (Fragrance Note):
-        </label>
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-4">
+        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--muted)]">
+          Telusuri Aroma
+        </span>
         {selectedNote !== 'ALL' && (
           <button
             type="button"
             onClick={() => onSelectNote('ALL')}
-            className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] hover:underline cursor-pointer"
+            className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] hover:underline cursor-pointer"
           >
-            Reset Aroma
+            Reset aroma
           </button>
         )}
       </div>
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => onSelectNote('ALL')}
-          className={`shrink-0 rounded-lg px-3 py-1.5 text-xs transition cursor-pointer font-mono tracking-wider ${
-            selectedNote === 'ALL'
-              ? 'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)] font-medium'
-              : 'bg-[var(--bg)] text-[var(--muted)] border border-[var(--line)] hover:text-[var(--ink)] hover:border-[var(--muted)]'
-          }`}
+          className={tagClass(selectedNote === 'ALL')}
+          aria-pressed={selectedNote === 'ALL'}
         >
           Semua Note
         </button>
-        {notes.map((note) => {
-          const isActive = selectedNote === note;
-          return (
-            <button
-              key={note}
-              type="button"
-              onClick={() => onSelectNote(note)}
-              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs transition cursor-pointer font-mono tracking-wider ${
-                isActive
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)] font-medium'
-                  : 'bg-[var(--bg)] text-[var(--muted)] border border-[var(--line)] hover:text-[var(--ink)] hover:border-[var(--muted)]'
-              }`}
-            >
-              {note}
-            </button>
-          );
-        })}
+        {visibleNotes.map((note) => (
+          <button
+            key={note}
+            type="button"
+            onClick={() => onSelectNote(note)}
+            className={tagClass(selectedNote === note)}
+            aria-pressed={selectedNote === note}
+          >
+            {note}
+          </button>
+        ))}
       </div>
+
+      {(hiddenCount > 0 || expanded) && (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          className="w-fit font-mono text-[10px] uppercase tracking-wider text-[var(--muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+        >
+          {expanded
+            ? 'Tampilkan lebih sedikit ↑'
+            : `Tampilkan ${hiddenCount} aroma lainnya ↓`}
+        </button>
+      )}
     </div>
   );
 }

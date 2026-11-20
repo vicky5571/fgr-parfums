@@ -7,6 +7,14 @@
 
 ---
 
+## Catalog Filter Restyle — Implemented
+- [x] `src/components/catalog/CatalogViewer.tsx` — kartu filter `rounded-2xl border bg-surface` dihapus; judul "Koleksi / Katalog Wewangian" + jumlah hasil jadi header editorial langsung di kanvas.
+- [x] `src/components/catalog/CategoryFilter.tsx` — tombol pill ungu terisi → tab editorial mono dengan underline accent, hairline border bawah.
+- [x] `src/components/catalog/FragranceNoteFilter.tsx` — chip scroll horizontal yang terpotong → tag wrap hairline; label "Filter Aroma (Fragrance Note):" → "Telusuri Aroma"; disclosure "Tampilkan N aroma lainnya" (default 14 tag, selected note selalu tampil).
+- [x] Logika filter & SSOT tidak berubah; `aria-pressed` + focus-visible dipertahankan. Verifikasi: drift ✅, test 40/40 ✅, build ✅, runtime HTML ✅.
+
+---
+
 ## Product Note Storytelling (ADR-0010) — Implemented
 - [x] **Planning artifacts:** `docs/adr/0010-per-product-note-storytelling.md`, spec `2026-11-20-product-note-storytelling-design.md`, plan `2026-11-20-product-note-storytelling.md`, handover `handover-product-note-storytelling.md`.
 - [x] **SSOT (`src/types/index.ts`):** `NoteLayer`, `NoteStory`, `Product.noteStories?`.

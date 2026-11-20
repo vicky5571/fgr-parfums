@@ -36,15 +36,26 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
   }, [initialProducts, selectedCategory, selectedNote]);
 
   return (
-    <section id="katalog" className="mt-12 flex flex-col gap-8">
-      <div className="flex flex-col gap-6 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 transition-colors">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <h2 className="text-xl font-normal font-serif text-[var(--ink)]">Katalog Wewangian</h2>
-          <CategoryFilter
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
-          />
+    <section id="katalog" className="mt-12 flex flex-col gap-10">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span className="block font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--muted)]">
+              Koleksi
+            </span>
+            <h2 className="mt-2 font-serif text-3xl font-normal text-[var(--ink)] sm:text-4xl">
+              Katalog Wewangian
+            </h2>
+          </div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
+            {filteredProducts.length} wewangian
+          </p>
         </div>
+
+        <CategoryFilter
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+        />
 
         <FragranceNoteFilter
           notes={notes}
