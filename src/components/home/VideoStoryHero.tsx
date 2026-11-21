@@ -14,7 +14,7 @@ const actStyle = (opacity: number, translateY: number): React.CSSProperties => (
   opacity,
   transform: `translate3d(0, ${translateY}px, 0)`,
   pointerEvents: opacity > 0.5 ? 'auto' : 'none',
-  display: opacity <= 0 ? 'none' : 'flex',
+  visibility: opacity <= 0 ? 'hidden' : 'visible',
 });
 
 export function VideoStoryHero() {
@@ -23,7 +23,7 @@ export function VideoStoryHero() {
   const [progress, setProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
 
-  // Measure normalized scroll progress inside 300vh container
+  // Measure normalized scroll progress inside 140vh container
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -75,36 +75,36 @@ export function VideoStoryHero() {
   const scrollToNext = () => {
     const container = containerRef.current;
     if (!container) return;
-    const targetY = container.offsetTop + (container.offsetHeight - window.innerHeight) * 0.35;
+    const targetY = container.offsetTop + container.offsetHeight;
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   };
 
-  // Interpolate opacity & translation per act (calibrated for 240vh)
-  const act1Opacity = progress < 0.08 ? 1 : Math.max(0, 1 - (progress - 0.08) / 0.14);
-  const act1Y = progress < 0.08 ? 0 : -((progress - 0.08) / 0.14) * 16;
+  // Interpolate opacity & translation per act (calibrated for snappy 140vh travel)
+  const act1Opacity = progress < 0.15 ? 1 : Math.max(0, 1 - (progress - 0.15) / 0.2);
+  const act1Y = progress < 0.15 ? 0 : -((progress - 0.15) / 0.2) * 16;
 
   const act2Opacity =
-    progress < 0.22
+    progress < 0.25
       ? 0
-      : progress < 0.32
-      ? (progress - 0.22) / 0.10
-      : progress < 0.55
+      : progress < 0.45
+      ? (progress - 0.25) / 0.2
+      : progress < 0.6
       ? 1
-      : Math.max(0, 1 - (progress - 0.55) / 0.10);
+      : Math.max(0, 1 - (progress - 0.6) / 0.18);
   const act2Y =
-    progress < 0.22
+    progress < 0.25
       ? 16
-      : progress < 0.32
-      ? (1 - (progress - 0.22) / 0.10) * 16
-      : progress < 0.55
+      : progress < 0.45
+      ? (1 - (progress - 0.25) / 0.2) * 16
+      : progress < 0.6
       ? 0
-      : -((progress - 0.55) / 0.10) * 16;
+      : -((progress - 0.6) / 0.18) * 16;
 
-  const act3Opacity = progress < 0.65 ? 0 : Math.min(1, (progress - 0.65) / 0.10);
-  const act3Y = progress < 0.65 ? 16 : Math.max(0, (1 - (progress - 0.65) / 0.10) * 16);
+  const act3Opacity = progress < 0.68 ? 0 : Math.min(1, (progress - 0.68) / 0.17);
+  const act3Y = progress < 0.68 ? 16 : Math.max(0, (1 - (progress - 0.68) / 0.17) * 16);
 
   return (
-    <section ref={containerRef} className="relative w-full h-[240vh] -mt-[65px] pt-[65px]">
+    <section ref={containerRef} className="relative w-full h-[140vh] -mt-[65px] pt-[65px]">
       {/* Pinned Sticky Stage */}
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-black text-white">
         {/* Background Video with Poster Fallback */}
@@ -128,69 +128,75 @@ export function VideoStoryHero() {
         <div className="page-container relative z-20 h-full flex flex-col justify-between py-12 sm:py-16">
           <div className="h-6" />
 
-          {/* Act 1 */}
-          <div
-            className="flex flex-col items-start max-w-2xl transition-opacity duration-150 motion-reduce:transition-none"
-            style={actStyle(act1Opacity, act1Y)}
-          >
-            <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.05] tracking-tight">
-              Wangi yang menyimpan ingatan.
-            </h1>
-            <p className="mt-6 font-sans text-base sm:text-lg text-white/80 max-w-lg leading-relaxed font-light">
-              FRG Parfume meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi.
-            </p>
-            <div className="mt-10 flex flex-wrap items-center gap-4">
-              <InteractiveHoverButton href="/catalog" variant="amber">
-                Kenali Koleksi
-              </InteractiveHoverButton>
-              <Link
-                href="/journal"
-                className="rounded-full border border-white/30 px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-white hover:border-white hover:bg-white/10 transition"
-              >
-                Baca Cerita Wewangian
-              </Link>
+          {/* Grid Stack: All acts occupy identical physical cell */}
+          <div className="grid grid-cols-1 w-full max-w-2xl">
+            {/* Act 1 */}
+            <div
+              className="col-start-1 row-start-1 flex flex-col items-start transition-opacity duration-150 motion-reduce:transition-none"
+              style={actStyle(act1Opacity, act1Y)}
+              aria-hidden={act1Opacity <= 0.5}
+            >
+              <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.05] tracking-tight">
+                Wangi yang menyimpan ingatan.
+              </h1>
+              <p className="mt-6 font-sans text-base sm:text-lg text-white/80 max-w-lg leading-relaxed font-light">
+                FRG Parfume meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi.
+              </p>
+              <div className="mt-10 flex flex-wrap items-center gap-4">
+                <InteractiveHoverButton href="/catalog" variant="amber">
+                  Kenali Koleksi
+                </InteractiveHoverButton>
+                <Link
+                  href="/journal"
+                  className="rounded-full border border-white/30 px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-white hover:border-white hover:bg-white/10 transition"
+                >
+                  Baca Cerita Wewangian
+                </Link>
+              </div>
             </div>
-          </div>
 
-          {/* Act 2 */}
-          <div
-            className="flex flex-col items-start max-w-2xl transition-opacity duration-150 motion-reduce:transition-none"
-            style={actStyle(act2Opacity, act2Y)}
-          >
-            <span className="font-mono text-xs uppercase tracking-[0.25em] text-white/60 mb-2">
-              Memory Line 01
-            </span>
-            <h2 className="font-serif text-6xl sm:text-8xl lg:text-9xl font-normal leading-[1.02] tracking-tight">
-              After Sunrise
-            </h2>
-            <span className="mt-2 font-mono text-xs uppercase tracking-widest text-white/70">
-              Eau de Parfum, 50 ml
-            </span>
-            <p className="mt-6 font-sans text-base sm:text-lg text-white/80 max-w-md leading-relaxed font-light">
-              Satu pagi di blue hour, dari udara dingin sebelum matahari muncul sampai hangat yang menetap di kulit.
-            </p>
-          </div>
-
-          {/* Act 3 */}
-          <div
-            className="flex flex-col items-start max-w-2xl transition-opacity duration-150 motion-reduce:transition-none"
-            style={actStyle(act3Opacity, act3Y)}
-          >
-            <h2 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.08] tracking-tight max-w-[14ch]">
-              Dari citrus dingin sampai musk.
-            </h2>
-            <div className="mt-8 w-full max-w-sm flex flex-col font-mono text-xs tracking-wider">
-              {PYRAMID_NOTES.map((row) => (
-                <div key={row.level} className="flex justify-between py-2 border-b border-white/15">
-                  <span className="text-white/50 uppercase">{row.level}</span>
-                  <span className="text-white/90">{row.notes}</span>
-                </div>
-              ))}
+            {/* Act 2 */}
+            <div
+              className="col-start-1 row-start-1 flex flex-col items-start transition-opacity duration-150 motion-reduce:transition-none"
+              style={actStyle(act2Opacity, act2Y)}
+              aria-hidden={act2Opacity <= 0.5}
+            >
+              <span className="font-mono text-xs uppercase tracking-[0.25em] text-white/60 mb-2">
+                Memory Line 01
+              </span>
+              <h2 className="font-serif text-6xl sm:text-8xl lg:text-9xl font-normal leading-[1.02] tracking-tight">
+                After Sunrise
+              </h2>
+              <span className="mt-2 font-mono text-xs uppercase tracking-widest text-white/70">
+                Eau de Parfum, 50 ml
+              </span>
+              <p className="mt-6 font-sans text-base sm:text-lg text-white/80 max-w-md leading-relaxed font-light">
+                Satu pagi di blue hour, dari udara dingin sebelum matahari muncul sampai hangat yang menetap di kulit.
+              </p>
             </div>
-            <div className="mt-10">
-              <InteractiveHoverButton href="/catalog" variant="amber">
-                Lihat Perjalanan Wanginya
-              </InteractiveHoverButton>
+
+            {/* Act 3 */}
+            <div
+              className="col-start-1 row-start-1 flex flex-col items-start transition-opacity duration-150 motion-reduce:transition-none"
+              style={actStyle(act3Opacity, act3Y)}
+              aria-hidden={act3Opacity <= 0.5}
+            >
+              <h2 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.08] tracking-tight max-w-[14ch]">
+                Dari citrus dingin sampai musk.
+              </h2>
+              <div className="mt-8 w-full max-w-sm flex flex-col font-mono text-xs tracking-wider">
+                {PYRAMID_NOTES.map((row) => (
+                  <div key={row.level} className="flex justify-between py-2 border-b border-white/15">
+                    <span className="text-white/50 uppercase">{row.level}</span>
+                    <span className="text-white/90">{row.notes}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-10">
+                <InteractiveHoverButton href="/catalog" variant="amber">
+                  Lihat Perjalanan Wanginya
+                </InteractiveHoverButton>
+              </div>
             </div>
           </div>
 
