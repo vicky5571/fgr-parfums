@@ -23,7 +23,7 @@ export function VideoStoryHero() {
   const [progress, setProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
 
-  // Measure normalized scroll progress inside 120vh container
+  // Measure normalized scroll progress inside 300vh container
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -79,32 +79,32 @@ export function VideoStoryHero() {
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   };
 
-  // Interpolate opacity & translation per act (calibrated for ultra-compact 120vh travel)
-  const act1Opacity = progress < 0.1 ? 1 : Math.max(0, 1 - (progress - 0.1) / 0.18);
-  const act1Y = progress < 0.1 ? 0 : -((progress - 0.1) / 0.18) * 16;
+  // Interpolate opacity & translation per act (calibrated for generous 300vh travel)
+  const act1Opacity = progress < 0.22 ? 1 : Math.max(0, 1 - (progress - 0.22) / 0.16);
+  const act1Y = progress < 0.22 ? 0 : -((progress - 0.22) / 0.16) * 16;
 
   const act2Opacity =
-    progress < 0.18
+    progress < 0.28
       ? 0
-      : progress < 0.36
-      ? (progress - 0.18) / 0.18
-      : progress < 0.58
+      : progress < 0.44
+      ? (progress - 0.28) / 0.16
+      : progress < 0.62
       ? 1
-      : Math.max(0, 1 - (progress - 0.58) / 0.18);
+      : Math.max(0, 1 - (progress - 0.62) / 0.14);
   const act2Y =
-    progress < 0.18
+    progress < 0.28
       ? 16
-      : progress < 0.36
-      ? (1 - (progress - 0.18) / 0.18) * 16
-      : progress < 0.58
+      : progress < 0.44
+      ? (1 - (progress - 0.28) / 0.16) * 16
+      : progress < 0.62
       ? 0
-      : -((progress - 0.58) / 0.18) * 16;
+      : -((progress - 0.62) / 0.14) * 16;
 
-  const act3Opacity = progress < 0.65 ? 0 : Math.min(1, (progress - 0.65) / 0.2);
-  const act3Y = progress < 0.65 ? 16 : Math.max(0, (1 - (progress - 0.65) / 0.2) * 16);
+  const act3Opacity = progress < 0.7 ? 0 : Math.min(1, (progress - 0.7) / 0.14);
+  const act3Y = progress < 0.7 ? 16 : Math.max(0, (1 - (progress - 0.7) / 0.14) * 16);
 
   return (
-    <section ref={containerRef} className="relative w-full h-[120vh] -mt-[65px] pt-[65px]">
+    <section ref={containerRef} className="relative w-full h-[300vh]">
       {/* Pinned Sticky Stage */}
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-black text-white">
         {/* Background Video with Poster Fallback */}
@@ -125,8 +125,7 @@ export function VideoStoryHero() {
         <div className="absolute inset-0 bg-black/45 z-10 pointer-events-none" />
 
         {/* Storytelling Content Layer */}
-        <div className="page-container relative z-20 h-full flex flex-col justify-between py-12 sm:py-16">
-          <div className="h-6" />
+        <div className="page-container relative z-20 h-full flex flex-col justify-between pt-24 pb-12 sm:pb-16">
 
           {/* Grid Stack: All acts occupy identical physical cell */}
           <div className="grid grid-cols-1 w-full max-w-2xl">

@@ -16,7 +16,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] transition-colors">
-      <Header />
+      <Header isFixed />
 
       <main className="w-full pb-24">
         {/* Full-Bleed Video Scrollytelling Hero */}

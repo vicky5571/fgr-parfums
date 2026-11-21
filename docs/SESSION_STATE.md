@@ -1,20 +1,22 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Ultra-Compact Scrollytelling Hero Calibration (120vh) — Implemented
+- **Active Phase:** Fixed Navbar Decoupling & 300vh Scrollytelling Hero Calibration — Implemented
 - **Date:** 2026-11-21
-- **Status:** Ketinggian kontainer scrollytelling diperkecil lebih lanjut dari 140vh menjadi 120vh (~160px-200px scroll travel). Transisi ketiga babak disinkronkan agar crossfade mulus dalam 1-2 usapan santai tanpa hambatan sebelum langsung melepas ke konten berikutnya. Seluruh verification gates lulus.
+- **Status:** Navbar pada homepage diubah menjadi position: fixed (out-of-flow) sehingga hero section berada murni di koordinat y=0 tanpa margin negatif (-mt) atau padding-top trap (pt). Kontainer scrollytelling dikembalikan ke 300vh (~1600px travel) dengan kurva progresi narasi yang proporsional dan locking instan sejak piksel 0. Seluruh verification gates lulus.
 
 ---
 
 ## Completed This Session
-- [x] **Reposition `<ApothecaryTicker />` in `src/app/page.tsx`:**
-  - Dipindahkan ke bawah `<VideoStoryHero />` sehingga scrollytelling mengalir penuh dari paling atas.
-- [x] **Calibrate Scrollytelling to 120vh in `src/components/home/VideoStoryHero.tsx`:**
-  - Memangkas jarak scroll kontainer menjadi `h-[120vh] -mt-[65px] pt-[65px]` (travel sangat ringkas ~180px atau 1-2 usapan trackpad / mouse scroll).
-  - Mengkalibrasi ulang interpolasi progresi (Act 1 crossfade out 0.10-0.28, Act 2 in 0.18-0.36 hold to 0.58, Act 3 in 0.65-0.85 hold to end).
-  - Grid cell stacking (`col-start-1 row-start-1`) dengan `visibility: hidden/visible` tetap terjaga untuk mencegah layout shift.
-  - Ukuran file tetap terjaga (227 LOC < 250 LOC).
+- [x] **Decouple Navbar on Homepage via `isFixed`:**
+  - Menambahkan dukungan `isFixed?: boolean` di `src/components/common/Header.tsx`.
+  - Mengaktifkan `<Header isFixed />` di `src/app/page.tsx` agar navbar keluar dari aliran dokumen (`fixed top-0 left-0 right-0 z-30`).
+- [x] **Eliminate Negative Margin & Padding Trap in `src/components/home/VideoStoryHero.tsx`:**
+  - Menghapus `-mt-[65px]` dan `pt-[65px]` pada kontainer `<section>` sehingga sticky child berada tepat di `y = 0` sejak piksel awal tanpa jeda scroll reguler.
+  - Memindahkan padding ke dalam layer konten (`pt-24`) agar teks tidak terpotong atau menabrak navbar.
+  - Mengembalikan tinggi kontainer ke `300vh` dengan travel scroll penuh (~1600px).
+  - Mengkalibrasi ulang interpolasi progresi (Act 1 in 0-0.22, Act 2 in 0.28-0.62, Act 3 in 0.70-0.95).
+  - Ukuran file tetap terjaga (226 LOC < 250 LOC).
 - [x] **Verification:**
   - `npm run drift:check`: Pass (0 drift, all files < 250 LOC, zero emojis).
   - `npm test`: Pass (40/40 tests pass, 0 failures).

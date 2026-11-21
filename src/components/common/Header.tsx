@@ -8,9 +8,10 @@ import { useCart } from '../../lib/cart-store.ts';
 
 interface HeaderProps {
   showBackLink?: boolean;
+  isFixed?: boolean;
 }
 
-export function Header({ showBackLink = false }: HeaderProps) {
+export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { totalCount, isHydrated } = useCart();
@@ -23,7 +24,11 @@ export function Header({ showBackLink = false }: HeaderProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--bg)]/90 backdrop-blur-md transition-colors">
+    <header
+      className={`${
+        isFixed ? 'fixed left-0 right-0' : 'sticky'
+      } top-0 z-30 border-b border-[var(--line)] bg-[var(--bg)]/90 backdrop-blur-md transition-colors`}
+    >
       <div className="page-container flex items-center justify-between py-4">
         <div className="flex items-center gap-6">
           <Link
