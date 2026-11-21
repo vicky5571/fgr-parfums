@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { MOCK_PRODUCTS } from '../../lib/mock-data.ts';
 import { CatalogTable } from '../../components/admin/CatalogTable.tsx';
+import { AdminHeaderTabs } from '../../components/admin/AdminHeaderTabs.tsx';
 
 export default async function AdminDashboardPage() {
   const isSupabaseConfigured = Boolean(
@@ -38,6 +39,8 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <AdminHeaderTabs />
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-900 pb-6">
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-neutral-100">

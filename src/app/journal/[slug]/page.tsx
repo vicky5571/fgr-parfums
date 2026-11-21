@@ -3,7 +3,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getAllArticles, getArticleBySlug, formatArticleDate } from '../../../lib/journal.ts';
+import {
+  fetchLiveArticles,
+  fetchLiveArticleBySlug,
+  formatArticleDate,
+} from '../../../lib/journal.ts';
 import { getProductBySlug } from '../../../lib/catalog.ts';
 import { Header } from '../../../components/common/Header.tsx';
 import { ApothecaryTicker } from '../../../components/common/ApothecaryTicker.tsx';
@@ -14,7 +18,7 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await fetchLiveArticleBySlug(slug);
 
   if (!article) {
     return { title: 'Artikel Tidak Ditemukan — FRG Parfume' };
@@ -27,13 +31,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export async function generateStaticParams() {
-  const articles = getAllArticles();
+  const articles = await fetchLiveArticles();
   return articles.map((a) => ({ slug: a.slug }));
 }
 
 export default async function JournalArticlePage({ params }: PageProps) {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await fetchLiveArticleBySlug(slug);
 
   if (!article) {
     notFound();

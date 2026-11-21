@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Metadata } from 'next';
-import { getAllArticles, formatArticleDate } from '../../lib/journal.ts';
+import { fetchLiveArticles, formatArticleDate } from '../../lib/journal.ts';
 import { Header } from '../../components/common/Header.tsx';
 import { ApothecaryTicker } from '../../components/common/ApothecaryTicker.tsx';
 
@@ -15,8 +15,8 @@ function categoryLabel(category: string): string {
   return category.replace(/_/g, ' ');
 }
 
-export default function JournalFeedPage() {
-  const articles = getAllArticles();
+export default async function JournalFeedPage() {
+  const articles = await fetchLiveArticles();
   const featuredArticle = articles[0];
   const secondaryArticles = articles.slice(1);
 

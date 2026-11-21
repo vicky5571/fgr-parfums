@@ -1,13 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getAllArticles, getArticleBySlug } from '../src/lib/journal.ts';
+import {
+  getAllArticles,
+  getArticleBySlug,
+  parseArticleContent,
+  formatArticleContentToRaw,
+  mapSupabaseRowToJournalArticle,
+  saveArticleToDatabase,
+  mutateArticlePublishedStatus,
+  deleteArticleFromDatabase,
+} from '../src/lib/journal.ts';
 
 test('getAllArticles: returns all articles sorted by date descending', () => {
   const articles = getAllArticles();
-  assert.equal(articles.length, 3);
-  assert.equal(articles[0].slug, 'seni-ritual-aplikasi-parfum'); // 2026-03-05
-  assert.equal(articles[1].slug, 'arsitektur-piramida-wewangian'); // 2026-02-28
-  assert.equal(articles[2].slug, 'kemewahan-cendana-nusantara'); // 2026-02-10
+  assert.ok(articles.length >= 3);
+  const dates = articles.map((a) => new Date(a.publishedAt).getTime());
+  for (let i = 0; i < dates.length - 1; i++) {
+    assert.ok(dates[i] >= dates[i + 1]);
+  }
 });
 
 test('getArticleBySlug: returns matching article or undefined if not found', () => {
@@ -18,4 +28,94 @@ test('getArticleBySlug: returns matching article or undefined if not found', () 
 
   const notFound = getArticleBySlug('non-existent-article');
   assert.equal(notFound, undefined);
+});
+
+test('parseArticleContent: separates multiline string by double newlines into trimmed paragraphs', () => {
+  const raw = `
+    Paragraf pertama esai wewangian.
+    Baris kedua dari paragraf pertama.
+
+    Paragraf kedua tentang aroma cendana.
+
+
+    Paragraf ketiga penutup narasi.
+  `;
+
+  const parsed = parseArticleContent(raw);
+  assert.equal(parsed.length, 3);
+  assert.match(parsed[0], /^Paragraf pertama esai wewangian/);
+  assert.match(parsed[1], /^Paragraf kedua tentang aroma cendana/);
+  assert.equal(parsed[2], 'Paragraf ketiga penutup narasi.');
+});
+
+test('formatArticleContentToRaw: joins array of paragraphs into double newline text', () => {
+  const paragraphs = ['Paragraf satu.', 'Paragraf dua.', 'Paragraf tiga.'];
+  const raw = formatArticleContentToRaw(paragraphs);
+  assert.equal(raw, 'Paragraf satu.\n\nParagraf dua.\n\nParagraf tiga.');
+});
+
+test('mapSupabaseRowToJournalArticle: maps raw database row to SSOT JournalArticle', () => {
+  const mockRow = {
+    id: 'b1234567-89ab-cdef-0123-456789abcdef',
+    slug: 'jejak-atsiri-flores',
+    title: 'Jejak Minyak Atsiri Flores',
+    subtitle: 'Eksplorasi tanaman aromatik timur nusantara',
+    excerpt: 'Catatan perjalanan kurator aroma di daratan Flores.',
+    content: 'Paragraf pembuka.\n\nParagraf isi tentang cengkeh dan pala.',
+    cover_image: '/images/journal/flores.jpg',
+    category: 'PROVENANCE',
+    author: 'Kurator Ekspedisi',
+    reading_time: '6 min baca',
+    published_at: '2026-04-01',
+    is_published: true,
+    related_product_slugs: ['sello-cendana'],
+    created_at: '2026-04-01T10:00:00Z',
+    updated_at: '2026-04-01T10:00:00Z',
+  };
+
+  const article = mapSupabaseRowToJournalArticle(mockRow);
+  assert.equal(article.id, 'b1234567-89ab-cdef-0123-456789abcdef');
+  assert.equal(article.slug, 'jejak-atsiri-flores');
+  assert.equal(article.title, 'Jejak Minyak Atsiri Flores');
+  assert.equal(article.subtitle, 'Eksplorasi tanaman aromatik timur nusantara');
+  assert.equal(article.content.length, 2);
+  assert.equal(article.content[0], 'Paragraf pembuka.');
+  assert.equal(article.content[1], 'Paragraf isi tentang cengkeh dan pala.');
+  assert.equal(article.category, 'PROVENANCE');
+  assert.equal(article.isPublished, true);
+  assert.deepEqual(article.relatedProductSlugs, ['sello-cendana']);
+});
+
+test('saveArticleToDatabase, mutateArticlePublishedStatus, & deleteArticleFromDatabase: memory fallback CRUD', async () => {
+  const newArticle = {
+    title: 'Uji Coba Artikel Baru',
+    excerpt: 'Ringkasan singkat uji coba.',
+    content: ['Paragraf satu testing.', 'Paragraf dua testing.'],
+    category: 'CRAFT' as const,
+  };
+
+  // 1. Create
+  const saveResult = await saveArticleToDatabase(newArticle);
+  assert.equal(saveResult.success, true);
+  assert.ok(saveResult.data?.id);
+  const createdId = saveResult.data!.id;
+  const createdSlug = saveResult.data!.slug;
+
+  const foundArticle = getArticleBySlug(createdSlug, { includeDrafts: true });
+  assert.ok(foundArticle);
+  assert.equal(foundArticle?.title, 'Uji Coba Artikel Baru');
+  assert.equal(foundArticle?.isPublished, true);
+
+  // 2. Toggle published to false (draft)
+  await mutateArticlePublishedStatus(createdId, false);
+  const asDraft = getArticleBySlug(createdSlug, { includeDrafts: false });
+  assert.equal(asDraft, undefined); // Hidden from public
+  const inDraftAdmin = getArticleBySlug(createdSlug, { includeDrafts: true });
+  assert.equal(inDraftAdmin?.isPublished, false);
+
+  // 3. Delete
+  const deleteResult = await deleteArticleFromDatabase(createdId);
+  assert.equal(deleteResult.success, true);
+  const afterDelete = getArticleBySlug(createdSlug, { includeDrafts: true });
+  assert.equal(afterDelete, undefined);
 });

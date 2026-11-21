@@ -101,6 +101,8 @@ export interface WhatsAppConfig {
   storeName: string;
 }
 
+export type JournalCategory = 'PROVENANCE' | 'OLFACTIVE_GUIDE' | 'RITUAL' | 'CRAFT';
+
 export interface JournalArticle {
   id: string;
   slug: string;
@@ -109,11 +111,30 @@ export interface JournalArticle {
   excerpt: string;
   content: string[];
   coverImage: string;
-  category: 'PROVENANCE' | 'OLFACTIVE_GUIDE' | 'RITUAL' | 'CRAFT';
+  category: JournalCategory;
   author: string;
   readingTime: string;
   publishedAt: string;
+  isPublished?: boolean;
   relatedProductSlugs?: string[];
+}
+
+export interface JournalArticleRow {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  excerpt: string;
+  content: string;
+  cover_image: string;
+  category: JournalCategory;
+  author: string;
+  reading_time: string;
+  published_at: string;
+  is_published: boolean;
+  related_product_slugs: string[] | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface BespokeInquiryPayload {
