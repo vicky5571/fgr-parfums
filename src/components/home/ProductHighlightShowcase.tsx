@@ -23,7 +23,6 @@ export function ProductHighlightShowcase({
   const [progress, setProgress] = useState(0);
 
   const activeStory = stories[currentIndex] || stories[0];
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleNext = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % stories.length);
@@ -44,27 +43,26 @@ export function ProductHighlightShowcase({
     setIsPaused((prev) => !prev);
   }, []);
 
+  // Progress ticker: pure state advancement without side effects inside setter
   useEffect(() => {
-    if (isPaused || isHovered) {
-      if (timerRef.current) clearInterval(timerRef.current);
-      return;
-    }
+    if (isPaused || isHovered) return;
 
-    timerRef.current = setInterval(() => {
+    const interval = setInterval(() => {
       setProgress((prev) => {
-        const nextProgress = prev + (TICK_INTERVAL / SLIDE_DURATION) * 100;
-        if (nextProgress >= 100) {
-          handleNext();
-          return 0;
-        }
-        return nextProgress;
+        if (prev >= 100) return 100;
+        return prev + (TICK_INTERVAL / SLIDE_DURATION) * 100;
       });
     }, TICK_INTERVAL);
 
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [isPaused, isHovered, handleNext]);
+    return () => clearInterval(interval);
+  }, [isPaused, isHovered]);
+
+  // Slide transition: decoupled effect that triggers when progress reaches 100
+  useEffect(() => {
+    if (progress >= 100) {
+      handleNext();
+    }
+  }, [progress, handleNext]);
 
   return (
     <section

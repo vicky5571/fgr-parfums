@@ -1,13 +1,18 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Highlight Section Button-Only Hover Pause Refinement — Implemented
+- **Active Phase:** Highlight Showcase Double-Advance Timer Fix — Implemented
 - **Date:** 2026-11-21
-- **Status:** Kondisi hover-pause pada ProductHighlightShowcase dibatasi secara spesifik hanya pada tombol 'Lihat produk' dan 'Baca ceritanya' di HighlightSlideStage. Hover di area teks, gambar, latar, maupun tabs tidak lagi menghentikan rotasi otomatis slide. Seluruh verification gates lulus.
+- **Status:** Mengatasi bug lompatan slide (babak 2 dan 4 terlewati instan). Root cause adalah pemanggilan side effect handleNext() di dalam callback updater setProgress, yang dipanggil 2x oleh React StrictMode/Concurrent batching. Solusinya adalah memurnikan updater setProgress dan memindahkan pemicu transisi ke useEffect terpisah saat progress >= 100. Seluruh verification gates lulus.
 
 ---
 
 ## Completed This Session
+- [x] **Fix Double-Advance Skipping Bug in ProductHighlightShowcase:**
+  - Menghapus pemanggilan `handleNext()` dari dalam callback `setProgress((prev) => ...)`.
+  - Memisahkan progress ticker murni dan listener transisi `progress >= 100` ke `useEffect` terpisah.
+  - Setiap babak kini berotasi tepat 1 per 1 selama 6 detik penuh tanpa lonjakan babak genap.
+  - Ukuran file tetap terjaga (`ProductHighlightShowcase.tsx`: 94 LOC < 250 LOC).
 - [x] **Refine Hover Pause Condition in ProductHighlightShowcase & HighlightSlideStage:**
   - Menghapus handler `onMouseEnter`/`onMouseLeave` pada pembungkus kontainer panggung agar tidak mem-pause rotasi saat kursor berada di luar tombol aksi.
   - Menambahkan callback `onButtonHover?: (hovered: boolean) => void` pada `HighlightSlideStage`.
