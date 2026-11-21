@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { JournalCategory } from '../../../types/index.ts';
+import { Checkbox } from '../../ui/Checkbox.tsx';
 
 interface JournalBasicInfoFieldsProps {
   title: string;
@@ -59,15 +60,12 @@ export function JournalBasicInfoFields({
             <label className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
               Slug URL <span className="text-amber-400">*</span>
             </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isAutoSlug}
-                onChange={(e) => onAutoSlugToggle(e.target.checked)}
-                className="rounded border-neutral-700 bg-neutral-900 text-amber-500 focus:ring-0"
-              />
-              <span className="font-mono text-[10px] text-neutral-500">Auto-generate</span>
-            </label>
+            <Checkbox
+              label={<span className="font-mono text-[10px] text-neutral-400">Auto-generate</span>}
+              checked={isAutoSlug}
+              onChange={(e) => onAutoSlugToggle(e.target.checked)}
+              accentColor="amber"
+            />
           </div>
           <input
             type="text"

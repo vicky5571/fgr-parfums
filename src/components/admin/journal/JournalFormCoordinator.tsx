@@ -9,6 +9,7 @@ import { saveArticleAction } from '../../../actions/journal.ts';
 import { JournalCoverImageField } from './JournalCoverImageField.tsx';
 import { JournalBasicInfoFields } from './JournalBasicInfoFields.tsx';
 import { JournalContentEditorFields } from './JournalContentEditorFields.tsx';
+import { Checkbox } from '../../ui/Checkbox.tsx';
 
 interface JournalFormCoordinatorProps {
   initialArticle?: JournalArticle;
@@ -177,7 +178,7 @@ export function JournalFormCoordinator({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-8 max-w-4xl pb-16">
+    <form onSubmit={handleSubmit} className="w-full max-w-4xl mx-auto flex flex-col gap-8 pb-16">
       {errorMessage && (
         <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 p-4 text-xs text-rose-300">
           {errorMessage}
@@ -213,17 +214,12 @@ export function JournalFormCoordinator({
       />
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-neutral-800 pt-6">
-        <label className="flex items-center gap-3 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={isPublished}
-            onChange={(e) => setIsPublished(e.target.checked)}
-            className="h-4 w-4 rounded border-neutral-700 bg-neutral-900 text-amber-500 focus:ring-0"
-          />
-          <span className="text-xs sm:text-sm text-neutral-300">
-            Publikasikan langsung ke pembaca etalase (/journal)
-          </span>
-        </label>
+        <Checkbox
+          label="Publikasikan langsung ke pembaca etalase (/journal)"
+          checked={isPublished}
+          onChange={(e) => setIsPublished(e.target.checked)}
+          accentColor="emerald"
+        />
 
         <div className="flex items-center gap-3">
           <Link

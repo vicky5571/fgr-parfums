@@ -15,6 +15,8 @@ export async function generateStaticParams() {
   return articles.map((a) => ({ id: a.id }));
 }
 
+export const instant = false;
+
 export default async function EditJournalArticlePage({ params }: EditJournalPageProps) {
   const { id } = await params;
 

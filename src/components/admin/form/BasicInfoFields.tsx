@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { GenderCategory } from '../../../types/index.ts';
+import { Checkbox } from '../../ui/Checkbox.tsx';
 
 interface BasicInfoFieldsProps {
   name: string;
@@ -153,26 +154,20 @@ export function BasicInfoFields({
         </div>
       </div>
 
-      <div className="flex items-center gap-6 pt-2">
-        <label className="flex items-center gap-2 cursor-pointer text-xs text-neutral-300">
-          <input
-            type="checkbox"
-            checked={isFeatured}
-            onChange={(e) => onChange({ isFeatured: e.target.checked })}
-            className="rounded border-neutral-700 bg-neutral-800 text-amber-500 focus:ring-amber-400"
-          />
-          <span>Jadikan Koleksi Unggulan (Featured)</span>
-        </label>
+      <div className="flex flex-wrap items-center gap-6 pt-2">
+        <Checkbox
+          label="Jadikan Koleksi Unggulan (Featured)"
+          checked={isFeatured}
+          onChange={(e) => onChange({ isFeatured: e.target.checked })}
+          accentColor="amber"
+        />
 
-        <label className="flex items-center gap-2 cursor-pointer text-xs text-neutral-300">
-          <input
-            type="checkbox"
-            checked={isActive}
-            onChange={(e) => onChange({ isActive: e.target.checked })}
-            className="rounded border-neutral-700 bg-neutral-800 text-emerald-500 focus:ring-emerald-400"
-          />
-          <span>Tampilkan di Etalase Publik (Aktif)</span>
-        </label>
+        <Checkbox
+          label="Tampilkan di Etalase Publik (Aktif)"
+          checked={isActive}
+          onChange={(e) => onChange({ isActive: e.target.checked })}
+          accentColor="emerald"
+        />
       </div>
     </div>
   );

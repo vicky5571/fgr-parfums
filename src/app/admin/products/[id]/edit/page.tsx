@@ -13,6 +13,8 @@ export async function generateStaticParams() {
   return MOCK_PRODUCTS.map((p) => ({ id: p.id }));
 }
 
+export const instant = false;
+
 export default async function EditProductPage({ params }: EditProductPageProps) {
   const { id } = await params;
 
