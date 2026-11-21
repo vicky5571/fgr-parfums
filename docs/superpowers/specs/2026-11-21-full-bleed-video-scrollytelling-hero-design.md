@@ -28,24 +28,24 @@ This specification details the architecture, state machine, layout geometry, and
 ```mermaid
 stateDiagram-v2
     [*] --> Act1 : Initial Page Load / Scroll = 0.0
-    Act1 --> Act2 : Scroll Progress >= 0.22
-    Act2 --> Act1 : Scroll Progress < 0.18
-    Act2 --> Act3 : Scroll Progress >= 0.65
-    Act3 --> Act2 : Scroll Progress < 0.58
-    Act3 --> ShowcaseBelow : Scroll Progress > 1.0 (Unpins stage)
+    Act1 --> Act2 : Scroll Progress >= 0.28
+    Act2 --> Act1 : Scroll Progress < 0.22
+    Act2 --> Act3 : Scroll Progress >= 0.70
+    Act3 --> Act2 : Scroll Progress < 0.62
+    Act3 --> TickerShowcaseBelow : Scroll Progress >= 1.0 (Unpins stage)
 ```
 
 ### 2.2 Mathematical State Ranges & Guard Conditions
 
 Let $P$ represent the normalized scroll progress within the container:
-$$P = \frac{\text{scrollY} - \text{offsetTop}}{\text{containerHeight} - \text{viewportHeight}}$$
-Clamped strictly to $[0.0, 1.0]$. Container height is calibrated to $240\text{vh}$ ($140\text{vh}$ scroll distance).
+$$P = \frac{-\text{rect.top}}{\text{containerHeight} - \text{viewportHeight}}$$
+Clamped strictly to $[0.0, 1.0]$. Container height is calibrated to $300\text{vh}$ ($200\text{vh}$ / $\sim 1600\text{px}$ scroll travel).
 
 | Act | Visible Range ($P$) | In-Transition Range | Out-Transition Range | Visual State |
 | :--- | :--- | :--- | :--- | :--- |
-| **Act 1: Brand** | $0.00 \le P < 0.22$ | Instant at load | $0.08 \le P < 0.22$ | Opacity $1 \to 0$, $Y$-translate $0 \to -16\text{px}$ |
-| **Act 2: Spotlight** | $0.22 \le P < 0.65$ | $0.22 \le P < 0.32$ | $0.55 \le P < 0.65$ | Opacity $0 \to 1 \to 0$, $Y$-translate $16\text{px} \to 0 \to -16\text{px}$ |
-| **Act 3: Pyramid** | $0.65 \le P \le 1.00$ | $0.65 \le P < 0.75$ | Persists until unpin | Opacity $0 \to 1$, $Y$-translate $16\text{px} \to 0$ |
+| **Act 1: Brand** | $0.00 \le P < 0.38$ | Instant at load ($P=0$) | $0.22 \le P < 0.38$ | Opacity $1 \to 0$, $Y$-translate $0 \to -16\text{px}$ |
+| **Act 2: Spotlight** | $0.28 \le P < 0.76$ | $0.28 \le P < 0.44$ | $0.62 \le P < 0.76$ | Opacity $0 \to 1 \to 0$, $Y$-translate $16\text{px} \to 0 \to -16\text{px}$ |
+| **Act 3: Pyramid** | $0.70 \le P \le 1.00$ | $0.70 \le P < 0.84$ | Persists until unpin | Opacity $0 \to 1$, $Y$-translate $16\text{px} \to 0$ |
 
 ### 2.3 Media Playback State Machine
 - `playbackStatus`: `'PLAYING' | 'PAUSED'`
@@ -59,17 +59,20 @@ Clamped strictly to $[0.0, 1.0]$. Container height is calibrated to $240\text{vh
 
 ### 3.1 Structural Geometry
 ```
-Outer Track: relative w-full h-[240vh] -mt-[65px] pt-[65px] (zero header-offset scroll lag)
-  └── Pinned Stage: sticky top-0 h-[100dvh] w-full overflow-hidden
-        ├── Video Element: absolute inset-0 w-full h-full object-cover z-0
+Navbar: fixed top-0 left-0 right-0 z-30 (decoupled out-of-flow via isFixed prop on homepage)
+Outer Track: relative w-full h-[300vh] (starts at y=0, zero margin hacks, zero parent padding)
+  └── Pinned Stage: sticky top-0 h-[100dvh] w-full overflow-hidden bg-black text-white
+        ├── Video Element: absolute inset-0 w-full h-full object-cover z-0 pointer-events-none brightness-[0.72]
         ├── Dark Scrim: absolute inset-0 bg-black/45 z-10 pointer-events-none
-        ├── Narrative Content: absolute inset-0 z-20 flex flex-col justify-between py-12 px-[var(--page-gutter)]
-        │     ├── Top Area: Spacer / alignment
-        │     ├── Middle Area: Act Frames (Act 1, Act 2, Act 3 overlaid absolutely)
-        │     └── Bottom Area:
+        ├── Narrative Content: page-container relative z-20 h-full flex flex-col justify-between pt-20 pb-8 sm:pb-12
+        │     ├── Middle Grid Stack (my-auto): grid grid-cols-1 w-full max-w-2xl
+        │     │     ├── Act 1: col-start-1 row-start-1 flex flex-col items-start justify-center
+        │     │     ├── Act 2: col-start-1 row-start-1 flex flex-col items-start justify-center
+        │     │     └── Act 3: col-start-1 row-start-1 flex flex-col items-start justify-center
+        │     └── Bottom Controls: flex items-center justify-between pt-6 border-t border-white/15
         │           ├── Left: Scroll Prompt ("Gulir untuk melanjutkan ↓")
         │           └── Right: Video Toggle ("Jeda video" / "Putar video")
-        └── Bottom Hairline: absolute bottom-0 left-0 right-0 h-px bg-[var(--line)] z-20
+Ticker Section: mounted directly below VideoStoryHero in normal flow
 ```
 
 ### 3.2 Typography & Editorial Token Contracts
@@ -125,7 +128,7 @@ Outer Track: relative w-full h-[240vh] -mt-[65px] pt-[65px] (zero header-offset 
 
 1. **No External Libraries**: Do not install or import `framer-motion`, `gsap`, `locomotive-scroll`, or external video players.
 2. **No Dynamic CMS Binding for Hero Copy**: Editorial text remains statically curated for poetic cohesion, avoiding unnecessary database queries on homepage critical render path.
-3. **No Header Transparency Mutator**: Header remains cleanly decoupled as sticky backdrop-blur element with independent route navigation.
+3. **No Dynamic CMS Binding for Hero Copy**: Editorial text remains statically curated for poetic cohesion, avoiding unnecessary database queries on homepage critical render path.
 4. **No Audio Playback**: Video is strictly muted (`muted={true}`); no audio tracks or unmute controls are provided to prevent unexpected sound blares.
 
 ---
@@ -135,7 +138,8 @@ Outer Track: relative w-full h-[240vh] -mt-[65px] pt-[65px] (zero header-offset 
 - [ ] `npm run drift:check` passes with zero violations (all files < 250 LOC, zero emojis).
 - [ ] `npm test` passes with 40/40 tests (zero regressions across catalog, cart, and domain logic).
 - [ ] `npm run build:check` succeeds with 30/30 static pages prerendered.
-- [ ] Act 1, Act 2, and Act 3 smoothly transition as user scrolls down the `240vh` track with zero initial scroll lag.
+- [ ] Act 1, Act 2, and Act 3 smoothly transition as user scrolls down the `300vh` track with zero initial scroll lag and centered vertical alignment.
+- [ ] Header operates as `fixed` on homepage and `sticky` on secondary routes without pushing hero down.
 - [ ] Play/pause button in bottom-right reliably toggles video state.
 - [ ] Fallback poster displays cleanly when video file is absent.
 - [ ] `prefers-reduced-motion` suppresses transitions and pauses video.

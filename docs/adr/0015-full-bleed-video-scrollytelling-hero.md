@@ -24,16 +24,18 @@ The current homepage hero (`HeroSection.tsx`) employs a static two-column grid (
 
 ## 2. Options Considered
 
-### Option 1 (Selected): Scroll-Driven Pinning Track (Scrollytelling 240vh Container with Zero-Lag Header Alignment)
-Wrap the hero in a calibrated scroll container (`h-[240vh] -mt-[65px] pt-[65px]`) containing a pinned sticky viewport (`sticky top-0 h-[100dvh] w-full overflow-hidden`).
-- Calibrated to `240vh` (matching luxury fragrance flagship benchmarks such as Rhen Atelier's `240vh` scene), avoiding excessive dead scroll space.
-- Header offset zero-lag fix: Pulling the container up by `-mt-[65px]` with matching top padding `pt-[65px]` ensures the container top sits precisely at viewport top ($y = 0$) upon page load. This eliminates the initial 65px regular static scroll delay before sticky pinning engages.
+### Option 1 (Selected): Scroll-Driven Pinning Track (Scrollytelling 300vh Container with Decoupled Fixed Navbar)
+Wrap the hero in a calibrated scroll container (`h-[300vh]`) containing a pinned sticky viewport (`sticky top-0 h-[100dvh] w-full overflow-hidden`).
+- Calibrated to `300vh` ($200\text{vh}$ scroll travel / $\sim 1600\text{px}$), providing a luxurious, generous narrative progression across 3 chapters without feeling rushed or trapped.
+- Decoupled Fixed Navbar: Homepage Header is rendered with `isFixed` (`position: fixed top-0 left-0 right-0 z-30`), removing it from the normal document flow ($0\text{px}$ document space). This eliminates all negative margin hacks (`-mt`) and parent padding traps (`pt`), allowing the sticky child to start at exact $y = 0$ with zero-delay locking from the very first scroll pixel.
 - A continuous background loop video is pinned in the background (`object-cover`).
-- As the user scrolls vertically, scroll progress (`0.0` to `1.0`) is tracked via a passive `scroll` listener coupled with `requestAnimationFrame` and gated by `IntersectionObserver`.
+- Shared Grid Cell Stacking: All 3 narrative acts reside in the exact same physical grid cell (`col-start-1 row-start-1`) with `visibility: hidden/visible` and `opacity` toggles, completely eliminating vertical layout jumps and reflow during transitions.
+- Vertical Centering: The shared grid container employs `my-auto` with `justify-center items-start` per act, perfectly centering the narrative copy vertically between the fixed navbar and the bottom indicator bar.
+- As the user scrolls vertically, scroll progress (`0.0` to `1.0`) is tracked via a passive `scroll` listener coupled with `requestAnimationFrame`.
 - Three narrative story frames transition smoothly using pure CSS opacity and translate transforms:
-  - **Frame 1 (Scroll 0.00 - 0.22)**: Brand Manifesto ("Wangi yang menyimpan ingatan.") + Dual CTAs + Scroll prompt. Solid $0.00 \le P < 0.08$, smoothly fading out $0.08 \le P < 0.22$.
-  - **Frame 2 (Scroll 0.22 - 0.65)**: Featured Line / Fragrance Identity ("After Sunrise" / Eau de Parfum 50ml + evocative narrative). Fades in $0.22 \le P < 0.32$, solid $0.32 \le P < 0.55$, fades out $0.55 \le P < 0.65$.
-  - **Frame 3 (Scroll 0.65 - 1.00)**: Olfactory Breakdown ("Dari citrus dingin sampai musk." + Inline Pyramid Top/Heart/Base + Discovery CTA). Fades in $0.65 \le P < 0.75$, solid $0.75 \le P \le 1.00$.
+  - **Frame 1 (Scroll 0.00 - 0.38)**: Brand Manifesto ("Wangi yang menyimpan ingatan.") + Dual CTAs + Scroll prompt. Solid $0.00 \le P < 0.22$, smoothly fading out $0.22 \le P < 0.38$.
+  - **Frame 2 (Scroll 0.28 - 0.76)**: Featured Line / Fragrance Identity ("After Sunrise" / Eau de Parfum 50ml + evocative narrative). Fades in $0.28 \le P < 0.44$, solid $0.44 \le P < 0.62$, fades out $0.62 \le P < 0.76$.
+  - **Frame 3 (Scroll 0.70 - 1.00)**: Olfactory Breakdown ("Dari citrus dingin sampai musk." + Inline Pyramid Top/Heart/Base + Discovery CTA). Fades in $0.70 \le P < 0.84$, solid $0.84 \le P \le 1.00$ until smooth unpinning into Apothecary Ticker.
 - Persistent interactive controls: Floating "Jeda video" / "Putar video" button in bottom right.
 
 ### Option 2: Time-Sequenced Editorial Slideshow (Single Viewport Autoplay Carousel)
@@ -72,9 +74,10 @@ We adopt Option 1. The homepage hero is transformed into a full-bleed (100dvh x 
 
 1. **Component Scoping (`src/components/home/VideoStoryHero.tsx`)**:
    - Replaces the legacy `HeroSection.tsx` in `src/app/page.tsx`.
-   - The outer wrapper has height `h-[240vh] relative -mt-[65px] pt-[65px]`, eliminating initial 65px header scroll lag.
+   - The outer wrapper has height `h-[300vh] relative`, providing 200vh of smooth scroll travel.
    - Pinned inner stage: `sticky top-0 h-[100dvh] w-full overflow-hidden`.
    - Ambient dark scrim: `absolute inset-0 bg-black/45 z-10 pointer-events-none` ensuring WCAG AA contrast (>= 4.5:1) for all white serif and sans typography across dynamic video frames.
+   - Content layout: Pinned stage content layer (`pt-20 pb-8 sm:pb-12`) holds a single CSS Grid (`col-start-1 row-start-1 my-auto`) ensuring acts stay vertically centered between navbar and bottom controls with zero vertical jumping.
 
 2. **Video Element & Playback Contracts**:
    - Tag: `<video autoPlay loop muted playsInline poster={posterUrl} className="absolute inset-0 h-full w-full object-cover z-0" />`.
@@ -84,15 +87,14 @@ We adopt Option 1. The homepage hero is transformed into a full-bleed (100dvh x 
      - Respects `prefers-reduced-motion`: pauses video playback immediately on detection.
 
 3. **Scroll Computation Architecture**:
-   - `IntersectionObserver` activates the scroll listener only when the `h-[240vh]` section is in or entering the viewport.
-   - Passive scroll listener schedules updates via `requestAnimationFrame` calculating `progress = (scrollY - sectionTop) / (sectionHeight - viewportHeight)`, clamped between `0.0` and `1.0`.
+   - Passive scroll listener schedules updates via `requestAnimationFrame` calculating `progress = -rect.top / (containerHeight - viewportHeight)`, clamped between `0.0` and `1.0`.
    - Frame active ranges:
-     - `Frame 1`: active when `progress < 0.22` (fades out between 0.08 - 0.22).
-     - `Frame 2`: active when `progress >= 0.22 && progress < 0.65` (fades in 0.22 - 0.32, fades out 0.55 - 0.65).
-     - `Frame 3`: active when `progress >= 0.65` (fades in 0.65 - 0.75, persists until unpin).
+     - `Frame 1`: active when `progress < 0.38` (holds full 0.00 - 0.22, fades out 0.22 - 0.38).
+     - `Frame 2`: active when `progress >= 0.28 && progress < 0.76` (fades in 0.28 - 0.44, holds full 0.44 - 0.62, fades out 0.62 - 0.76).
+     - `Frame 3`: active when `progress >= 0.70` (fades in 0.70 - 0.84, holds full 0.84 - 1.00 until unpin).
 
 4. **Header Relationship**:
-   - The global Header remains in the standard layout hierarchy with `bg-[var(--bg)]/90 backdrop-blur-md` and is NOT converted to an absolute transparent overlay, ensuring navigation clarity across all light and dark page states. Pulling the hero container with negative margin `-mt-[65px]` and matching padding `pt-[65px]` preserves full header accessibility and visual backdrop blur while letting the hero stage sit immediately flush at viewport top.
+   - The global Header on the homepage is rendered as `<Header isFixed />` (`position: fixed top-0 left-0 right-0 z-30 bg-[var(--bg)]/90 backdrop-blur-md`). This removes Header from normal document flow ($0\text{px}$ document space), completely eliminating negative margin hacks (`-mt-[65px]`) and parent padding traps (`pt-[65px]`). The hero stage starts flush at $y = 0$, achieving immediate zero-delay locking from the very first scroll pixel. Other pages retain the standard `sticky top-0` layout. Ticker (`<ApothecaryTicker />`) is positioned directly below the hero.
 
 ---
 
@@ -116,7 +118,7 @@ We adopt Option 1. The homepage hero is transformed into a full-bleed (100dvh x 
 
 ### 6.2 Accepted Trade-Offs
 - Requires allocating an optimal MP4/WebM video asset (or temporary placeholder poster until the user uploads the actual video).
-- Increases the initial vertical scroll footprint of the homepage by 1.4 viewports (calibrated 240vh total height, down from 300vh).
+- Increases the initial vertical scroll footprint of the homepage by 2.0 viewports (300vh total height / 200vh travel) to provide an unhurried, luxury narrative pacing.
 
 
 

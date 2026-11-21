@@ -8,11 +8,13 @@
 
 ## 1. Exact File Paths with One-Line Purpose
 
-1. `src/components/home/VideoStoryHero.tsx` (New)
-   - Full-bleed 240vh scroll container, zero-lag sticky 100dvh pinned stage, video element, playback pause/play controls, and 3-act narrative scrollytelling transition.
-2. `src/app/page.tsx` (Modify)
-   - Homepage coordinator mounting `VideoStoryHero` in place of the legacy `HeroSection`.
-3. `docs/SESSION_STATE.md` (Modify)
+1. `src/components/home/VideoStoryHero.tsx` (Implemented)
+   - Full-bleed 300vh scroll container, zero-lag sticky 100dvh pinned stage, video element, playback pause/play controls, vertically centered 3-act narrative crossfade via CSS Grid stacking.
+2. `src/components/common/Header.tsx` (Modified)
+   - Added `isFixed?: boolean` to support out-of-flow fixed navbar positioning on homepage.
+3. `src/app/page.tsx` (Modified)
+   - Homepage coordinator mounting `<Header isFixed />`, `<VideoStoryHero />`, and repositioned `<ApothecaryTicker />`.
+4. `docs/SESSION_STATE.md` (Modified)
    - Tracks session status, active phase, and completed verification gates.
 
 ---
