@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { JournalArticle, JournalCategory, Product } from '../../../types/index.ts';
@@ -55,7 +55,7 @@ export function JournalFormCoordinator({
   );
 
   const [isUploading, setIsUploading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -139,42 +139,41 @@ export function JournalFormCoordinator({
     }
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMessage(null);
-    setIsSaving(true);
 
-    try {
-      const articlePayload: Partial<JournalArticle> = {
-        id: initialArticle?.id,
-        title,
-        slug: slug.trim() || slugify(title),
-        subtitle: subtitle.trim() || undefined,
-        excerpt: excerpt.trim(),
-        content: contentRaw ? contentRaw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) : [],
-        coverImage,
-        category,
-        author,
-        readingTime,
-        publishedAt,
-        isPublished,
-        relatedProductSlugs,
-      };
+    startTransition(async () => {
+      try {
+        const articlePayload: Partial<JournalArticle> = {
+          id: initialArticle?.id,
+          title,
+          slug: slug.trim() || slugify(title),
+          subtitle: subtitle.trim() || undefined,
+          excerpt: excerpt.trim(),
+          content: contentRaw ? contentRaw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) : [],
+          coverImage,
+          category,
+          author,
+          readingTime,
+          publishedAt: publishedAt || new Date().toISOString().split('T')[0],
+          isPublished,
+          relatedProductSlugs,
+        };
 
-      const res = await saveArticleAction(articlePayload);
-      if (!res.success) {
-        setErrorMessage(res.error || 'Terjadi kesalahan saat menyimpan artikel.');
-        setIsSaving(false);
-        return;
+        const res = await saveArticleAction(articlePayload);
+        if (!res.success) {
+          setErrorMessage(res.error || 'Terjadi kesalahan saat menyimpan artikel.');
+          return;
+        }
+
+        router.push('/admin/journal');
+        router.refresh();
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Database error';
+        setErrorMessage(msg);
       }
-
-      router.push('/admin/journal');
-      router.refresh();
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Database error';
-      setErrorMessage(msg);
-      setIsSaving(false);
-    }
+    });
   }
 
   return (
@@ -230,10 +229,10 @@ export function JournalFormCoordinator({
           </Link>
           <button
             type="submit"
-            disabled={isSaving || isUploading}
+            disabled={isPending || isUploading}
             className="rounded-xl bg-amber-500 px-6 py-2.5 text-xs sm:text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 disabled:opacity-50 shadow-lg shadow-amber-500/10 cursor-pointer"
           >
-            {isSaving ? 'Menyimpan...' : isEditMode ? 'Simpan Perubahan' : 'Terbitkan Artikel'}
+            {isPending ? 'Menyimpan...' : isEditMode ? 'Simpan Perubahan' : 'Terbitkan Artikel'}
           </button>
         </div>
       </div>

@@ -1,16 +1,17 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Accessible Atelier Custom Checkbox
+- **Active Phase:** Implementation Complete — Journal Form bfcache useTransition Lifecycle
 - **Date:** 2026-11-22
-- **Status:** Implementasi penuh komponen Custom Checkbox bergaya Dark Atelier (`src/components/ui/Checkbox.tsx`) dan migrasi seluruh titik pemakaian di panel admin telah selesai dikerjakan sesuai ADR-0017, Spesifikasi Teknis, dan Rencana Implementasi. Seluruh gerbang verifikasi lulus tanpa drift dan tanpa error build.
+- **Status:** Implementasi penuh invarian siklus submit form artikel jurnal berbasis React 19 `useTransition` (`isPending`, `startTransition`) telah selesai di [JournalFormCoordinator.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/journal/JournalFormCoordinator.tsx) sesuai ADR-0016, Spesifikasi Teknis, dan Rencana Implementasi. Seluruh gerbang verifikasi lulus tanpa drift dan tanpa error build.
 
 ---
 
 ## Completed This Session
-- [x] **Form Submission Lifecycle & bfcache Resilience Documentation:**
-  - ADR-0016, Spesifikasi Teknis, Rencana Implementasi, dan Handover diperbarui untuk menetapkan invarian siklus penyimpanan form berbasis React 19 `useTransition` (`isPending`, `startTransition`).
-  - Mengeliminasi potensi deadlock tombol 'Menyimpan...' saat operator menekan tombol Back di browser (bfcache state restoration).
+- [x] **Form Submission Lifecycle & bfcache Resilience Implementation:**
+  - Migrasi state mutasi di `src/components/admin/journal/JournalFormCoordinator.tsx` dari `useState(isSaving)` manual ke React 19 `useTransition()` (`isPending`, `startTransition`).
+  - Mengeliminasi potensi deadlock status tombol 'Menyimpan...' saat operator bernavigasi bolak-balik menggunakan tombol Back browser (bfcache state restoration).
+  - Scope navigasi `router.push('/admin/journal')` dan `router.refresh()` dibungkus di dalam `startTransition` sehingga transisi halaman terorkestrasi secara atomik.
 - [x] **Phase 1: Component Scaffolding & Accessible Primitives:**
   - Komponen atomik [src/components/ui/Checkbox.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/ui/Checkbox.tsx) (79 LOC).
   - Menggunakan native `<input type="checkbox" className="sr-only peer" />` dengan forward ref dan dukungan penuh keyboard/screen-reader (WCAG 2.1 AA).
@@ -29,10 +30,10 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. Komponen Checkbox atelier telah terpasang secara konsisten di seluruh form admin katalog dan jurnal.
-2. Untuk menguji secara visual:
-   - Akses `/admin/products/new` atau `/admin/products/[id]/edit` untuk melihat toggle Featured dan Active.
-   - Akses `/admin/journal/new` atau `/admin/journal/[id]/edit` untuk melihat toggle Auto-generate slug dan Publikasikan artikel.
+1. Form artikel jurnal telah tahan terhadap deadlock navigasi browser history (bfcache) dan checkbox telah bergaya atelier di seluruh form admin.
+2. Untuk menguji secara langsung:
+   - Akses `/admin/journal/new` atau `/admin/journal/[id]/edit`.
+   - Simpan artikel, lalu tekan tombol Back di browser; periksa bahwa tombol kembali ke status idle dan tidak membeku pada status "Menyimpan...".
 
 ---
 
