@@ -11,7 +11,7 @@
 
 ### Phase 1: Component Scaffolding & Media Resilient Subsystem
 - [x] Task 1.1: Create `src/components/home/VideoStoryHero.tsx` with layout geometry:
-  - Outer scroll container: `relative w-full h-[300vh]`.
+  - Outer scroll container: `relative w-full h-[240vh] -mt-[65px] pt-[65px]`.
   - Pinned viewport stage: `sticky top-0 h-[100dvh] w-full overflow-hidden`.
 - [x] Task 1.2: Embed `<video>` element with mandatory attributes:
   - `autoPlay`, `loop`, `muted`, `playsInline`.
@@ -34,19 +34,19 @@
     $$P = \frac{\text{scrollY} - \text{offsetTop}}{\text{containerHeight} - \text{viewportHeight}}$$
   - Bound $P$ strictly to $[0.0, 1.0]$.
 - [x] Task 2.2: Implement Act 1 (Brand Philosophy):
-  - Active range: $0.00 \le P < 0.33$.
+  - Active range: $0.00 \le P < 0.22$ (fade out $0.08 \le P < 0.22$).
   - Headline: "Wangi yang menyimpan ingatan."
   - Paragraph: "FRG Parfume meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi."
   - Dual CTAs: `<InteractiveHoverButton href="/catalog">` ("Kenali Koleksi") + secondary journal link ("Baca Cerita Wewangian").
   - Clickable scroll prompt: "Gulir untuk melanjutkan ↓" (smooth-scrolls down).
 - [x] Task 2.3: Implement Act 2 (Fragrance Spotlight):
-  - Active range: $0.33 \le P < 0.66$.
+  - Active range: $0.22 \le P < 0.65$ (fade in $0.22 \le P < 0.32$, fade out $0.55 \le P < 0.65$).
   - Eyebrow: `Memory Line 01`.
   - Title: `After Sunrise`.
   - Subtitle: `Eau de Parfum, 50 ml`.
   - Narrative prose describing the morning blue hour and warmth on skin.
 - [x] Task 2.4: Implement Act 3 (Olfactory Breakdown):
-  - Active range: $0.66 \le P \le 1.00$.
+  - Active range: $0.65 \le P \le 1.00$ (fade in $0.65 \le P < 0.75$).
   - Headline: "Dari citrus dingin sampai musk."
   - Two-column inline pyramid table (`Top`, `Heart`, `Base`).
   - Action button: `<InteractiveHoverButton href="/catalog">` ("Lihat Perjalanan Wanginya").
@@ -69,7 +69,7 @@
 
 | File Path | Action | Estimated LOC | Responsibility |
 | :--- | :--- | :--- | :--- |
-| `src/components/home/VideoStoryHero.tsx` | Create | ~185 LOC | 300vh scrollytelling container, video player, rAF scroll engine, 3 narrative acts |
+| `src/components/home/VideoStoryHero.tsx` | Create | ~185 LOC | 240vh scrollytelling container, zero-offset pinning, video player, rAF scroll engine, 3 narrative acts |
 | `src/app/page.tsx` | Modify | ~50 LOC | Replace `HeroSection` with `VideoStoryHero` |
 | `docs/SESSION_STATE.md` | Modify | ~160 LOC | Synchronize active phase and verification results |
 
@@ -92,7 +92,7 @@
 2. Verify `npm test` passes with 40/40 tests.
 3. Verify `npm run build:check` succeeds with 30/30 static pages.
 4. Verify playback toggle button updates state and icon smoothly.
-5. Verify scroll track smoothly pins and unpins upon crossing `300vh`.
+5. Verify scroll track smoothly pins immediately at scrollY = 0 with zero lag, and unpins upon crossing `240vh`.
 
 
 

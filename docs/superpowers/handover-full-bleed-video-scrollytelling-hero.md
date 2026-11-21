@@ -9,7 +9,7 @@
 ## 1. Exact File Paths with One-Line Purpose
 
 1. `src/components/home/VideoStoryHero.tsx` (New)
-   - Full-bleed 300vh scroll container, sticky 100dvh pinned stage, video element, playback pause/play controls, and 3-act narrative scrollytelling transition.
+   - Full-bleed 240vh scroll container, zero-lag sticky 100dvh pinned stage, video element, playback pause/play controls, and 3-act narrative scrollytelling transition.
 2. `src/app/page.tsx` (Modify)
    - Homepage coordinator mounting `VideoStoryHero` in place of the legacy `HeroSection`.
 3. `docs/SESSION_STATE.md` (Modify)
@@ -160,32 +160,32 @@ export function VideoStoryHero() {
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   };
 
-  // Opacity & translation calculations per act
-  const act1Opacity = progress < 0.25 ? 1 : Math.max(0, 1 - (progress - 0.25) / 0.08);
-  const act1TranslateY = progress < 0.25 ? 0 : -((progress - 0.25) / 0.08) * 16;
+  // Opacity & translation calculations per act (calibrated for 240vh)
+  const act1Opacity = progress < 0.08 ? 1 : Math.max(0, 1 - (progress - 0.08) / 0.14);
+  const act1TranslateY = progress < 0.08 ? 0 : -((progress - 0.08) / 0.14) * 16;
 
   const act2Opacity =
-    progress < 0.33
+    progress < 0.22
       ? 0
-      : progress < 0.40
-      ? (progress - 0.33) / 0.07
-      : progress < 0.58
+      : progress < 0.32
+      ? (progress - 0.22) / 0.10
+      : progress < 0.55
       ? 1
-      : Math.max(0, 1 - (progress - 0.58) / 0.08);
+      : Math.max(0, 1 - (progress - 0.55) / 0.10);
   const act2TranslateY =
-    progress < 0.33
+    progress < 0.22
       ? 16
-      : progress < 0.40
-      ? (1 - (progress - 0.33) / 0.07) * 16
-      : progress < 0.58
+      : progress < 0.32
+      ? (1 - (progress - 0.22) / 0.10) * 16
+      : progress < 0.55
       ? 0
-      : -((progress - 0.58) / 0.08) * 16;
+      : -((progress - 0.55) / 0.10) * 16;
 
-  const act3Opacity = progress < 0.66 ? 0 : Math.min(1, (progress - 0.66) / 0.08);
-  const act3TranslateY = progress < 0.66 ? 16 : Math.max(0, (1 - (progress - 0.66) / 0.08) * 16);
+  const act3Opacity = progress < 0.65 ? 0 : Math.min(1, (progress - 0.65) / 0.10);
+  const act3TranslateY = progress < 0.65 ? 16 : Math.max(0, (1 - (progress - 0.65) / 0.10) * 16);
 
   return (
-    <section ref={containerRef} className="relative w-full h-[300vh]">
+    <section ref={containerRef} className="relative w-full h-[240vh] -mt-[65px] pt-[65px]">
       {/* Pinned Sticky Stage */}
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-black text-white">
         {/* Background Video with Poster Fallback */}
@@ -381,7 +381,7 @@ import { VideoStoryHero } from '../components/home/VideoStoryHero.tsx';
 - [ ] `npm run drift:check` passes with zero violations (all files strictly < 250 LOC, zero emojis).
 - [ ] `npm test` passes with 40/40 tests.
 - [ ] `npm run build:check` succeeds with 30/30 static pages.
-- [ ] Act 1, Act 2, and Act 3 smoothly transition as user scrolls down the `300vh` track.
+- [ ] Act 1, Act 2, and Act 3 smoothly transition as user scrolls down the `240vh` track with zero initial lag.
 - [ ] Play/pause button in bottom-right reliably toggles playback state.
 - [ ] High-resolution poster fallback displays cleanly when physical video file is absent.
 - [ ] `prefers-reduced-motion` suppresses transitions and pauses video.
