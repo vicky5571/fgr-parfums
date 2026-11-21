@@ -125,13 +125,13 @@ export function VideoStoryHero() {
         <div className="absolute inset-0 bg-black/45 z-10 pointer-events-none" />
 
         {/* Storytelling Content Layer */}
-        <div className="page-container relative z-20 h-full flex flex-col justify-between pt-24 pb-12 sm:pb-16">
+        <div className="page-container relative z-20 h-full flex flex-col justify-between pt-20 pb-8 sm:pb-12">
 
-          {/* Grid Stack: All acts occupy identical physical cell */}
-          <div className="grid grid-cols-1 w-full max-w-2xl">
+          {/* Grid Stack: All acts occupy identical physical cell, centered vertically */}
+          <div className="grid grid-cols-1 w-full max-w-2xl my-auto">
             {/* Act 1 */}
             <div
-              className="col-start-1 row-start-1 flex flex-col items-start transition-opacity duration-150 motion-reduce:transition-none"
+              className="col-start-1 row-start-1 flex flex-col items-start justify-center transition-opacity duration-150 motion-reduce:transition-none"
               style={actStyle(act1Opacity, act1Y)}
               aria-hidden={act1Opacity <= 0.5}
             >
@@ -156,7 +156,7 @@ export function VideoStoryHero() {
 
             {/* Act 2 */}
             <div
-              className="col-start-1 row-start-1 flex flex-col items-start transition-opacity duration-150 motion-reduce:transition-none"
+              className="col-start-1 row-start-1 flex flex-col items-start justify-center transition-opacity duration-150 motion-reduce:transition-none"
               style={actStyle(act2Opacity, act2Y)}
               aria-hidden={act2Opacity <= 0.5}
             >
@@ -176,7 +176,7 @@ export function VideoStoryHero() {
 
             {/* Act 3 */}
             <div
-              className="col-start-1 row-start-1 flex flex-col items-start transition-opacity duration-150 motion-reduce:transition-none"
+              className="col-start-1 row-start-1 flex flex-col items-start justify-center transition-opacity duration-150 motion-reduce:transition-none"
               style={actStyle(act3Opacity, act3Y)}
               aria-hidden={act3Opacity <= 0.5}
             >

@@ -1,9 +1,9 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Fixed Navbar Decoupling & 300vh Scrollytelling Hero Calibration — Implemented
+- **Active Phase:** Vertical Centering & 300vh Hero Calibration — Implemented
 - **Date:** 2026-11-21
-- **Status:** Navbar pada homepage diubah menjadi position: fixed (out-of-flow) sehingga hero section berada murni di koordinat y=0 tanpa margin negatif (-mt) atau padding-top trap (pt). Kontainer scrollytelling dikembalikan ke 300vh (~1600px travel) dengan kurva progresi narasi yang proporsional dan locking instan sejak piksel 0. Seluruh verification gates lulus.
+- **Status:** Teks dan konten narasi ketiga babak di dalam hero section berhasil diposisikan tepat di tengah secara vertikal (vertical centering via my-auto dan justify-center) seimbang antara fixed navbar dan kontrol indikator bawah. Seluruh verification gates lulus.
 
 ---
 
@@ -11,9 +11,13 @@
 - [x] **Decouple Navbar on Homepage via `isFixed`:**
   - Menambahkan dukungan `isFixed?: boolean` di `src/components/common/Header.tsx`.
   - Mengaktifkan `<Header isFixed />` di `src/app/page.tsx` agar navbar keluar dari aliran dokumen (`fixed top-0 left-0 right-0 z-30`).
+- [x] **Vertical Centering of Storytelling Acts in `src/components/home/VideoStoryHero.tsx`:**
+  - Menambahkan `my-auto` pada kontainer grid ketiga babak agar terpusat sempurna secara vertikal antara navbar dan kontrol bawah.
+  - Memastikan setiap babak memiliki `justify-center items-start` untuk keseimbangan optik.
+  - Menyesuaikan padding panggung (`pt-20 pb-8 sm:pb-12`).
+  - Ukuran file tetap terjaga (226 LOC < 250 LOC).
 - [x] **Eliminate Negative Margin & Padding Trap in `src/components/home/VideoStoryHero.tsx`:**
   - Menghapus `-mt-[65px]` dan `pt-[65px]` pada kontainer `<section>` sehingga sticky child berada tepat di `y = 0` sejak piksel awal tanpa jeda scroll reguler.
-  - Memindahkan padding ke dalam layer konten (`pt-24`) agar teks tidak terpotong atau menabrak navbar.
   - Mengembalikan tinggi kontainer ke `300vh` dengan travel scroll penuh (~1600px).
   - Mengkalibrasi ulang interpolasi progresi (Act 1 in 0-0.22, Act 2 in 0.28-0.62, Act 3 in 0.70-0.95).
   - Ukuran file tetap terjaga (226 LOC < 250 LOC).
