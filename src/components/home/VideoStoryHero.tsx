@@ -79,20 +79,32 @@ export function VideoStoryHero() {
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   };
 
-  // Interpolate opacity & translation per act
-  const act1Opacity = progress < 0.25 ? 1 : Math.max(0, 1 - (progress - 0.25) / 0.08);
-  const act1Y = progress < 0.25 ? 0 : -((progress - 0.25) / 0.08) * 16;
+  // Interpolate opacity & translation per act (calibrated for 240vh)
+  const act1Opacity = progress < 0.08 ? 1 : Math.max(0, 1 - (progress - 0.08) / 0.14);
+  const act1Y = progress < 0.08 ? 0 : -((progress - 0.08) / 0.14) * 16;
 
   const act2Opacity =
-    progress < 0.33 ? 0 : progress < 0.4 ? (progress - 0.33) / 0.07 : progress < 0.58 ? 1 : Math.max(0, 1 - (progress - 0.58) / 0.08);
+    progress < 0.22
+      ? 0
+      : progress < 0.32
+      ? (progress - 0.22) / 0.10
+      : progress < 0.55
+      ? 1
+      : Math.max(0, 1 - (progress - 0.55) / 0.10);
   const act2Y =
-    progress < 0.33 ? 16 : progress < 0.4 ? (1 - (progress - 0.33) / 0.07) * 16 : progress < 0.58 ? 0 : -((progress - 0.58) / 0.08) * 16;
+    progress < 0.22
+      ? 16
+      : progress < 0.32
+      ? (1 - (progress - 0.22) / 0.10) * 16
+      : progress < 0.55
+      ? 0
+      : -((progress - 0.55) / 0.10) * 16;
 
-  const act3Opacity = progress < 0.66 ? 0 : Math.min(1, (progress - 0.66) / 0.08);
-  const act3Y = progress < 0.66 ? 16 : Math.max(0, (1 - (progress - 0.66) / 0.08) * 16);
+  const act3Opacity = progress < 0.65 ? 0 : Math.min(1, (progress - 0.65) / 0.10);
+  const act3Y = progress < 0.65 ? 16 : Math.max(0, (1 - (progress - 0.65) / 0.10) * 16);
 
   return (
-    <section ref={containerRef} className="relative w-full h-[300vh]">
+    <section ref={containerRef} className="relative w-full h-[240vh] -mt-[65px] pt-[65px]">
       {/* Pinned Sticky Stage */}
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-black text-white">
         {/* Background Video with Poster Fallback */}
