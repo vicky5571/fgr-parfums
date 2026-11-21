@@ -7,9 +7,10 @@ import type { ProductHighlightStory } from '../../types/index.ts';
 
 interface HighlightSlideStageProps {
   story: ProductHighlightStory;
+  onButtonHover?: (hovered: boolean) => void;
 }
 
-export function HighlightSlideStage({ story }: HighlightSlideStageProps) {
+export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStageProps) {
   const [chapterIndex, chapterTotal] = story.chapterNumber.split('/').map((part) => part.trim());
 
   return (
@@ -64,6 +65,8 @@ export function HighlightSlideStage({ story }: HighlightSlideStageProps) {
           <div className="mt-6 flex flex-wrap items-center gap-6">
             <Link
               href={`/products/${story.slug}`}
+              onMouseEnter={() => onButtonHover?.(true)}
+              onMouseLeave={() => onButtonHover?.(false)}
               className="inline-flex items-center justify-center rounded-full bg-white px-8 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-black transition-colors hover:bg-white/85"
             >
               Lihat produk
@@ -71,6 +74,8 @@ export function HighlightSlideStage({ story }: HighlightSlideStageProps) {
             {story.journalSlug && (
               <Link
                 href={`/journal/${story.journalSlug}`}
+                onMouseEnter={() => onButtonHover?.(true)}
+                onMouseLeave={() => onButtonHover?.(false)}
                 className="inline-flex items-center gap-2 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-white/75 transition-colors hover:text-white"
               >
                 <span>Baca ceritanya</span>

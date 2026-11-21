@@ -73,13 +73,10 @@ export function ProductHighlightShowcase({
       aria-label="Highlight Produk — Babak Ingatan"
     >
       <div className="page-container">
-        {/* Hover interaction boundary: restricted to actual stage and controls, avoiding empty section gutters */}
-        <div
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-        >
+        {/* Stage and Controls Track */}
+        <div>
           {/* Cinematic Slide Stage — the section hero */}
-          <HighlightSlideStage story={activeStory} />
+          <HighlightSlideStage story={activeStory} onButtonHover={setIsHovered} />
 
           {/* Thumbnail Tabs & Controls Track */}
           <HighlightControls

@@ -1,13 +1,18 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Vertical Centering & 300vh Hero Calibration — Implemented
+- **Active Phase:** Highlight Section Button-Only Hover Pause Refinement — Implemented
 - **Date:** 2026-11-21
-- **Status:** Teks dan konten narasi ketiga babak di dalam hero section berhasil diposisikan tepat di tengah secara vertikal (vertical centering via my-auto dan justify-center) seimbang antara fixed navbar dan kontrol indikator bawah. Seluruh verification gates lulus.
+- **Status:** Kondisi hover-pause pada ProductHighlightShowcase dibatasi secara spesifik hanya pada tombol 'Lihat produk' dan 'Baca ceritanya' di HighlightSlideStage. Hover di area teks, gambar, latar, maupun tabs tidak lagi menghentikan rotasi otomatis slide. Seluruh verification gates lulus.
 
 ---
 
 ## Completed This Session
+- [x] **Refine Hover Pause Condition in ProductHighlightShowcase & HighlightSlideStage:**
+  - Menghapus handler `onMouseEnter`/`onMouseLeave` pada pembungkus kontainer panggung agar tidak mem-pause rotasi saat kursor berada di luar tombol aksi.
+  - Menambahkan callback `onButtonHover?: (hovered: boolean) => void` pada `HighlightSlideStage`.
+  - Mengaitkan `onMouseEnter`/`onMouseLeave` secara eksklusif ke tombol 'Lihat produk' dan 'Baca ceritanya'.
+  - Ukuran file tetap terjaga (`ProductHighlightShowcase.tsx`: 96 LOC, `HighlightSlideStage.tsx`: 133 LOC < 250 LOC).
 - [x] **Decouple Navbar on Homepage via `isFixed`:**
   - Menambahkan dukungan `isFixed?: boolean` di `src/components/common/Header.tsx`.
   - Mengaktifkan `<Header isFixed />` di `src/app/page.tsx` agar navbar keluar dari aliran dokumen (`fixed top-0 left-0 right-0 z-30`).
