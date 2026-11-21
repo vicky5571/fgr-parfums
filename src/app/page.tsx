@@ -17,11 +17,13 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] transition-colors">
       <Header />
-      <ApothecaryTicker />
 
       <main className="w-full pb-24">
         {/* Full-Bleed Video Scrollytelling Hero */}
         <VideoStoryHero />
+
+        {/* Text Ticker positioned below Hero */}
+        <ApothecaryTicker />
 
         {/* Cinematic Product Highlight Showcase (Rhen Atelier Mirroring) */}
         <ProductHighlightShowcase stories={highlightStories} />
