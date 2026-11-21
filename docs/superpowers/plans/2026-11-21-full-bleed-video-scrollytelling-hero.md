@@ -40,7 +40,7 @@
   - Active range: $0.00 \le P < 0.38$ (fade out $0.22 \le P < 0.38$).
   - Headline: "Wangi yang menyimpan ingatan."
   - Paragraph: "FRG Parfume meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi."
-  - Dual CTAs: `<InteractiveHoverButton href="/catalog">` ("Kenali Koleksi") + secondary journal link ("Baca Cerita Wewangian").
+  - Primary CTA: `<InteractiveHoverButton href="/catalog" variant="amber">` ("Jelajahi Seluruh Koleksi").
   - Clickable scroll prompt: "Gulir untuk melanjutkan ↓" (smooth-scrolls down to next section).
 - [x] Task 2.4: Implement Act 2 (Fragrance Spotlight):
   - Active range: $0.28 \le P < 0.76$ (fade in $0.28 \le P < 0.44$, solid $0.44 \le P < 0.62$, fade out $0.62 \le P < 0.76$).
@@ -48,11 +48,12 @@
   - Title: `After Sunrise`.
   - Subtitle: `Eau de Parfum, 50 ml`.
   - Narrative prose describing the morning blue hour and warmth on skin.
+  - Primary CTA: `<InteractiveHoverButton href="/catalog" variant="amber">` ("Jelajahi Seluruh Koleksi").
 - [x] Task 2.5: Implement Act 3 (Olfactory Breakdown):
   - Active range: $0.70 \le P \le 1.00$ (fade in $0.70 \le P < 0.84$, solid $0.84 \le P \le 1.00$).
   - Headline: "Dari citrus dingin sampai musk."
   - Two-column inline pyramid table (`Top`, `Heart`, `Base`).
-  - Action button: `<InteractiveHoverButton href="/catalog">` ("Lihat Perjalanan Wanginya").
+  - Action buttons: `<InteractiveHoverButton href="/catalog" variant="amber">` ("Jelajahi Seluruh Koleksi") + `<Link href="/journal">` ("Lihat Perjalanan Wanginya").
 
 ---
 

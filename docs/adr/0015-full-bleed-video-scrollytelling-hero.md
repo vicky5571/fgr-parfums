@@ -33,9 +33,9 @@ Wrap the hero in a calibrated scroll container (`h-[300vh]`) containing a pinned
 - Vertical Centering: The shared grid container employs `my-auto` with `justify-center items-start` per act, perfectly centering the narrative copy vertically between the fixed navbar and the bottom indicator bar.
 - As the user scrolls vertically, scroll progress (`0.0` to `1.0`) is tracked via a passive `scroll` listener coupled with `requestAnimationFrame`.
 - Three narrative story frames transition smoothly using pure CSS opacity and translate transforms:
-  - **Frame 1 (Scroll 0.00 - 0.38)**: Brand Manifesto ("Wangi yang menyimpan ingatan.") + Dual CTAs + Scroll prompt. Solid $0.00 \le P < 0.22$, smoothly fading out $0.22 \le P < 0.38$.
-  - **Frame 2 (Scroll 0.28 - 0.76)**: Featured Line / Fragrance Identity ("After Sunrise" / Eau de Parfum 50ml + evocative narrative). Fades in $0.28 \le P < 0.44$, solid $0.44 \le P < 0.62$, fades out $0.62 \le P < 0.76$.
-  - **Frame 3 (Scroll 0.70 - 1.00)**: Olfactory Breakdown ("Dari citrus dingin sampai musk." + Inline Pyramid Top/Heart/Base + Discovery CTA). Fades in $0.70 \le P < 0.84$, solid $0.84 \le P \le 1.00$ until smooth unpinning into Apothecary Ticker.
+  - **Frame 1 (Scroll 0.00 - 0.38)**: Brand Manifesto ("Wangi yang menyimpan ingatan.") + "Jelajahi Seluruh Koleksi" CTA (href="/catalog") + Scroll prompt. Solid $0.00 \le P < 0.22$, smoothly fading out $0.22 \le P < 0.38$.
+  - **Frame 2 (Scroll 0.28 - 0.76)**: Featured Line / Fragrance Identity ("After Sunrise" / Eau de Parfum 50ml + evocative narrative + "Jelajahi Seluruh Koleksi" CTA). Fades in $0.28 \le P < 0.44$, solid $0.44 \le P < 0.62$, fades out $0.62 \le P < 0.76$.
+  - **Frame 3 (Scroll 0.70 - 1.00)**: Olfactory Breakdown ("Dari citrus dingin sampai musk." + Inline Pyramid Top/Heart/Base + "Jelajahi Seluruh Koleksi" CTA + "Lihat Perjalanan Wanginya" Journal CTA href="/journal"). Fades in $0.70 \le P < 0.84$, solid $0.84 \le P \le 1.00$ until smooth unpinning into Apothecary Ticker.
 - Persistent interactive controls: Floating "Jeda video" / "Putar video" button in bottom right.
 
 ### Option 2: Time-Sequenced Editorial Slideshow (Single Viewport Autoplay Carousel)

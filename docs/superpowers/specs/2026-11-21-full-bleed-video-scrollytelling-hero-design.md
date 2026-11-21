@@ -88,11 +88,10 @@ Ticker Section: mounted directly below VideoStoryHero in normal flow
     - `BASE`: `Sandalwood, Tonka Bean, Warm Musk`
   - Separated by thin hairline dividers (`border-b border-white/15 py-2.5`).
 - **Interactive Action Buttons**:
-  - Act 1 Dual CTAs:
-    - Primary: `<InteractiveHoverButton href="/catalog" variant="amber">` ("Kenali Koleksi")
-    - Secondary: `<Link href="/journal" className="rounded-full border border-white/30 px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-white hover:border-white transition">` ("Baca Cerita Wewangian")
-  - Act 3 Single CTA:
-    - `<InteractiveHoverButton href="/catalog" variant="amber">` ("Lihat Perjalanan Wanginya")
+  - Acts 1, 2, and 3 Primary CTA:
+    - `<InteractiveHoverButton href="/catalog" variant="amber">` ("Jelajahi Seluruh Koleksi")
+  - Act 3 Secondary Editorial CTA:
+    - `<Link href="/journal" className="rounded-full border border-white/30 px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-white hover:border-white transition">` ("Lihat Perjalanan Wanginya")
 
 ### 3.3 Media Element Contract
 ```tsx

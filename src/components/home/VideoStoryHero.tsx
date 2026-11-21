@@ -143,14 +143,8 @@ export function VideoStoryHero() {
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-4">
                 <InteractiveHoverButton href="/catalog" variant="amber">
-                  Kenali Koleksi
+                  Jelajahi Seluruh Koleksi
                 </InteractiveHoverButton>
-                <Link
-                  href="/journal"
-                  className="rounded-full border border-white/30 px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-white hover:border-white hover:bg-white/10 transition"
-                >
-                  Baca Cerita Wewangian
-                </Link>
               </div>
             </div>
 
@@ -172,6 +166,11 @@ export function VideoStoryHero() {
               <p className="mt-6 font-sans text-base sm:text-lg text-white/80 max-w-md leading-relaxed font-light">
                 Satu pagi di blue hour, dari udara dingin sebelum matahari muncul sampai hangat yang menetap di kulit.
               </p>
+              <div className="mt-10 flex flex-wrap items-center gap-4">
+                <InteractiveHoverButton href="/catalog" variant="amber">
+                  Jelajahi Seluruh Koleksi
+                </InteractiveHoverButton>
+              </div>
             </div>
 
             {/* Act 3 */}
@@ -191,10 +190,16 @@ export function VideoStoryHero() {
                   </div>
                 ))}
               </div>
-              <div className="mt-10">
+              <div className="mt-10 flex flex-wrap items-center gap-4">
                 <InteractiveHoverButton href="/catalog" variant="amber">
-                  Lihat Perjalanan Wanginya
+                  Jelajahi Seluruh Koleksi
                 </InteractiveHoverButton>
+                <Link
+                  href="/journal"
+                  className="rounded-full border border-white/30 px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-white hover:border-white hover:bg-white/10 transition"
+                >
+                  Lihat Perjalanan Wanginya
+                </Link>
               </div>
             </div>
           </div>

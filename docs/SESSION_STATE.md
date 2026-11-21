@@ -1,13 +1,18 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Highlight Showcase Double-Advance Timer Fix — Implemented
-- **Date:** 2026-11-21
-- **Status:** Mengatasi bug lompatan slide (babak 2 dan 4 terlewati instan). Root cause adalah pemanggilan side effect handleNext() di dalam callback updater setProgress, yang dipanggil 2x oleh React StrictMode/Concurrent batching. Solusinya adalah memurnikan updater setProgress dan memindahkan pemicu transisi ke useEffect terpisah saat progress >= 100. Seluruh verification gates lulus.
+- **Active Phase:** Hero Section CTA Buttons Alignment — Implemented
+- **Date:** 2026-11-22
+- **Status:** Menyelaraskan tombol CTA di seluruh babak hero: tombol 'Jelajahi Seluruh Koleksi' (href=/catalog) kini hadir konsisten pada Babak 1, 2, dan 3. Tombol 'Lihat Perjalanan Wanginya' kini eksklusif muncul pada Babak 3 dan mengarah tepat ke halaman jurnal (href=/journal). Seluruh verification gates lulus.
 
 ---
 
 ## Completed This Session
+- [x] **Align Hero CTA Buttons in VideoStoryHero:**
+  - Memasang tombol primary 'Jelajahi Seluruh Koleksi' (href="/catalog") di Babak 1, Babak 2, dan Babak 3.
+  - Memasang tombol secondary 'Lihat Perjalanan Wanginya' (href="/journal") eksklusif pada Babak 3 untuk eksplorasi piramida aroma.
+  - Menghapus tombol duplikat dari Babak 1 agar hierarki navigasi terfokus.
+  - Ukuran file tetap terjaga (`VideoStoryHero.tsx`: 231 LOC < 250 LOC).
 - [x] **Fix Double-Advance Skipping Bug in ProductHighlightShowcase:**
   - Menghapus pemanggilan `handleNext()` dari dalam callback `setProgress((prev) => ...)`.
   - Memisahkan progress ticker murni dan listener transisi `progress >= 100` ke `useEffect` terpisah.
