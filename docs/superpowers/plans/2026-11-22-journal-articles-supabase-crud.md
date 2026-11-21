@@ -53,6 +53,7 @@
   - `JournalContentEditorFields.tsx` (< 120 LOC): Excerpt, multi-paragraph textarea with real-time paragraph counter, related product selector.
 - [ ] Task 4.2: Create form coordinator `src/components/admin/journal/JournalFormCoordinator.tsx` (< 190 LOC):
   - Manages form state, validation, cover image upload to Supabase Storage, and save mutations.
+  - Implements React 19 `useTransition` (`isPending`, `startTransition`) to prevent bfcache button deadlock on browser back navigation.
 - [ ] Task 4.3: Create pages:
   - `src/app/admin/journal/new/page.tsx` (< 50 LOC)
   - `src/app/admin/journal/[id]/edit/page.tsx` (< 70 LOC)
@@ -96,6 +97,7 @@
 | Duplicate slug constraint violation | Medium | Client-side slugify helper with pre-submit check; handle Postgres error 23505 with clear inline UI message. |
 | God file invariant violation (> 250 LOC) | High | Form is strictly decomposed into 3 atomic slices (`BasicInfo`, `ContentEditor`, `FormCoordinator`). |
 | Drop-cap styling broken on custom content | Low | Enforce double newline (`\n\n`) parsing so first paragraph consistently receives CSS `first-letter:` drop-cap styling. |
+| Button stuck on "Menyimpan..." after browser back | Medium | Manage submission lifecycle via React 19 `useTransition` and ensure state is idle prior to navigation. |
 
 ---
 

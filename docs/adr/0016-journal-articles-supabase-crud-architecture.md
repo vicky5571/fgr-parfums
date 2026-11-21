@@ -96,6 +96,7 @@ We adopt Option 1. The fragrance journal is transitioned from static mock data i
    - Navigation: Top-level tabs in `/admin` header (`Katalog Wewangian` vs `Jurnal & Esai`).
    - Journal Coordinator: `src/components/admin/journal/JournalTable.tsx` (< 200 LOC).
    - Form Coordinator: `src/components/admin/journal/JournalFormCoordinator.tsx` (< 200 LOC) split into modular field slices (`BasicInfoFields`, `ContentEditorFields`, `CoverImageFields`).
+   - Form Submission Lifecycle Invariant: Form submission uses React 19's `useTransition` (`isPending`, `startTransition`) matching `ProductFormCoordinator`. This prevents loading state deadlock when navigating back via browser history (bfcache), ensuring buttons never remain stuck in a "Menyimpan..." state upon return.
 
 ---
 
@@ -107,6 +108,7 @@ We adopt Option 1. The fragrance journal is transitioned from static mock data i
 | Duplicate slug creation attempt | Form validator checks slug uniqueness before insert; returns clear inline alert if slug is already taken. |
 | Cover image upload failure | Form preserves all text fields in local state; allows retry or manual URL entry. |
 | Draft article accessed via public URL | Public RLS blocks draft retrieval; Next.js returns standard 404 for non-admin users. |
+| Browser back navigation after successful save | Transition-managed state (`useTransition`) automatically unsets pending state; button returns to idle "Simpan Perubahan" state instead of freezing in "Menyimpan...". |
 
 ---
 

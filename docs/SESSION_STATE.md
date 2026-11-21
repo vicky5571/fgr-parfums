@@ -8,6 +8,9 @@
 ---
 
 ## Completed This Session
+- [x] **Form Submission Lifecycle & bfcache Resilience Documentation:**
+  - ADR-0016, Spesifikasi Teknis, Rencana Implementasi, dan Handover diperbarui untuk menetapkan invarian siklus penyimpanan form berbasis React 19 `useTransition` (`isPending`, `startTransition`).
+  - Mengeliminasi potensi deadlock tombol 'Menyimpan...' saat operator menekan tombol Back di browser (bfcache state restoration).
 - [x] **Phase 1: Component Scaffolding & Accessible Primitives:**
   - Komponen atomik [src/components/ui/Checkbox.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/ui/Checkbox.tsx) (79 LOC).
   - Menggunakan native `<input type="checkbox" className="sr-only peer" />` dengan forward ref dan dukungan penuh keyboard/screen-reader (WCAG 2.1 AA).

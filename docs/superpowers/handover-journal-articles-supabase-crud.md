@@ -206,6 +206,7 @@ export function mapSupabaseRowToJournalArticle(row: Record<string, unknown>): Jo
    - Table rendering all articles with cover thumbnail, title, category badge, publication date, instant `isPublished` toggle, edit link, and delete confirmation dialog.
 3. `src/components/admin/journal/JournalFormCoordinator.tsx`:
    - Form state management, cover image upload handling via Supabase Storage, and save mutations.
+   - Uses React 19 `useTransition` (`isPending`, `startTransition`) for save mutations so the submit button never gets stuck in a pending "Menyimpan..." state when users navigate back in browser history (bfcache).
 4. `src/components/admin/journal/JournalBasicInfoFields.tsx`:
    - Title, automated slug generator, subtitle, category select, author, and reading time inputs.
 5. `src/components/admin/journal/JournalContentEditorFields.tsx`:

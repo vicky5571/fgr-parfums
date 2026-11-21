@@ -38,6 +38,13 @@ stateDiagram-v2
 - `isPublished: true (PUBLISHED)`: Publicly queryable via PostgreSQL RLS `USING (is_published = true)`. Rendered on `/journal` index and indexed in `generateStaticParams()`.
 - Slug Immutability Guard: Slugs are automatically slugified from `title` upon creation. In edit mode, slug is editable with duplicate conflict validation before commit.
 
+### 2.3 Form Submission Lifecycle & bfcache Resilience
+- `isPending` state is managed via React 19's `useTransition()`:
+  - Form submit initiates `startTransition(async () => { ... })`.
+  - While server action executes, submit button shows `"Menyimpan..."` and is disabled.
+  - Upon success, `router.push('/admin/journal')` and `router.refresh()` are dispatched within the transition scope.
+  - When the transition concludes or user navigates back in browser history (bfcache restoration), React automatically resets `isPending` to `false`, guaranteeing the button never freezes in a pending state.
+
 ---
 
 ## 3. Data Contracts & Database Schema
@@ -154,6 +161,7 @@ src/
 | Duplicate slug on insert | Postgres unique violation (code 23505) | Form intercepts error; displays user-friendly message: "Slug sudah digunakan, gunakan variasi lain." |
 | Image upload failure / timeout | Supabase storage error | Preserves text inputs in form state; flags upload field with retry button. |
 | Non-admin visits draft URL | RLS policy rejection | Public query returns empty array/null; Next.js renders clean 404 page. |
+| Browser back navigation after save | bfcache state restoration | `useTransition` scope automatically unsets pending state; button returns to idle "Simpan Perubahan" state. |
 
 ---
 
