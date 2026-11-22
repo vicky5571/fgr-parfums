@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeSwitcher } from './ThemeSwitcher.tsx';
+import { AdminNavButton } from './AdminNavButton.tsx';
 import { useCart } from '../../lib/cart-store.ts';
 
 interface HeaderProps {
@@ -126,6 +127,8 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
 
           <ThemeSwitcher />
 
+          <AdminNavButton isHeroActive={isHeroActive} />
+
           {/* Cart — primary commerce action */}
           <Link
             href="/cart"
@@ -192,6 +195,7 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
               {link.label}
             </Link>
           ))}
+          <AdminNavButton isMobileDrawer />
           <Link
             href="/cart"
             onClick={() => setMobileMenuOpen(false)}

@@ -1,13 +1,19 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Planning Complete — Storefront Navbar Admin Quick-Access Navigation Button
+- **Active Phase:** Implementation Complete — Storefront Navbar Admin Quick-Access Navigation Button
 - **Date:** 2026-11-22
-- **Status:** Perencanaan arsitektur untuk fitur tombol navigasi cepat admin (`Admin ↗`) di navbar etalase publik telah selesai dan terkunci. Seluruh artefak perencanaan (ADR-0019, Spesifikasi Teknis, Rencana Implementasi, dan Dokumen Handover) telah diproduksi dengan kepatuhan penuh pada invarian `< 250 LOC`, zero emojis, dan preservasi performa statis etalase publik (SSG/PPR).
+- **Status:** Implementasi fitur tombol navigasi cepat admin (`Admin ↗`) di navbar etalase publik telah selesai dan terverifikasi penuh. Komponen klien terisolasi `AdminNavButton.tsx` (~97 LOC) telah dibuat dan diintegrasikan ke dalam `Header.tsx` (~222 LOC) pada desktop utility cluster dan mobile drawer menu. Seluruh halaman etalase publik tetap mempertahankan status SSG/PPR (0 server penalty), zero drift, dan seluruh gerbang verifikasi lulus 100%.
 
 ---
 
 ## Completed This Session
+- [x] **Storefront Navbar Admin Button Implementation (`AdminNavButton.tsx` & `Header.tsx`):**
+  - Dibuat komponen terisolasi `src/components/common/AdminNavButton.tsx` (97 LOC) dengan deteksi sesi asinkron via Supabase `getSession()` + `onAuthStateChange` dan fallback dev cookie.
+  - Diintegrasikan ke dalam `src/components/common/Header.tsx` (222 LOC):
+    - Desktop: Pill button dengan visual dual-mode (amber saat mode standar, translucent white glass saat `isHeroActive` aktif di homepage video hero).
+    - Mobile: Baris navigasi dengan aksen border pemisah di dalam drawer menu.
+  - Memastikan pengunjung umum (anonim) tidak melihat tombol dan tidak terkena layout shift (CLS).
 - [x] **Storefront Navbar Admin Button Architecture & Planning (ADR-0019, Spec, Plan, Handover):**
   - **ADR-0019 Authored (`docs/adr/0019-storefront-navbar-admin-quick-access-button.md`):**
     - Evaluasi 3 opsi (Atomic Client Component vs Server Cookie Inspection vs Global Persistent Context Provider).

@@ -1,7 +1,7 @@
 # Implementation Plan: Storefront Navbar Admin Quick-Access Navigation Button
 
 - **Date:** 2026-11-22
-- **Status:** Pending Execution
+- **Status:** Complete (Implemented & Verified)
 - **Spec:** docs/superpowers/specs/2026-11-22-storefront-navbar-admin-button-design.md
 - **Refs:** ADR-0019
 
@@ -21,7 +21,7 @@ This plan details the phased execution to introduce an isolated, client-side adm
 ## 2. Phased Execution Tasks
 
 ### Phase 1: Component Scaffolding (`AdminNavButton.tsx`)
-- [ ] Task 1.1: Create `src/components/common/AdminNavButton.tsx`:
+- [x] Task 1.1: Create `src/components/common/AdminNavButton.tsx`:
   - Declare client component with `'use client'`.
   - Accept `AdminNavButtonProps` (`isHeroActive?: boolean`, `isMobileDrawer?: boolean`).
   - Manage `isAdmin` state initialized to `false`.
@@ -36,15 +36,15 @@ This plan details the phased execution to introduce an isolated, client-side adm
     - Dedicated full-width row with top separator line: `border-t border-[var(--line)] pt-3 text-amber-500 hover:text-amber-400`.
 
 ### Phase 2: Header Integration (`Header.tsx`)
-- [ ] Task 2.1: Import `AdminNavButton` into `src/components/common/Header.tsx`.
-- [ ] Task 2.2: Mount `<AdminNavButton isHeroActive={isHeroActive} />` inside the desktop utility cluster (placed between `ThemeSwitcher` and `Cart` link).
-- [ ] Task 2.3: Mount `<AdminNavButton isMobileDrawer />` inside the mobile drawer menu (placed right before or after cart drawer link).
-- [ ] Task 2.4: Validate that `Header.tsx` does not exceed 235 LOC.
+- [x] Task 2.1: Import `AdminNavButton` into `src/components/common/Header.tsx`.
+- [x] Task 2.2: Mount `<AdminNavButton isHeroActive={isHeroActive} />` inside the desktop utility cluster (placed between `ThemeSwitcher` and `Cart` link).
+- [x] Task 2.3: Mount `<AdminNavButton isMobileDrawer />` inside the mobile drawer menu (placed right before or after cart drawer link).
+- [x] Task 2.4: Validate that `Header.tsx` does not exceed 235 LOC.
 
 ### Phase 3: Verification & Invariant Enforcement
-- [ ] Task 3.1: Execute `npm run drift:check` — verify zero drift, SSOT adherence, and LOC constraints.
-- [ ] Task 3.2: Execute `npm test` — verify all 44 unit tests pass with zero errors.
-- [ ] Task 3.3: Execute `npm run build:check` — verify Next.js production build succeeds, and public pages (`/`, `/catalog`, `/journal`, `/bespoke`) retain static (`○`) or PPR (`◐`) status.
-- [ ] Task 3.4: Author execution-ready handover document `docs/superpowers/handover-storefront-navbar-admin-button.md`.
+- [x] Task 3.1: Execute `npm run drift:check` — verify zero drift, SSOT adherence, and LOC constraints.
+- [x] Task 3.2: Execute `npm test` — verify all 44 unit tests pass with zero errors.
+- [x] Task 3.3: Execute `npm run build:check` — verify Next.js production build succeeds, and public pages (`/`, `/catalog`, `/journal`, `/bespoke`) retain static (`○`) or PPR (`◐`) status.
+- [x] Task 3.4: Author execution-ready handover document `docs/superpowers/handover-storefront-navbar-admin-button.md`.
 
 
