@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { Product } from '../../types/index.ts';
+import { matchesProductSearch } from '../../lib/formatters.ts';
 import { CatalogSearchBar } from './CatalogSearchBar.tsx';
 import { CategoryFilter } from './CategoryFilter.tsx';
 import { FragranceNoteFilter } from './FragranceNoteFilter.tsx';
@@ -21,12 +22,24 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedNote, setSelectedNote] = useState<string>('ALL');
+  const lastPushedQueryRef = useRef(initialQuery);
 
+  // Sync state if URL changes externally (e.g. browser back / forward navigation)
+  useEffect(() => {
+    const urlQuery = searchParams.get('q') || '';
+    if (urlQuery !== lastPushedQueryRef.current) {
+      lastPushedQueryRef.current = urlQuery;
+      setSearchQuery(urlQuery);
+    }
+  }, [searchParams]);
+
+  // Debounced URL synchronization when typing
   useEffect(() => {
     const timer = setTimeout(() => {
       const currentParam = searchParams.get('q') || '';
       const trimmedQuery = searchQuery.trim();
       if (trimmedQuery !== currentParam) {
+        lastPushedQueryRef.current = trimmedQuery;
         if (trimmedQuery) {
           router.replace(`/catalog?q=${encodeURIComponent(trimmedQuery)}`, { scroll: false });
         } else {
@@ -39,8 +52,6 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
   }, [searchQuery, router, searchParams]);
 
   const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-
     return initialProducts.filter((product) => {
       if (selectedCategory !== 'ALL' && product.category !== selectedCategory) return false;
 
@@ -50,24 +61,7 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
         if (!allNotes.includes(selectedNote)) return false;
       }
 
-      if (q) {
-        const matchesName = product.name.toLowerCase().includes(q);
-        const matchesSlug = product.slug.toLowerCase().includes(q);
-        const matchesTagline = Boolean(product.tagline && product.tagline.toLowerCase().includes(q));
-        const matchesDescription = product.description.toLowerCase().includes(q);
-        const matchesNotes = Boolean(
-          product.notes &&
-            [...product.notes.top, ...product.notes.middle, ...product.notes.base].some((n) =>
-              n.toLowerCase().includes(q)
-            )
-        );
-
-        if (!matchesName && !matchesSlug && !matchesTagline && !matchesDescription && !matchesNotes) {
-          return false;
-        }
-      }
-
-      return true;
+      return matchesProductSearch(product, searchQuery);
     });
   }, [initialProducts, selectedCategory, selectedNote, searchQuery]);
 

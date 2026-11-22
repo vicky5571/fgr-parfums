@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatRupiah, getStartingPrice, getOverallProductStatus, getProductThemeColor } from '../src/lib/formatters.ts';
+import { formatRupiah, getStartingPrice, getOverallProductStatus, getProductThemeColor, matchesProductSearch } from '../src/lib/formatters.ts';
 import type { ProductVariant } from '../src/types/index.ts';
 
 test('formatRupiah: correctly formats currency to Indonesian Rupiah', () => {
@@ -117,4 +117,36 @@ test('getProductThemeColor: returns chromatic theme colors matching olfactory no
     }),
     '#D48B28'
   );
+});
+
+test('matchesProductSearch: matches queries across name, slug, tagline, description, and pyramid notes', () => {
+  const mockProduct = {
+    name: 'Sello Cendana',
+    slug: 'sello-cendana',
+    tagline: 'Kemewahan Cendana Nusantara',
+    description: 'Aroma kayu cendana autentik berpadu dengan rempah eksotis.',
+    notes: {
+      top: ['Cardamom', 'Bergamot'],
+      middle: ['Iris', 'Violet'],
+      base: ['Sandalwood', 'Amber'],
+    },
+  };
+
+  // Name match (case-insensitive & trimmed)
+  assert.equal(matchesProductSearch(mockProduct, '  sello  '), true);
+  // Slug match
+  assert.equal(matchesProductSearch(mockProduct, 'cendana'), true);
+  // Tagline match
+  assert.equal(matchesProductSearch(mockProduct, 'nusantara'), true);
+  // Description match
+  assert.equal(matchesProductSearch(mockProduct, 'rempah eksotis'), true);
+  // Pyramid notes matches across layers
+  assert.equal(matchesProductSearch(mockProduct, 'cardamom'), true);
+  assert.equal(matchesProductSearch(mockProduct, 'violet'), true);
+  assert.equal(matchesProductSearch(mockProduct, 'sandalwood'), true);
+  // Empty or whitespace-only query returns true
+  assert.equal(matchesProductSearch(mockProduct, ''), true);
+  assert.equal(matchesProductSearch(mockProduct, '   '), true);
+  // Non-matching query returns false
+  assert.equal(matchesProductSearch(mockProduct, 'vanilla-oud-nonexistent'), false);
 });

@@ -63,3 +63,31 @@ export function getProductThemeColor(product: { notes?: FragrancePyramid; name?:
   }
   return '#1F3BD6';
 }
+
+/**
+ * Evaluates whether a product satisfies an instant search query across
+ * title, slug, tagline, narrative description, or fragrance pyramid notes.
+ */
+export function matchesProductSearch(
+  product: {
+    name: string;
+    slug: string;
+    tagline?: string | null;
+    description: string;
+    notes?: FragrancePyramid | null;
+  },
+  rawQuery: string
+): boolean {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return true;
+
+  if (product.name.toLowerCase().includes(q) || product.slug.toLowerCase().includes(q)) return true;
+  if (product.tagline?.toLowerCase().includes(q) || product.description.toLowerCase().includes(q)) return true;
+
+  if (product.notes) {
+    const allNotes = [...product.notes.top, ...product.notes.middle, ...product.notes.base];
+    if (allNotes.some((n) => n.toLowerCase().includes(q))) return true;
+  }
+
+  return false;
+}
