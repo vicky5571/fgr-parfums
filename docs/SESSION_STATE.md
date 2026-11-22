@@ -1,13 +1,23 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Storefront Navbar Admin Quick-Access Navigation Button
+- **Active Phase:** Planning Complete — Catalog Instant Multi-Field Search & URL Filter
 - **Date:** 2026-11-22
-- **Status:** Implementasi fitur tombol navigasi cepat admin (`Admin ↗`) di navbar etalase publik telah selesai dan terverifikasi penuh. Komponen klien terisolasi `AdminNavButton.tsx` (~97 LOC) telah dibuat dan diintegrasikan ke dalam `Header.tsx` (~222 LOC) pada desktop utility cluster dan mobile drawer menu. Seluruh halaman etalase publik tetap mempertahankan status SSG/PPR (0 server penalty), zero drift, dan seluruh gerbang verifikasi lulus 100%.
+- **Status:** Perencanaan arsitektur untuk fitur Search Bar instan multi-field di halaman katalog (`/catalog`) telah selesai dan terkunci. Seluruh 4 artefak perencanaan (ADR-0020, Spesifikasi Teknis, Rencana Implementasi, dan Dokumen Handover) telah diproduksi dengan kepatuhan penuh pada invarian `< 250 LOC`, zero emojis, multi-field matching (nama, slug, tagline, narasi, piramida notes), dan sinkronisasi debounced URL parameter `?q=...` tanpa mengorbankan status SSG/PPR halaman katalog.
 
 ---
 
 ## Completed This Session
+- [x] **Catalog Instant Search Architecture & Planning (ADR-0020, Spec, Plan, Handover):**
+  - **ADR-0020 Authored (`docs/adr/0020-catalog-instant-search-and-multimodal-filtering.md`):**
+    - Evaluasi 3 opsi (Client Multi-Field + Debounced URL Sync vs Server Database Query vs External Search SaaS).
+    - Keputusan mengadopsi Opsi 1 (Client Multi-Field + Debounced URL Sync) demi respons instan 60fps, link hasil pencarian yang dapat dibagikan via WhatsApp, dan proteksi 100% caching statis SSG.
+  - **Technical Specification Authored (`docs/superpowers/specs/2026-11-22-catalog-instant-search-design.md`):**
+    - Algoritma pencarian multi-field (`name`, `slug`, `tagline`, `description`, `notes`), debounced (300ms) URL parameter sync `?q=...`, token visual Dark Atelier, dan interaktivitas empty state.
+  - **Implementation Plan Authored (`docs/superpowers/plans/2026-11-22-catalog-instant-search.md`):**
+    - 3 fase terurut mulai dari pembuatan `CatalogSearchBar.tsx`, integrasi ke `CatalogViewer.tsx`, hingga verifikasi gerbang.
+  - **Handover Document Authored (`docs/superpowers/handover-catalog-instant-search.md`):**
+    - Panduan eksekusi presisi dengan kode lengkap `CatalogSearchBar.tsx`, kode pengganti lengkap `CatalogViewer.tsx`, daftar 'do not touch', dan checklist acceptance criteria.
 - [x] **Navbar Opacity & Translucency Fine-Tuning (`Header.tsx`):**
   - Adjusted hero glass opacity from 25% to 60% (`bg-black/60 backdrop-blur-md`) to significantly improve text and control contrast against the high-luminance video background.
   - Adjusted standard theme navbar opacity to 85% (`bg-[var(--bg)]/85 backdrop-blur-md`) providing a refined frosted glass effect across lower sections and auxiliary routes.
