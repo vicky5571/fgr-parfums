@@ -9,12 +9,36 @@ import { useCart } from '../../lib/cart-store.ts';
 interface HeaderProps {
   showBackLink?: boolean;
   isFixed?: boolean;
+  dynamicHero?: boolean;
 }
 
-export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
+export function Header({ showBackLink = false, isFixed = false, dynamicHero = false }: HeaderProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isOverHero, setIsOverHero] = useState(dynamicHero);
   const { totalCount, isHydrated } = useCart();
+  const isHeroActive = dynamicHero && isOverHero;
+
+  React.useEffect(() => {
+    if (!dynamicHero) return;
+    let rafId: number | null = null;
+    const updateScrollState = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        setIsOverHero(window.scrollY < window.innerHeight * 2.0);
+        rafId = null;
+      });
+    };
+
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    window.addEventListener('resize', updateScrollState, { passive: true });
+    updateScrollState();
+    return () => {
+      window.removeEventListener('scroll', updateScrollState);
+      window.removeEventListener('resize', updateScrollState);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [dynamicHero]);
 
   const navLinks = [
     { label: 'Home', href: '/', active: pathname === '/' },
@@ -27,17 +51,27 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
     <header
       className={`${
         isFixed ? 'fixed left-0 right-0' : 'sticky'
-      } top-0 z-30 border-b border-[var(--line)] bg-[var(--bg)]/90 backdrop-blur-md transition-colors`}
+      } top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        isHeroActive
+          ? 'border-b border-white/10 bg-black/25 backdrop-blur-md text-white'
+          : 'border-b border-[var(--line)] bg-[var(--bg)]/90 backdrop-blur-md text-[var(--ink)]'
+      }`}
     >
       <div className="page-container flex items-center justify-between py-4">
         <div className="flex items-center gap-6">
           <Link
             href="/"
-            className="font-serif text-lg sm:text-xl font-normal tracking-[0.2em] text-[var(--ink)] hover:opacity-80 transition"
+            className={`font-serif text-lg sm:text-xl font-normal tracking-[0.2em] transition ${
+              isHeroActive ? 'text-white hover:text-white/80' : 'text-[var(--ink)] hover:opacity-80'
+            }`}
           >
             FRG PARFUME
           </Link>
-          <span className="hidden lg:inline-block font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--muted)] border-l border-[var(--line)] pl-6">
+          <span
+            className={`hidden lg:inline-block font-mono text-[9px] uppercase tracking-[0.2em] border-l pl-6 ${
+              isHeroActive ? 'border-white/20 text-white/60' : 'border-[var(--line)] text-[var(--muted)]'
+            }`}
+          >
             Haute Parfumerie
           </span>
         </div>
@@ -51,6 +85,8 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
               className={`group relative py-1 transition-colors ${
                 link.active
                   ? 'text-amber-500 font-medium'
+                  : isHeroActive
+                  ? 'text-white/70 hover:text-white'
                   : 'text-[var(--muted)] hover:text-[var(--ink)]'
               }`}
             >
@@ -79,7 +115,9 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
 
           {/* WhatsApp availability — passive status, deliberately low-weight */}
           <span
-            className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[var(--muted)]"
+            className={`hidden sm:inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider ${
+              isHeroActive ? 'text-white/70' : 'text-[var(--muted)]'
+            }`}
             title="Pemesanan WhatsApp tersedia"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
@@ -91,7 +129,11 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
           {/* Cart — primary commerce action */}
           <Link
             href="/cart"
-            className="relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-all hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            className={`relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              isHeroActive
+                ? 'border-white/20 bg-white/10 text-white hover:border-amber-400 hover:text-amber-400 focus-visible:outline-white'
+                : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-[var(--accent)]'
+            }`}
             aria-label={`Keranjang Belanja (${isHydrated ? totalCount : 0} item)`}
           >
             <svg
@@ -117,7 +159,11 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-1.5 rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+            className={`md:hidden p-1.5 rounded-lg border cursor-pointer ${
+              isHeroActive
+                ? 'border-white/20 text-white hover:bg-white/10'
+                : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
+            }`}
             aria-label="Buka navigasi menu"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
