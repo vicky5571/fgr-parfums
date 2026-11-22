@@ -54,8 +54,8 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
         isFixed ? 'fixed left-0 right-0' : 'sticky'
       } top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         isHeroActive
-          ? 'border-b border-white/10 bg-black/25 backdrop-blur-md text-white'
-          : 'border-b border-[var(--line)] bg-[var(--bg)]/90 backdrop-blur-md text-[var(--ink)]'
+          ? 'border-b border-white/10 bg-black/60 backdrop-blur-md text-white'
+          : 'border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md text-[var(--ink)]'
       }`}
     >
       <div className="page-container flex items-center justify-between py-4">

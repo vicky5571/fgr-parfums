@@ -8,6 +8,9 @@
 ---
 
 ## Completed This Session
+- [x] **Navbar Opacity & Translucency Fine-Tuning (`Header.tsx`):**
+  - Adjusted hero glass opacity from 25% to 60% (`bg-black/60 backdrop-blur-md`) to significantly improve text and control contrast against the high-luminance video background.
+  - Adjusted standard theme navbar opacity to 85% (`bg-[var(--bg)]/85 backdrop-blur-md`) providing a refined frosted glass effect across lower sections and auxiliary routes.
 - [x] **Storefront Navbar Admin Button Implementation (`AdminNavButton.tsx` & `Header.tsx`):**
   - Dibuat komponen terisolasi `src/components/common/AdminNavButton.tsx` (97 LOC) dengan deteksi sesi asinkron via Supabase `getSession()` + `onAuthStateChange` dan fallback dev cookie.
   - Diintegrasikan ke dalam `src/components/common/Header.tsx` (222 LOC):
