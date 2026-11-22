@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useTransition } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { JournalArticle, JournalCategory, Product } from '../../../types/index.ts';
@@ -18,11 +18,7 @@ interface JournalFormCoordinatorProps {
 }
 
 function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
+  return text.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 }
 
 export function JournalFormCoordinator({
@@ -36,27 +32,25 @@ export function JournalFormCoordinator({
   const [slug, setSlug] = useState(initialArticle?.slug || '');
   const [isAutoSlug, setIsAutoSlug] = useState(!isEditMode);
   const [subtitle, setSubtitle] = useState(initialArticle?.subtitle || '');
-  const [category, setCategory] = useState<JournalCategory>(
-    initialArticle?.category || 'PROVENANCE'
-  );
+  const [category, setCategory] = useState<JournalCategory>(initialArticle?.category || 'PROVENANCE');
   const [author, setAuthor] = useState(initialArticle?.author || 'Dewan Kurator Aroma FRG');
   const [readingTime, setReadingTime] = useState(initialArticle?.readingTime || '4 min baca');
   const [publishedAt, setPublishedAt] = useState(initialArticle?.publishedAt || '');
   const [isPublished, setIsPublished] = useState(initialArticle?.isPublished ?? true);
-  const [coverImage, setCoverImage] = useState(
-    initialArticle?.coverImage || '/images/products/sello-cendana-01.jpeg'
-  );
+  const [coverImage, setCoverImage] = useState(initialArticle?.coverImage || '/images/products/sello-cendana-01.jpeg');
   const [excerpt, setExcerpt] = useState(initialArticle?.excerpt || '');
-  const [contentRaw, setContentRaw] = useState(
-    initialArticle?.content ? formatArticleContentToRaw(initialArticle.content) : ''
-  );
-  const [relatedProductSlugs, setRelatedProductSlugs] = useState<string[]>(
-    initialArticle?.relatedProductSlugs || []
-  );
+  const [contentRaw, setContentRaw] = useState(initialArticle?.content ? formatArticleContentToRaw(initialArticle.content) : '');
+  const [relatedProductSlugs, setRelatedProductSlugs] = useState<string[]>(initialArticle?.relatedProductSlugs || []);
 
   const [isUploading, setIsUploading] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handlePageShow = (e: PageTransitionEvent) => { if (e.persisted) setIsSaving(false); };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
 
   useEffect(() => {
     if (!publishedAt) {
@@ -139,41 +133,43 @@ export function JournalFormCoordinator({
     }
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMessage(null);
+    setIsSaving(true);
 
-    startTransition(async () => {
-      try {
-        const articlePayload: Partial<JournalArticle> = {
-          id: initialArticle?.id,
-          title,
-          slug: slug.trim() || slugify(title),
-          subtitle: subtitle.trim() || undefined,
-          excerpt: excerpt.trim(),
-          content: contentRaw ? contentRaw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) : [],
-          coverImage,
-          category,
-          author,
-          readingTime,
-          publishedAt: publishedAt || new Date().toISOString().split('T')[0],
-          isPublished,
-          relatedProductSlugs,
-        };
+    try {
+      const articlePayload: Partial<JournalArticle> = {
+        id: initialArticle?.id,
+        title,
+        slug: slug.trim() || slugify(title),
+        subtitle: subtitle.trim() || undefined,
+        excerpt: excerpt.trim(),
+        content: contentRaw ? contentRaw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) : [],
+        coverImage,
+        category,
+        author,
+        readingTime,
+        publishedAt: publishedAt || new Date().toISOString().split('T')[0],
+        isPublished,
+        relatedProductSlugs,
+      };
 
-        const res = await saveArticleAction(articlePayload);
-        if (!res.success) {
-          setErrorMessage(res.error || 'Terjadi kesalahan saat menyimpan artikel.');
-          return;
-        }
-
-        router.push('/admin/journal');
-        router.refresh();
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Database error';
-        setErrorMessage(msg);
+      const res = await saveArticleAction(articlePayload);
+      if (!res.success) {
+        setErrorMessage(res.error || 'Terjadi kesalahan saat menyimpan artikel.');
+        setIsSaving(false);
+        return;
       }
-    });
+
+      setIsSaving(false);
+      router.push('/admin/journal');
+      router.refresh();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Database error';
+      setErrorMessage(msg);
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -229,10 +225,10 @@ export function JournalFormCoordinator({
           </Link>
           <button
             type="submit"
-            disabled={isPending || isUploading}
+            disabled={isSaving || isUploading}
             className="rounded-xl bg-amber-500 px-6 py-2.5 text-xs sm:text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 disabled:opacity-50 shadow-lg shadow-amber-500/10 cursor-pointer"
           >
-            {isPending ? 'Menyimpan...' : isEditMode ? 'Simpan Perubahan' : 'Terbitkan Artikel'}
+            {isSaving ? 'Menyimpan...' : isEditMode ? 'Simpan Perubahan' : 'Terbitkan Artikel'}
           </button>
         </div>
       </div>

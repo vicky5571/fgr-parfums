@@ -39,11 +39,11 @@ stateDiagram-v2
 - Slug Immutability Guard: Slugs are automatically slugified from `title` upon creation. In edit mode, slug is editable with duplicate conflict validation before commit.
 
 ### 2.3 Form Submission Lifecycle & bfcache Resilience
-- `isPending` state is managed via React 19's `useTransition()`:
-  - Form submit initiates `startTransition(async () => { ... })`.
+- `isSaving` state is managed via explicit `useState(false)` paired with a native `pageshow` observer:
+  - Form submit sets `setIsSaving(true)` while server action executes.
   - While server action executes, submit button shows `"Menyimpan..."` and is disabled.
-  - Upon success, `router.push('/admin/journal')` and `router.refresh()` are dispatched within the transition scope.
-  - When the transition concludes or user navigates back in browser history (bfcache restoration), React automatically resets `isPending` to `false`, guaranteeing the button never freezes in a pending state.
+  - Upon server action resolution, `setIsSaving(false)` is dispatched before `router.push('/admin/journal')`.
+  - When user navigates back via browser history (bfcache restoration where `event.persisted === true`), the `pageshow` listener immediately resets `isSaving` to `false`, guaranteeing the button never freezes in a pending state.
 
 ---
 
@@ -161,7 +161,7 @@ src/
 | Duplicate slug on insert | Postgres unique violation (code 23505) | Form intercepts error; displays user-friendly message: "Slug sudah digunakan, gunakan variasi lain." |
 | Image upload failure / timeout | Supabase storage error | Preserves text inputs in form state; flags upload field with retry button. |
 | Non-admin visits draft URL | RLS policy rejection | Public query returns empty array/null; Next.js renders clean 404 page. |
-| Browser back navigation after save | bfcache state restoration | `useTransition` scope automatically unsets pending state; button returns to idle "Simpan Perubahan" state. |
+| Browser back navigation after save | bfcache state restoration | Native `pageshow` listener detects BFCache restore (`event.persisted === true`) and resets `isSaving` to `false`; button returns to idle "Simpan Perubahan" state. |
 
 ---
 

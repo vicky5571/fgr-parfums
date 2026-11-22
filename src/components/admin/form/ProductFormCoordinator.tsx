@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Product, GenderCategory, NoteStory } from '../../../types/index.ts';
@@ -16,8 +16,16 @@ interface ProductFormCoordinatorProps {
 
 export function ProductFormCoordinator({ initialData }: ProductFormCoordinatorProps) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handlePageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setIsSaving(false);
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
 
   const [basicInfo, setBasicInfo] = useState({
     name: initialData?.name || '',
@@ -89,7 +97,7 @@ export function ProductFormCoordinator({ initialData }: ProductFormCoordinatorPr
         ]
   );
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMessage(null);
 
@@ -103,7 +111,8 @@ export function ProductFormCoordinator({ initialData }: ProductFormCoordinatorPr
       return;
     }
 
-    startTransition(async () => {
+    setIsSaving(true);
+    try {
       const payload = {
         id: initialData?.id,
         ...basicInfo,
@@ -116,11 +125,17 @@ export function ProductFormCoordinator({ initialData }: ProductFormCoordinatorPr
       const res = await saveProductAction(payload);
       if (!res.success) {
         setErrorMessage(res.error || 'Gagal menyimpan wewangian.');
+        setIsSaving(false);
       } else {
+        setIsSaving(false);
         router.push('/admin');
         router.refresh();
       }
-    });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Database error';
+      setErrorMessage(msg);
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -165,10 +180,10 @@ export function ProductFormCoordinator({ initialData }: ProductFormCoordinatorPr
 
         <button
           type="submit"
-          disabled={isPending}
+          disabled={isSaving}
           className="rounded-xl bg-amber-500 px-6 py-3 text-xs sm:text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 disabled:opacity-50 cursor-pointer shadow-lg shadow-amber-500/20"
         >
-          {isPending ? 'Menyimpan...' : initialData ? 'Perbarui Wewangian' : 'Simpan Wewangian Baru'}
+          {isSaving ? 'Menyimpan...' : initialData ? 'Perbarui Wewangian' : 'Simpan Wewangian Baru'}
         </button>
       </div>
     </form>

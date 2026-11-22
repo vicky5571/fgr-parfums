@@ -53,7 +53,7 @@
   - `JournalContentEditorFields.tsx` (< 120 LOC): Excerpt, multi-paragraph textarea with real-time paragraph counter, related product selector.
 - [ ] Task 4.2: Create form coordinator `src/components/admin/journal/JournalFormCoordinator.tsx` (< 190 LOC):
   - Manages form state, validation, cover image upload to Supabase Storage, and save mutations.
-  - Implements React 19 `useTransition` (`isPending`, `startTransition`) to prevent bfcache button deadlock on browser back navigation.
+  - Implements explicit `isSaving` state paired with native `pageshow` (`event.persisted`) lifecycle observer to prevent bfcache button deadlock on browser back navigation.
 - [ ] Task 4.3: Create pages:
   - `src/app/admin/journal/new/page.tsx` (< 50 LOC)
   - `src/app/admin/journal/[id]/edit/page.tsx` (< 70 LOC)
