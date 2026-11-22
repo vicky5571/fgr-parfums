@@ -1,39 +1,38 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Journal Form bfcache useTransition Lifecycle
+- **Active Phase:** Planning Complete — Dynamic Hero Navbar Translucent Blur
 - **Date:** 2026-11-22
-- **Status:** Implementasi penuh invarian siklus submit form artikel jurnal berbasis React 19 `useTransition` (`isPending`, `startTransition`) telah selesai di [JournalFormCoordinator.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/journal/JournalFormCoordinator.tsx) sesuai ADR-0016, Spesifikasi Teknis, dan Rencana Implementasi. Seluruh gerbang verifikasi lulus tanpa drift dan tanpa error build.
+- **Status:** Perencanaan arsitektur menyeluruh untuk Dynamic Hero Navbar Translucent Blur (`Header.tsx` dan `page.tsx`) telah selesai disusun. Terdiri dari ADR-0018, Spesifikasi Teknis, Rencana Implementasi 3-Fase, dan Dokumen Handover siap-eksekusi. Mode planning-only aktif; tidak ada kode aplikasi yang diubah pada sesi ini.
 
 ---
 
 ## Completed This Session
-- [x] **Form Submission Lifecycle & bfcache Resilience Implementation:**
-  - Migrasi state mutasi di `src/components/admin/journal/JournalFormCoordinator.tsx` dari `useState(isSaving)` manual ke React 19 `useTransition()` (`isPending`, `startTransition`).
-  - Mengeliminasi potensi deadlock status tombol 'Menyimpan...' saat operator bernavigasi bolak-balik menggunakan tombol Back browser (bfcache state restoration).
-  - Scope navigasi `router.push('/admin/journal')` dan `router.refresh()` dibungkus di dalam `startTransition` sehingga transisi halaman terorkestrasi secara atomik.
-- [x] **Phase 1: Component Scaffolding & Accessible Primitives:**
-  - Komponen atomik [src/components/ui/Checkbox.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/ui/Checkbox.tsx) (79 LOC).
-  - Menggunakan native `<input type="checkbox" className="sr-only peer" />` dengan forward ref dan dukungan penuh keyboard/screen-reader (WCAG 2.1 AA).
-  - Indikator visual dark atelier dengan aksen warna `amber` dan `emerald`.
-  - Checkmark SVG minimalis dengan transisi opasitas mulus.
-  - Target sentuh ergonomis (min-h-[36px]) aman untuk tablet/mobile.
-- [x] **Phase 2: Admin Call Sites Migration:**
-  - [src/components/admin/journal/JournalFormCoordinator.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/journal/JournalFormCoordinator.tsx): Mengganti checkbox native publikasi artikel dengan `<Checkbox accentColor="emerald" />`.
-  - [src/components/admin/journal/JournalBasicInfoFields.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/journal/JournalBasicInfoFields.tsx): Mengganti checkbox native auto-slug dengan `<Checkbox accentColor="amber" />`.
-  - [src/components/admin/form/BasicInfoFields.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/admin/form/BasicInfoFields.tsx): Mengganti checkbox Featured (`amber`) dan Active/Etalase (`emerald`) dengan komponen `<Checkbox />`.
-- [x] **Phase 3: Verification & Invariant Guards:**
-  - `npm run drift:check`: Passed (0 drift, seluruh file < 250 LOC, zero emojis).
-  - `npm test`: Passed (44/44 tests pass, 0 failures).
-  - `npm run build:check`: Passed (TypeScript & 36/36 static pages prerendered).
+- [x] **ADR-0018 Authored (`docs/adr/0018-dynamic-hero-navbar-translucent-blur-architecture.md`):**
+  - Evaluasi 3 opsi (Dynamic Dual-State Hero Observer vs Static Frosted Glass vs CSS Scroll-Driven Animation).
+  - Keputusan mengadopsi Dynamic Dual-State Hero Observer via rAF-throttled scroll listener.
+- [x] **Technical Specification Authored (`docs/superpowers/specs/2026-11-22-dynamic-hero-navbar-translucent-blur-design.md`):**
+  - State machine transisi hero vs standard, pemetaan token visual (kaca gelap di hero vs tema standar di bawah), boundary math ($Y < 2.0 \times H$), dan pencegahan FOUC.
+- [x] **Implementation Plan Authored (`docs/superpowers/plans/2026-11-22-dynamic-hero-navbar-translucent-blur.md`):**
+  - 3 fase eksekusi bertahap dari pembaruan API `HeaderProps`, integrasi `page.tsx`, hingga verifikasi gerbang.
+- [x] **Handover Document Authored (`docs/superpowers/handover-dynamic-hero-navbar-translucent-blur.md`):**
+  - Panduan eksekusi presisi dengan kode lengkap `Header.tsx`, petunjuk substitusi per file, 'do not touch', dan acceptance criteria.
+- [x] **Verification:**
+  - `npm run drift:check`: ✅ Passed (0 drift, all files < 250 LOC).
+  - `npm test`: ✅ Passed (44/44 tests pass, 0 failures).
 
 ---
 
 ## Pickup Instructions for Next Session
-1. Form artikel jurnal telah tahan terhadap deadlock navigasi browser history (bfcache) dan checkbox telah bergaya atelier di seluruh form admin.
-2. Untuk menguji secara langsung:
-   - Akses `/admin/journal/new` atau `/admin/journal/[id]/edit`.
-   - Simpan artikel, lalu tekan tombol Back di browser; periksa bahwa tombol kembali ke status idle dan tidak membeku pada status "Menyimpan...".
+1. Seluruh dokumen perencanaan (ADR-0018, Spec, Plan, Handover) telah terkunci dan tervalidasi.
+2. Saat user siap masuk ke mode coding, mulai eksekusi:
+   - Update [src/components/common/Header.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/common/Header.tsx) (tambahkan prop `dynamicHero`, rAF scroll listener, styling dual-mode hero glass vs standard theme).
+   - Update [src/app/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/page.tsx) (`<Header isFixed dynamicHero />`).
+
+---
+
+## Blockers / Open Questions
+- None. Siap dieksekusi saat user memberikan konfirmasi.
 
 ---
 
