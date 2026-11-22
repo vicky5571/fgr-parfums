@@ -1,13 +1,24 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Dynamic Hero Navbar Translucent Blur
+- **Active Phase:** Planning Complete — Storefront Navbar Admin Quick-Access Navigation Button
 - **Date:** 2026-11-22
-- **Status:** Implementasi fitur Dynamic Hero Navbar Translucent Blur selesai dan terverifikasi penuh. `Header.tsx` kini mendukung prop `dynamicHero` dengan rAF-throttled scroll observer yang bertransisi secara mulus dari translucent black glass (`bg-black/25 backdrop-blur-md`) saat berada di atas video hero scrollytelling menjadi tema standar etalase di bawahnya. Homepage `src/app/page.tsx` telah terintegrasi dengan `<Header isFixed dynamicHero />`.
+- **Status:** Perencanaan arsitektur untuk fitur tombol navigasi cepat admin (`Admin ↗`) di navbar etalase publik telah selesai dan terkunci. Seluruh artefak perencanaan (ADR-0019, Spesifikasi Teknis, Rencana Implementasi, dan Dokumen Handover) telah diproduksi dengan kepatuhan penuh pada invarian `< 250 LOC`, zero emojis, dan preservasi performa statis etalase publik (SSG/PPR).
 
 ---
 
 ## Completed This Session
+- [x] **Storefront Navbar Admin Button Architecture & Planning (ADR-0019, Spec, Plan, Handover):**
+  - **ADR-0019 Authored (`docs/adr/0019-storefront-navbar-admin-quick-access-button.md`):**
+    - Evaluasi 3 opsi (Atomic Client Component vs Server Cookie Inspection vs Global Persistent Context Provider).
+    - Keputusan mengadopsi Opsi 1 (Atomic Client Component `AdminNavButton`) demi menjaga 100% performa SSG/PPR etalase publik bagi pembeli retail tanpa beban runtime CPU.
+  - **Technical Specification Authored (`docs/superpowers/specs/2026-11-22-storefront-navbar-admin-button-design.md`):**
+    - Menetapkan state machine visual (Pill amber etalase, Translucent white glass saat Dynamic Hero aktif, dan divider item di mobile drawer).
+    - Mendefinisikan kontrak verifikasi sesi asinkron (Supabase `getSession()` + `onAuthStateChange` dan fallback dev cookie).
+  - **Implementation Plan Authored (`docs/superpowers/plans/2026-11-22-storefront-navbar-admin-button.md`):**
+    - 3 fase terurut mulai dari scaffolding komponen `AdminNavButton.tsx`, integrasi ke `Header.tsx`, hingga eksekusi gerbang verifikasi.
+  - **Handover Document Authored (`docs/superpowers/handover-storefront-navbar-admin-button.md`):**
+    - Dokumen eksekusi presisi dengan kode lengkap `AdminNavButton.tsx`, petunjuk substitusi per baris di `Header.tsx`, daftar 'do not touch', dan checklist acceptance criteria.
 - [x] **Form Submission Lifecycle & BFCache Deadlock Remediation (`JournalFormCoordinator.tsx` & `ProductFormCoordinator.tsx`):**
   - Resolved root cause of "Menyimpan..." submit button deadlock when operators navigate backward using browser Back button (`bfcache`).
   - Replaced un-resettable React 19 `useTransition` with explicit `isSaving` state paired with native `window.addEventListener('pageshow', ...)` observer checking `event.persisted`.

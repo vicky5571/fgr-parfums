@@ -251,12 +251,12 @@ export function mapSupabaseRowToJournalArticle(row: Record<string, unknown>): Jo
 
 ## 6. Acceptance Criteria Checklist
 
-- [ ] `npm run drift:check` passes with zero violations (all files strictly < 250 LOC, zero emojis).
-- [ ] `npm test` passes with 100% green tests (including new `journal.test.ts`).
-- [ ] `npm run build:check` succeeds with clean static pre-rendering.
-- [ ] Articles can be created, updated, unpublished/published, and deleted from `/admin/journal`.
-- [ ] Public `/journal` and `/journal/[slug]` display live Supabase articles with drop-cap intact.
-- [ ] Fallback to `MOCK_JOURNAL_ARTICLES` functions flawlessly when Supabase is offline.
+- [x] `npm run drift:check` passes with zero violations (all files strictly < 250 LOC, zero emojis).
+- [x] `npm test` passes with 100% green tests (including new `journal.test.ts`).
+- [x] `npm run build:check` succeeds with clean static pre-rendering.
+- [x] Articles can be created, updated, unpublished/published, and deleted from `/admin/journal`.
+- [x] Public `/journal` and `/journal/[slug]` display live Supabase articles with drop-cap intact.
+- [x] Fallback to `MOCK_JOURNAL_ARTICLES` functions flawlessly when Supabase is offline.
 
 
 

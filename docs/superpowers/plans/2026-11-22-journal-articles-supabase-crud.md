@@ -1,7 +1,7 @@
 # Journal Articles Supabase PostgreSQL & Integrated Admin CRUD Implementation Plan
 
 - **Date:** 2026-11-22
-- **Status:** Approved
+- **Status:** Complete (Implemented & Verified)
 - **Spec:** `docs/superpowers/specs/2026-11-22-journal-articles-supabase-crud-design.md`
 - **ADR:** `docs/adr/0016-journal-articles-supabase-crud-architecture.md`
 
@@ -10,62 +10,62 @@
 ## 1. Executive Roadmap & Phased Implementation Tasks
 
 ### Phase 1: Database Migration, Schema, & SSOT Types
-- [ ] Task 1.1: Create SQL migration `supabase/migrations/20261122000001_create_journal_schema.sql`:
+- [x] Task 1.1: Create SQL migration `supabase/migrations/20261122000001_create_journal_schema.sql`:
   - Table `public.journal_articles` with all required columns and constraints.
   - Search indexes on `slug`, `is_published`, `category`, and `published_at`.
   - Automatic `updated_at` trigger.
   - RLS policies: public read for `is_published = true`, admin read/write for authenticated role.
-- [ ] Task 1.2: Update SSOT types in `src/types/index.ts`:
+- [x] Task 1.2: Update SSOT types in `src/types/index.ts`:
   - Update `JournalArticle` with optional `isPublished?: boolean`.
   - Add `JournalArticleRow` for database mapping.
-- [ ] Task 1.3: Add unit tests in `tests/journal.test.ts` for content parsing, formatting, and row mapping.
+- [x] Task 1.3: Add unit tests in `tests/journal.test.ts` for content parsing, formatting, and row mapping.
 
 ---
 
 ### Phase 2: Data Access Layer & Public View Resilience
-- [ ] Task 2.1: Implement pure helpers in `src/lib/journal.ts`:
+- [x] Task 2.1: Implement pure helpers in `src/lib/journal.ts`:
   - `parseArticleContent(rawText: string): string[]`
   - `formatArticleContentToRaw(paragraphs: string[]): string`
   - `mapSupabaseRowToJournalArticle(row: Record<string, unknown>): JournalArticle`
-- [ ] Task 2.2: Add Supabase query functions with fallback:
+- [x] Task 2.2: Add Supabase query functions with fallback:
   - `getAllArticles(): Promise<JournalArticle[]> | JournalArticle[]`
   - `getArticleBySlug(slug: string): Promise<JournalArticle | undefined>`
-- [ ] Task 2.3: Implement mutation functions for admin:
+- [x] Task 2.3: Implement mutation functions for admin:
   - `saveArticleToDatabase(article: Partial<JournalArticle>): Promise<{ success: boolean; data?: JournalArticle; error?: string }>`
   - `deleteArticleFromDatabase(id: string): Promise<{ success: boolean; error?: string }>`
-- [ ] Task 2.4: Verify public views (`/journal`, `/journal/[slug]`, `EditorialTeasers`) handle live data and fallback cleanly.
+- [x] Task 2.4: Verify public views (`/journal`, `/journal/[slug]`, `EditorialTeasers`) handle live data and fallback cleanly.
 
 ---
 
 ### Phase 3: Admin Navigation & Journal Table View
-- [ ] Task 3.1: Create `src/components/admin/AdminHeaderTabs.tsx` (< 50 LOC) with tabs for `Katalog` and `Jurnal`.
-- [ ] Task 3.2: Integrate `AdminHeaderTabs` into `src/app/admin/page.tsx`.
-- [ ] Task 3.3: Create `src/components/admin/journal/JournalTable.tsx` (< 180 LOC):
+- [x] Task 3.1: Create `src/components/admin/AdminHeaderTabs.tsx` (< 50 LOC) with tabs for `Katalog` and `Jurnal`.
+- [x] Task 3.2: Integrate `AdminHeaderTabs` into `src/app/admin/page.tsx`.
+- [x] Task 3.3: Create `src/components/admin/journal/JournalTable.tsx` (< 180 LOC):
   - Table of articles with cover preview, title, category badge, date, and `PUBLISHED`/`DRAFT` status toggle.
   - Delete article confirmation dialog.
-- [ ] Task 3.4: Create page `src/app/admin/journal/page.tsx` (< 80 LOC).
+- [x] Task 3.4: Create page `src/app/admin/journal/page.tsx` (< 80 LOC).
 
 ---
 
 ### Phase 4: Admin Article Form & Supabase Storage Integration
-- [ ] Task 4.1: Create atomic subcomponents under `src/components/admin/journal/`:
+- [x] Task 4.1: Create atomic subcomponents under `src/components/admin/journal/`:
   - `JournalBasicInfoFields.tsx` (< 120 LOC): Title, auto-slug generator, subtitle, category select, author, reading time.
   - `JournalContentEditorFields.tsx` (< 120 LOC): Excerpt, multi-paragraph textarea with real-time paragraph counter, related product selector.
-- [ ] Task 4.2: Create form coordinator `src/components/admin/journal/JournalFormCoordinator.tsx` (< 190 LOC):
+- [x] Task 4.2: Create form coordinator `src/components/admin/journal/JournalFormCoordinator.tsx` (< 190 LOC):
   - Manages form state, validation, cover image upload to Supabase Storage, and save mutations.
   - Implements explicit `isSaving` state paired with native `pageshow` (`event.persisted`) lifecycle observer to prevent bfcache button deadlock on browser back navigation.
-- [ ] Task 4.3: Create pages:
+- [x] Task 4.3: Create pages:
   - `src/app/admin/journal/new/page.tsx` (< 50 LOC)
   - `src/app/admin/journal/[id]/edit/page.tsx` (< 70 LOC)
 
 ---
 
 ### Phase 5: Verification & Documentation Handoff
-- [ ] Task 5.1: Execute `npm run drift:check` (verify all files < 250 LOC and zero emojis).
-- [ ] Task 5.2: Execute `npm test` (all unit & integration tests passing).
-- [ ] Task 5.3: Execute `npm run build:check` (verify Next.js static prerendering succeeds).
-- [ ] Task 5.4: Produce `docs/superpowers/handover-journal-articles-supabase-crud.md`.
-- [ ] Task 5.5: Update `docs/SESSION_STATE.md`.
+- [x] Task 5.1: Execute `npm run drift:check` (verify all files < 250 LOC and zero emojis).
+- [x] Task 5.2: Execute `npm test` (all unit & integration tests passing).
+- [x] Task 5.3: Execute `npm run build:check` (verify Next.js static prerendering succeeds).
+- [x] Task 5.4: Produce `docs/superpowers/handover-journal-articles-supabase-crud.md`.
+- [x] Task 5.5: Update `docs/SESSION_STATE.md`.
 
 ---
 
