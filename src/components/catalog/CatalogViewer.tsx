@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import type { Product } from '../../types/index.ts';
+import { CatalogSearchBar } from './CatalogSearchBar.tsx';
 import { CategoryFilter } from './CategoryFilter.tsx';
 import { FragranceNoteFilter } from './FragranceNoteFilter.tsx';
 import { ProductCard } from './ProductCard.tsx';
@@ -12,28 +14,62 @@ interface CatalogViewerProps {
 }
 
 export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get('q') || '';
+
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedNote, setSelectedNote] = useState<string>('ALL');
 
-  const filteredProducts = useMemo(() => {
-    return initialProducts.filter((product) => {
-      if (selectedCategory !== 'ALL' && product.category !== selectedCategory) {
-        return false;
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const currentParam = searchParams.get('q') || '';
+      const trimmedQuery = searchQuery.trim();
+      if (trimmedQuery !== currentParam) {
+        if (trimmedQuery) {
+          router.replace(`/catalog?q=${encodeURIComponent(trimmedQuery)}`, { scroll: false });
+        } else {
+          router.replace('/catalog', { scroll: false });
+        }
       }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery, router, searchParams]);
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+
+    return initialProducts.filter((product) => {
+      if (selectedCategory !== 'ALL' && product.category !== selectedCategory) return false;
+
       if (selectedNote !== 'ALL') {
         if (!product.notes) return false;
-        const allNotes = [
-          ...product.notes.top,
-          ...product.notes.middle,
-          ...product.notes.base,
-        ];
-        if (!allNotes.includes(selectedNote)) {
+        const allNotes = [...product.notes.top, ...product.notes.middle, ...product.notes.base];
+        if (!allNotes.includes(selectedNote)) return false;
+      }
+
+      if (q) {
+        const matchesName = product.name.toLowerCase().includes(q);
+        const matchesSlug = product.slug.toLowerCase().includes(q);
+        const matchesTagline = Boolean(product.tagline && product.tagline.toLowerCase().includes(q));
+        const matchesDescription = product.description.toLowerCase().includes(q);
+        const matchesNotes = Boolean(
+          product.notes &&
+            [...product.notes.top, ...product.notes.middle, ...product.notes.base].some((n) =>
+              n.toLowerCase().includes(q)
+            )
+        );
+
+        if (!matchesName && !matchesSlug && !matchesTagline && !matchesDescription && !matchesNotes) {
           return false;
         }
       }
+
       return true;
     });
-  }, [initialProducts, selectedCategory, selectedNote]);
+  }, [initialProducts, selectedCategory, selectedNote, searchQuery]);
 
   return (
     <section id="katalog" className="mt-12 flex flex-col gap-10">
@@ -48,9 +84,15 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
             </h2>
           </div>
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
-            {filteredProducts.length} wewangian
+            {filteredProducts.length} wewangian ditemukan
           </p>
         </div>
+
+        <CatalogSearchBar
+          value={searchQuery}
+          onChange={setSearchQuery}
+          onClear={() => setSearchQuery('')}
+        />
 
         <CategoryFilter
           selectedCategory={selectedCategory}
@@ -73,17 +115,18 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
       ) : (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--line)] bg-[var(--surface)]/40 py-16 text-center">
           <p className="text-base text-[var(--muted)]">
-            Tidak ada wewangian yang cocok dengan filter yang dipilih.
+            Tidak ada wewangian yang cocok dengan kata kunci atau filter yang dipilih.
           </p>
           <button
             type="button"
             onClick={() => {
+              setSearchQuery('');
               setSelectedCategory('ALL');
               setSelectedNote('ALL');
             }}
             className="mt-4 text-sm font-medium text-[var(--accent)] hover:underline cursor-pointer"
           >
-            Reset semua filter
+            Reset pencarian dan filter
           </button>
         </div>
       )}

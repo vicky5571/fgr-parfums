@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getAllProducts, getAllFragranceNotes } from '../../lib/catalog.ts';
 import { Header } from '../../components/common/Header.tsx';
@@ -40,7 +40,9 @@ export default function CatalogPage() {
 
         {/* Interactive Filter & Product Grid */}
         <div className="page-container py-10">
-          <CatalogViewer initialProducts={products} notes={notes} />
+          <Suspense fallback={<div className="h-96 w-full animate-pulse rounded-2xl bg-[var(--surface)]/20" />}>
+            <CatalogViewer initialProducts={products} notes={notes} />
+          </Suspense>
         </div>
       </main>
 

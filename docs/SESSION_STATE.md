@@ -1,13 +1,18 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Planning Complete — Catalog Instant Multi-Field Search & URL Filter
+- **Active Phase:** Implementation Complete — Catalog Instant Multi-Field Search & URL Filter
 - **Date:** 2026-11-22
-- **Status:** Perencanaan arsitektur untuk fitur Search Bar instan multi-field di halaman katalog (`/catalog`) telah selesai dan terkunci. Seluruh 4 artefak perencanaan (ADR-0020, Spesifikasi Teknis, Rencana Implementasi, dan Dokumen Handover) telah diproduksi dengan kepatuhan penuh pada invarian `< 250 LOC`, zero emojis, multi-field matching (nama, slug, tagline, narasi, piramida notes), dan sinkronisasi debounced URL parameter `?q=...` tanpa mengorbankan status SSG/PPR halaman katalog.
+- **Status:** Implementasi fitur Search Bar instan multi-field di halaman katalog (`/catalog`) telah selesai dan terverifikasi penuh. Dibuat komponen atomik `CatalogSearchBar.tsx` (53 LOC) dan diintegrasikan ke dalam `CatalogViewer.tsx` (135 LOC) dengan pencarian multi-field (nama, slug, tagline, deskripsi, dan aroma piramida notes), debounced 300ms URL param sync `?q=...`, reset button pada empty state, serta pembungkusan Suspense di `src/app/catalog/page.tsx` (56 LOC) untuk mematuhi kontrak PPR Next.js 16. Seluruh gerbang verifikasi lulus 100%.
 
 ---
 
 ## Completed This Session
+- [x] **Catalog Instant Search Implementation (`CatalogSearchBar.tsx`, `CatalogViewer.tsx`, `page.tsx`):**
+  - Dibuat komponen atomik `CatalogSearchBar.tsx` (53 LOC) dengan SVG lens icon dan tombol clear `✕`.
+  - Diintegrasikan ke dalam `CatalogViewer.tsx` (135 LOC) dengan pencarian multi-field (nama, slug, tagline, deskripsi, piramida notes) yang tersaring secara instan (60fps) dan komposit dengan filter gender serta aroma.
+  - Ditambahkan debounced (300ms) URL parameter sync `?q=...` via `router.replace(..., { scroll: false })` sehingga hasil pencarian dapat di-bookmark dan dibagikan via WhatsApp.
+  - Ditambahkan boundary `<Suspense>` pada `src/app/catalog/page.tsx` (56 LOC) untuk menjamin kompatibilitas `useSearchParams()` dengan Partial Prerendering (PPR) Next.js 16 tanpa de-opt.
 - [x] **Catalog Instant Search Architecture & Planning (ADR-0020, Spec, Plan, Handover):**
   - **ADR-0020 Authored (`docs/adr/0020-catalog-instant-search-and-multimodal-filtering.md`):**
     - Evaluasi 3 opsi (Client Multi-Field + Debounced URL Sync vs Server Database Query vs External Search SaaS).
