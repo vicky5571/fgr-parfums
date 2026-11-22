@@ -42,30 +42,44 @@ Adopt **Option 1**: Pure Deterministic Olfactive Color Derivation with Rhen-Iden
 
 1. **Pure Color Helper (`src/lib/formatters.ts`):**
    - Implement `getProductThemeColor(product: Product): string` mapping note keywords to distinct hex values, with `#1F3BD6` (Atelier Blue) as fallback.
-2. **CSS Ambient Glow Construction (`src/components/catalog/ProductCard.tsx`):**
-   - Inject an absolute positioned `.glow` element behind the image:
+2. **CSS Ambient Glow Construction (`src/app/globals.css` & `src/components/catalog/ProductCard.tsx`):**
+   - Inject an absolute positioned `.pcard-glow` element behind the card image:
      ```css
      position: absolute;
-     z-index: -1;
-     left: -22%;
-     right: -22%;
+     z-index: 0;
+     left: -12%;
+     right: -12%;
      top: 0;
-     margin-top: -16%;
-     aspect-ratio: 1 / 1.15;
+     margin-top: -10%;
+     aspect-ratio: 1 / 1.1;
      border-radius: 50%;
-     filter: blur(20px);
-     background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 75%, transparent), color-mix(in srgb, var(--c) 35%, transparent) 60%, transparent);
-     transition: opacity 0.7s ease, transform 0.7s ease;
+     filter: blur(28px);
+     pointer-events: none;
+     background: radial-gradient(
+       closest-side,
+       color-mix(in srgb, var(--c, #1F3BD6) 75%, transparent),
+       color-mix(in srgb, var(--c, #1F3BD6) 38%, transparent) 65%,
+       color-mix(in srgb, var(--c, #1F3BD6) 12%, transparent) 85%,
+       transparent
+     );
+     opacity: 0;
+     transform: scale(0.9);
+     transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+     will-change: opacity, transform;
      ```
-   - Normal state: `opacity: 0; transform: scale(0.85); pointer-events: none;`
-   - Hover state (`group-hover`): `opacity: 1; transform: scale(1);`
-3. **Container Isolation & Overflow Guards:**
-   - Card wrapper: `relative isolation: isolate;`
-   - Global layout guard (`src/app/globals.css`): `html, body { overflow-x: clip; }`
+   - Normal state: `opacity: 0; transform: scale(0.9); pointer-events: none;`
+   - Hover state (`group-hover`): `opacity: 0.95; transform: scale(1.08);`
+3. **Container Isolation & Image Occlusion Invariant:**
+   - Grid wrapper (`src/components/catalog/CatalogViewer.tsx`): `<div className="grid ... isolate">` establishes the root stacking context for all catalog cards.
+   - Card wrapper (`src/components/catalog/ProductCard.tsx`): `<Link className="group relative ...">` without `isolate`, allowing child elements across cards to share the grid's stacking order.
+   - Foreground image & typography containers: `relative z-10`.
+   - Result: Because all product images in the grid reside at `z-10` and all ambient glows reside at `z-0`, ambient glow from any card is strictly stacked behind adjacent products, guaranteeing that no glow ever bleeds over or obscures a neighboring item's image.
+   - Global layout guard (`src/app/globals.css`): `html, body { overflow-x: clip; }` prevents horizontal scrollbar emergence.
 
 ## Consequences & Trade-offs
 - **Positive:**
   - Identical visual fidelity to Rhen Atelier's luxury hover interaction.
+  - Zero image occlusion across neighboring catalog columns.
   - Zero database or SSOT schema changes.
   - No CPU overhead on mobile devices (hover is naturally dormant).
   - Keeps `ProductCard.tsx` well under 120 LOC (< 250 limit).

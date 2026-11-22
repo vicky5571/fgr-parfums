@@ -1,7 +1,7 @@
 # Implementation Plan: Chromatic Ambient Hover Glow
 
 - **Date:** 2026-11-18
-- **Status:** Approved
+- **Status:** Complete (Implemented & Verified)
 - **Refs:** ADR-0006, Spec-2026-11-18-chromatic-ambient-hover-glow-design.md
 
 ---
@@ -9,28 +9,32 @@
 ## Proposed Phases & Verification Gates
 
 ### Phase 1: Pure Color Logic & Unit Tests
-- [ ] Add `getProductThemeColor(product: Product): string` to `src/lib/formatters.ts`.
-- [ ] Add unit test assertions in `tests/formatters.test.ts` checking colors for each perfume line and fallback.
-- [ ] Verification gate: `npm test` (0 failures).
+- [x] Add `getProductThemeColor(product: Product): string` to `src/lib/formatters.ts`.
+- [x] Add unit test assertions in `tests/formatters.test.ts` checking colors for each perfume line and fallback.
+- [x] Verification gate: `npm test` (0 failures).
 
 ### Phase 2: CSS Ambient Glow Architecture & Overflow Guard
-- [ ] Add `.pcard-glow` rule in `src/app/globals.css` with `color-mix`, radial gradient, and 0.7s transition.
-- [ ] Verify `html, body { overflow-x: clip; }` in `src/app/globals.css`.
-- [ ] Verification gate: `npm run build:check`.
+- [x] Add `.pcard-glow` rule in `src/app/globals.css` with `color-mix`, radial gradient, and 0.6s transition at `z-index: 0`.
+- [x] Refine boundary to `left: -12%; right: -12%; top: 0; margin-top: -10%; filter: blur(28px); hover scale(1.08)`.
+- [x] Verify `html, body { overflow-x: clip; }` in `src/app/globals.css`.
+- [x] Verification gate: `npm run build:check`.
 
-### Phase 3: ProductCard Component Integration
-- [ ] Update `src/components/catalog/ProductCard.tsx`:
-  - Wrap card in `relative isolation-isolate`.
+### Phase 3: ProductCard Component Integration & Stacking Hierarchy
+- [x] Update `src/components/catalog/ProductCard.tsx`:
+  - Wrap card in `relative` (remove card-level `isolate` to share grid stacking context).
   - Compute `themeColor = getProductThemeColor(product)`.
-  - Add `<span className="pcard-glow" style={{ '--c': themeColor } as React.CSSProperties} aria-hidden="true" />`.
+  - Add `<span className="pcard-glow" style={{ '--c': themeColor } as React.CSSProperties} aria-hidden="true" />` at `z-index: 0`.
+  - Place image container and typography in foreground layer at `relative z-10`.
   - Ensure file stays < 110 LOC (< 250 LOC invariant).
-- [ ] Verification gate: `npm run drift:check`.
+- [x] Update `src/components/catalog/CatalogViewer.tsx`:
+  - Add `isolate` to grid container `<div className="grid ... isolate">` establishing the root stacking context.
+- [x] Verification gate: `npm run drift:check`.
 
 ### Phase 4: Full System Verification & Git Commit
-- [ ] Run `npm run drift:check` (0 drift).
-- [ ] Run `npm test` (all tests pass).
-- [ ] Run `npm run build:check` (clean static generation).
-- [ ] Update `docs/SESSION_STATE.md` and commit with conventional commit message.
+- [x] Run `npm run drift:check` (0 drift).
+- [x] Run `npm test` (all tests pass).
+- [x] Run `npm run build:check` (clean static generation).
+- [x] Update `docs/SESSION_STATE.md` and commit with conventional commit message.
 
 ---
 

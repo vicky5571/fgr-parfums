@@ -39,18 +39,18 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group relative isolate flex flex-col h-full transition-all duration-300"
+      className="group relative flex flex-col h-full transition-all duration-300"
     >
-      {/* Atmospheric Chromatic Glow Orb */}
+      {/* Atmospheric Chromatic Glow Orb — Stays in background layer */}
       <span
         className="pcard-glow"
         style={{ '--c': themeColor } as React.CSSProperties}
         aria-hidden="true"
       />
 
-      {/* 4:5 Portrait Image Container — Rhen Atelier Minimalist Full-Bleed */}
+      {/* 4:5 Portrait Image Container — Foreground z-10 ensures it is always above all ambient glows */}
       <div
-        className="relative aspect-4/5 w-full overflow-hidden bg-[var(--surface)]"
+        className="relative z-10 aspect-4/5 w-full overflow-hidden bg-[var(--surface)]"
         style={{ background: getMoodSpotlight(product.notes) }}
       >
         {primaryImage ? (
@@ -69,8 +69,8 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
       </div>
 
-      {/* 4-Line Rhen Atelier Clean Typography Hierarchy */}
-      <div className="flex flex-col pt-3.5 pb-2 gap-1">
+      {/* 4-Line Rhen Atelier Clean Typography Hierarchy — Foreground z-10 */}
+      <div className="relative z-10 flex flex-col pt-3.5 pb-2 gap-1">
         {/* Line 1: Category & Gender (+ Status Flag) */}
         <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)] font-light">
           Eau de Parfum · {product.category}

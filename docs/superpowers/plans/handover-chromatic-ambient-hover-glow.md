@@ -43,7 +43,7 @@ export function getProductThemeColor(product: { notes?: FragrancePyramid; name?:
 ---
 
 ### B. `src/app/globals.css`
-**Change:** Add overflow-x guard and `.pcard-glow` utility.
+**Change:** Add overflow-x guard and calibrated `.pcard-glow` utility.
 
 ```css
 html, body {
@@ -53,37 +53,41 @@ html, body {
 /* Rhen Atelier Atmospheric Chromatic Hover Glow */
 .pcard-glow {
   position: absolute;
-  z-index: -1;
-  left: -22%;
-  right: -22%;
+  z-index: 0;
+  left: -12%;
+  right: -12%;
   top: 0;
-  margin-top: -16%;
-  aspect-ratio: 1 / 1.15;
+  margin-top: -10%;
+  aspect-ratio: 1 / 1.1;
   border-radius: 50%;
-  filter: blur(24px);
+  filter: blur(28px);
   pointer-events: none;
   background: radial-gradient(
     closest-side,
     color-mix(in srgb, var(--c, #1F3BD6) 75%, transparent),
-    color-mix(in srgb, var(--c, #1F3BD6) 35%, transparent) 60%,
+    color-mix(in srgb, var(--c, #1F3BD6) 38%, transparent) 65%,
+    color-mix(in srgb, var(--c, #1F3BD6) 12%, transparent) 85%,
     transparent
   );
   opacity: 0;
-  transform: scale(0.85);
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: scale(0.9);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 
 .group:hover .pcard-glow {
-  opacity: 1;
-  transform: scale(1);
+  opacity: 0.95;
+  transform: scale(1.08);
 }
 ```
 
 ---
 
-### C. `src/components/catalog/ProductCard.tsx`
-**Change:** Import `getProductThemeColor`, wrap in `relative isolate`, and mount `<span className="pcard-glow" ... />`.
+### C. `src/components/catalog/ProductCard.tsx` & `src/components/catalog/CatalogViewer.tsx`
+**Change:** Stacking context separation and foreground elevation.
+
+1. **`CatalogViewer.tsx`**: Add `isolate` to the product grid `<div className="grid ... isolate">` so all cards share one stacking context.
+2. **`ProductCard.tsx`**: Remove card-level `isolate` from `<Link className="group relative flex flex-col h-full ...">`, mount `<span className="pcard-glow" />` at background layer, and wrap foreground elements (portrait image container and typography block) with `relative z-10`.
 
 ```tsx
 import { formatRupiah, getStartingPrice, getOverallProductStatus, getProductThemeColor } from '../../lib/formatters.ts';
@@ -94,17 +98,26 @@ const themeColor = getProductThemeColor(product);
 return (
   <Link
     href={`/products/${product.slug}`}
-    className="group relative isolate flex flex-col h-full transition-all duration-300"
+    className="group relative flex flex-col h-full transition-all duration-300"
   >
-    {/* Atmospheric Chromatic Glow Orb */}
+    {/* Atmospheric Chromatic Glow Orb — Stays in background layer */}
     <span
       className="pcard-glow"
       style={{ '--c': themeColor } as React.CSSProperties}
       aria-hidden="true"
     />
 
-    {/* 4:5 Portrait Image Container — Rhen Atelier Minimalist Full-Bleed */}
-    ...
+    {/* 4:5 Portrait Image Container — Elevated to z-10 to prevent neighboring card occlusion */}
+    <div className="relative z-10 aspect-[4/5] w-full overflow-hidden bg-black/60">
+      ...
+    </div>
+
+    {/* Typography & Pricing Block — Elevated to z-10 */}
+    <div className="relative z-10 flex flex-1 flex-col pt-3.5 pb-2">
+      ...
+    </div>
+  </Link>
+);
 ```
 
 ---

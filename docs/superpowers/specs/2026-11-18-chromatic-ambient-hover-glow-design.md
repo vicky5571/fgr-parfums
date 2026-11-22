@@ -14,15 +14,17 @@ This specification defines the interaction and visual mechanics of the **Chromat
 ## 2. UX Interaction Flow & Visual Architecture
 1. **Initial Idle State:**
    - The product card rests on the deep dark page background (`#000000`).
-   - The `.glow` element is present in the DOM behind the bottle image (`z-index: -1`), but completely invisible (`opacity: 0; transform: scale(0.85);`).
+   - The `.pcard-glow` element is present in the DOM at background layer (`z-index: 0`), completely invisible (`opacity: 0; transform: scale(0.9);`).
+   - The card image and typography containers reside in the foreground layer (`relative z-10`).
    - It is set to `pointer-events: none;` to ensure zero interference with user clicks.
 2. **Hover State (Mouse Enter / Focus):**
    - When the user hovers over any portion of the card container (`group-hover`):
      - The bottle photo gently zooms (`scale(1.05)` over 500ms ease-out).
-     - The `.glow` element expands and fades in (`opacity: 1; transform: scale(1);` over 700ms ease-out).
-     - The glow creates an ethereal, soft-lit backlight halo around the upper half of the bottle.
+     - The `.pcard-glow` element expands and fades in (`opacity: 0.95; transform: scale(1.08);` over 600ms ease-out).
+     - The glow creates an ethereal, soft-lit backlight halo closely hugging the upper half of the bottle.
+     - Because all card image containers in the grid share the root stacking context at `z-10`, the glow from any card is strictly occluded behind adjacent product photos, never washing over neighboring items.
 3. **Hover Exit (Mouse Leave):**
-   - The glow slowly recedes back to `scale(0.85)` and `opacity: 0` with the same luxurious 700ms ease-out decay.
+   - The glow slowly recedes back to `scale(0.9)` and `opacity: 0` with luxurious 600ms ease-out decay.
 
 ---
 
@@ -41,42 +43,54 @@ The signature chromatic color `--c` is computed via `getProductThemeColor(produc
 
 ---
 
-## 4. CSS Architecture & Overflow Invariant
+## 4. CSS Architecture & Stacking Order Invariants
 ```css
-/* Card Root */
-.pcard {
-  position: relative;
+/* Grid Root Stacking Context */
+.grid {
   isolation: isolate;
 }
 
-/* Atmospheric Glow Element */
+/* Card Root (Shared Stacking Context) */
+.group {
+  position: relative;
+  /* Do not add isolation: isolate here so children share grid z-indices */
+}
+
+/* Atmospheric Glow Element (Background Layer) */
 .pcard-glow {
   position: absolute;
-  z-index: -1;
-  left: -22%;
-  right: -22%;
+  z-index: 0;
+  left: -12%;
+  right: -12%;
   top: 0;
-  margin-top: -16%;
-  aspect-ratio: 1 / 1.15;
+  margin-top: -10%;
+  aspect-ratio: 1 / 1.1;
   border-radius: 50%;
-  filter: blur(22px);
+  filter: blur(28px);
   pointer-events: none;
   background: radial-gradient(
     closest-side,
     color-mix(in srgb, var(--c, #1F3BD6) 75%, transparent),
-    color-mix(in srgb, var(--c, #1F3BD6) 35%, transparent) 60%,
+    color-mix(in srgb, var(--c, #1F3BD6) 38%, transparent) 65%,
+    color-mix(in srgb, var(--c, #1F3BD6) 12%, transparent) 85%,
     transparent
   );
   opacity: 0;
-  transform: scale(0.85);
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: scale(0.9);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 
 /* Hover trigger */
 .group:hover .pcard-glow {
-  opacity: 1;
-  transform: scale(1);
+  opacity: 0.95;
+  transform: scale(1.08);
+}
+
+/* Card Image & Typography Containers (Foreground Layer) */
+.pcard-foreground {
+  position: relative;
+  z-index: 10;
 }
 ```
 
@@ -84,5 +98,6 @@ The signature chromatic color `--c` is computed via `getProductThemeColor(produc
 
 ## 5. Non-Goals & Invariants
 - **No Schema Changes:** `src/types/index.ts` remains untouched; `themeColor` is derived deterministically from domain notes.
+- **Neighboring Card Occlusion Invariant:** Ambient hover glows must never bleed over or visually obscure adjacent product cards or images. Ensured by elevating all card image containers to `z-index: 10` above glows at `z-index: 0`.
 - **No Module Bloat:** `ProductCard.tsx` must remain under 120 LOC (< 250 limit).
-- **No Layout Breakage:** `overflow-x: clip;` prevents horizontal scrolling caused by the `-22%` glow overflow.
+- **No Layout Breakage:** `overflow-x: clip;` prevents horizontal scrolling caused by ambient glow overflow.

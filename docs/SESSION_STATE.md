@@ -8,6 +8,18 @@
 ---
 
 ## Completed This Session
+- [x] **Product Card Hover Glow Isolation & Stacking Remediation (`ProductCard.tsx`, `CatalogViewer.tsx`, `globals.css`):**
+  - Resolved issue where hovering a product card (e.g. Akar Bumi) caused its atmospheric chromatic glow to spill over and obscure adjacent items' images (e.g. Priyayi Heritage).
+  - Remedied CSS stacking context: moved `isolate` to the grid container in `CatalogViewer.tsx`, removed `isolate` from individual card links in `ProductCard.tsx`, placed image and typography containers at `relative z-10`, and set `.pcard-glow` to `z-index: 0`.
+  - Guaranteed that all product images across the entire grid are stacked above all ambient glows, making it physically impossible for any card's glow to cover another item's image.
+  - Refined `.pcard-glow` spread from `left: -32%` (200% width) to `left: -12%` with blur 28px and scale 1.08, creating an elegant, focused halo around the hovered card.
+  - Synchronized architectural documentation across ADR-0006 (`docs/adr/0006-chromatic-ambient-hover-glow.md`), Spec (`docs/superpowers/specs/2026-11-18-chromatic-ambient-hover-glow-design.md`), Plan (`docs/superpowers/plans/2026-11-18-chromatic-ambient-hover-glow.md`), and Handover (`docs/superpowers/plans/handover-chromatic-ambient-hover-glow.md`).
+- [x] **Product Card Hover Glow Isolation & Stacking Remediation (`ProductCard.tsx`, `CatalogViewer.tsx`, `globals.css`):**
+  - Resolved issue where hovering a product card (e.g. Akar Bumi) caused its atmospheric chromatic glow to spill over and obscure adjacent items' images (e.g. Priyayi Heritage).
+  - Remedied CSS stacking context: moved `isolate` to the grid container in `CatalogViewer.tsx`, removed `isolate` from individual card links in `ProductCard.tsx`, placed image and typography containers at `relative z-10`, and set `.pcard-glow` to `z-index: 0`.
+  - Guaranteed that all product images across the entire grid are stacked above all ambient glows, making it physically impossible for any card's glow to cover another item's image.
+  - Refined `.pcard-glow` spread from `left: -32%` (200% width) to `left: -12%` with blur 28px and scale 1.08, creating an elegant, focused halo around the hovered card.
+  - Synchronized architectural documentation across ADR-0006 (`docs/adr/0006-chromatic-ambient-hover-glow.md`), Spec (`docs/superpowers/specs/2026-11-18-chromatic-ambient-hover-glow-design.md`), Plan (`docs/superpowers/plans/2026-11-18-chromatic-ambient-hover-glow.md`), and Handover (`docs/superpowers/plans/handover-chromatic-ambient-hover-glow.md`).
 - [x] **Catalog Instant Search Implementation (`CatalogSearchBar.tsx`, `CatalogViewer.tsx`, `page.tsx`):**
   - Dibuat komponen atomik `CatalogSearchBar.tsx` (53 LOC) dengan SVG lens icon dan tombol clear `✕`.
   - Diintegrasikan ke dalam `CatalogViewer.tsx` (135 LOC) dengan pencarian multi-field (nama, slug, tagline, deskripsi, piramida notes) yang tersaring secara instan (60fps) dan komposit dengan filter gender serta aroma.
