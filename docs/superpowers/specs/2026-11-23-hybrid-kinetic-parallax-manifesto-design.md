@@ -27,8 +27,8 @@ $$p = \operatorname{clamp}\left(0, 1, \frac{H_{\text{viewport}} - \text{rect.top
 | **0** | Atmospheric Radial Glow | $Y = (p - 0.5) \times 140\text{px}$ | `translate3d(0, Y, 0)` | 0 |
 | **1** | Astrolabe SVG Compass | $\theta = p \times 40^\circ, s = 1 + p \times 0.08$ | `rotate(θ) scale(s)` | 0 |
 | **2** | Deep Watermark ("HAUTE PARFUMERIE") | $X = (p - 0.5) \times -160\text{px}, Y = (p - 0.5) \times 50\text{px}$ | `translate3d(X, Y, 0)` | 5 |
-| **3** | Floating Card 1 (Santalum Album) | $Y_1 = (p - 0.5) \times 150\text{px}$ | `translate3d(0, Y_1, 0)` | 20 |
-| **4** | Floating Card 2 (Alembic Vessel) | $Y_2 = (p - 0.5) \times -170\text{px}$ | `translate3d(0, Y_2, 0)` | 20 |
+| **3** | Floating Card 1 (Santalum Album) | $Y_1 = (p - 0.5) \times 320\text{px}$ | `translate3d(0, Y_1, 0)` | 20 |
+| **4** | Floating Card 2 (Alembic Vessel) | $Y_2 = (p - 0.5) \times -360\text{px}$ | `translate3d(0, Y_2, 0)` | 20 |
 | **5** | Boutique Micro-Marginalia | $Y_L = (p - 0.5) \times -60\text{px}, Y_R = (p - 0.5) \times 60\text{px}$ | `translate3d(0, Y, 0)` | 10 |
 | **6** | Kinetic Central Typography | See Section 2.2 | `opacity` + `translate3d` | 10 |
 | **7** | Progress Indicator Track | $W = p \times 100\%$ | `style.width = W%` | 10 |
