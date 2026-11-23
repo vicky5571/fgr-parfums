@@ -2,6 +2,13 @@
 
 import React from 'react';
 import type { AvailabilityStatus } from '../../../types/index.ts';
+import { Select } from '../../ui/Select.tsx';
+
+const STATUS_OPTIONS = [
+  { value: 'IN_STOCK', label: 'Ready Stock' },
+  { value: 'PRE_ORDER', label: 'Pre-Order' },
+  { value: 'OUT_OF_STOCK', label: 'Habis' },
+];
 
 export interface FormVariantItem {
   id?: string;
@@ -116,17 +123,15 @@ export function VariantManagerTable({
                   />
                 </td>
                 <td className="px-3 py-2">
-                  <select
+                  <Select
+                    size="sm"
                     value={v.status}
-                    onChange={(e) =>
-                      handleUpdateVariant(idx, { status: e.target.value as AvailabilityStatus })
+                    onChange={(val) =>
+                      handleUpdateVariant(idx, { status: val as AvailabilityStatus })
                     }
-                    className="rounded-lg border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-200 focus:border-amber-400 focus:outline-none cursor-pointer"
-                  >
-                    <option value="IN_STOCK">Ready Stock</option>
-                    <option value="PRE_ORDER">Pre-Order</option>
-                    <option value="OUT_OF_STOCK">Habis</option>
-                  </select>
+                    options={STATUS_OPTIONS}
+                    className="w-32"
+                  />
                 </td>
                 <td className="px-3 py-2">
                   <input

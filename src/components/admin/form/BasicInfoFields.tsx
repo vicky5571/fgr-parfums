@@ -3,6 +3,13 @@
 import React from 'react';
 import type { GenderCategory, Category } from '../../../types/index.ts';
 import { Checkbox } from '../../ui/Checkbox.tsx';
+import { Select } from '../../ui/Select.tsx';
+
+const GENDER_OPTIONS = [
+  { value: 'UNISEX', label: 'Unisex' },
+  { value: 'MEN', label: 'Pria (Men)' },
+  { value: 'WOMEN', label: 'Wanita (Women)' },
+];
 
 interface BasicInfoFieldsProps {
   name: string;
@@ -155,20 +162,12 @@ export function BasicInfoFields({
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-            Kategori Gender *
-          </label>
-          <select
-            value={category}
-            onChange={(e) => onChange({ category: e.target.value as GenderCategory })}
-            className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm text-neutral-100 focus:border-amber-400 focus:outline-none cursor-pointer"
-          >
-            <option value="UNISEX">Unisex</option>
-            <option value="MEN">Pria (Men)</option>
-            <option value="WOMEN">Wanita (Women)</option>
-          </select>
-        </div>
+        <Select
+          label="Kategori Gender *"
+          value={category}
+          onChange={(val) => onChange({ category: val as GenderCategory })}
+          options={GENDER_OPTIONS}
+        />
 
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">

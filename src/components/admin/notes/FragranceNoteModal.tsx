@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import type { FragranceNote } from '../../../types/index.ts';
 import { saveNoteAction } from '../../../actions/notes.ts';
+import { Select } from '../../ui/Select.tsx';
 
 interface FragranceNoteModalProps {
   isOpen: boolean;
@@ -112,22 +113,12 @@ export function FragranceNoteModal({ isOpen, onClose, note, onSuccess }: Fragran
             />
           </div>
 
-          <div>
-            <label className="block font-mono text-xs text-neutral-400 mb-1">
-              Famili Olfaktori
-            </label>
-            <select
-              value={olfactoryFamily}
-              onChange={(e) => setOlfactoryFamily(e.target.value)}
-              className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500/60 focus:outline-none"
-            >
-              {COMMON_FAMILIES.map((fam) => (
-                <option key={fam} value={fam}>
-                  {fam}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label="Famili Olfaktori"
+            value={olfactoryFamily}
+            onChange={(val) => setOlfactoryFamily(val)}
+            options={COMMON_FAMILIES.map((fam) => ({ value: fam, label: fam }))}
+          />
 
           <div>
             <label className="block font-mono text-xs text-neutral-400 mb-1">Deskripsi & Karakter</label>

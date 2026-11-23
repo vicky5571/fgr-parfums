@@ -3,6 +3,7 @@
 import React from 'react';
 import type { JournalCategory } from '../../../types/index.ts';
 import { Checkbox } from '../../ui/Checkbox.tsx';
+import { Select } from '../../ui/Select.tsx';
 
 interface JournalBasicInfoFieldsProps {
   title: string;
@@ -93,22 +94,12 @@ export function JournalBasicInfoFields({
           />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
-            Kategori Editorial <span className="text-amber-400">*</span>
-          </label>
-          <select
-            value={category}
-            onChange={(e) => onFieldChange('category', e.target.value)}
-            className="rounded-xl border border-neutral-800 bg-neutral-950 px-4 py-2.5 text-sm text-neutral-100 focus:border-amber-400 focus:outline-none"
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          label="Kategori Editorial *"
+          value={category}
+          onChange={(val) => onFieldChange('category', val as JournalCategory)}
+          options={CATEGORIES}
+        />
 
         <div className="flex flex-col gap-1.5">
           <label className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
