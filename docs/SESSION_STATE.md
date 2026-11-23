@@ -1,13 +1,35 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Interactive Bespoke Custom Fragrance Formulation Architecture (ADR-0025, Spec, Plan, Handover)
+- **Active Phase:** Implementation Complete — Stratified Compounding Liquid Animation Architecture (ADR-0026, Spec, Plan, Handover)
 - **Date:** 2026-11-24
-- **Status:** Implementasi penuh fitur racik parfum kustom interaktif ("Racik Formula Privat" / Bespoke Atelier) berbasis referensi Rhen Atelier (`rhenatelier.store/#racik`) pada rute `/bespoke` telah selesai 100%. Terdiri dari: state machine 5 tahap berurutan, visualizer flacon SVG live (`LiveBottleMockup.tsx`) dengan gradasi cairan dinamis adaptif sesuai akor dan ukiran tipografi label live, curatorial guardrails (1–2 aroma per tier; total 3–6 aroma), penyeimbang rasio otomatis 100% (`rebalanceAccordRatios`), engine kalkulasi harga dinamis transparan (`calculateBespokePrice`), pemilihan kemasan koleksi, dan generator tautan pesanan WhatsApp Concierge deterministik. Seluruh berkas mematuhi invarian arsitektur (< 250 LOC per berkas, zero emojis, zero runtime npm dependencies). Seluruh gerbang verifikasi 3 lapis lulus 100% (58/58 unit tests lulus, 0 drift violations, 38/38 routes Next.js terkompilasi bersih).
+- **Status:** Implementasi penuh fitur visualisasi pengisian cairan bertingkat (*Stratified Compounding Liquid Animation*) pada visualizer flacon bespoke live (`LiveBottleMockup.tsx`) telah selesai 100%. Flacon kaca dimulai dalam keadaan kosong kristal (*empty flacon depth*). Ketika bahan dipilih di Tahap 02 (Piramida Olfaktori), cairan terisi naik secara proporsional dari dasar botol ke atas mengikuti susunan piramida anatomis (Base di dasar, Heart di tengah, Top di puncak). Setiap bahan terpilih memiliki lapisan warna tingtur alaminya masing-masing (`INGREDIENT_COLOR_MAP`). Jika suatu tingkatan aroma memiliki 2 bahan, alokasi tinggi tingkatan tersebut dibagi rata ($H / 2$) di antara kedua bahan dan arsitektur ini generik untuk $\ge 3$ bahan di masa depan. Seluruh berkas mematuhi invarian arsitektur (< 250 LOC per berkas, zero emojis, zero runtime npm dependencies). Seluruh gerbang verifikasi 3 lapis lulus 100% (63/63 unit tests lulus, 0 drift violations, 38/38 routes Next.js terkompilasi bersih).
 
 ---
 
 ## Completed This Session
+- [x] **Stratified Compounding Liquid Animation Full-Stack Implementation (ADR-0026, Spec, Plan, Handover):**
+  - **ADR-0026 Authored (`docs/adr/0026-stratified-compounding-liquid-animation-architecture.md` — 84 LOC):**
+    - Evaluasi 3 opsi arsitektur (Multi-Stop Diffuse Gradient vs Stratified Compounding Layers vs WebGL Fluid Shader).
+    - Keputusan mengadopsi Opsi 2 (Stratified Compounding Layers dengan Sub-Lapisan Simetris) demi diferensiasi visual bahan yang tegas dan ekstensibilitas masa depan tanpa dependensi pihak ketiga.
+  - **Technical Specification Authored (`docs/superpowers/specs/2026-11-24-stratified-compounding-liquid-animation-design.md` — 212 LOC):**
+    - Mendefinisikan model matematis penumpukan anatomis dari dasar botol, pembagian sub-lapisan simetris ($H / K$), kamus warna tingtur bahan mentah SSOT, kliping geometri SVG `<clipPath>`, dan garis meniskus permukaan cairan.
+  - **Implementation Plan Authored (`docs/superpowers/plans/2026-11-24-stratified-compounding-liquid-animation.md` — 72 LOC):**
+    - 3 fase eksekusi bertahap dari layer logika murni (*test-first*), visualizer SVG flacon, hingga gerbang verifikasi 3 lapis.
+  - **Execution Handover Document Authored (`docs/superpowers/handover-stratified-compounding-liquid-animation.md` — 78 LOC):**
+    - Panduan serah terima eksekusi dengan cuplikan kode lengkap, proteksi 'do not touch', dan checklist acceptance criteria.
+  - **Kamus Warna Tingtur & Logika Olfaktori (`src/lib/bespoke-colors.ts` — 101 LOC):**
+    - Pemetaan 31 bahan mentah resmi ke warna tingtur heksadesimal representatif dengan fallback famili olfaktori harmonis.
+  - **Engine Penumpukan Lapisan Murni (`src/lib/bespoke.ts` — 164 LOC):**
+    - Mengimplementasikan `deriveStratifiedLiquidLayers` yang menghasilkan array `LiquidLayer[]`, tinggi pengisian total, dan koordinat meniskus permukaan.
+  - **SVG Flacon Mockup Visualizer (`LiveBottleMockup.tsx` — 209 LOC):**
+    - Menambahkan `<clipPath id="bottleLiquidClip">`, latar belakang interior kaca kosong berbayang, rendering dinamis lapisan `<rect>` terakselerasi GPU (`500ms ease-out`), dan kilauan meniskus permukaan cairan.
+  - **Unit Test Suite Komprehensif (`tests/bespoke.test.ts` — 238 LOC):**
+    - 5 pengujian unit baru menguji botol kosong (0 bahan), 1 bahan di 1 tier, 2 bahan ($H / 2$), $\ge 3$ bahan ($H / N$), dan posisi meniskus teratas. Total 63 pengujian unit lulus 100%.
+  - **Triple-Layer Verification Gates Passed:**
+    - `npm run drift:check`: 0 drift violations, seluruh berkas < 250 LOC.
+    - `npm test`: 63/63 tests pass (100% passing rate).
+    - `npm run build:check`: TypeScript check lulus tanpa error, 38/38 static/PPR routes terkompilasi bersih.
 - [x] **Interactive Bespoke Custom Fragrance Formulation Full-Stack Implementation:**
   - **SSOT Domain Models (`src/types/index.ts` — 239 LOC):**
     - Mendefinisikan tipe domain `BespokeVesselSize` (30 | 50), `BespokeConcentration` ('EAU_DE_PARFUM' | 'EXTRAIT_DE_PARFUM'), `BespokeAccordProfile`, `BespokeWaxSeal`, `BespokePackaging`.

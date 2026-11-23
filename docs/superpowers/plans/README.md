@@ -4,4 +4,5 @@ Direktori ini berisi Implementation Roadmaps dan Phased Execution Plans untuk fi
 Format penamaan: `YYYY-MM-DD-<feature>.md`.
 
 - [2026-11-24: Interactive Bespoke Custom Fragrance Formulation](2026-11-24-interactive-bespoke-formulation.md)
+- [2026-11-24: Stratified Compounding Liquid Animation](2026-11-24-stratified-compounding-liquid-animation.md)
 

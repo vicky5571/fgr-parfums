@@ -4,6 +4,91 @@ import type {
   BespokeRatios,
   FragranceNote,
 } from '../types/index.ts';
+import type { BottleGeometry } from './bottle-geometry.ts';
+import {
+  INGREDIENT_COLOR_MAP,
+  getIngredientColor,
+  deriveFluidChromaticTheme,
+} from './bespoke-colors.ts';
+
+export { INGREDIENT_COLOR_MAP, getIngredientColor, deriveFluidChromaticTheme };
+
+export interface LiquidLayer {
+  id: string;
+  noteName: string;
+  tier: 'top' | 'heart' | 'base';
+  color: string;
+  y: number;
+  height: number;
+}
+
+export interface StratifiedLiquidResult {
+  layers: LiquidLayer[];
+  totalFillHeight: number;
+  meniscusY: number | null;
+}
+
+export function deriveStratifiedLiquidLayers(
+  formula: Pick<BespokeFormula, 'topNotes' | 'heartNotes' | 'baseNotes'> & {
+    accordRatios?: BespokeRatios;
+    ratios?: BespokeRatios;
+  },
+  notesCatalog?: FragranceNote[],
+  geometry?: Pick<BottleGeometry, 'liquidY' | 'liquidH'>
+): StratifiedLiquidResult {
+  const liquidY = geometry?.liquidY ?? 104;
+  const liquidH = geometry?.liquidH ?? 306;
+  const bottomY = liquidY + liquidH;
+
+  const ratios = formula.accordRatios || formula.ratios || ACCORD_PRESETS.BALANCED_HARMONY;
+  const baseNotes = formula.baseNotes || [];
+  const heartNotes = formula.heartNotes || [];
+  const topNotes = formula.topNotes || [];
+
+  const totalNotes = baseNotes.length + heartNotes.length + topNotes.length;
+  if (totalNotes === 0) {
+    return { layers: [], totalFillHeight: 0, meniscusY: null };
+  }
+
+  const tierConfigs: Array<{
+    tier: 'base' | 'heart' | 'top';
+    notes: string[];
+    ratio: number;
+  }> = [
+    { tier: 'base', notes: baseNotes, ratio: ratios.base },
+    { tier: 'heart', notes: heartNotes, ratio: ratios.heart },
+    { tier: 'top', notes: topNotes, ratio: ratios.top },
+  ];
+
+  const layers: LiquidLayer[] = [];
+  let currentY = bottomY;
+
+  for (const { tier, notes, ratio } of tierConfigs) {
+    if (notes.length === 0) continue;
+    const subHeight = ((ratio / 100) * liquidH) / notes.length;
+
+    for (let i = 0; i < notes.length; i++) {
+      const noteName = notes[i];
+      const layerH = Math.round(subHeight * 10) / 10;
+      const layerY = Math.round((currentY - subHeight) * 10) / 10;
+      currentY = layerY;
+
+      layers.push({
+        id: `${tier}-${i}-${noteName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`,
+        noteName,
+        tier,
+        color: getIngredientColor(noteName, notesCatalog),
+        y: layerY,
+        height: layerH,
+      });
+    }
+  }
+
+  const totalFillHeight = Math.round((bottomY - currentY) * 10) / 10;
+  const meniscusY = layers.length > 0 ? currentY : null;
+
+  return { layers, totalFillHeight, meniscusY };
+}
 
 export const PRECIOUS_NOTE_NAMES = [
   'Oud Kalimantan',
@@ -77,52 +162,3 @@ export function rebalanceAccordRatios(
   } as unknown as BespokeRatios;
 }
 
-export function deriveFluidChromaticTheme(
-  formula: Pick<BespokeFormula, 'topNotes' | 'heartNotes' | 'baseNotes'>,
-  notesCatalog?: FragranceNote[]
-): {
-  topColor: string;
-  middleColor: string;
-  baseColor: string;
-  glowColor: string;
-} {
-  const allNotes = [...formula.topNotes, ...formula.heartNotes, ...formula.baseNotes].map((n) =>
-    n.toLowerCase()
-  );
-
-  const catalogMap = new Map<string, string>();
-  if (notesCatalog) {
-    for (const note of notesCatalog) {
-      catalogMap.set(note.name.toLowerCase(), note.olfactoryFamily?.toLowerCase() || '');
-    }
-  }
-
-  const hasFamily = (familyKeyword: string) => {
-    return allNotes.some((n) => {
-      const family = catalogMap.get(n) || '';
-      return family.includes(familyKeyword) || n.includes(familyKeyword);
-    });
-  };
-
-  const hasCitrus = hasFamily('citrus') || allNotes.some((n) => n.includes('bergamot') || n.includes('lemon'));
-  const hasFloral = hasFamily('floral') || allNotes.some((n) => n.includes('rose') || n.includes('jasmine'));
-  const hasOudSmoky = hasFamily('oud') || hasFamily('smoky') || allNotes.some((n) => n.includes('oud') || n.includes('incense'));
-
-  let topColor = '#E6B870'; // Pale gold default
-  let middleColor = '#9A5B27'; // Warm cognac amber default
-  let baseColor = '#42230D'; // Dark resinous amber default
-  let glowColor = '#D97706'; // Amber glow
-
-  if (hasCitrus) {
-    topColor = '#F2C94C';
-  }
-  if (hasFloral) {
-    middleColor = '#C47272';
-  }
-  if (hasOudSmoky) {
-    baseColor = '#1F1511';
-    glowColor = '#92400E';
-  }
-
-  return { topColor, middleColor, baseColor, glowColor };
-}

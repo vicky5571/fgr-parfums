@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { BespokeFormula, FragranceNote } from '../../types/index.ts';
-import { deriveFluidChromaticTheme } from '../../lib/bespoke.ts';
+import { deriveFluidChromaticTheme, deriveStratifiedLiquidLayers } from '../../lib/bespoke.ts';
 import { getBottleGeometry, WAX_SEAL_CONFIG } from '../../lib/bottle-geometry.ts';
 import { BottleLabel } from './BottleLabel.tsx';
 
@@ -13,20 +13,21 @@ interface LiveBottleMockupProps {
 }
 
 export function LiveBottleMockup({ formula, notesCatalog, className = '' }: LiveBottleMockupProps) {
-  const { topColor, middleColor, baseColor, glowColor } = deriveFluidChromaticTheme(
-    formula,
-    notesCatalog
-  );
+  const { glowColor } = deriveFluidChromaticTheme(formula, notesCatalog);
   const seal = WAX_SEAL_CONFIG[formula.waxSealColor] || WAX_SEAL_CONFIG.AMBER;
   const is50ml = formula.vesselSize === 50;
   const b = getBottleGeometry(is50ml);
+  const stratified = deriveStratifiedLiquidLayers(formula, notesCatalog, b);
+  const hasLiquid = stratified.layers.length > 0;
 
   return (
     <div className={`relative flex flex-col items-center justify-center ${className}`}>
       {/* Ambient background glow */}
       <div
-        className="pointer-events-none absolute h-72 w-72 rounded-full opacity-35 blur-3xl transition-colors duration-700"
-        style={{ backgroundColor: glowColor }}
+        className={`pointer-events-none absolute h-72 w-72 rounded-full blur-3xl transition-all duration-700 ${
+          hasLiquid ? 'opacity-35' : 'opacity-10'
+        }`}
+        style={{ backgroundColor: hasLiquid ? glowColor : '#404040' }}
         aria-hidden="true"
       />
 
@@ -37,11 +38,16 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
         aria-label={`Visual botol bespoke ${formula.formulaTitle || 'Atelier'} ${formula.vesselSize}ml`}
       >
         <defs>
-          <linearGradient id="bespokeFluid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={topColor} stopOpacity="0.88" />
-            <stop offset="50%" stopColor={middleColor} stopOpacity="0.92" />
-            <stop offset="100%" stopColor={baseColor} stopOpacity="0.96" />
-          </linearGradient>
+          <clipPath id="bottleLiquidClip">
+            <rect
+              x={b.liquidX}
+              y={b.liquidY}
+              width={b.liquidW}
+              height={b.liquidH}
+              rx={b.liquidRx}
+              className="transition-all duration-500"
+            />
+          </clipPath>
 
           <linearGradient id="glassReflection" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.16" />
@@ -110,16 +116,46 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
           className="transition-all duration-500"
         />
 
-        {/* Liquid Container (Fully filled bottle in both 30ml and 50ml) */}
+        {/* Empty Flacon Interior Cavity */}
         <rect
           x={b.liquidX}
           y={b.liquidY}
           width={b.liquidW}
           height={b.liquidH}
           rx={b.liquidRx}
-          fill="url(#bespokeFluid)"
+          fill="#0A0B0E"
+          opacity="0.75"
           className="transition-all duration-500"
         />
+
+        {/* Stratified Compounding Liquid Layers */}
+        <g clipPath="url(#bottleLiquidClip)">
+          {stratified.layers.map((layer) => (
+            <rect
+              key={layer.id}
+              x={b.liquidX}
+              y={layer.y}
+              width={b.liquidW}
+              height={layer.height}
+              fill={layer.color}
+              opacity="0.88"
+              className="transition-all duration-500 ease-out"
+            />
+          ))}
+
+          {/* Liquid Surface Meniscus Line */}
+          {stratified.meniscusY !== null && (
+            <rect
+              x={b.liquidX}
+              y={stratified.meniscusY - 1}
+              width={b.liquidW}
+              height="2"
+              fill="#FFFFFF"
+              opacity="0.25"
+              className="transition-all duration-500 ease-out"
+            />
+          )}
+        </g>
 
         {/* Glass reflection highlight */}
         <rect

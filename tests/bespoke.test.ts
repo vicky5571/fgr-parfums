@@ -4,6 +4,7 @@ import {
   calculateBespokePrice,
   rebalanceAccordRatios,
   deriveFluidChromaticTheme,
+  deriveStratifiedLiquidLayers,
   BASE_PRICES,
 } from '../src/lib/bespoke.ts';
 import {
@@ -148,4 +149,90 @@ test('generateBespokeOrderText & Url: produces valid, structured, url-safe Whats
   });
   assert.ok(url.startsWith('https://wa.me/6281234567890?text='));
   assert.ok(url.includes(encodeURIComponent('Nocturne No. 9')));
+});
+
+test('deriveStratifiedLiquidLayers: returns empty layers and null meniscus when no notes are selected', () => {
+  const emptyFormula = {
+    topNotes: [],
+    heartNotes: [],
+    baseNotes: [],
+    ratios: { top: 30, heart: 45, base: 25 },
+  };
+  const result = deriveStratifiedLiquidLayers(emptyFormula, SAMPLE_NOTES, { liquidY: 104, liquidH: 300 });
+  assert.equal(result.layers.length, 0);
+  assert.equal(result.totalFillHeight, 0);
+  assert.equal(result.meniscusY, null);
+});
+
+test('deriveStratifiedLiquidLayers: allocates full tier height when single note is in tier', () => {
+  const singleNoteFormula = {
+    topNotes: [],
+    heartNotes: [],
+    baseNotes: ['Oud Kalimantan'],
+    ratios: { top: 30, heart: 45, base: 25 },
+  };
+  const result = deriveStratifiedLiquidLayers(singleNoteFormula, SAMPLE_NOTES, { liquidY: 100, liquidH: 300 });
+  assert.equal(result.layers.length, 1);
+  assert.equal(result.layers[0].noteName, 'Oud Kalimantan');
+  assert.equal(result.layers[0].tier, 'base');
+  // 25% of 300 = 75
+  assert.equal(result.layers[0].height, 75);
+  // Bottom is 400, so y is 400 - 75 = 325
+  assert.equal(result.layers[0].y, 325);
+  assert.equal(result.meniscusY, 325);
+  assert.equal(result.totalFillHeight, 75);
+});
+
+test('deriveStratifiedLiquidLayers: splits tier height equally into two sublayers for two notes', () => {
+  const twoNotesInTopFormula = {
+    topNotes: ['Bergamot Calabria', 'Lemon'],
+    heartNotes: [],
+    baseNotes: [],
+    ratios: { top: 40, heart: 35, base: 25 },
+  };
+  const result = deriveStratifiedLiquidLayers(twoNotesInTopFormula, SAMPLE_NOTES, { liquidY: 100, liquidH: 300 });
+  assert.equal(result.layers.length, 2);
+  // 40% of 300 = 120. Divided by 2 = 60 each
+  assert.equal(result.layers[0].height, 60);
+  assert.equal(result.layers[1].height, 60);
+  assert.equal(result.totalFillHeight, 120);
+  assert.equal(result.layers[0].noteName, 'Bergamot Calabria');
+  assert.equal(result.layers[1].noteName, 'Lemon');
+});
+
+test('deriveStratifiedLiquidLayers: generically scales sublayers for three or more notes', () => {
+  const threeNotesInHeartFormula = {
+    topNotes: [],
+    heartNotes: ['Damask Rose', 'Jasmine', 'Lavender'],
+    baseNotes: [],
+    ratios: { top: 30, heart: 45, base: 25 },
+  };
+  const result = deriveStratifiedLiquidLayers(threeNotesInHeartFormula, SAMPLE_NOTES, { liquidY: 100, liquidH: 300 });
+  assert.equal(result.layers.length, 3);
+  // 45% of 300 = 135. Divided by 3 = 45 each
+  assert.equal(result.layers[0].height, 45);
+  assert.equal(result.layers[1].height, 45);
+  assert.equal(result.layers[2].height, 45);
+  assert.equal(result.totalFillHeight, 135);
+});
+
+test('deriveStratifiedLiquidLayers: stacks in anatomical order base -> heart -> top with correct meniscus', () => {
+  const fullFormula = {
+    topNotes: ['Bergamot Calabria'],
+    heartNotes: ['Damask Rose'],
+    baseNotes: ['Cendana Timor', 'Oud Kalimantan'],
+    ratios: { top: 30, heart: 45, base: 25 },
+  };
+  const result = deriveStratifiedLiquidLayers(fullFormula, SAMPLE_NOTES, { liquidY: 100, liquidH: 300 });
+  // Base has 2 notes, Heart has 1, Top has 1 -> Total 4 layers
+  assert.equal(result.layers.length, 4);
+  assert.equal(result.layers[0].tier, 'base');
+  assert.equal(result.layers[1].tier, 'base');
+  assert.equal(result.layers[2].tier, 'heart');
+  assert.equal(result.layers[3].tier, 'top');
+
+  // Total fill height should be 300 (100% full)
+  assert.equal(result.totalFillHeight, 300);
+  // Meniscus should be at the very top (liquidY = 100)
+  assert.equal(result.meniscusY, 100);
 });
