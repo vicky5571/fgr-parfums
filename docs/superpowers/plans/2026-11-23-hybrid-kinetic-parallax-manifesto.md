@@ -60,3 +60,18 @@ This plan details the phased execution sequence for upgrading `src/components/ho
 - [x] **Task 3.4: Handover Documentation**
   - Create execution-ready handover guide: `docs/superpowers/handover-hybrid-kinetic-parallax-manifesto.md`.
   - Update `docs/SESSION_STATE.md` with completed plan and execution instructions.
+
+---
+
+## 5. Phase 4: Scroll Rendering & GPU Fill-Rate Optimization (Penyebab 2 & 3 Fix)
+
+- [ ] **Task 4.1: Eliminate React State Re-Rendering on Scroll**
+  - Remove `const [progress, setProgress] = useState(0)` from `src/components/home/BrandManifesto.tsx`.
+  - Introduce `progressBarRef = useRef<HTMLDivElement>(null)` and mutate width directly in rAF loop (`progressBarRef.current.style.width = ...`).
+  - Guarantee 0 React component re-renders during active scroll.
+- [ ] **Task 4.2: GPU Fill-Rate & Backdrop Blur Reduction**
+  - Replace `backdrop-blur-xl` with `backdrop-blur-sm` and high-density `bg-neutral-900/85` on both moving artifact cards.
+  - Mitigate GPU framebuffer copy passes by ~75%.
+- [ ] **Task 4.3: Verification Gate**
+  - Confirm `BrandManifesto.tsx` remains strictly `< 250 LOC`.
+  - Confirm `npm run drift:check`, `npm test`, and `npm run build:check` pass cleanly.

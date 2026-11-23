@@ -57,8 +57,8 @@ export function BrandManifesto() {
   const line3Ref = useRef<HTMLSpanElement>(null);
   const metaLeftRef = useRef<HTMLDivElement>(null);
   const metaRightRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
 
-  const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(false);
   const [reduced, setReduced] = useState(false);
 
@@ -82,7 +82,9 @@ export function BrandManifesto() {
       const rect = section.getBoundingClientRect();
       const raw = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
       const next = Math.min(1, Math.max(0, raw));
-      setProgress(next);
+      if (progressBarRef.current) {
+        progressBarRef.current.style.width = `${next * 100}%`;
+      }
 
       if (!reduced) {
         const drift = (next - 0.5) * 140;
@@ -203,7 +205,7 @@ export function BrandManifesto() {
 
       <div
         ref={card1Ref}
-        className="absolute left-6 sm:left-14 top-14 w-44 sm:w-52 p-3.5 rounded-2xl border border-neutral-800 bg-neutral-900/75 backdrop-blur-xl shadow-2xl z-20 will-change-transform hidden md:block"
+        className="absolute left-6 sm:left-14 top-14 w-44 sm:w-52 p-3.5 rounded-2xl border border-neutral-800 bg-neutral-900/85 backdrop-blur-sm shadow-2xl z-20 will-change-transform hidden md:block"
       >
         <div className="h-28 rounded-xl bg-gradient-to-br from-amber-950/40 via-neutral-950 to-black border border-neutral-800 flex flex-col justify-between p-3 relative overflow-hidden">
           <div className="flex items-center justify-between font-mono text-[8px] text-amber-400/80">
@@ -221,7 +223,7 @@ export function BrandManifesto() {
 
       <div
         ref={card2Ref}
-        className="absolute right-6 sm:right-14 bottom-14 w-48 sm:w-56 p-3.5 rounded-2xl border border-neutral-800 bg-neutral-900/75 backdrop-blur-xl shadow-2xl z-20 will-change-transform hidden md:block"
+        className="absolute right-6 sm:right-14 bottom-14 w-48 sm:w-56 p-3.5 rounded-2xl border border-neutral-800 bg-neutral-900/85 backdrop-blur-sm shadow-2xl z-20 will-change-transform hidden md:block"
       >
         <div className="h-26 rounded-xl bg-gradient-to-tr from-neutral-950 via-neutral-900 to-amber-950/30 border border-neutral-800 flex flex-col justify-between p-3 relative overflow-hidden">
           <div className="flex justify-between items-center font-mono text-[8px] text-neutral-400">
@@ -296,8 +298,9 @@ export function BrandManifesto() {
 
         <div className="mt-14 h-px w-48 bg-white/15" aria-hidden="true">
           <div
+            ref={progressBarRef}
             className="h-full bg-[var(--accent)] shadow-[0_0_12px_rgba(251,191,36,0.6)]"
-            style={{ width: `${progress * 100}%` }}
+            style={{ width: '0%' }}
           />
         </div>
       </div>

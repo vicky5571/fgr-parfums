@@ -8,6 +8,32 @@
 ---
 
 ## Completed This Session
+- [x] **Journal Content Editor Narrative UX Refinement (`JournalContentEditorFields.tsx` — 107 LOC):**
+  - Mengeliminasi kata "paragraf" dari placeholder textarea dan menggantinya dengan petunjuk narasi esai kuratorial Haute Parfumerie (blok 1: latar belakang/filosofi bahan mentah, blok 2: proses peracikan aroma, blok 3: seni ritual pemakaian).
+  - Menyelaraskan label menjadi `"Naskah Narasi Esai"` dan memperbarui teks panduan editorial.
+  - Mensinkronisasikan seluruh dokumentasi arsitektur (ADR-0016, Spec, Plan, Handover) agar selaras dengan invarian editorial atelier.
+- [x] **Taxonomy Nomenclature Unification & Full-Stack Gender Refactor Implementation:**
+  - **Database Migration (`supabase/migrations/20261123_rename_product_category_to_gender.sql` — 17 LOC):**
+    - Mengganti nama kolom `category` menjadi `gender` pada tabel `public.products`.
+    - Memperbarui check constraint: `CHECK (gender IN ('UNISEX', 'MEN', 'WOMEN'))`.
+  - **SSOT Domain Models (`src/types/index.ts` — 204 LOC):**
+    - Mendefinisikan konstanta enum `GENDERS` dan tipe domain `Gender`.
+    - Menetapkan `gender: Gender` sebagai field primer wewangian dengan alias transisi `category?: Gender`.
+    - Mempertahankan kompatibilitas mundur: `export type GenderCategory = Gender`.
+  - **Data Access & Server Actions Layer:**
+    - `src/lib/catalog.ts` (224 LOC): Relational row mapper mengadopsi dual-read (`row.gender || row.category || 'UNISEX'`).
+    - `src/lib/mock-data.ts` (192 LOC): Seluruh entri mock dataset diperbarui memuat `gender`.
+    - `src/lib/catalog-mutations.ts` (231 LOC) & `src/actions/catalog.ts` (113 LOC): Mendukung `input.gender` dengan fallback transisi atomik.
+  - **Admin Backoffice & Storefront UI:**
+    - `BasicInfoFields.tsx` (222 LOC): Label diganti menjadi `"Gender *"`.
+    - `ProductFormCoordinator.tsx` (199 LOC): State awal dan mutasi terikat ke `gender`.
+    - `CatalogTable.tsx` (162 LOC) & `ProductCard.tsx` (100 LOC): Menggunakan `p.gender || p.category`.
+    - `FragranceNoteTable.tsx` & `FragranceNoteModal.tsx`: Konsisten menggunakan `"Famili Olfaktori"`.
+  - **Unit Test Suite & Triple-Layer Verification Gates Passed:**
+    - `tests/smoke.test.ts` & `tests/catalog.test.ts`: Diperbarui untuk menguji `GENDERS` dan `product.gender`.
+    - `npm run drift:check`: 0 drift violations, seluruh file < 250 LOC.
+    - `npm test`: 53/53 tests pass (100% passing rate).
+    - `npm run build:check`: TypeScript check lulus tanpa error, 38/38 static/PPR routes terkompilasi bersih.
 - [x] **Taxonomy Nomenclature Unification & Full-Stack Gender Refactor Implementation:**
   - **Database Migration (`supabase/migrations/20261123_rename_product_category_to_gender.sql` — 17 LOC):**
     - Mengganti nama kolom `category` menjadi `gender` pada tabel `public.products`.

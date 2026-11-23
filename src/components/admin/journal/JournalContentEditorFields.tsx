@@ -56,21 +56,21 @@ export function JournalContentEditorFields({
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
           <label className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
-            Naskah Paragraf Esai <span className="text-amber-400">*</span>
+            Naskah Narasi Esai <span className="text-amber-400">*</span>
           </label>
           <span className="font-mono text-[11px] text-amber-400">
-            {paragraphCount} Paragraf terdeteksi
+            {paragraphCount} Bagian narasi terdeteksi
           </span>
         </div>
         <p className="text-xs text-neutral-500">
-          Pisahkan tiap paragraf dengan baris kosong ganda (tekan Enter dua kali). Paragraf pertama akan otomatis mendapatkan styling drop-cap editorial.
+          Pisahkan tiap bagian narasi dengan baris kosong ganda (tekan Enter dua kali). Bagian pembuka akan otomatis mendapatkan styling drop-cap editorial.
         </p>
         <textarea
           required
           rows={10}
           value={contentRaw}
           onChange={(e) => onFieldChange('contentRaw', e.target.value)}
-          placeholder="Paragraf pertama esai...&#10;&#10;Paragraf kedua esai...&#10;&#10;Paragraf ketiga esai..."
+          placeholder="Mulai naskah dengan latar belakang, filosofi, atau asal-usul bahan mentah...&#10;&#10;Lanjutkan dengan kisah proses peracikan, nuansa aroma, dan karakter emosional...&#10;&#10;Tutup dengan refleksi seni ritual pemakaian atau jejak kesan yang abadi..."
           className="rounded-xl border border-neutral-800 bg-neutral-950 px-4 py-3 font-sans text-sm leading-relaxed text-neutral-100 placeholder-neutral-600 focus:border-amber-400 focus:outline-none"
         />
       </div>

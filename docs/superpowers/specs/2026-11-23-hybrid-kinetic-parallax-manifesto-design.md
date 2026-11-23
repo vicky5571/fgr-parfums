@@ -68,6 +68,10 @@ Instead of static visibility, individual quotation sentences illuminate sequenti
    - Scroll events are strictly ignored when the section is not intersecting with the viewport threshold (`threshold: 0.05`), guaranteeing 0% background CPU consumption.
 3. **GPU Hardware Acceleration:**
    - All spatial motion properties exclusively use `transform: translate3d(...)` and `opacity`, avoiding expensive CPU reflow or layout recalculation.
+4. **Zero-Rerender Scroll Architecture (Direct Ref Mutation):**
+   - The scroll progress indicator avoids React state updates (`setProgress`) during scrolling. It mutates `progressBarRef.current.style.width` directly, guaranteeing zero React component re-renders while the user scrolls.
+5. **GPU Fill-Rate Optimization:**
+   - Floating cards use `backdrop-blur-sm` paired with `bg-neutral-900/85` rather than `backdrop-blur-xl`, preventing heavy multi-pass Gaussian framebuffer recalculations on moving composited layers.
 
 ---
 
