@@ -1,13 +1,23 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Multi-Planar Hybrid Kinetic Parallax Brand Manifesto
+- **Active Phase:** Planning Complete (Ready for Implementation) — Taxonomy Nomenclature Unification and Full-Stack Gender Refactor
 - **Date:** 2026-11-23
-- **Status:** Peningkatan section Brand Manifesto (`src/components/home/BrandManifesto.tsx`) menjadi pengalaman scrollytelling kinetik multi-planar mewah telah selesai 100% dan terverifikasi penuh. Menggabungkan luminansi teks 3 baris sekuensial, watermark drifting raksasa ("HAUTE PARFUMERIE"), 2 kartu artefak kaca buram melayang 3D (Cendana Timor & Alembic Aging) dengan translasi diferensial berlawanan, rotasi astrolabe selestial, serta pengamanan penuh untuk mobile viewport (< 768px) dan aksesibilitas `prefers-reduced-motion` pada locked 60fps terakselerasi GPU tanpa dependensi eksternal.
+- **Status:** Perencanaan arsitektur penyeragaman tata nama taksonomi dan refactor full-stack gender (`category` -> `gender`) telah selesai 100%. Kata "Kategori" kini dicadangkan secara eksklusif untuk koleksi taksonomi produk (`Category` & `product.categories`), klasifikasi pemakai resmi menjadi `Gender`, dan aroma wewangian resmi menjadi `Famili Olfaktori`. Seluruh artefak (ADR-0024, Spec, Plan, SQL migration script contract, dan Handover) telah selesai disusun dan divalidasi dengan kepatuhan penuh terhadap invarian `< 250 LOC`, zero emojis, dan SSOT domain purity. Siap dieksekusi begitu mode implementasi aktif.
 
 ---
 
 ## Completed This Session
+- [x] **Taxonomy Nomenclature Unification & Full-Stack Gender Refactor Planning (ADR-0024, Spec, Plan, Handover):**
+  - **ADR-0024 Authored (`docs/adr/0024-taxonomy-nomenclature-unification-and-gender-schema-refactor.md` — 123 LOC):**
+    - Evaluasi 3 opsi (UI-only disambiguation vs Full-Stack DB Refactor vs Composite Nomenclature).
+    - Keputusan mengadopsi Opsi 2 (Full-Stack DB & Codebase Refactor) untuk mencapai kemurnian arsitektur SSOT absolut tanpa utang teknis sisa.
+  - **Technical Specification Authored (`docs/superpowers/specs/2026-11-23-taxonomy-nomenclature-unification-design.md` — 128 LOC):**
+    - Skrip migrasi DDL transaksional (`public.products.category` -> `gender`), kontrak tipe SSOT `Gender` dan `Product.gender`, mapper dual-reading, dan isolasi label antarmuka admin.
+  - **Implementation Plan Authored (`docs/superpowers/plans/2026-11-23-taxonomy-nomenclature-unification.md` — 67 LOC):**
+    - 4 fase terurut mulai dari skrip migrasi SQL & tipe domain, layer data access & server actions, antarmuka backoffice, hingga pembaruan unit test suite.
+  - **Handover Document Authored (`docs/superpowers/handover-taxonomy-nomenclature-unification.md` — 112 LOC):**
+    - Panduan eksekusi presisi 6 langkah bertahap dengan rincian perubahan per file, skrip SQL lengkap, proteksi 'do not touch', dan checklist acceptance criteria.
 - [x] **Multi-Planar Hybrid Kinetic Parallax Brand Manifesto Implementation:**
   - **Kinetic Scrollytelling Component (`src/components/home/BrandManifesto.tsx` — 200 LOC):**
     - Mengimplementasikan perhitungan rAF progress $p \in [0, 1]$ terisolasi dengan gerbang `IntersectionObserver` (0% CPU offscreen).
@@ -149,14 +159,18 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. Multi-Planar Hybrid Kinetic Parallax Brand Manifesto (`src/components/home/BrandManifesto.tsx`) telah selesai diimplementasikan dan diverifikasi 100%:
-   - 60fps locked GPU transforms (translate3d, opacity)
-   - Sequential 3-line kinetic quotation illumination with amber-400 final line
-   - Giant drifting watermark ("HAUTE PARFUMERIE")
-   - Floating physical artifact cards (Santalum Album and Alembic Vessel) with opposing differential drift
-   - Mobile safety (< 768px) and accessibility compliance (`prefers-reduced-motion`)
-2. Seluruh verifikasi lolos: drift invariants (200 LOC, < 250 LOC, zero emojis), 53/53 tests pass, Next.js build clean.
-3. Siap untuk commit atau melanjutkan ke task berikutnya sesuai instruksi user.
+1. Dokumen perencanaan Taxonomy Nomenclature Unification & Full-Stack Gender Refactor telah lengkap 100%:
+   - ADR: `docs/adr/0024-taxonomy-nomenclature-unification-and-gender-schema-refactor.md`
+   - Spec: `docs/superpowers/specs/2026-11-23-taxonomy-nomenclature-unification-design.md`
+   - Plan: `docs/superpowers/plans/2026-11-23-taxonomy-nomenclature-unification.md`
+   - Handover: `docs/superpowers/handover-taxonomy-nomenclature-unification.md`
+2. Begitu user memberikan instruksi untuk implementasi ("gas", "proceed", atau "mulai"), eksekusi 6 langkah di dokumen Handover:
+   - Buat file SQL migrasi di `supabase/migrations/20261123_rename_product_category_to_gender.sql`.
+   - Update `src/types/index.ts` (`GENDERS`, `Gender`, `Product.gender`).
+   - Update `src/lib/catalog.ts` (mapper dual-read & mock items).
+   - Update `src/actions/products.ts` & admin form `BasicInfoFields.tsx`, `ProductFormCoordinator.tsx`.
+   - Update unit test assertions di `tests/catalog.test.ts` & `tests/smoke.test.ts`.
+   - Jalankan verifikasi 3 lapis: `npm run drift:check`, `npm test`, `npm run build:check`.
 
 ---
 
