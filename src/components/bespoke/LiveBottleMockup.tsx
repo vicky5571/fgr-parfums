@@ -4,6 +4,7 @@ import React from 'react';
 import type { BespokeFormula, FragranceNote } from '../../types/index.ts';
 import { deriveFluidChromaticTheme } from '../../lib/bespoke.ts';
 import { getBottleGeometry, WAX_SEAL_CONFIG } from '../../lib/bottle-geometry.ts';
+import { BottleLabel } from './BottleLabel.tsx';
 
 interface LiveBottleMockupProps {
   formula: BespokeFormula;
@@ -84,14 +85,15 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
           strokeWidth="1"
           className="transition-all duration-500"
         />
-        <line
-          x1={b.collarX}
-          y1={b.collarY + b.collarH / 2}
-          x2={b.collarX + b.collarW}
-          y2={b.collarY + b.collarH / 2}
-          stroke="#D97706"
-          strokeWidth="1.5"
-          opacity="0.75"
+        {/* Collar Subtle Metallic Inset Groove */}
+        <rect
+          x={b.collarX + 3}
+          y={b.collarY + Math.round(b.collarH / 2) - 1}
+          width={b.collarW - 6}
+          height={2}
+          rx={1}
+          fill="#171717"
+          opacity="0.6"
           className="transition-all duration-500"
         />
 
@@ -132,7 +134,12 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
         />
 
         {/* Wax Seal Shoulder Emblem */}
-        <g transform={`translate(${b.sealX}, ${b.sealY})`} className="transition-all duration-500">
+        <g
+          style={{
+            transform: `translate3d(${b.sealX}px, ${b.sealY}px, 0)`,
+            transition: 'transform 500ms cubic-bezier(0.4, 0, 0.2, 1)',
+          }}
+        >
           <circle cx={b.sealR} cy={b.sealR} r={b.sealR} fill={seal.fill} stroke={seal.ring} strokeWidth="1.5" />
           <circle cx={b.sealR} cy={b.sealR} r={b.sealR - 4} fill="none" stroke={seal.ring} strokeWidth="0.8" strokeDasharray="2 2" />
           <text
@@ -150,88 +157,7 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
         </g>
 
         {/* Parchment Center Label */}
-        <g transform={`translate(${b.lblX}, ${b.lblY})`} className="transition-all duration-500">
-          <rect
-            x="0"
-            y="0"
-            width={b.lblW}
-            height={b.lblH}
-            rx="6"
-            fill="#090A0E"
-            stroke="#262626"
-            strokeWidth="1"
-            opacity="0.94"
-          />
-          <rect x="4" y="4" width={b.lblW - 8} height={b.lblH - 8} rx="4" fill="none" stroke="#D97706" strokeWidth="0.6" opacity="0.4" />
-
-          {/* Label Header */}
-          <text
-            x={b.cx}
-            y="24"
-            textAnchor="middle"
-            fill="#A3A3A3"
-            fontSize="7"
-            fontFamily="monospace"
-            letterSpacing="2.2"
-          >
-            ATELIER PRIVÉ
-          </text>
-
-          {/* Formula Title */}
-          <text
-            x={b.cx}
-            y={b.tTitleY}
-            textAnchor="middle"
-            fill="#FDE68A"
-            fontSize={b.tTitleSize}
-            fontFamily="serif"
-            fontWeight="600"
-            letterSpacing="1.2"
-          >
-            {formula.formulaTitle.trim() || 'FORMULA PRIVAT'}
-          </text>
-
-          {/* Customer Inscription */}
-          <text
-            x={b.cx}
-            y={b.tInscY}
-            textAnchor="middle"
-            fill="#9CA3AF"
-            fontSize={b.tInscSize}
-            fontFamily="serif"
-            fontStyle="italic"
-          >
-            {formula.inscription.trim() ? `"${formula.inscription.trim()}"` : 'Edisi Khusus Peracikan'}
-          </text>
-
-          {/* Hairline Divider */}
-          <line x1={b.divX1} y1={b.divY} x2={b.divX2} y2={b.divY} stroke="#404040" strokeWidth="0.75" />
-
-          {/* Specs Footer */}
-          <text
-            x={b.cx}
-            y={b.tSpecY}
-            textAnchor="middle"
-            fill="#D4D4D4"
-            fontSize={b.tSpecSize}
-            fontFamily="monospace"
-            letterSpacing="1.5"
-          >
-            {formula.vesselSize}ML · {formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'EXTRAIT (35%)' : 'EAU DE PARFUM (20%)'}
-          </text>
-
-          <text
-            x={b.cx}
-            y={b.tSubY}
-            textAnchor="middle"
-            fill="#737373"
-            fontSize={b.tSubSize}
-            fontFamily="monospace"
-            letterSpacing="1"
-          >
-            FRG PARFUME NUSANTARA
-          </text>
-        </g>
+        <BottleLabel b={b} formula={formula} />
       </svg>
 
       {/* Caption pill below mockup */}

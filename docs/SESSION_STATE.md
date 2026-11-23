@@ -22,9 +22,12 @@
     - Mengimplementasikan `generateBespokeOrderText` dan `generateBespokeOrderUrl` menghasilkan payload terstruktur dan URL-safe.
   - **Unit Test Suite (`tests/bespoke.test.ts` — 134 LOC):**
     - 5 pengujian unit komprehensif menguji kalkulasi harga, surcharge bahan langka, normalisasi rasio 100%, tema kromatik adaptif, dan serialisasi link WhatsApp.
-  - **Live SVG Flacon Mockup & Physical Vessel Scaling (`LiveBottleMockup.tsx` — 246 LOC & `src/lib/bottle-geometry.ts` — 82 LOC):**
+  - **Live SVG Flacon Mockup, Label Gliding & Collar Refinement (`LiveBottleMockup.tsx` — 172 LOC, `BottleLabel.tsx` — 122 LOC, `src/lib/bottle-geometry.ts` — 82 LOC):**
     - Flacon kaca apothecary responsif dengan leher logam, atomiser sprayer, gradasi cairan `<linearGradient>` dinamis terikat rasio akor, ukiran teks tipografi live serif, dan segel lilin wax seal shoulder emblem dengan pilihan warna Burgundy, Obsidian, dan Amber.
-    - **Physical Vessel Scaling Refinement:** Memperbaiki geometri flacon botol di mana perubahan kapasitas ml (30ml vs 50ml) secara akurat mengubah skala fisik dimensi flacon botol (30ml tampil lebih ramping dan kompak 180×278px vs 50ml 230×330px), bukan mengurangi level ketinggian cairan di dalam botol. Kedua format botol terisi penuh (*fully filled flacon*) dengan proporsi cap, collar, etiket label, dan wax seal yang berskala dinamis dan transisi mulus 500ms.
+    - **Physical Vessel Scaling & Collar Refinement:** Mengeliminasi garis oranye mengambang di leher sprayer dan menggantikannya dengan alur bayangan logam alami (`#171717` opacity 0.6) yang menyatu 100% di dalam cincin collar tanpa artefak visual.
+    - **GPU-Accelerated Label & Wax Seal Gliding:** Menerapkan transformasi CSS `translate3d` halus pada stiker etiket label dan segel lilin sehingga meluncur mulus bersama badan botol saat ukuran kapasitas berganti (30ml $\leftrightarrow$ 50ml) tanpa teleportasi instan.
+    - **Strangler Decomposition:** Mengekstrak subkomponen [BottleLabel.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/bespoke/BottleLabel.tsx) (122 LOC) sehingga ukuran `LiveBottleMockup.tsx` menyusut menjadi 172 LOC (jauh di bawah batas 250 LOC).
+    - **Balanced Proportions:** Menyelaraskan proporsi vertikal etiket (`lblY: 224`) dan margin pundak segel lilin (`sealX: 90, sealY: 162`) pada format 30ml travel flacon.
   - **5 Modular Step Components (`src/components/bespoke/`):**
     - `BespokeStepperHeader.tsx` (83 LOC): Hairline stepper 5 tahap dengan indikator status dan ikon checkmark SVG zero-emoji.
     - `VesselStep.tsx` (134 LOC): Seleksi kapasitas (30ml vs 50ml) dan konsentrasi (EDP 20% vs Extrait 35%).
