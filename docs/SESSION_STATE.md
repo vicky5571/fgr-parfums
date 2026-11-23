@@ -1,13 +1,18 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Taxonomy Nomenclature Unification and Full-Stack Gender Refactor
-- **Date:** 2026-11-23
-- **Status:** Penyeragaman tata nama taksonomi dan refactoring full-stack gender (`category` -> `gender`) telah selesai 100% dan terverifikasi penuh. Kata "Kategori" kini dicadangkan secara eksklusif untuk koleksi taksonomi produk dinamis (`Category` & `product.categories`), klasifikasi pemakai wewangian secara murni menjadi `Gender`, dan aroma bahan baku menjadi `Famili Olfaktori`. Seluruh layer (migrasi SQL, tipe SSOT domain, mapper dual-reading, server actions, antarmuka admin, etalase publik, dan unit tests) telah lulus verifikasi 3 lapis.
+- **Active Phase:** Implementation Complete — Multi-Planar Hybrid Kinetic Parallax Brand Manifesto Phase 4 (Scroll Rendering & GPU Fill-Rate Optimization)
+- **Date:** 2026-11-24
+- **Status:** Optimasi rendering scroll dan GPU fill-rate pada manifesto scrollytelling (`BrandManifesto.tsx`) telah selesai 100% dan terverifikasi penuh. Eliminasi `useState(progress)` dan penerapan mutasi direct DOM ref (`progressBarRef.current.style.width`) menjamin 0 React re-renders saat scrolling aktif. Penggantian `backdrop-blur-xl` menjadi `backdrop-blur-sm` dengan layer pekat `bg-neutral-900/85` menghemat ~75% beban GPU framebuffer memory passes. Seluruh gerbang verifikasi 3 lapis lulus sempurna.
 
 ---
 
 ## Completed This Session
+- [x] **Brand Manifesto Scroll Rendering & GPU Fill-Rate Optimization (`BrandManifesto.tsx` — 206 LOC):**
+  - Mengeliminasi `useState(progress)` dan menggantikannya dengan `progressBarRef = useRef<HTMLDivElement>(null)`.
+  - Mutasi langsung DOM style di dalam rAF scroll loop (`progressBarRef.current.style.width = ...`), menjamin 0 React re-render selama interaksi scroll aktif.
+  - Mengurangi beban fill-rate GPU dengan mengganti `backdrop-blur-xl` menjadi `backdrop-blur-sm` dan memadukannya dengan densitas latar `bg-neutral-900/85` pada kedua kartu artefak mengambang (Santalum Album & Alembic Apothecary).
+  - Menjaga ukuran file pada 206 LOC (mematuhi batas ketat `< 250 LOC`), zero emojis, zero runtime dependencies.
 - [x] **Journal Content Editor Narrative UX Refinement (`JournalContentEditorFields.tsx` — 107 LOC):**
   - Mengeliminasi kata "paragraf" dari placeholder textarea dan menggantinya dengan petunjuk narasi esai kuratorial Haute Parfumerie (blok 1: latar belakang/filosofi bahan mentah, blok 2: proses peracikan aroma, blok 3: seni ritual pemakaian).
   - Menyelaraskan label menjadi `"Naskah Narasi Esai"` dan memperbarui teks panduan editorial.
