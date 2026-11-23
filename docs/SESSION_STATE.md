@@ -1,13 +1,25 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Planning Complete (Ready for Implementation) — Multi-Planar Hybrid Kinetic Parallax Brand Manifesto
+- **Active Phase:** Implementation Complete — Multi-Planar Hybrid Kinetic Parallax Brand Manifesto
 - **Date:** 2026-11-23
-- **Status:** Perencanaan arsitektur untuk peningkatan section Brand Manifesto (`BrandManifesto.tsx`) menjadi pengalaman scrollytelling kinetik multi-planar mewah (kombinasi teks menyala sekuensial, watermark drifting, dan kartu artefak kaca buram melayang 3D dengan zero runtime library) telah selesai 100%. Dokumen ADR-0023, Technical Spec, Implementation Plan, dan Handover presisi eksekusi telah disusun dan divalidasi dengan kepatuhan penuh terhadap invarian `< 250 LOC`, zero emojis, dan 60fps locked hardware acceleration. Siap dieksekusi begitu mode implementasi aktif.
+- **Status:** Peningkatan section Brand Manifesto (`src/components/home/BrandManifesto.tsx`) menjadi pengalaman scrollytelling kinetik multi-planar mewah telah selesai 100% dan terverifikasi penuh. Menggabungkan luminansi teks 3 baris sekuensial, watermark drifting raksasa ("HAUTE PARFUMERIE"), 2 kartu artefak kaca buram melayang 3D (Cendana Timor & Alembic Aging) dengan translasi diferensial berlawanan, rotasi astrolabe selestial, serta pengamanan penuh untuk mobile viewport (< 768px) dan aksesibilitas `prefers-reduced-motion` pada locked 60fps terakselerasi GPU tanpa dependensi eksternal.
 
 ---
 
 ## Completed This Session
+- [x] **Multi-Planar Hybrid Kinetic Parallax Brand Manifesto Implementation:**
+  - **Kinetic Scrollytelling Component (`src/components/home/BrandManifesto.tsx` — 200 LOC):**
+    - Mengimplementasikan perhitungan rAF progress $p \in [0, 1]$ terisolasi dengan gerbang `IntersectionObserver` (0% CPU offscreen).
+    - Luminansi sekuensial 3 baris kutipan: Baris 1 ($p_1 \in [0.05, 0.35]$), Baris 2 ($p_2 \in [0.25, 0.55]$), Baris 3 ($p_3 \in [0.50, 0.80]$ dengan aksen `amber-400`).
+    - Watermark serif raksasa bergerak perlahan pada lapisan latar belakang ($X = (p-0.5) \times -160\text{px}$, $Y = (p-0.5) \times 50\text{px}$).
+    - 2 kartu fisik artefak melayang dengan kecepatan diferensial: Kartu 1 (Santalum Album, $+150\text{px}$) dan Kartu 2 (Alembic Batch #01, $-170\text{px}$).
+    - Rotasi halus kompas astrolabe ($\theta = p \times 40^\circ, s = 1 + p \times 0.08$).
+    - Proteksi aksesibilitas `prefers-reduced-motion` yang menonaktifkan seluruh animasi gerak dan menampilkan teks secara statis 100%.
+  - **Triple-Layer Verification Gates Passed:**
+    - `npm run drift:check`: 0 drift violations, file berukuran 200 LOC (mematuhi batas ketat `< 250 LOC`).
+    - `npm test`: 53/53 tests pass (100% passing rate).
+    - `npm run build:check`: TypeScript check lulus tanpa error, 38/38 static/PPR routes terkompilasi bersih.
 - [x] **Multi-Planar Hybrid Kinetic Parallax Brand Manifesto Planning (ADR-0023, Spec, Plan, Handover):**
   - **ADR-0023 Authored (`docs/adr/0023-hybrid-kinetic-parallax-brand-manifesto.md` — 102 LOC):**
     - Evaluasi 3 opsi (Zero-Dep Native rAF vs Motion v12/GSAP vs CSS Scroll-Driven).
@@ -137,14 +149,14 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. Dokumen perencanaan Multi-Planar Hybrid Kinetic Parallax Brand Manifesto (`BrandManifesto.tsx`) telah lengkap 100%:
-   - ADR: `docs/adr/0023-hybrid-kinetic-parallax-brand-manifesto.md`
-   - Spec: `docs/superpowers/specs/2026-11-23-hybrid-kinetic-parallax-manifesto-design.md`
-   - Plan: `docs/superpowers/plans/2026-11-23-hybrid-kinetic-parallax-manifesto.md`
-   - Handover: `docs/superpowers/handover-hybrid-kinetic-parallax-manifesto.md`
-2. Begitu user memberikan instruksi untuk implementasi ("gas", "proceed", atau "mulai"), eksekusi 3 langkah di dokumen Handover:
-   - Terapkan kode multi-planar kinetic pada `src/components/home/BrandManifesto.tsx`.
-   - Jalankan verifikasi 3 lapis: `npm run drift:check`, `npm test`, `npm run build:check`.
+1. Multi-Planar Hybrid Kinetic Parallax Brand Manifesto (`src/components/home/BrandManifesto.tsx`) telah selesai diimplementasikan dan diverifikasi 100%:
+   - 60fps locked GPU transforms (translate3d, opacity)
+   - Sequential 3-line kinetic quotation illumination with amber-400 final line
+   - Giant drifting watermark ("HAUTE PARFUMERIE")
+   - Floating physical artifact cards (Santalum Album and Alembic Vessel) with opposing differential drift
+   - Mobile safety (< 768px) and accessibility compliance (`prefers-reduced-motion`)
+2. Seluruh verifikasi lolos: drift invariants (200 LOC, < 250 LOC, zero emojis), 53/53 tests pass, Next.js build clean.
+3. Siap untuk commit atau melanjutkan ke task berikutnya sesuai instruksi user.
 
 ---
 
