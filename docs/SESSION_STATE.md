@@ -1,13 +1,26 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Multi-Planar Hybrid Kinetic Parallax Brand Manifesto Phase 4 (Scroll Rendering & GPU Fill-Rate Optimization)
+- **Active Phase:** Planning Complete (Strict Planning-Only Mode) — Interactive Bespoke Custom Fragrance Formulation Architecture (ADR-0025, Spec, Plan, Handover)
 - **Date:** 2026-11-24
-- **Status:** Optimasi rendering scroll dan GPU fill-rate pada manifesto scrollytelling (`BrandManifesto.tsx`) telah selesai 100% dan terverifikasi penuh. Eliminasi `useState(progress)` dan penerapan mutasi direct DOM ref (`progressBarRef.current.style.width`) menjamin 0 React re-renders saat scrolling aktif. Penggantian `backdrop-blur-xl` menjadi `backdrop-blur-sm` dengan layer pekat `bg-neutral-900/85` menghemat ~75% beban GPU framebuffer memory passes. Seluruh gerbang verifikasi 3 lapis lulus sempurna.
+- **Status:** Perancangan arsitektur fitur racik parfum kustom interaktif ("Racik Formula Privat" / Bespoke Atelier) berbasis referensi Rhen Atelier (`rhenatelier.store/#racik`) telah selesai 100%. Meliputi perancangan state machine 5 tahap, live SVG flacon visualizer dengan gradasi cairan dinamis dan ukiran teks tipografi live, curatorial guardrails (min 1, maks 2 aroma per tier; total 4–6 aroma), penyeimbang rasio otomatis 100%, engine kalkulasi harga dinamis, dan generator payload order WhatsApp terstruktur. Seluruh artefak perencanaan (ADR-0025, Spec, Plan, Handover) siap dieksekusi dengan jaminan kepatuhan invarian arsitektur (< 250 LOC per file, zero emojis, zero runtime npm dependencies).
 
 ---
 
 ## Completed This Session
+- [x] **Interactive Bespoke Custom Fragrance Formulation Planning (ADR-0025, Spec, Plan, Handover):**
+  - **ADR-0025 Authored (`docs/adr/0025-interactive-bespoke-custom-fragrance-formulation-architecture.md` — 135 LOC):**
+    - Evaluasi 3 opsi arsitektur (Modular Multi-Step Wizard dengan Live Split-Screen Visualizer vs Single-Page Accordion vs External Form Embed).
+    - Keputusan mengadopsi Opsi 1 (Modular Multi-Step Wizard) demi menghadirkan pengalaman visual imersif setara Rhen Atelier & butik parfum internasional tanpa dependensi runtime pihak ketiga.
+  - **Technical Specification Authored (`docs/superpowers/specs/2026-11-24-interactive-bespoke-formulation-design.md` — 218 LOC):**
+    - Mendefinisikan kontrak SSOT `BespokeFormula`, `BespokeRatios`, `BespokePriceBreakdown`, state machine 5 tahap, mekanisme SVG flacon mockup, algoritma rasio otomatis 100%, kalkulator harga dinamis, dan format serialisasi pesan WhatsApp resmi.
+  - **Implementation Plan Authored (`docs/superpowers/plans/2026-11-24-interactive-bespoke-formulation.md` — 138 LOC):**
+    - 5 fase eksekusi terurut dari layer SSOT/pure logic (`tests-first`), visual SVG mockup, 5 subkomponen modul tahap, coordinator state machine & integrasi rute `/bespoke`, hingga gerbang verifikasi 3 lapis.
+  - **Execution Handover Document Authored (`docs/superpowers/handover-interactive-bespoke-formulation.md` — 285 LOC):**
+    - Panduan eksekusi presisi 6 langkah dengan cuplikan kode lengkap, proteksi 'do not touch', verifikasi gerbang, dan checklist acceptance criteria siap jalan.
+  - **Indices Updated (`docs/adr/README.md` & `docs/superpowers/specs/README.md` & `docs/superpowers/plans/README.md`):**
+    - Seluruh indeks dokumentasi telah terdaftar rapi.
+
 - [x] **Navbar Decluttering & Minimalist Luxury Refinement (`src/components/common/Header.tsx` — 211 LOC):**
   - Mengeliminasi indikator status pasif `"WA Ready"` (beserta titik hijau) dari navigation bar publik.
   - Memfokuskan header secara murni pada navigasi rute, pengalih tema atelier, akses cepat backoffice admin, dan tombol keranjang belanja utama.
@@ -220,14 +233,19 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. Taxonomy Nomenclature Unification & Full-Stack Gender Refactor (`category` -> `gender`) telah berhasil diimplementasikan dan diverifikasi 100%:
-   - DDL SQL migration: `supabase/migrations/20261123_rename_product_category_to_gender.sql`
-   - SSOT Types: `GENDERS`, `Gender`, `Product.gender` (dengan alias transisi `Product.category?: Gender`)
-   - Kata "Kategori" kini eksklusif 100% untuk dynamic collections (`Category`, `product.categories`)
-   - Admin Backoffice & Storefront form menampilkan label `"Gender *"`
-   - Catatan aroma konsisten menggunakan `"Famili Olfaktori"`
-2. Seluruh verifikasi lolos: drift invariants (< 250 LOC per file, zero emojis, SSOT), 53/53 tests pass, Next.js build clean.
-3. Siap untuk commit atau melanjutkan ke task berikutnya sesuai instruksi user.
+1. **Interactive Bespoke Custom Fragrance Formulation Architecture (ADR-0025, Spec, Plan, Handover) telah selesai 100%:**
+   - ADR-0025: `docs/adr/0025-interactive-bespoke-custom-fragrance-formulation-architecture.md`
+   - Spec: `docs/superpowers/specs/2026-11-24-interactive-bespoke-formulation-design.md`
+   - Plan: `docs/superpowers/plans/2026-11-24-interactive-bespoke-formulation.md`
+   - Handover: `docs/superpowers/handover-interactive-bespoke-formulation.md`
+2. **Status Mode:** Strict Planning-Only Mode selesai. Dokumen handover telah memuat petunjuk eksekusi presisi 6 langkah bertahap dengan cuplikan kode lengkap dan proteksi 'do not touch'.
+3. **Langkah Berikutnya saat Mode Implementasi Dibuka:**
+   - Mulai eksekusi Fase 1 dari Handover:
+     - Tambahkan tipe bespoke ke `src/types/index.ts`
+     - Buat `src/lib/bespoke.ts` dan test suite `tests/bespoke.test.ts`
+     - Buat `src/components/bespoke/LiveBottleMockup.tsx` dan subkomponen langkah lainnya
+4. **Verifikasi:** Seluruh gerbang arsitektur (`npm run drift:check`, `npm test`) saat ini lulus 100% (53/53 tests pass, 0 drift).
+
 
 ---
 
