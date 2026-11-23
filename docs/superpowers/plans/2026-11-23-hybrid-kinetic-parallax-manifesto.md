@@ -29,8 +29,8 @@ This plan details the phased execution sequence for upgrading `src/components/ho
   - Line 3 progress $p_3$: transitions opacity and switches color to amber-400 between scroll progress 0.50 and 0.80.
 - [x] **Task 1.3:** Implement watermark transform: $(p - 0.5) \times -160\text{px}$ horizontally, $(p - 0.5) \times 50\text{px}$ vertically.
 - [x] **Task 1.4:** Implement floating cards differential transforms:
-  - Card 1 (*Santalum Album*): $(p - 0.5) \times 320\text{px}$ downwards.
-  - Card 2 (*Alembic Vessel*): $(p - 0.5) \times -360\text{px}$ upwards.
+  - Card 1 (*Santalum Album*): $p \times (0.45 \times H_{\text{section}})$ downwards from top.
+  - Card 2 (*Alembic Vessel*): $-p \times (0.45 \times H_{\text{section}})$ upwards from bottom.
 - [x] **Task 1.5:** Implement dynamic astrolabe rotation: $\theta = p \times 40^\circ, s = 1 + p \times 0.08$.
 - [x] **Verification Gate 1:** Verify file exists and has `< 250 LOC`.
 

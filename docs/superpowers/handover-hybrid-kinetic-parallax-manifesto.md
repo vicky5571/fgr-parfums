@@ -95,11 +95,12 @@ export function BrandManifesto() {
         if (watermarkRef.current) {
           watermarkRef.current.style.transform = `translate3d(${(next - 0.5) * -160}px, ${(next - 0.5) * 50}px, 0)`;
         }
+        const travelDist = rect.height * 0.45;
         if (card1Ref.current) {
-          card1Ref.current.style.transform = `translate3d(0, ${(next - 0.5) * 320}px, 0)`;
+          card1Ref.current.style.transform = `translate3d(0, ${next * travelDist}px, 0)`;
         }
         if (card2Ref.current) {
-          card2Ref.current.style.transform = `translate3d(0, ${(next - 0.5) * -360}px, 0)`;
+          card2Ref.current.style.transform = `translate3d(0, ${-next * travelDist}px, 0)`;
         }
         if (metaLeftRef.current) {
           metaLeftRef.current.style.transform = `translate3d(0, ${(next - 0.5) * -60}px, 0)`;
