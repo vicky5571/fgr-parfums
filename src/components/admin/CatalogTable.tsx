@@ -15,10 +15,14 @@ export function CatalogTable({ products }: CatalogTableProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [isPending, startTransition] = useTransition();
 
-  const filteredProducts = products.filter((p) =>
-    p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.category.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredProducts = products.filter((p) => {
+    const term = searchTerm.toLowerCase();
+    return (
+      p.name.toLowerCase().includes(term) ||
+      (p.category && p.category.toLowerCase().includes(term)) ||
+      p.categories?.some((c) => c.name.toLowerCase().includes(term))
+    );
+  });
 
   function handleToggleActive(productId: string, currentActive: boolean) {
     startTransition(async () => {
@@ -94,7 +98,9 @@ export function CatalogTable({ products }: CatalogTableProps) {
 
                   <td className="px-5 py-4">
                     <span className="rounded-full bg-neutral-900 border border-neutral-800 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-neutral-300">
-                      {p.category}
+                      {p.categories && p.categories.length > 0
+                        ? p.categories.map((c) => c.name).join(', ')
+                        : p.category || 'UNISEX'}
                     </span>
                   </td>
 

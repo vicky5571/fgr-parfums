@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { Product, GenderCategory, NoteStory } from '../../../types/index.ts';
+import type { Product, GenderCategory, NoteStory, Category } from '../../../types/index.ts';
 import { saveProductAction } from '../../../actions/catalog.ts';
 import { BasicInfoFields } from './BasicInfoFields.tsx';
 import { FragrancePyramidFields } from './FragrancePyramidFields.tsx';
@@ -12,9 +12,10 @@ import { ImageUploader, type FormImageItem } from './ImageUploader.tsx';
 
 interface ProductFormCoordinatorProps {
   initialData?: Product;
+  availableCategories?: Category[];
 }
 
-export function ProductFormCoordinator({ initialData }: ProductFormCoordinatorProps) {
+export function ProductFormCoordinator({ initialData, availableCategories }: ProductFormCoordinatorProps) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -33,6 +34,11 @@ export function ProductFormCoordinator({ initialData }: ProductFormCoordinatorPr
     tagline: initialData?.tagline || '',
     description: initialData?.description || '',
     category: (initialData?.category || 'UNISEX') as GenderCategory,
+    categorySlugs: (
+      initialData?.categories && initialData.categories.length > 0
+        ? initialData.categories.map((c) => c.slug)
+        : [((initialData?.category || 'UNISEX') as string).toLowerCase()]
+    ),
     longevity: initialData?.longevity || '8-12 Jam',
     sillage: initialData?.sillage || 'Moderate to Strong',
     isFeatured: initialData?.isFeatured ?? false,
@@ -148,6 +154,7 @@ export function ProductFormCoordinator({ initialData }: ProductFormCoordinatorPr
 
       <BasicInfoFields
         {...basicInfo}
+        availableCategories={availableCategories}
         onChange={(patch) => setBasicInfo((prev) => ({ ...prev, ...patch }))}
       />
 

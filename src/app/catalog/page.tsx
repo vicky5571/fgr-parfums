@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { getAllProducts, getAllFragranceNotes } from '../../lib/catalog.ts';
+import { getAllProducts, getAllFragranceNotes, getAllCategories } from '../../lib/catalog.ts';
 import { Header } from '../../components/common/Header.tsx';
 import { ApothecaryTicker } from '../../components/common/ApothecaryTicker.tsx';
 import { CatalogViewer } from '../../components/catalog/CatalogViewer.tsx';
@@ -10,9 +10,10 @@ export const metadata: Metadata = {
   description: 'Jelajahi seluruh koleksi wewangian artisanal FRG Parfume dengan piramida aroma autentik.',
 };
 
-export default function CatalogPage() {
+export default async function CatalogPage() {
   const products = getAllProducts();
   const notes = getAllFragranceNotes();
+  const categories = await getAllCategories();
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] transition-colors">
@@ -41,7 +42,7 @@ export default function CatalogPage() {
         {/* Interactive Filter & Product Grid */}
         <div className="page-container py-10">
           <Suspense fallback={<div className="h-96 w-full animate-pulse rounded-2xl bg-[var(--surface)]/20" />}>
-            <CatalogViewer initialProducts={products} notes={notes} />
+            <CatalogViewer initialProducts={products} notes={notes} categories={categories} />
           </Suspense>
         </div>
       </main>

@@ -9,30 +9,32 @@ export function AdminHeaderTabs() {
 
   const isCatalog =
     pathname === '/admin' || pathname.startsWith('/admin/products');
+  const isCategories = pathname.startsWith('/admin/categories');
+  const isNotes = pathname.startsWith('/admin/notes');
   const isJournal = pathname.startsWith('/admin/journal');
 
+  const tabs = [
+    { href: '/admin', label: 'Katalog Wewangian', active: isCatalog },
+    { href: '/admin/categories', label: 'Kategori', active: isCategories },
+    { href: '/admin/notes', label: 'Catatan Aroma', active: isNotes },
+    { href: '/admin/journal', label: 'Jurnal & Esai', active: isJournal },
+  ];
+
   return (
-    <nav className="flex items-center gap-2 border-b border-neutral-800 pb-3 font-mono text-xs uppercase tracking-wider">
-      <Link
-        href="/admin"
-        className={`rounded-lg px-4 py-2 transition-colors ${
-          isCatalog
-            ? 'bg-neutral-800 text-amber-400 font-semibold'
-            : 'text-neutral-400 hover:bg-neutral-900 hover:text-neutral-200'
-        }`}
-      >
-        Katalog Wewangian
-      </Link>
-      <Link
-        href="/admin/journal"
-        className={`rounded-lg px-4 py-2 transition-colors ${
-          isJournal
-            ? 'bg-neutral-800 text-amber-400 font-semibold'
-            : 'text-neutral-400 hover:bg-neutral-900 hover:text-neutral-200'
-        }`}
-      >
-        Jurnal & Esai
-      </Link>
+    <nav className="flex flex-wrap items-center gap-2 border-b border-neutral-800 pb-3 font-mono text-xs uppercase tracking-wider">
+      {tabs.map((tab) => (
+        <Link
+          key={tab.href}
+          href={tab.href}
+          className={`rounded-lg px-4 py-2 transition-colors ${
+            tab.active
+              ? 'bg-neutral-800 text-amber-400 font-semibold'
+              : 'text-neutral-400 hover:bg-neutral-900 hover:text-neutral-200'
+          }`}
+        >
+          {tab.label}
+        </Link>
+      ))}
     </nav>
   );
 }

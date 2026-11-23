@@ -10,6 +10,8 @@ import { MOCK_PRODUCTS, DEFAULT_STORE_CONFIG, HIGHLIGHT_STORIES } from './mock-d
 export { getHighlightStories } from './highlight-data.ts';
 
 export { DEFAULT_STORE_CONFIG, MOCK_PRODUCTS, HIGHLIGHT_STORIES };
+export { getAllCategories, MOCK_CATEGORIES } from './categories.ts';
+export { getAllNotesWithUsage } from './notes-data.ts';
 
 /**
  * Synchronous local data access (mock / fallback)

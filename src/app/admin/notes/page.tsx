@@ -1,0 +1,31 @@
+import React from 'react';
+import type { Metadata } from 'next';
+import { getAllNotesWithUsage } from '../../../lib/notes-data.ts';
+import { AdminHeaderTabs } from '../../../components/admin/AdminHeaderTabs.tsx';
+import { FragranceNoteTable } from '../../../components/admin/notes/FragranceNoteTable.tsx';
+
+export const metadata: Metadata = {
+  title: 'Catatan Aroma — FRG Backoffice',
+  description: 'Master data aroma olfaktori dan integrasi piramida aroma wewangian.',
+};
+
+export default async function AdminNotesPage() {
+  const notes = await getAllNotesWithUsage();
+
+  return (
+    <div className="flex flex-col gap-6">
+      <AdminHeaderTabs />
+
+      <div className="border-b border-neutral-900 pb-6">
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-neutral-100">
+          Master Catatan Aroma
+        </h1>
+        <p className="mt-1 text-xs sm:text-sm text-neutral-400">
+          Kelola master data aroma olfaktori Nusantara dan dunia, famili aroma, dan pemantauan penggunaannya di piramida produk.
+        </p>
+      </div>
+
+      <FragranceNoteTable initialNotes={notes} />
+    </div>
+  );
+}

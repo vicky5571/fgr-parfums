@@ -13,10 +13,25 @@ export type GenderCategory = (typeof GENDER_CATEGORIES)[number];
 export const NOTE_TYPES = ['TOP', 'MIDDLE', 'BASE'] as const;
 export type NoteType = (typeof NOTE_TYPES)[number];
 
+export interface Category {
+  id: string;
+  slug: string;
+  name: string;
+  description?: string;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  productCount?: number;
+}
+
 export interface FragranceNote {
   id: string;
   name: string;
+  description?: string;
+  olfactoryFamily?: string;
   createdAt?: string;
+  productCount?: number;
 }
 
 export interface ProductNoteItem {
@@ -70,7 +85,8 @@ export interface Product {
   name: string;
   tagline?: string;
   description: string;
-  category: GenderCategory;
+  category?: GenderCategory; // Legacy single-category fallback
+  categories?: Category[];    // N:N dynamic multi-category collection
   longevity?: string;
   sillage?: string;
   isFeatured: boolean;

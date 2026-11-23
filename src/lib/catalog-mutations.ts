@@ -1,6 +1,7 @@
 import type { AvailabilityStatus, GenderCategory, NoteStory, Product } from '../types/index.ts';
 import { persistProductNotes } from './note-persistence.ts';
 import { MOCK_PRODUCTS } from './mock-data.ts';
+import { MOCK_CATEGORIES } from './categories.ts';
 
 export interface AdminProductInput {
   id?: string;
@@ -9,6 +10,7 @@ export interface AdminProductInput {
   tagline?: string;
   description: string;
   category: GenderCategory;
+  categorySlugs?: string[];
   longevity?: string;
   sillage?: string;
   isFeatured: boolean;
@@ -146,10 +148,22 @@ export async function saveProductToDatabase(
 
     // Persist fragrance notes and their editorial story on the pivot (ADR-0010).
     await persistProductNotes(supabase, productId, input.notes, input.noteStories || []);
+
+    if (input.categorySlugs && input.categorySlugs.length > 0) {
+      await supabase.from('product_categories').delete().eq('product_id', productId);
+      const { data: catRows } = await supabase.from('categories').select('id').in('slug', input.categorySlugs);
+      if (catRows && catRows.length > 0) {
+        await supabase.from('product_categories').insert(catRows.map((c: any) => ({ product_id: productId, category_id: c.id })));
+      }
+    }
   }
 
   // Memory fallback
   const existingIdx = MOCK_PRODUCTS.findIndex((p) => p.id === productId || p.slug === slug);
+  const matchedCategories = input.categorySlugs && input.categorySlugs.length > 0
+    ? MOCK_CATEGORIES.filter((c) => input.categorySlugs?.includes(c.slug))
+    : [MOCK_CATEGORIES.find((c) => c.slug.toUpperCase() === input.category) || MOCK_CATEGORIES[0]];
+
   const formattedProduct: Product = {
     id: productId,
     slug,
@@ -157,6 +171,7 @@ export async function saveProductToDatabase(
     tagline: input.tagline,
     description: input.description,
     category: input.category,
+    categories: matchedCategories,
     longevity: input.longevity,
     sillage: input.sillage,
     isFeatured: input.isFeatured,

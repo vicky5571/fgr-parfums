@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MOCK_PRODUCTS } from '../../../../../lib/mock-data.ts';
+import { getAllCategories } from '../../../../../lib/categories.ts';
 import { ProductFormCoordinator } from '../../../../../components/admin/form/ProductFormCoordinator.tsx';
 import type { Product } from '../../../../../types/index.ts';
 
@@ -17,6 +18,7 @@ export const instant = false;
 
 export default async function EditProductPage({ params }: EditProductPageProps) {
   const { id } = await params;
+  const categories = await getAllCategories();
 
   let product: Product | undefined = MOCK_PRODUCTS.find(
     (p) => p.id === id || p.slug === id
@@ -76,7 +78,7 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
         </p>
       </div>
 
-      <ProductFormCoordinator initialData={product} />
+      <ProductFormCoordinator initialData={product} availableCategories={categories} />
     </div>
   );
 }

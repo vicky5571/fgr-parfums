@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import type { Product } from '../../types/index.ts';
+import type { Product, Category } from '../../types/index.ts';
 import { matchesProductSearch } from '../../lib/formatters.ts';
 import { CatalogSearchBar } from './CatalogSearchBar.tsx';
 import { CategoryFilter } from './CategoryFilter.tsx';
@@ -12,9 +12,10 @@ import { ProductCard } from './ProductCard.tsx';
 interface CatalogViewerProps {
   initialProducts: Product[];
   notes: string[];
+  categories?: Category[];
 }
 
-export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
+export function CatalogViewer({ initialProducts, notes, categories }: CatalogViewerProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
@@ -53,7 +54,13 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
 
   const filteredProducts = useMemo(() => {
     return initialProducts.filter((product) => {
-      if (selectedCategory !== 'ALL' && product.category !== selectedCategory) return false;
+      if (selectedCategory !== 'ALL') {
+        const matchesLegacy = product.category?.toUpperCase() === selectedCategory;
+        const matchesMulti = product.categories?.some(
+          (c) => c.slug.toUpperCase() === selectedCategory || c.name.toUpperCase() === selectedCategory
+        );
+        if (!matchesLegacy && !matchesMulti) return false;
+      }
 
       if (selectedNote !== 'ALL') {
         if (!product.notes) return false;
@@ -91,6 +98,7 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
         <CategoryFilter
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
+          categories={categories}
         />
 
         <FragranceNoteFilter

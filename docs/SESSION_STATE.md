@@ -1,13 +1,24 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Planning Complete — Dynamic Multi-Category & Fragrance Notes CRUD
+- **Active Phase:** Implementation Complete — Dynamic Multi-Category & Fragrance Notes CRUD
 - **Date:** 2026-11-23
-- **Status:** Perencanaan arsitektur untuk sistem manajemen CRUD Kategori Dinamis (dengan relasi N:N ke produk) dan Master Fragrance Notes (dengan cascading rename dan deletion guard) telah selesai dan terkunci. Seluruh 4 artefak perencanaan (ADR-0021, Spesifikasi Teknis, Rencana Implementasi, dan Dokumen Handover) telah diproduksi dengan kepatuhan penuh pada invarian `< 250 LOC`, zero emojis, relasional integrity guard, dan preservasi performa statis etalase publik (SSG/PPR).
+- **Status:** Implementasi sistem manajemen CRUD Kategori Dinamis (dengan relasi N:N ke produk) dan Master Fragrance Notes (dengan cascading rename dan deletion guard) telah selesai dan terverifikasi penuh. Seluruh antarmuka admin (`/admin/categories` dan `/admin/notes`), Server Actions, navigasi tabs responsif, selektor kategori multi-pill di form produk, serta filter kategori dinamis di etalase publik (`/catalog`) telah beroperasi dengan kepatuhan penuh pada invarian `< 250 LOC`, zero emojis, relasional integrity guard, dan preservasi performa statis etalase publik (SSG/PPR). Seluruh 53 pengujian unit lulus 100%.
 
 ---
 
 ## Completed This Session
+- [x] **Dynamic Multi-Category & Fragrance Notes CRUD Implementation:**
+  - **SSOT Domain Models (`src/types/index.ts` — 199 LOC):** Ditambahkan interface `Category`, diekstensi `FragranceNote` (olfactory family & description), dan diperbarui `Product` dengan `categories?: Category[]`.
+  - **Data Access & Memory Fallback Layer (`src/lib/categories.ts` — 184 LOC & `src/lib/notes-data.ts` — 207 LOC):** Mendukung dual-mode (Supabase relational + in-memory store), Deletion Guard (mencegah penghapusan kategori atau aroma yang masih terikat pada wewangian aktif), dan cascading rename pada notes.
+  - **Server Actions Layer (`src/actions/categories.ts` — 61 LOC & `src/actions/notes.ts` — 49 LOC):** Menyediakan Server Actions terisolasi untuk create, edit, toggle active, dan delete dengan proteksi validasi dan path revalidation instan.
+  - **Admin Backoffice UI (`/admin/categories` & `/admin/notes`):**
+    - `AdminHeaderTabs.tsx` (40 LOC): Menambahkan tab navigasi `Kategori` dan `Catatan Aroma` dengan wrap responsif.
+    - `CategoryTable.tsx` (172 LOC) & `CategoryModal.tsx` (179 LOC): Antarmuka tabel interaktif, toggle status aktif, pelindung penghapusan dengan alert banner, dan modal dialog dark atelier.
+    - `FragranceNoteTable.tsx` (147 LOC) & `FragranceNoteModal.tsx` (164 LOC): Tabel master aroma dengan badge famili olfaktori dan statistik penggunaan di piramida wewangian.
+  - **Form Wewangian & Multi-Category Selection (`BasicInfoFields.tsx` — 217 LOC & `ProductFormCoordinator.tsx` — 198 LOC):** Menambahkan selektor pill kategori multi-select dengan sinkronisasi kategori primer otomatis.
+  - **Etalase Publik Dinamis (`CategoryFilter.tsx` — 115 LOC, `CatalogViewer.tsx` — 137 LOC, `page.tsx` — 57 LOC):** Menampilkan tab kategori dinamis yang di-fetch dari server tanpa hardcoded enum, dengan penyaringan komposit multi-kategori instan.
+  - **Unit Test Suite Komprehensif (`tests/categories.test.ts` & `tests/notes.test.ts`):** 8 pengujian unit baru mencakup create, update, toggle active, usage stats, cascading rename, dan deletion guard enforcement. Total 53 pengujian lulus 100%.
 - [x] **Dynamic Multi-Category & Fragrance Notes CRUD Planning (ADR-0021, Spec, Plan, Handover):**
   - **ADR-0021 Authored (`docs/adr/0021-dynamic-multicategory-and-fragrance-notes-crud-architecture.md`):**
     - Evaluasi 3 opsi (Unified 1:N Taxonomy Hub vs Multi-Category N:N Pivot + Dedicated Admin Tabs vs In-Form Tagging Only).

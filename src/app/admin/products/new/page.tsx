@@ -1,8 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
+import { getAllCategories } from '../../../../lib/categories.ts';
 import { ProductFormCoordinator } from '../../../../components/admin/form/ProductFormCoordinator.tsx';
 
-export default function NewProductPage() {
+export default async function NewProductPage() {
+  const categories = await getAllCategories();
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-3 text-xs text-neutral-500">
@@ -22,7 +25,7 @@ export default function NewProductPage() {
         </p>
       </div>
 
-      <ProductFormCoordinator />
+      <ProductFormCoordinator availableCategories={categories} />
     </div>
   );
 }
