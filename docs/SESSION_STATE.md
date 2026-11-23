@@ -8,6 +8,10 @@
 ---
 
 ## Completed This Session
+- [x] **Navbar Decluttering & Minimalist Luxury Refinement (`src/components/common/Header.tsx` — 211 LOC):**
+  - Mengeliminasi indikator status pasif `"WA Ready"` (beserta titik hijau) dari navigation bar publik.
+  - Memfokuskan header secara murni pada navigasi rute, pengalih tema atelier, akses cepat backoffice admin, dan tombol keranjang belanja utama.
+  - Menyelaraskan seluruh dokumentasi arsitektur (ADR-0018, Spec, Plan, Handover).
 - [x] **Storefront Homepage Refinement (`src/app/page.tsx` — 43 LOC):**
   - Menghapus tombol callout redundant `"Jelajahi Seluruh Koleksi (6 Wewangian)"` yang sebelumnya memisahkan `ProductHighlightShowcase` dan `BrandManifesto`.
   - Mengalirkan transisi visual secara seamless langsung dari etalase highlight showcase parfum ke manifesto scrollytelling atelier.

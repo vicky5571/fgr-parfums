@@ -22,7 +22,7 @@
   - Brand name: `isHeroActive ? 'text-white' : 'text-[var(--ink)]'`.
   - Haute Parfumerie divider: `isHeroActive ? 'border-white/20 text-white/60' : 'border-[var(--line)] text-[var(--muted)]'`.
   - Nav links: inactive links `isHeroActive ? 'text-white/70 hover:text-white' : 'text-[var(--muted)] hover:text-[var(--ink)]'`.
-  - WA Ready badge: text adapts cleanly with `isHeroActive ? 'text-white/70' : 'text-[var(--muted)]'`.
+  - WA Ready badge: eliminated from navbar to declutter and preserve atelier luxury minimalism.
   - Cart button & Theme switcher: borders and icons adapt smoothly to both hero glass and theme ink.
   - Maintain file size invariant: `Header.tsx` < 200 LOC.
 

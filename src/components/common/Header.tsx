@@ -114,17 +114,6 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
             </Link>
           )}
 
-          {/* WhatsApp availability — passive status, deliberately low-weight */}
-          <span
-            className={`hidden sm:inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider ${
-              isHeroActive ? 'text-white/70' : 'text-[var(--muted)]'
-            }`}
-            title="Pemesanan WhatsApp tersedia"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-            WA Ready
-          </span>
-
           <ThemeSwitcher />
 
           <AdminNavButton isHeroActive={isHeroActive} />

@@ -109,6 +109,8 @@ We adopt Option 1. The homepage navigation bar is enhanced with a dynamic dual-s
      - Inactive links: `text-white/70 hover:text-white` when in hero; `text-[var(--muted)] hover:text-[var(--ink)]` post-hero.
    - Cart Button & Icons:
      - Border and icon fill adapt dynamically to maintain WCAG AA contrast against both dark video canvas and light editorial canvas.
+   - Navbar Indicator Invariant:
+     - The passive "WA Ready" badge has been eliminated from the navbar to declutter the atelier navigation bar, keeping focus exclusively on navigation links, theme switcher, admin quick-access, and the primary cart action.
 
 ---
 

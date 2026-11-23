@@ -60,7 +60,6 @@ interface HeaderProps {
 | **Haute Parfumerie Divider** | `border-l border-white/20 text-white/60` | `border-l border-[var(--line)] text-[var(--muted)]` |
 | **Inactive Nav Links** | `text-white/70 hover:text-white` | `text-[var(--muted)] hover:text-[var(--ink)]` |
 | **Active Nav Link Indicator** | `text-amber-500 bg-amber-500` | `text-amber-500 bg-amber-500` |
-| **WA Ready Badge Text** | `text-white/70` | `text-[var(--muted)]` |
 | **Cart Button Surface** | `border-white/20 bg-white/10 text-white hover:border-amber-400 hover:text-amber-400` | `border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]` |
 | **Mobile Menu Trigger** | `border-white/20 text-white hover:bg-white/10` | `border-[var(--line)] text-[var(--ink)] hover:bg-[var(--surface)]` |
 
