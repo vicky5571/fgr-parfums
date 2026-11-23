@@ -1,13 +1,35 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Planning Complete (Ready for Implementation) — Taxonomy Nomenclature Unification and Full-Stack Gender Refactor
+- **Active Phase:** Implementation Complete — Taxonomy Nomenclature Unification and Full-Stack Gender Refactor
 - **Date:** 2026-11-23
-- **Status:** Perencanaan arsitektur penyeragaman tata nama taksonomi dan refactor full-stack gender (`category` -> `gender`) telah selesai 100%. Kata "Kategori" kini dicadangkan secara eksklusif untuk koleksi taksonomi produk (`Category` & `product.categories`), klasifikasi pemakai resmi menjadi `Gender`, dan aroma wewangian resmi menjadi `Famili Olfaktori`. Seluruh artefak (ADR-0024, Spec, Plan, SQL migration script contract, dan Handover) telah selesai disusun dan divalidasi dengan kepatuhan penuh terhadap invarian `< 250 LOC`, zero emojis, dan SSOT domain purity. Siap dieksekusi begitu mode implementasi aktif.
+- **Status:** Penyeragaman tata nama taksonomi dan refactoring full-stack gender (`category` -> `gender`) telah selesai 100% dan terverifikasi penuh. Kata "Kategori" kini dicadangkan secara eksklusif untuk koleksi taksonomi produk dinamis (`Category` & `product.categories`), klasifikasi pemakai wewangian secara murni menjadi `Gender`, dan aroma bahan baku menjadi `Famili Olfaktori`. Seluruh layer (migrasi SQL, tipe SSOT domain, mapper dual-reading, server actions, antarmuka admin, etalase publik, dan unit tests) telah lulus verifikasi 3 lapis.
 
 ---
 
 ## Completed This Session
+- [x] **Taxonomy Nomenclature Unification & Full-Stack Gender Refactor Implementation:**
+  - **Database Migration (`supabase/migrations/20261123_rename_product_category_to_gender.sql` — 17 LOC):**
+    - Mengganti nama kolom `category` menjadi `gender` pada tabel `public.products`.
+    - Memperbarui check constraint: `CHECK (gender IN ('UNISEX', 'MEN', 'WOMEN'))`.
+  - **SSOT Domain Models (`src/types/index.ts` — 204 LOC):**
+    - Mendefinisikan konstanta enum `GENDERS` dan tipe domain `Gender`.
+    - Menetapkan `gender: Gender` sebagai field primer wewangian dengan alias transisi `category?: Gender`.
+    - Mempertahankan kompatibilitas mundur: `export type GenderCategory = Gender`.
+  - **Data Access & Server Actions Layer:**
+    - `src/lib/catalog.ts` (224 LOC): Relational row mapper mengadopsi dual-read (`row.gender || row.category || 'UNISEX'`).
+    - `src/lib/mock-data.ts` (192 LOC): Seluruh entri mock dataset diperbarui memuat `gender`.
+    - `src/lib/catalog-mutations.ts` (231 LOC) & `src/actions/catalog.ts` (113 LOC): Mendukung `input.gender` dengan fallback transisi atomik.
+  - **Admin Backoffice & Storefront UI:**
+    - `BasicInfoFields.tsx` (222 LOC): Label diganti menjadi `"Gender *"`.
+    - `ProductFormCoordinator.tsx` (199 LOC): State awal dan mutasi terikat ke `gender`.
+    - `CatalogTable.tsx` (162 LOC) & `ProductCard.tsx` (100 LOC): Menggunakan `p.gender || p.category`.
+    - `FragranceNoteTable.tsx` & `FragranceNoteModal.tsx`: Konsisten menggunakan `"Famili Olfaktori"`.
+  - **Unit Test Suite & Triple-Layer Verification Gates Passed:**
+    - `tests/smoke.test.ts` & `tests/catalog.test.ts`: Diperbarui untuk menguji `GENDERS` dan `product.gender`.
+    - `npm run drift:check`: 0 drift violations, seluruh file < 250 LOC.
+    - `npm test`: 53/53 tests pass (100% passing rate).
+    - `npm run build:check`: TypeScript check lulus tanpa error, 38/38 static/PPR routes terkompilasi bersih.
 - [x] **Taxonomy Nomenclature Unification & Full-Stack Gender Refactor Planning (ADR-0024, Spec, Plan, Handover):**
   - **ADR-0024 Authored (`docs/adr/0024-taxonomy-nomenclature-unification-and-gender-schema-refactor.md` — 123 LOC):**
     - Evaluasi 3 opsi (UI-only disambiguation vs Full-Stack DB Refactor vs Composite Nomenclature).
@@ -159,18 +181,14 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. Dokumen perencanaan Taxonomy Nomenclature Unification & Full-Stack Gender Refactor telah lengkap 100%:
-   - ADR: `docs/adr/0024-taxonomy-nomenclature-unification-and-gender-schema-refactor.md`
-   - Spec: `docs/superpowers/specs/2026-11-23-taxonomy-nomenclature-unification-design.md`
-   - Plan: `docs/superpowers/plans/2026-11-23-taxonomy-nomenclature-unification.md`
-   - Handover: `docs/superpowers/handover-taxonomy-nomenclature-unification.md`
-2. Begitu user memberikan instruksi untuk implementasi ("gas", "proceed", atau "mulai"), eksekusi 6 langkah di dokumen Handover:
-   - Buat file SQL migrasi di `supabase/migrations/20261123_rename_product_category_to_gender.sql`.
-   - Update `src/types/index.ts` (`GENDERS`, `Gender`, `Product.gender`).
-   - Update `src/lib/catalog.ts` (mapper dual-read & mock items).
-   - Update `src/actions/products.ts` & admin form `BasicInfoFields.tsx`, `ProductFormCoordinator.tsx`.
-   - Update unit test assertions di `tests/catalog.test.ts` & `tests/smoke.test.ts`.
-   - Jalankan verifikasi 3 lapis: `npm run drift:check`, `npm test`, `npm run build:check`.
+1. Taxonomy Nomenclature Unification & Full-Stack Gender Refactor (`category` -> `gender`) telah berhasil diimplementasikan dan diverifikasi 100%:
+   - DDL SQL migration: `supabase/migrations/20261123_rename_product_category_to_gender.sql`
+   - SSOT Types: `GENDERS`, `Gender`, `Product.gender` (dengan alias transisi `Product.category?: Gender`)
+   - Kata "Kategori" kini eksklusif 100% untuk dynamic collections (`Category`, `product.categories`)
+   - Admin Backoffice & Storefront form menampilkan label `"Gender *"`
+   - Catatan aroma konsisten menggunakan `"Famili Olfaktori"`
+2. Seluruh verifikasi lolos: drift invariants (< 250 LOC per file, zero emojis, SSOT), 53/53 tests pass, Next.js build clean.
+3. Siap untuk commit atau melanjutkan ke task berikutnya sesuai instruksi user.
 
 ---
 

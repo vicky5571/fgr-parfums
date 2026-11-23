@@ -1,5 +1,6 @@
 import type {
   Product,
+  Gender,
   ProductVariant,
   ProductImage,
   FragrancePyramid,
@@ -64,7 +65,8 @@ export interface SupabaseProductRow {
   name: string;
   tagline: string | null;
   description: string;
-  category: 'UNISEX' | 'MEN' | 'WOMEN';
+  gender?: 'UNISEX' | 'MEN' | 'WOMEN';
+  category?: 'UNISEX' | 'MEN' | 'WOMEN';
   longevity: string | null;
   sillage: string | null;
   is_featured: boolean;
@@ -153,13 +155,16 @@ export function mapSupabaseRowToProduct(row: SupabaseProductRow): Product {
     isPrimary: img.is_primary,
   }));
 
+  const gender = (row.gender || row.category || 'UNISEX') as Gender;
+
   return {
     id: row.id,
     slug: row.slug,
     name: row.name,
     tagline: row.tagline ?? undefined,
     description: row.description,
-    category: row.category,
+    gender,
+    category: gender,
     longevity: row.longevity ?? undefined,
     sillage: row.sillage ?? undefined,
     isFeatured: row.is_featured,

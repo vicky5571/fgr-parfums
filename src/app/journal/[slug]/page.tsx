@@ -132,7 +132,7 @@ export default async function JournalArticlePage({ params }: PageProps) {
                         {p.name}
                       </h4>
                       <p className="font-mono text-[10px] uppercase text-[var(--muted)]">
-                        {p.category}
+                        {p.gender || p.category}
                       </p>
                     </div>
                     <span className="font-sans text-xs font-medium text-[var(--accent)] group-hover:underline">

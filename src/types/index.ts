@@ -7,8 +7,12 @@
 export const AVAILABILITY_STATUSES = ['IN_STOCK', 'OUT_OF_STOCK', 'PRE_ORDER'] as const;
 export type AvailabilityStatus = (typeof AVAILABILITY_STATUSES)[number];
 
-export const GENDER_CATEGORIES = ['UNISEX', 'MEN', 'WOMEN'] as const;
-export type GenderCategory = (typeof GENDER_CATEGORIES)[number];
+export const GENDERS = ['UNISEX', 'MEN', 'WOMEN'] as const;
+export type Gender = (typeof GENDERS)[number];
+
+// Backward-compatibility aliases during transition (ADR-0024)
+export const GENDER_CATEGORIES = GENDERS;
+export type GenderCategory = Gender;
 
 export const NOTE_TYPES = ['TOP', 'MIDDLE', 'BASE'] as const;
 export type NoteType = (typeof NOTE_TYPES)[number];
@@ -83,9 +87,10 @@ export interface Product {
   id: string;
   slug: string;
   name: string;
+  gender: Gender;
   tagline?: string;
   description: string;
-  category?: GenderCategory; // Legacy single-category fallback
+  category?: Gender; // Transition alias (ADR-0024)
   categories?: Category[];    // N:N dynamic multi-category collection
   longevity?: string;
   sillage?: string;

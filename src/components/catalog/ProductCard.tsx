@@ -73,7 +73,7 @@ export function ProductCard({ product }: ProductCardProps) {
       <div className="relative z-10 flex flex-col pt-3.5 pb-2 gap-1">
         {/* Line 1: Category & Gender (+ Status Flag) */}
         <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)] font-light">
-          Eau de Parfum · {product.category}
+          Eau de Parfum · {product.gender || product.category}
           {status === 'PRE_ORDER' && <span className="ml-1.5 text-amber-500 font-semibold">[PO]</span>}
           {status === 'OUT_OF_STOCK' && <span className="ml-1.5 text-rose-500 font-semibold">[Habis]</span>}
         </p>

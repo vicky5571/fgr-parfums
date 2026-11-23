@@ -66,8 +66,8 @@ export async function toggleProductActiveAction(
 export async function saveProductAction(
   input: AdminProductInput
 ): Promise<{ success: boolean; productId?: string; error?: string }> {
-  if (!input.name || !input.description || !input.category) {
-    return { success: false, error: 'Nama, deskripsi, dan kategori wewangian wajib diisi.' };
+  if (!input.name || !input.description || (!input.gender && !input.category)) {
+    return { success: false, error: 'Nama, deskripsi, dan gender wewangian wajib diisi.' };
   }
 
   if (!input.variants || input.variants.length === 0) {

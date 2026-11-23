@@ -40,11 +40,12 @@ test('getAllFragranceNotes: returns deduplicated sorted list of notes', () => {
 test('filterProducts: filters by category and note properly', () => {
   const unisex = filterProducts('UNISEX');
   assert.equal(unisex.length, 4);
-  assert.ok(unisex.every((p) => p.category === 'UNISEX'));
+  assert.ok(unisex.every((p) => p.gender === 'UNISEX' && p.category === 'UNISEX'));
 
   const women = filterProducts('WOMEN');
   assert.equal(women.length, 1);
   assert.equal(women[0].slug, 'crimson-amber');
+  assert.equal(women[0].gender, 'WOMEN');
 
   const bergamotProducts = filterProducts('ALL', 'Bergamot');
   assert.equal(bergamotProducts.length, 2); // Sello Cendana & Priyayi Heritage
@@ -110,6 +111,7 @@ test('mapSupabaseRowToProduct: correctly maps relational row to domain entity', 
 
   const domain = mapSupabaseRowToProduct(mockRow);
   assert.equal(domain.name, 'Amber Oud');
+  assert.equal(domain.gender, 'UNISEX');
   assert.equal(domain.category, 'UNISEX');
   assert.equal(domain.variants?.length, 1);
   assert.equal(domain.variants?.[0].price, 299000);

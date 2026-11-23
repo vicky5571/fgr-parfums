@@ -15,6 +15,7 @@ export const MOCK_PRODUCTS: Product[] = [
     tagline: 'Kehangatan damar dan kayu cendana sakral berstempel lilin merah',
     description:
       'Sello Cendana merajut kemewahan kayu cendana Jawa, kapulaga liar, dan kelembutan violet leaf yang ditutup dengan kemegahan resin kemenyan alami. Diracik tangan untuk mereka yang menatap dunia dengan ketenangan sakral.',
+    gender: 'UNISEX',
     category: 'UNISEX',
     longevity: '8-12 Jam',
     sillage: 'Moderate to Strong',
@@ -45,6 +46,7 @@ export const MOCK_PRODUCTS: Product[] = [
     tagline: 'Misteri malam pekat dalam hembusan oud dan nilam basah',
     description:
       'Wewangian oriental gelap yang memikat indra. Dibuka dengan lada hitam tajam, melarut ke dalam kemewahan smoky leather, dan berakar pada kemurnian oud Kalimantan serta nilam tua.',
+    gender: 'UNISEX',
     category: 'UNISEX',
     longevity: '10-14 Jam',
     sillage: 'Enormous',
@@ -74,6 +76,7 @@ export const MOCK_PRODUCTS: Product[] = [
     tagline: 'Aroma tembang macapat, tembakau manis, dan melati keraton',
     description:
       'Sebuah penghormatan pada wibawa bangsawan Nusantara. Perpaduan daun tembakau kering, cengkeh Maluku, dan keanggunan melati putih yang diikat oleh kehangatan madu dan kayu jati tua.',
+    gender: 'MEN',
     category: 'MEN',
     longevity: '8-10 Jam',
     sillage: 'Moderate',
@@ -103,6 +106,7 @@ export const MOCK_PRODUCTS: Product[] = [
     tagline: 'Kesegaran lumut hutan hujan dan vetiver tanah tropis',
     description:
       'Napas alam liar setelah hujan lebat. Kesegaran lumut basah, vetiver akar wangi Garut, dan petrichor yang menenangkan jiwa, menyatu harmonis dengan sentuhan kayu cemara purba.',
+    gender: 'UNISEX',
     category: 'UNISEX',
     longevity: '6-8 Jam',
     sillage: 'Intimate to Moderate',
@@ -132,6 +136,7 @@ export const MOCK_PRODUCTS: Product[] = [
     tagline: 'Kehangatan rempah pala Banda dan vanila Bourbon memikat',
     description:
       'Pesona sensualitas hangat yang merona. Dibuka dengan kesegaran mandarin dan pala Banda, disambut kelopak mawar merah yang ranum, dan bersemayam dalam kelembutan vanila Bourbon serta amber emas.',
+    gender: 'WOMEN',
     category: 'WOMEN',
     longevity: '8-12 Jam',
     sillage: 'Strong',
@@ -161,6 +166,7 @@ export const MOCK_PRODUCTS: Product[] = [
     tagline: 'Kilau matahari tropis, sedap malam, dan seduhan teh melati',
     description:
       'Pancaran cahaya fajar khatulistiwa yang menghangatkan sukma. Keharuman sedap malam Jawa berpadu dengan segarnya jeruk purut dan aroma teh melati hangat yang abadi.',
+    gender: 'UNISEX',
     category: 'UNISEX',
     longevity: '7-9 Jam',
     sillage: 'Moderate',

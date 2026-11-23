@@ -1,4 +1,4 @@
-import type { AvailabilityStatus, GenderCategory, NoteStory, Product } from '../types/index.ts';
+import type { AvailabilityStatus, Gender, GenderCategory, NoteStory, Product } from '../types/index.ts';
 import { persistProductNotes } from './note-persistence.ts';
 import { MOCK_PRODUCTS } from './mock-data.ts';
 import { MOCK_CATEGORIES } from './categories.ts';
@@ -9,7 +9,8 @@ export interface AdminProductInput {
   slug?: string;
   tagline?: string;
   description: string;
-  category: GenderCategory;
+  gender?: Gender;
+  category?: GenderCategory;
   categorySlugs?: string[];
   longevity?: string;
   sillage?: string;
@@ -105,13 +106,15 @@ export async function saveProductToDatabase(
     const { createServerSupabaseClient } = await import('./supabase/server.ts');
     const supabase = await createServerSupabaseClient();
 
+    const gender = (input.gender || input.category || 'UNISEX') as Gender;
+
     const { error: prodErr } = await supabase.from('products').upsert({
       id: productId,
       name: input.name,
       slug,
       tagline: input.tagline || null,
       description: input.description,
-      category: input.category,
+      gender,
       longevity: input.longevity || null,
       sillage: input.sillage || null,
       is_featured: input.isFeatured,
@@ -159,10 +162,11 @@ export async function saveProductToDatabase(
   }
 
   // Memory fallback
+  const gender = (input.gender || input.category || 'UNISEX') as Gender;
   const existingIdx = MOCK_PRODUCTS.findIndex((p) => p.id === productId || p.slug === slug);
   const matchedCategories = input.categorySlugs && input.categorySlugs.length > 0
     ? MOCK_CATEGORIES.filter((c) => input.categorySlugs?.includes(c.slug))
-    : [MOCK_CATEGORIES.find((c) => c.slug.toUpperCase() === input.category) || MOCK_CATEGORIES[0]];
+    : [MOCK_CATEGORIES.find((c) => c.slug.toUpperCase() === gender) || MOCK_CATEGORIES[0]];
 
   const formattedProduct: Product = {
     id: productId,
@@ -170,7 +174,8 @@ export async function saveProductToDatabase(
     name: input.name,
     tagline: input.tagline,
     description: input.description,
-    category: input.category,
+    gender,
+    category: gender,
     categories: matchedCategories,
     longevity: input.longevity,
     sillage: input.sillage,

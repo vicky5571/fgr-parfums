@@ -19,6 +19,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
     const term = searchTerm.toLowerCase();
     return (
       p.name.toLowerCase().includes(term) ||
+      (p.gender && p.gender.toLowerCase().includes(term)) ||
       (p.category && p.category.toLowerCase().includes(term)) ||
       p.categories?.some((c) => c.name.toLowerCase().includes(term))
     );
@@ -100,7 +101,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
                     <span className="rounded-full bg-neutral-900 border border-neutral-800 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-neutral-300">
                       {p.categories && p.categories.length > 0
                         ? p.categories.map((c) => c.name).join(', ')
-                        : p.category || 'UNISEX'}
+                        : p.gender || p.category || 'UNISEX'}
                     </span>
                   </td>
 

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import type { GenderCategory, Category } from '../../../types/index.ts';
+import type { Gender, GenderCategory, Category } from '../../../types/index.ts';
 import { Checkbox } from '../../ui/Checkbox.tsx';
 import { Select } from '../../ui/Select.tsx';
 
@@ -16,7 +16,8 @@ interface BasicInfoFieldsProps {
   slug: string;
   tagline: string;
   description: string;
-  category: GenderCategory;
+  gender?: Gender;
+  category?: GenderCategory;
   categorySlugs?: string[];
   availableCategories?: Category[];
   longevity: string;
@@ -28,6 +29,7 @@ interface BasicInfoFieldsProps {
     slug: string;
     tagline: string;
     description: string;
+    gender: Gender;
     category: GenderCategory;
     categorySlugs: string[];
     longevity: string;
@@ -42,6 +44,7 @@ export function BasicInfoFields({
   slug,
   tagline,
   description,
+  gender,
   category,
   categorySlugs,
   availableCategories,
@@ -51,6 +54,7 @@ export function BasicInfoFields({
   isActive,
   onChange,
 }: BasicInfoFieldsProps) {
+  const currentGender = (gender || category || 'UNISEX') as Gender;
   function handleNameChange(newName: string) {
     const autoSlug = newName
       .toLowerCase()
@@ -143,7 +147,9 @@ export function BasicInfoFields({
                     const updates: Record<string, any> = { categorySlugs: next };
                     // If a gender category is toggled on, align primary category
                     if (!isSelected && ['unisex', 'men', 'women'].includes(cat.slug)) {
-                      updates.category = cat.slug.toUpperCase() as GenderCategory;
+                      const g = cat.slug.toUpperCase() as Gender;
+                      updates.gender = g;
+                      updates.category = g;
                     }
                     onChange(updates);
                   }}
@@ -163,9 +169,9 @@ export function BasicInfoFields({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Select
-          label="Kategori Gender *"
-          value={category}
-          onChange={(val) => onChange({ category: val as GenderCategory })}
+          label="Gender *"
+          value={currentGender}
+          onChange={(val) => onChange({ gender: val as Gender, category: val as Gender })}
           options={GENDER_OPTIONS}
         />
 

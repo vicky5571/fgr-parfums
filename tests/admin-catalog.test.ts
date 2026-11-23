@@ -43,6 +43,7 @@ test('saveProductToDatabase & deleteProductFromDatabase: adds and removes produc
     name: 'Oud Sahara',
     tagline: 'Gurun pasir mistis',
     description: 'Parfum mewah beraroma oud dan rempah.',
+    gender: 'UNISEX',
     category: 'UNISEX',
     isFeatured: false,
     isActive: true,

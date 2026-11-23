@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { Product, GenderCategory, NoteStory, Category } from '../../../types/index.ts';
+import type { Product, Gender, GenderCategory, NoteStory, Category } from '../../../types/index.ts';
 import { saveProductAction } from '../../../actions/catalog.ts';
 import { BasicInfoFields } from './BasicInfoFields.tsx';
 import { FragrancePyramidFields } from './FragrancePyramidFields.tsx';
@@ -33,11 +33,12 @@ export function ProductFormCoordinator({ initialData, availableCategories }: Pro
     slug: initialData?.slug || '',
     tagline: initialData?.tagline || '',
     description: initialData?.description || '',
-    category: (initialData?.category || 'UNISEX') as GenderCategory,
+    gender: (initialData?.gender || initialData?.category || 'UNISEX') as Gender,
+    category: (initialData?.gender || initialData?.category || 'UNISEX') as Gender,
     categorySlugs: (
       initialData?.categories && initialData.categories.length > 0
         ? initialData.categories.map((c) => c.slug)
-        : [((initialData?.category || 'UNISEX') as string).toLowerCase()]
+        : [((initialData?.gender || initialData?.category || 'UNISEX') as string).toLowerCase()]
     ),
     longevity: initialData?.longevity || '8-12 Jam',
     sillage: initialData?.sillage || 'Moderate to Strong',

@@ -10,6 +10,7 @@ function productWithStories(noteStories: Product['noteStories']): Product {
     slug: 'p1',
     name: 'Product One',
     description: '',
+    gender: 'UNISEX',
     category: 'UNISEX',
     isFeatured: false,
     isActive: true,

@@ -69,7 +69,7 @@ async function ProductDetailContent({ params }: PageProps) {
           Katalog
         </Link>
         <span>/</span>
-        <span className="text-[var(--muted)]">{product.category}</span>
+        <span className="text-[var(--muted)]">{product.gender || product.category}</span>
         <span>/</span>
         <span className="text-[var(--accent)] font-medium">{product.name}</span>
       </nav>
@@ -104,7 +104,7 @@ async function ProductDetailContent({ params }: PageProps) {
           </div>
 
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
-            {product.category} · Eau de Parfum · {product.variants?.[0]?.name ?? '30 ml'}
+            {product.gender || product.category} · Eau de Parfum · {product.variants?.[0]?.name ?? '30 ml'}
           </p>
 
           <h1 className="mt-4 font-serif text-5xl font-normal tracking-tight text-[var(--ink)] sm:text-6xl lg:text-7xl">
