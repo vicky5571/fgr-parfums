@@ -1,13 +1,23 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Dynamic Multi-Category & Fragrance Notes CRUD
+- **Active Phase:** Planning Complete (Ready for Implementation) — Accessible Atelier Custom Select Dropdown Component
 - **Date:** 2026-11-23
-- **Status:** Implementasi sistem manajemen CRUD Kategori Dinamis (dengan relasi N:N ke produk) dan Master Fragrance Notes (dengan cascading rename dan deletion guard) telah selesai dan terverifikasi penuh. Seluruh antarmuka admin (`/admin/categories` dan `/admin/notes`), Server Actions, navigasi tabs responsif, selektor kategori multi-pill di form produk, serta filter kategori dinamis di etalase publik (`/catalog`) telah beroperasi dengan kepatuhan penuh pada invarian `< 250 LOC`, zero emojis, relasional integrity guard, dan preservasi performa statis etalase publik (SSG/PPR). Seluruh 53 pengujian unit lulus 100%.
+- **Status:** Perencanaan arsitektur untuk penggantian native HTML `<select>` dengan komponen atomik custom dropdown Dark Atelier beraksesibilitas WAI-ARIA 1.2 (`src/components/ui/Select.tsx`) telah selesai 100%. Dokumen ADR-0022, Technical Spec, Implementation Plan, dan Handover presisi eksekusi telah disusun dan divalidasi dengan kepatuhan penuh terhadap invarian `< 250 LOC`, zero emojis, dan zero package dependency impact. Siap dieksekusi begitu mode implementasi aktif.
 
 ---
 
 ## Completed This Session
+- [x] **Accessible Atelier Custom Select Dropdown Planning (ADR-0022, Spec, Plan, Handover):**
+  - **ADR-0022 Authored (`docs/adr/0022-accessible-atelier-custom-select-dropdown-component.md` — 121 LOC):**
+    - Evaluasi 3 opsi (Zero-Dependency Accessible Atelier Custom Select vs Radix UI Select vs CSS-only `appearance-none`).
+    - Keputusan mengadopsi Opsi 1 (Zero-Dependency Custom Select) untuk menjamin keselarasan visual Dark Atelier mewah tanpa dependensi npm tambahan dan 100% interoperabilitas form native/Server Actions.
+  - **Technical Specification Authored (`docs/superpowers/specs/2026-11-23-accessible-atelier-custom-select-design.md` — 171 LOC):**
+    - State machine deterministik, kontrak antarmuka `SelectProps` dan `SelectOption`, kepatuhan WCAG 2.1 AA / WAI-ARIA 1.2 (`combobox`/`listbox`/`option`), pemetaan token visual Tailwind, penanganan collision viewport (`align="auto"`), dan identifikasi 4 target penggantian di backoffice admin.
+  - **Implementation Plan Authored (`docs/superpowers/plans/2026-11-23-accessible-atelier-custom-select.md` — 76 LOC):**
+    - 3 fase terurut mulai dari scaffolding komponen `src/components/ui/Select.tsx`, integrasi ke 4 consumer files (`BasicInfoFields.tsx`, `JournalBasicInfoFields.tsx`, `VariantManagerTable.tsx`, `FragranceNoteModal.tsx`), hingga eksekusi gerbang verifikasi 3 lapis.
+  - **Handover Document Authored (`docs/superpowers/handover-accessible-atelier-custom-select.md`):**
+    - Panduan eksekusi presisi 6 langkah bertahap dengan kode lengkap `Select.tsx`, petunjuk substitusi per baris untuk 4 target consumer, daftar 'do not touch', dan checklist acceptance criteria.
 - [x] **Dynamic Multi-Category & Fragrance Notes CRUD Implementation:**
   - **SSOT Domain Models (`src/types/index.ts` — 199 LOC):** Ditambahkan interface `Category`, diekstensi `FragranceNote` (olfactory family & description), dan diperbarui `Product` dengan `categories?: Category[]`.
   - **Data Access & Memory Fallback Layer (`src/lib/categories.ts` — 184 LOC & `src/lib/notes-data.ts` — 207 LOC):** Mendukung dual-mode (Supabase relational + in-memory store), Deletion Guard (mencegah penghapusan kategori atau aroma yang masih terikat pada wewangian aktif), dan cascading rename pada notes.
@@ -102,8 +112,15 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. Dynamic hero navbar translucent blur telah aktif di rute homepage (`/`).
-2. Rute lain (`/catalog`, `/journal`, `/cart`, `/bespoke`, `/admin`) tetap mempertahankan tema default sticky navbar tanpa regresi.
+1. Dokumen perencanaan Accessible Atelier Custom Select (`Select.tsx`) telah lengkap 100%:
+   - ADR: `docs/adr/0022-accessible-atelier-custom-select-dropdown-component.md`
+   - Spec: `docs/superpowers/specs/2026-11-23-accessible-atelier-custom-select-design.md`
+   - Plan: `docs/superpowers/plans/2026-11-23-accessible-atelier-custom-select.md`
+   - Handover: `docs/superpowers/handover-accessible-atelier-custom-select.md`
+2. Begitu user memberikan perintah untuk memulai implementasi ("proceed", "gas", atau "mulai"), eksekusi 6 langkah di dokumen Handover:
+   - Buat `src/components/ui/Select.tsx`.
+   - Update `BasicInfoFields.tsx`, `JournalBasicInfoFields.tsx`, `VariantManagerTable.tsx`, dan `FragranceNoteModal.tsx`.
+   - Jalankan verifikasi 3 lapis: `npm run drift:check`, `npm test`, `npm run build:check`.
 
 ---
 
