@@ -202,3 +202,38 @@ export interface ProductHighlightStory {
   ambientAccent: string;
   journalSlug?: string;
 }
+
+// Bespoke Perfumery Domain Models
+export type BespokeVesselSize = 30 | 50;
+export type BespokeConcentration = 'EAU_DE_PARFUM' | 'EXTRAIT_DE_PARFUM';
+export type BespokeAccordProfile = 'FRESH_FORWARD' | 'BALANCED_HARMONY' | 'DEEP_RESINOUS';
+export type BespokeWaxSeal = 'BURGUNDY' | 'OBSIDIAN' | 'AMBER';
+export type BespokePackaging = 'RIGID_COFFRET' | 'MAHOGANY_WOOD';
+
+export interface BespokeRatios {
+  top: number;
+  heart: number;
+  base: number;
+}
+
+export interface BespokeFormula {
+  vesselSize: BespokeVesselSize;
+  concentration: BespokeConcentration;
+  topNotes: string[];
+  heartNotes: string[];
+  baseNotes: string[];
+  accordProfile: BespokeAccordProfile;
+  ratios: BespokeRatios;
+  formulaTitle: string;
+  inscription: string;
+  waxSealColor: BespokeWaxSeal;
+  boxPackaging: BespokePackaging;
+}
+
+export interface BespokePriceBreakdown {
+  basePrice: number;
+  concentrationSurcharge: number;
+  preciousNotesSurcharges: Array<{ noteName: string; surcharge: number }>;
+  packagingSurcharge: number;
+  totalPrice: number;
+}

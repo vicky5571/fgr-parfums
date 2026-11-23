@@ -3,6 +3,8 @@ import type {
   WhatsAppConfig,
   BespokeInquiryPayload,
   MultiItemWhatsAppOrderPayload,
+  BespokeFormula,
+  BespokePriceBreakdown,
 } from '../types/index.ts';
 import { formatRupiah } from './formatters.ts';
 
@@ -114,4 +116,52 @@ export function generateMultiItemWhatsAppOrderUrl(
   const text = generateMultiItemWhatsAppOrderText(config, payload);
   const sanitizedPhone = config.phoneNumber.replace(/[^0-9]/g, '');
   return `https://wa.me/${sanitizedPhone}?text=${encodeURIComponent(text)}`;
+}
+
+/**
+ * Menghasilkan teks template pesanan formula kustom Bespoke Atelier.
+ */
+export function generateBespokeOrderText(
+  formula: BespokeFormula,
+  pricing: BespokePriceBreakdown,
+  storeName: string = 'FRG Parfume'
+): string {
+  const preciousText = pricing.preciousNotesSurcharges.length > 0
+    ? `\n• Bahan Langka: ${pricing.preciousNotesSurcharges.map((p) => `${p.noteName} (+${formatRupiah(p.surcharge)})`).join(', ')}`
+    : '';
+
+  return `Halo ${storeName} Atelier, saya ingin memesan wewangian racikan kustom:
+
+*Detail Formula Bespoke:*
+• Nama Formula: "${formula.formulaTitle || 'Bespoke Atelier'}"
+• Format: ${formula.vesselSize}ml ${formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait de Parfum (35%)' : 'Eau de Parfum (20%)'}
+• Inskripsi: "${formula.inscription || '-'}"
+• Wax Seal: ${formula.waxSealColor}
+• Kemasan: ${formula.boxPackaging === 'MAHOGANY_WOOD' ? 'Mahogany Wood Box' : 'Atelier Rigid Coffret Box'}
+
+*Piramida Olfaktori:*
+• Top Notes (${formula.ratios.top}%): ${formula.topNotes.join(', ') || '-'}
+• Heart Notes (${formula.ratios.heart}%): ${formula.heartNotes.join(', ') || '-'}
+• Base Notes (${formula.ratios.base}%): ${formula.baseNotes.join(', ') || '-'}
+
+*Estimasi Biaya:*
+• Format ${formula.vesselSize}ml: ${formatRupiah(pricing.basePrice + pricing.concentrationSurcharge)}${preciousText}
+• Personalisasi & Sertifikat: Gratis (Atelier Privilege)
+• Total Biaya: ${formatRupiah(pricing.totalPrice)}
+
+*Estimasi Waktu Maserasi Dingin:* 3-7 Hari Kerja.
+Mohon konfirmasi ketersediaan bahan mentah dan jadwal peracikan botol saya. Terima kasih.`;
+}
+
+/**
+ * Menghasilkan link wa.me terstruktur untuk pesanan formula kustom Bespoke.
+ */
+export function generateBespokeOrderUrl(
+  formula: BespokeFormula,
+  pricing: BespokePriceBreakdown,
+  config: WhatsAppConfig
+): string {
+  const text = generateBespokeOrderText(formula, pricing, config.storeName);
+  const cleanPhone = config.phoneNumber.replace(/[^0-9]/g, '');
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
 }

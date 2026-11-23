@@ -1,13 +1,43 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Planning Complete (Strict Planning-Only Mode) — Interactive Bespoke Custom Fragrance Formulation Architecture (ADR-0025, Spec, Plan, Handover)
+- **Active Phase:** Implementation Complete — Interactive Bespoke Custom Fragrance Formulation Architecture (ADR-0025, Spec, Plan, Handover)
 - **Date:** 2026-11-24
-- **Status:** Perancangan arsitektur fitur racik parfum kustom interaktif ("Racik Formula Privat" / Bespoke Atelier) berbasis referensi Rhen Atelier (`rhenatelier.store/#racik`) telah selesai 100%. Meliputi perancangan state machine 5 tahap, live SVG flacon visualizer dengan gradasi cairan dinamis dan ukiran teks tipografi live, curatorial guardrails (min 1, maks 2 aroma per tier; total 4–6 aroma), penyeimbang rasio otomatis 100%, engine kalkulasi harga dinamis, dan generator payload order WhatsApp terstruktur. Seluruh artefak perencanaan (ADR-0025, Spec, Plan, Handover) siap dieksekusi dengan jaminan kepatuhan invarian arsitektur (< 250 LOC per file, zero emojis, zero runtime npm dependencies).
+- **Status:** Implementasi penuh fitur racik parfum kustom interaktif ("Racik Formula Privat" / Bespoke Atelier) berbasis referensi Rhen Atelier (`rhenatelier.store/#racik`) pada rute `/bespoke` telah selesai 100%. Terdiri dari: state machine 5 tahap berurutan, visualizer flacon SVG live (`LiveBottleMockup.tsx`) dengan gradasi cairan dinamis adaptif sesuai akor dan ukiran tipografi label live, curatorial guardrails (1–2 aroma per tier; total 3–6 aroma), penyeimbang rasio otomatis 100% (`rebalanceAccordRatios`), engine kalkulasi harga dinamis transparan (`calculateBespokePrice`), pemilihan kemasan koleksi, dan generator tautan pesanan WhatsApp Concierge deterministik. Seluruh berkas mematuhi invarian arsitektur (< 250 LOC per berkas, zero emojis, zero runtime npm dependencies). Seluruh gerbang verifikasi 3 lapis lulus 100% (58/58 unit tests lulus, 0 drift violations, 38/38 routes Next.js terkompilasi bersih).
 
 ---
 
 ## Completed This Session
+- [x] **Interactive Bespoke Custom Fragrance Formulation Full-Stack Implementation:**
+  - **SSOT Domain Models (`src/types/index.ts` — 239 LOC):**
+    - Mendefinisikan tipe domain `BespokeVesselSize` (30 | 50), `BespokeConcentration` ('EAU_DE_PARFUM' | 'EXTRAIT_DE_PARFUM'), `BespokeAccordProfile`, `BespokeWaxSeal`, `BespokePackaging`.
+    - Menetapkan antarmuka SSOT `BespokeRatios`, `BespokeFormula`, dan `BespokePriceBreakdown`.
+  - **Pure Logic Engine (`src/lib/bespoke.ts` — 128 LOC):**
+    - Mengimplementasikan `calculateBespokePrice` dengan matriks harga format (30ml/50ml), surcharge konsentrasi Extrait, surcharge bahan mentah langka (+Rp 50.000 per aroma precious), dan upgrade kemasan mahoni (+Rp 75.000).
+    - Mengimplementasikan `rebalanceAccordRatios` dengan jaminan matematis total rasio $\text{top} + \text{heart} + \text{base} = 100\%$.
+    - Mengimplementasikan `deriveFluidChromaticTheme` yang memetakan spektrum warna cairan dinamis pada flacon SVG (Citrus, Floral, Woody, Oud/Smoky).
+  - **State Machine Reducer (`src/lib/bespoke-reducer.ts` — 117 LOC):**
+    - Mengisolasi kontrak aksi dan transisi state `bespokeReducer` menggunakan Strangler pattern sehingga file coordinator tetap ringkas.
+  - **WhatsApp Order Serialization (`src/lib/whatsapp.ts` — 167 LOC):**
+    - Mengimplementasikan `generateBespokeOrderText` dan `generateBespokeOrderUrl` menghasilkan payload terstruktur dan URL-safe.
+  - **Unit Test Suite (`tests/bespoke.test.ts` — 134 LOC):**
+    - 5 pengujian unit komprehensif menguji kalkulasi harga, surcharge bahan langka, normalisasi rasio 100%, tema kromatik adaptif, dan serialisasi link WhatsApp.
+  - **Live SVG Flacon Mockup (`src/components/bespoke/LiveBottleMockup.tsx` — 221 LOC):**
+    - Flacon kaca apothecary responsif dengan leher logam, atomiser sprayer, gradasi cairan `<linearGradient>` dinamis terikat rasio akor, ukiran teks tipografi live serif, dan segel lilin wax seal shoulder emblem dengan pilihan warna Burgundy, Obsidian, dan Amber.
+  - **5 Modular Step Components (`src/components/bespoke/`):**
+    - `BespokeStepperHeader.tsx` (83 LOC): Hairline stepper 5 tahap dengan indikator status dan ikon checkmark SVG zero-emoji.
+    - `VesselStep.tsx` (134 LOC): Seleksi kapasitas (30ml vs 50ml) dan konsentrasi (EDP 20% vs Extrait 35%).
+    - `PyramidStep.tsx` (176 LOC): Kurasi piramida olfaktori 3-tier dengan pembatas kuota (min 1, maks 2 per tier) dan badge bahan langka.
+    - `HarmonizationStep.tsx` (158 LOC): Seleksi profil akor preset (Fresh-Forward, Balanced Harmony, Deep-Resinous) dan 3 slider tersinkronisasi 100%.
+    - `InscriptionStep.tsx` (176 LOC): Input nama formula kustom (maks 28 karakter), inskripsi dedikasi (maks 40 karakter), dan pemilihan warna segel lilin wax seal.
+    - `ReviewStep.tsx` (202 LOC): Pemilihan kemasan arsip (Rigid Coffret vs Mahogany Wood), kartu resep, rincian biaya transparan, informasi maserasi dingin 3–7 hari, dan dual WhatsApp CTAs.
+  - **Bespoke Coordinator & Storefront Route (`BespokeCoordinator.tsx` & `/bespoke/page.tsx`):**
+    - `BespokeCoordinator.tsx` (198 LOC): Orkestrasi state machine 5 tahap, grid split-screen desktop (`LiveBottleMockup` sticky di kolom kiri, modul aktif di kolom kanan), dan modal pratinjau mobile.
+    - `src/app/bespoke/page.tsx` (58 LOC): Integrasi SSR dengan hidrasi master notes via `getAllNotesWithUsage()`, header atelier, ticker, dan metadata SEO.
+  - **Triple-Layer Verification Gates Passed:**
+    - `npm run drift:check`: 0 drift violations, seluruh file < 250 LOC, zero emojis, SSOT dipertahankan.
+    - `npm test`: 58/58 tests pass (100% passing rate).
+    - `npm run build:check`: TypeScript check lulus tanpa error, 38/38 static/PPR routes terkompilasi bersih.
 - [x] **Interactive Bespoke Custom Fragrance Formulation Planning (ADR-0025, Spec, Plan, Handover):**
   - **ADR-0025 Authored (`docs/adr/0025-interactive-bespoke-custom-fragrance-formulation-architecture.md` — 135 LOC):**
     - Evaluasi 3 opsi arsitektur (Modular Multi-Step Wizard dengan Live Split-Screen Visualizer vs Single-Page Accordion vs External Form Embed).
@@ -233,18 +263,13 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. **Interactive Bespoke Custom Fragrance Formulation Architecture (ADR-0025, Spec, Plan, Handover) telah selesai 100%:**
+1. **Interactive Bespoke Custom Fragrance Formulation Architecture & Implementation Selesai 100%:**
    - ADR-0025: `docs/adr/0025-interactive-bespoke-custom-fragrance-formulation-architecture.md`
    - Spec: `docs/superpowers/specs/2026-11-24-interactive-bespoke-formulation-design.md`
    - Plan: `docs/superpowers/plans/2026-11-24-interactive-bespoke-formulation.md`
    - Handover: `docs/superpowers/handover-interactive-bespoke-formulation.md`
-2. **Status Mode:** Strict Planning-Only Mode selesai. Dokumen handover telah memuat petunjuk eksekusi presisi 6 langkah bertahap dengan cuplikan kode lengkap dan proteksi 'do not touch'.
-3. **Langkah Berikutnya saat Mode Implementasi Dibuka:**
-   - Mulai eksekusi Fase 1 dari Handover:
-     - Tambahkan tipe bespoke ke `src/types/index.ts`
-     - Buat `src/lib/bespoke.ts` dan test suite `tests/bespoke.test.ts`
-     - Buat `src/components/bespoke/LiveBottleMockup.tsx` dan subkomponen langkah lainnya
-4. **Verifikasi:** Seluruh gerbang arsitektur (`npm run drift:check`, `npm test`) saat ini lulus 100% (53/53 tests pass, 0 drift).
+2. **Status Rute Publik:** Rute `/bespoke` telah aktif dan siap diakses publik dengan fitur racik formula wewangian kustom 5 tahap, live SVG flacon visualizer dengan gradasi cairan dinamis, auto-rebalancing sliders 100%, guardrails olfaktori kuratorial, kalkulasi harga real-time, dan payload order WhatsApp Concierge otomatis.
+3. **Verifikasi:** Seluruh gerbang arsitektur (`npm run drift:check`, `npm test`, `npm run build:check`) saat ini lulus 100% (58/58 tests pass, 0 drift, 38/38 routes terkompilasi bersih).
 
 
 ---
