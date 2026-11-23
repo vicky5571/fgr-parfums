@@ -145,7 +145,7 @@ src/
 ├── components/
 │   └── bespoke/
 │       ├── BespokeCoordinator.tsx           # (< 210 LOC) useReducer state machine & stage orchestrator
-│       ├── LiveBottleMockup.tsx             # (< 190 LOC) Responsive SVG bottle visualizer & live typography
+│       ├── LiveBottleMockup.tsx             # (< 250 LOC) Responsive SVG bottle visualizer & live typography
 │       ├── BespokeStepperHeader.tsx         # (< 80 LOC) 5-stage progress indicator (01–05)
 │       ├── VesselStep.tsx                   # (< 140 LOC) Bottle volume (30/50ml) & concentration picker
 │       ├── PyramidStep.tsx                  # (< 220 LOC) Olfactory note selector with family pills & limits
@@ -154,6 +154,8 @@ src/
 │       └── ReviewStep.tsx                   # (< 210 LOC) Recipe summary card, price table, WhatsApp CTAs
 ├── lib/
 │   ├── bespoke.ts                           # (< 200 LOC) Pure pricing, ratio normalization, chromatic tints
+│   ├── bespoke-reducer.ts                   # (< 130 LOC) State machine reducer, actions, and initial state
+│   ├── bottle-geometry.ts                   # (< 100 LOC) Parameterized flacon geometry for 30ml/50ml
 │   └── whatsapp.ts                          # Extended with bespoke order formatting (< 200 LOC)
 └── types/
     └── index.ts                             # SSOT extensions (< 250 LOC)
@@ -164,7 +166,7 @@ src/
 ## 5. Live Bottle SVG Mockup Mechanics
 
 The visual centerpiece is `LiveBottleMockup.tsx`. Rather than using heavy Canvas or 3D WebGL libraries, it renders a precision SVG flacon:
-1. **Flacon Silhouette:** An elegant rectangular apothecary flask with rounded shoulder geometry, metallic spray atomizer cap, and an embossed neck cord.
+1. **Flacon Silhouette & Physical Scaling Invariant:** Changing vessel volume (30ml vs 50ml) changes the physical flacon dimensions (30ml compact flacon $180 \times 278\text{px}$ vs 50ml standard flacon $230 \times 330\text{px}$), **NOT the liquid level inside the bottle**. In both capacities, the bottle is 100% full of perfume liquid. The cap, collar, body outline, label parchment, and wax seal scale adaptively via `getBottleGeometry()` in `src/lib/bottle-geometry.ts`, with smooth CSS transitions (`duration-500`).
 2. **Dynamic Fluid Gradient:** The interior fluid path uses an SVG `<linearGradient>` with stop offsets mapped to `ratios.top`, `ratios.heart`, and `ratios.base`. The stop colors dynamically morph based on the chosen olfactory families (e.g. Citrus = pale gold `#F2C94C`, Floral = soft rose `#D88A8A`, Woody = deep amber `#8B5A2B`, Oud/Smoky = midnight obsidian `#2B2523`).
 3. **Typography Inscription Engine:** Renders an SVG `<text>` element in the center label using the project's signature serif typeface (`font-serif`) with letter-spacing. Formula title updates immediately on keystroke; sub-label dedication renders in small italic script below it.
 4. **Artisanal Wax Seal SVG:** Positioned at the flacon shoulder, rendering a rich circular seal with an authentic wax stamp relief in the selected wax seal color (`#7B1818` for Burgundy, `#1A1A1A` for Obsidian, `#C28422` for Imperial Amber).

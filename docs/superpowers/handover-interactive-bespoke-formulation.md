@@ -16,6 +16,8 @@
 | :--- | :--- | :--- |
 | `src/types/index.ts` | Modify | Adds SSOT types: `BespokeFormula`, `BespokeRatios`, `BespokePriceBreakdown` |
 | `src/lib/bespoke.ts` | Create | Pure functions for pricing, ratio rebalancing, and fluid colors |
+| `src/lib/bespoke-reducer.ts` | Create | State machine reducer, actions, and initial state |
+| `src/lib/bottle-geometry.ts` | Create | Parameterized bottle geometry matrix for 30ml/50ml scaling |
 | `tests/bespoke.test.ts` | Create | Unit tests for pricing, ratios, and note guards |
 | `src/components/bespoke/LiveBottleMockup.tsx` | Create | SVG flacon with dynamic gradient fill, engraved text, and wax seal |
 | `src/components/bespoke/BespokeStepperHeader.tsx` | Create | 5-stage progress indicator with hairline borders (01–05) |
@@ -161,12 +163,13 @@ export function rebalanceAccordRatios(
 
 Run test suite: `node --experimental-strip-types --test tests/bespoke.test.ts`.
 
-### Step 3: Implement Visual SVG Flacon Mockup (`src/components/bespoke/LiveBottleMockup.tsx`)
-Create `src/components/bespoke/LiveBottleMockup.tsx` (< 190 LOC):
+### Step 3: Implement Visual SVG Flacon Mockup (`src/components/bespoke/LiveBottleMockup.tsx` & `src/lib/bottle-geometry.ts`)
+Create `src/components/bespoke/LiveBottleMockup.tsx` (< 250 LOC) and `src/lib/bottle-geometry.ts` (< 90 LOC):
 - Render precision SVG flacon bottle with metal collar, atomiser, and glass reflection gradients.
-- SVG `<linearGradient id="fluidGradient" x1="0" y1="1" x2="0" y2="0">` using stop points matching `formula.ratios.base`%, `heart`%, `top`%.
-- Live typography rendering for `formula.formulaTitle` in signature serif font (`font-serif text-[13px] tracking-[0.2em] uppercase`).
-- Live sub-label dedication inscription (`font-serif italic text-[9px] text-neutral-400`).
+- **Physical Vessel Scaling Invariant:** Changing vessel capacity (30ml vs 50ml) changes the physical flacon dimensions (30ml $180 \times 278\text{px}$ vs 50ml $230 \times 330\text{px}$), maintaining a completely filled bottle cavity in both formats rather than reducing the liquid level.
+- SVG `<linearGradient id="bespokeFluid" x1="0" y1="0" x2="0" y2="1">` bound to top, middle, and base colors derived from selected note families.
+- Live typography rendering for `formula.formulaTitle` in signature serif font (`font-serif tracking-[1.2px] uppercase`).
+- Live sub-label dedication inscription (`font-serif italic text-neutral-400`).
 - Artisanal wax seal badge at flacon shoulder tinted by `formula.waxSealColor`.
 
 ---

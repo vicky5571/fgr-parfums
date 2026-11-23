@@ -20,8 +20,9 @@ All implementation steps strictly enforce the `< 250 LOC` invariant, single sour
 | `src/types/index.ts` | Modify | SSOT interfaces: `BespokeFormula`, `BespokeRatios`, `BespokePriceBreakdown` | ~239 LOC | < 250 LOC |
 | `src/lib/bespoke.ts` | Create | Pure logic: dynamic pricing, ratio balancer, fluid chromatic theme | ~128 LOC | < 250 LOC |
 | `src/lib/bespoke-reducer.ts` | Create | State machine reducer, initial state, action contracts | ~117 LOC | < 250 LOC |
+| `src/lib/bottle-geometry.ts` | Create | Parameterized bottle geometry matrix for 30ml/50ml scaling | ~82 LOC | < 250 LOC |
 | `tests/bespoke.test.ts` | Create | Unit test suite: pricing formulas, ratio 100% sum, note guardrails | ~134 LOC | < 250 LOC |
-| `src/components/bespoke/LiveBottleMockup.tsx` | Create | Visual SVG flacon with dynamic gradient fluid & engraved text | ~221 LOC | < 250 LOC |
+| `src/components/bespoke/LiveBottleMockup.tsx` | Create | Visual SVG flacon with dynamic gradient fluid & engraved text | ~246 LOC | < 250 LOC |
 | `src/components/bespoke/BespokeStepperHeader.tsx` | Create | 5-stage progress indicator with hairline borders (01–05) | ~83 LOC | < 250 LOC |
 | `src/components/bespoke/VesselStep.tsx` | Create | Format selection (30ml/50ml) & concentration toggle | ~134 LOC | < 250 LOC |
 | `src/components/bespoke/PyramidStep.tsx` | Create | 3-tier olfactory note curation with max-note guards | ~176 LOC | < 250 LOC |
@@ -61,14 +62,15 @@ All implementation steps strictly enforce the `< 250 LOC` invariant, single sour
 
 ## 3. Phase 2: Live SVG Flacon Mockup & Header Stepper
 
-- [x] **Task 2.1: SVG Flacon Visualizer (`src/components/bespoke/LiveBottleMockup.tsx`)**
+- [x] **Task 2.1: SVG Flacon Visualizer (`src/components/bespoke/LiveBottleMockup.tsx` & `src/lib/bottle-geometry.ts`)**
   - Build precision SVG apothecary bottle with metallic atomizer spray head and neck collar.
   - Implement dynamic `<linearGradient>` with stop offsets bound to `formula.ratios.top`, `heart`, and `base`.
   - Render live SVG `<text>` elements for `formula.formulaTitle` in serif font with letter-spacing.
   - Render customer dedication inscription in small italic script below the title.
   - Render artisanal wax seal emblem positioned at the flacon shoulder with selected color tint.
+  - Implement physical vessel scaling invariant: changing vessel capacity (30ml vs 50ml) changes physical bottle dimensions (30ml $180 \times 278\text{px}$ vs 50ml $230 \times 330\text{px}$), maintaining a completely filled flacon in both formats.
   - Support `prefers-reduced-motion` to disable fill transitions for sensitive users.
-  - Verify LOC < 250 (221 LOC).
+  - Verify LOC < 250 (LiveBottleMockup: 246 LOC, bottle-geometry: 82 LOC).
 - [x] **Task 2.2: Hairline Stepper Header (`src/components/bespoke/BespokeStepperHeader.tsx`)**
   - Render 5-stage progress indicator: `01 Bejana`, `02 Piramida`, `03 Harmoni`, `04 Inskripsi`, `05 Penyerahan`.
   - Distinguish *Completed*, *Active* (with amber accent highlight), and *Upcoming* states.

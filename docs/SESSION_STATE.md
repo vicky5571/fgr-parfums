@@ -22,12 +22,13 @@
     - Mengimplementasikan `generateBespokeOrderText` dan `generateBespokeOrderUrl` menghasilkan payload terstruktur dan URL-safe.
   - **Unit Test Suite (`tests/bespoke.test.ts` — 134 LOC):**
     - 5 pengujian unit komprehensif menguji kalkulasi harga, surcharge bahan langka, normalisasi rasio 100%, tema kromatik adaptif, dan serialisasi link WhatsApp.
-  - **Live SVG Flacon Mockup (`src/components/bespoke/LiveBottleMockup.tsx` — 221 LOC):**
+  - **Live SVG Flacon Mockup & Physical Vessel Scaling (`LiveBottleMockup.tsx` — 246 LOC & `src/lib/bottle-geometry.ts` — 82 LOC):**
     - Flacon kaca apothecary responsif dengan leher logam, atomiser sprayer, gradasi cairan `<linearGradient>` dinamis terikat rasio akor, ukiran teks tipografi live serif, dan segel lilin wax seal shoulder emblem dengan pilihan warna Burgundy, Obsidian, dan Amber.
+    - **Physical Vessel Scaling Refinement:** Memperbaiki geometri flacon botol di mana perubahan kapasitas ml (30ml vs 50ml) secara akurat mengubah skala fisik dimensi flacon botol (30ml tampil lebih ramping dan kompak 180×278px vs 50ml 230×330px), bukan mengurangi level ketinggian cairan di dalam botol. Kedua format botol terisi penuh (*fully filled flacon*) dengan proporsi cap, collar, etiket label, dan wax seal yang berskala dinamis dan transisi mulus 500ms.
   - **5 Modular Step Components (`src/components/bespoke/`):**
     - `BespokeStepperHeader.tsx` (83 LOC): Hairline stepper 5 tahap dengan indikator status dan ikon checkmark SVG zero-emoji.
     - `VesselStep.tsx` (134 LOC): Seleksi kapasitas (30ml vs 50ml) dan konsentrasi (EDP 20% vs Extrait 35%).
-    - `PyramidStep.tsx` (176 LOC): Kurasi piramida olfaktori 3-tier dengan pembatas kuota (min 1, maks 2 per tier) dan badge bahan langka.
+    - `PyramidStep.tsx` (225 LOC) & `PyramidNoteCard.tsx` (76 LOC): Kurasi piramida olfaktori 3-tier dengan Dynamic Guided Stepper Navigation ("Lanjut ke Heart Notes →", "Lanjut ke Base Notes →", "Lanjut ke Harmonisasi →"), penanganan navigasi mundur kontekstual, validasi dinamis per tingkatan aroma, eliminasi anti-pattern tombol mati bisu, dekomposisi kartu aroma via Strangler pattern, dan pembatas kuota (min 1, maks 2 per tier).
     - `HarmonizationStep.tsx` (158 LOC): Seleksi profil akor preset (Fresh-Forward, Balanced Harmony, Deep-Resinous) dan 3 slider tersinkronisasi 100%.
     - `InscriptionStep.tsx` (176 LOC): Input nama formula kustom (maks 28 karakter), inskripsi dedikasi (maks 40 karakter), dan pemilihan warna segel lilin wax seal.
     - `ReviewStep.tsx` (202 LOC): Pemilihan kemasan arsip (Rigid Coffret vs Mahogany Wood), kartu resep, rincian biaya transparan, informasi maserasi dingin 3–7 hari, dan dual WhatsApp CTAs.

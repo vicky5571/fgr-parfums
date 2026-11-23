@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import type { FragranceNote } from '../../types/index.ts';
-import { PRECIOUS_NOTE_NAMES } from '../../lib/bespoke.ts';
+import { PyramidNoteCard } from './PyramidNoteCard.tsx';
 
 interface PyramidStepProps {
   activeNotes: FragranceNote[];
@@ -51,8 +51,74 @@ export function PyramidStep({
     base: baseNotes,
   };
 
-  const isTierComplete = (tier: TierKey) => selectedMap[tier].length >= 1;
-  const isFormValid = isTierComplete('top') && isTierComplete('heart') && isTierComplete('base');
+  const isTopValid = selectedMap.top.length >= 1;
+  const isHeartValid = selectedMap.heart.length >= 1;
+  const isBaseValid = selectedMap.base.length >= 1;
+  const isFormValid = isTopValid && isHeartValid && isBaseValid;
+
+  // Dynamic contextual next navigation
+  let nextButtonLabel = 'Lanjut ke Harmonisasi';
+  let nextButtonAction = onNext;
+  let isNextDisabled = false;
+
+  if (activeTab === 'top') {
+    if (!isTopValid) {
+      nextButtonLabel = 'Pilih Min. 1 Top Note';
+      isNextDisabled = true;
+    } else if (!isHeartValid || !isBaseValid) {
+      nextButtonLabel = 'Lanjut ke Heart Notes';
+      nextButtonAction = () => setActiveTab('heart');
+    } else {
+      nextButtonLabel = 'Lanjut ke Harmonisasi';
+      nextButtonAction = onNext;
+    }
+  } else if (activeTab === 'heart') {
+    if (!isHeartValid) {
+      nextButtonLabel = 'Pilih Min. 1 Heart Note';
+      isNextDisabled = true;
+    } else if (!isBaseValid) {
+      nextButtonLabel = 'Lanjut ke Base Notes';
+      nextButtonAction = () => setActiveTab('base');
+    } else if (!isTopValid) {
+      nextButtonLabel = 'Lengkapi Top Notes';
+      nextButtonAction = () => setActiveTab('top');
+    } else {
+      nextButtonLabel = 'Lanjut ke Harmonisasi';
+      nextButtonAction = onNext;
+    }
+  } else if (activeTab === 'base') {
+    if (!isBaseValid) {
+      nextButtonLabel = 'Pilih Min. 1 Base Note';
+      isNextDisabled = true;
+    } else if (!isTopValid) {
+      nextButtonLabel = 'Lengkapi Top Notes';
+      nextButtonAction = () => setActiveTab('top');
+    } else if (!isHeartValid) {
+      nextButtonLabel = 'Lengkapi Heart Notes';
+      nextButtonAction = () => setActiveTab('heart');
+    } else {
+      nextButtonLabel = 'Lanjut ke Harmonisasi';
+      nextButtonAction = onNext;
+    }
+  }
+
+  // Dynamic contextual back navigation
+  const handlePrev = () => {
+    if (activeTab === 'base') {
+      setActiveTab('heart');
+    } else if (activeTab === 'heart') {
+      setActiveTab('top');
+    } else {
+      onPrev();
+    }
+  };
+
+  const prevButtonLabel =
+    activeTab === 'base'
+      ? 'Kembali ke Heart Notes'
+      : activeTab === 'heart'
+      ? 'Kembali ke Top Notes'
+      : 'Kembali ke Bejana';
 
   return (
     <div className="space-y-6 animate-fadeIn">
@@ -116,55 +182,16 @@ export function PyramidStep({
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 max-h-72 overflow-y-auto pr-1">
         {activeNotes.map((note) => {
           const isSelected = selectedMap[activeTab].includes(note.name);
-          const isPrecious = PRECIOUS_NOTE_NAMES.some((pn) =>
-            note.name.toLowerCase().includes(pn.toLowerCase())
-          );
           const reachedLimit = selectedMap[activeTab].length >= 2 && !isSelected;
 
           return (
-            <button
+            <PyramidNoteCard
               key={note.id || note.name}
-              type="button"
+              note={note}
+              isSelected={isSelected}
               disabled={reachedLimit}
-              onClick={() => onToggleNote(activeTab, note.name)}
-              className={`group flex items-center justify-between rounded-lg border p-3 text-left transition-all ${
-                isSelected
-                  ? 'border-amber-400/80 bg-amber-400/10 shadow-[0_0_12px_rgba(251,191,36,0.1)]'
-                  : reachedLimit
-                  ? 'border-neutral-900 bg-neutral-950/40 opacity-40 cursor-not-allowed'
-                  : 'border-neutral-800 bg-neutral-950/60 hover:border-neutral-700'
-              }`}
-            >
-              <div className="min-w-0 pr-2">
-                <div className="flex items-center gap-2">
-                  <span className="font-serif text-sm text-white truncate">{note.name}</span>
-                  {isPrecious && (
-                    <span className="rounded bg-amber-400/20 px-1 py-0.5 font-mono text-[9px] text-amber-300">
-                      +50rb
-                    </span>
-                  )}
-                </div>
-                {note.olfactoryFamily && (
-                  <span className="block font-mono text-[10px] text-neutral-500 uppercase tracking-wider">
-                    {note.olfactoryFamily}
-                  </span>
-                )}
-              </div>
-
-              <div
-                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[8px] transition-colors ${
-                  isSelected
-                    ? 'border-amber-400 bg-amber-400 text-black'
-                    : 'border-neutral-700 bg-neutral-900 text-transparent'
-                }`}
-              >
-                {isSelected && (
-                  <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                )}
-              </div>
-            </button>
+              onToggle={() => onToggleNote(activeTab, note.name)}
+            />
           );
         })}
       </div>
@@ -173,23 +200,23 @@ export function PyramidStep({
       <div className="flex items-center justify-between pt-4 border-t border-neutral-800">
         <button
           type="button"
-          onClick={onPrev}
-          className="font-mono text-xs uppercase tracking-wider text-neutral-400 hover:text-white"
+          onClick={handlePrev}
+          className="font-mono text-xs uppercase tracking-wider text-neutral-400 hover:text-white transition-colors"
         >
-          &larr; Kembali ke Bejana
+          &larr; {prevButtonLabel}
         </button>
 
         <button
           type="button"
-          disabled={!isFormValid}
-          onClick={onNext}
+          disabled={isNextDisabled}
+          onClick={nextButtonAction}
           className={`inline-flex items-center gap-2 rounded-full px-6 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] transition-transform ${
-            isFormValid
-              ? 'bg-amber-400 text-black hover:scale-[1.02] hover:bg-amber-300'
+            !isNextDisabled
+              ? 'bg-amber-400 text-black hover:scale-[1.02] hover:bg-amber-300 cursor-pointer shadow-[0_0_15px_rgba(251,191,36,0.2)]'
               : 'bg-neutral-800 text-neutral-500 cursor-not-allowed'
           }`}
         >
-          Lanjut ke Harmonisasi
+          {nextButtonLabel}
           <span aria-hidden="true">&rarr;</span>
         </button>
       </div>

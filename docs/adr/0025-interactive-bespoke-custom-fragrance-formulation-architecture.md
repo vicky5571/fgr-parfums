@@ -93,14 +93,19 @@ $$\text{Price} = \text{BasePrice}(\text{vesselSize}, \text{concentration}) + \su
 
 ## 5. Component Decomposition & Strangler Pattern (`< 250 LOC`)
 
-To respect the `< 250 LOC` rule, the feature is decomposed into atomic modules under `src/components/bespoke/`:
-1. `BespokeCoordinator.tsx` (< 200 LOC): Root state coordinator, step reducer, validation guards, and navigation headers.
-2. `LiveBottleMockup.tsx` (< 190 LOC): SVG/HTML5 visual bottle renderer showing liquid tint, label typography, and wax seal badge.
-3. `VesselStep.tsx` (< 150 LOC): Format cards (30ml / 50ml) and concentration toggle (EDP / Extrait).
-4. `PyramidStep.tsx` (< 220 LOC): Olfactory note selector with tabs (Top, Heart, Base), note chips, and max note guardrails.
-5. `HarmonizationStep.tsx` (< 180 LOC): Segmented accord profile picker and normalized ratio sliders.
-6. `InscriptionStep.tsx` (< 180 LOC): Formula name input, customer dedication sub-label, and wax seal color selector.
-7. `ReviewStep.tsx` (< 210 LOC): Recipe card, transparent price breakdown, and dual WhatsApp action buttons.
+To respect the `< 250 LOC` rule, the feature is decomposed into atomic modules under `src/components/bespoke/` and `src/lib/`:
+1. `BespokeCoordinator.tsx` (< 200 LOC): Root state coordinator, step reducer integration, validation guards, and navigation headers.
+2. `src/lib/bespoke-reducer.ts` (< 120 LOC): Pure reducer state machine, action definitions, and initial state.
+3. `LiveBottleMockup.tsx` (< 250 LOC): SVG/HTML5 visual bottle renderer showing liquid tint, label typography, and wax seal badge.
+4. `src/lib/bottle-geometry.ts` (< 90 LOC): Parameterized bottle geometry scaling matrix and wax seal configs.
+5. `VesselStep.tsx` (< 150 LOC): Format cards (30ml / 50ml) and concentration toggle (EDP / Extrait).
+6. `PyramidStep.tsx` (< 220 LOC): Olfactory note selector with tabs (Top, Heart, Base), note chips, and max note guardrails.
+7. `HarmonizationStep.tsx` (< 180 LOC): Segmented accord profile picker and normalized ratio sliders.
+8. `InscriptionStep.tsx` (< 180 LOC): Formula name input, customer dedication sub-label, and wax seal color selector.
+9. `ReviewStep.tsx` (< 210 LOC): Recipe card, transparent price breakdown, and dual WhatsApp action buttons.
+
+### 5.1 Physical Vessel Scaling Invariant
+A critical visual and UX invariant: changing vessel capacity (30ml vs 50ml) dynamically scales the physical dimensions of the flacon (30ml compact travel flacon $180 \times 278\text{px}$ vs 50ml standard atelier flacon $230 \times 330\text{px}$), **NOT the liquid fill level inside the bottle**. In both capacities, the bottle represents a pristine, 100% full flacon of perfume with adaptively scaled cap, collar, label parchment, and wax seal.
 
 ---
 
@@ -108,6 +113,7 @@ To respect the `< 250 LOC` rule, the feature is decomposed into atomic modules u
 
 | Scenario | System Handling |
 | :--- | :--- |
+| **Vessel Capacity Switch (30ml vs 50ml)** | Flacon outline, cap, collar, and label scale smoothly via `getBottleGeometry()`; liquid stays 100% filled in both formats. |
 | **Insufficient Note Selection** | Step 02 "Lanjut" button is disabled until at least 1 Top, 1 Heart, and 1 Base note are selected (minimum 3 notes, maximum 6 notes). |
 | **Out-of-Stock Master Note** | Notes marked `isActive: false` in `/admin/notes` are automatically excluded from the selection palette. |
 | **Excessive Label Text Length** | Formula title capped at 28 chars; inscription capped at 40 chars with instant visual truncation on the live SVG label. |
