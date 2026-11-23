@@ -210,7 +210,7 @@ export function mapSupabaseRowToJournalArticle(row: Record<string, unknown>): Jo
 4. `src/components/admin/journal/JournalBasicInfoFields.tsx`:
    - Title, automated slug generator, subtitle, category select, author, and reading time inputs.
 5. `src/components/admin/journal/JournalContentEditorFields.tsx`:
-   - Excerpt textarea, multi-paragraph content textarea with paragraph count indicator, and related products multi-select.
+   - Excerpt textarea, "Naskah Narasi Esai" multi-block textarea with curated atelier narrative prompt placeholder (origin/philosophy -> craft -> ritual without "paragraf" terminology), section counter, and related products multi-select.
 
 ---
 

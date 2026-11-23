@@ -96,6 +96,7 @@ We adopt Option 1. The fragrance journal is transitioned from static mock data i
    - Navigation: Top-level tabs in `/admin` header (`Katalog Wewangian` vs `Jurnal & Esai`).
    - Journal Coordinator: `src/components/admin/journal/JournalTable.tsx` (< 200 LOC).
    - Form Coordinator: `src/components/admin/journal/JournalFormCoordinator.tsx` (< 200 LOC) split into modular field slices (`BasicInfoFields`, `ContentEditorFields`, `CoverImageFields`).
+   - Editorial Content Input UX Invariant: The editorial textarea is labeled `"Naskah Narasi Esai"` and utilizes evocative, progressive narrative prompts (origin/philosophy -> craft/character -> ritual/lasting impression) as placeholder blocks without mechanical "paragraf..." phrasing. This reinforces Haute Parfumerie editorial guidance while preserving clean double-newline (`\n\n`) separation for drop-cap styling.
    - Form Submission Lifecycle Invariant: Form submission uses explicit `isSaving` state with native `pageshow` (`event.persisted`) lifecycle observer and cleanup. This prevents loading state deadlock when navigating back via browser history (bfcache / Next.js client router cache), guaranteeing buttons never freeze in a "Menyimpan..." state upon return.
 
 ---
