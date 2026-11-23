@@ -1,13 +1,23 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Accessible Atelier Custom Select Dropdown Component
+- **Active Phase:** Planning Complete (Ready for Implementation) — Multi-Planar Hybrid Kinetic Parallax Brand Manifesto
 - **Date:** 2026-11-23
-- **Status:** Penggantian elemen native HTML `<select>` dengan komponen atomik custom dropdown Dark Atelier beraksesibilitas WAI-ARIA 1.2 (`src/components/ui/Select.tsx`) telah selesai 100% dan terverifikasi penuh. Seluruh form administratif (`BasicInfoFields.tsx`, `JournalBasicInfoFields.tsx`, `VariantManagerTable.tsx`, `FragranceNoteModal.tsx`) telah termutasi tanpa dependensi npm tambahan, lulus uji drift invariant (`< 250 LOC`, zero emojis, SSOT), lulus 53/53 unit tests, dan lulus Next.js production build check.
+- **Status:** Perencanaan arsitektur untuk peningkatan section Brand Manifesto (`BrandManifesto.tsx`) menjadi pengalaman scrollytelling kinetik multi-planar mewah (kombinasi teks menyala sekuensial, watermark drifting, dan kartu artefak kaca buram melayang 3D dengan zero runtime library) telah selesai 100%. Dokumen ADR-0023, Technical Spec, Implementation Plan, dan Handover presisi eksekusi telah disusun dan divalidasi dengan kepatuhan penuh terhadap invarian `< 250 LOC`, zero emojis, dan 60fps locked hardware acceleration. Siap dieksekusi begitu mode implementasi aktif.
 
 ---
 
 ## Completed This Session
+- [x] **Multi-Planar Hybrid Kinetic Parallax Brand Manifesto Planning (ADR-0023, Spec, Plan, Handover):**
+  - **ADR-0023 Authored (`docs/adr/0023-hybrid-kinetic-parallax-brand-manifesto.md` — 102 LOC):**
+    - Evaluasi 3 opsi (Zero-Dep Native rAF vs Motion v12/GSAP vs CSS Scroll-Driven).
+    - Keputusan mengadopsi Opsi 1 (Zero-Dep Native rAF Engine) demi menjamin 0 byte bundle impact, kebebasan dari konflik React 19 peer-dependency, dan performa 60fps terakselerasi GPU murni.
+  - **Technical Specification Authored (`docs/superpowers/specs/2026-11-23-hybrid-kinetic-parallax-manifesto-design.md` — 89 LOC):**
+    - Model matematis koordinat gerak $p \in [0, 1]$, translasi diferensial multi-planar (Glow $140\text{px}$, Watermark $-160\text{px}/50\text{px}$, Card 1 $+150\text{px}$, Card 2 $-170\text{px}$, Astrolabe rotation $40^\circ$), luminansi kinetik teks 3 baris ($p_1, p_2, p_3$), proteksi mobile viewport (< 768px), dan kepatuhan `prefers-reduced-motion`.
+  - **Implementation Plan Authored (`docs/superpowers/plans/2026-11-23-hybrid-kinetic-parallax-manifesto.md` — 62 LOC):**
+    - 3 fase eksekusi terurut dari refactor DOM & rAF loop pada `BrandManifesto.tsx`, pengamanan breakpoint mobile dan aksesibilitas, hingga gerbang verifikasi 3 lapis.
+  - **Handover Document Authored (`docs/superpowers/handover-hybrid-kinetic-parallax-manifesto.md`):**
+    - Panduan eksekusi presisi 3 langkah bertahap dengan kode lengkap pengganti `src/components/home/BrandManifesto.tsx`, daftar 'do not touch', dan checklist acceptance criteria.
 - [x] **Accessible Atelier Custom Select Dropdown Implementation:**
   - **Atomic Accessible Select Component (`src/components/ui/Select.tsx` — 193 LOC):**
     - Mengimplementasikan WAI-ARIA 1.2 Combobox/Listbox spec (`role="combobox"`, `role="listbox"`, `role="option"`, `aria-expanded`, `aria-selected`, `aria-haspopup`).
@@ -127,13 +137,14 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. Accessible Atelier Custom Select Dropdown Component (`src/components/ui/Select.tsx`) telah berhasil diimplementasikan dan diverifikasi 100% pada 4 form backoffice:
-   - `src/components/admin/form/BasicInfoFields.tsx` (Gender Category)
-   - `src/components/admin/journal/JournalBasicInfoFields.tsx` (Editorial Journal Category)
-   - `src/components/admin/form/VariantManagerTable.tsx` (Variant Stock Availability Status)
-   - `src/components/admin/notes/FragranceNoteModal.tsx` (Olfactory Family)
-2. Seluruh verifikasi lolos: drift invariants (< 250 LOC, zero emojis, SSOT), 53/53 tests pass, Next.js build clean.
-3. Siap untuk commit atau melanjutkan ke task berikutnya sesuai instruksi user.
+1. Dokumen perencanaan Multi-Planar Hybrid Kinetic Parallax Brand Manifesto (`BrandManifesto.tsx`) telah lengkap 100%:
+   - ADR: `docs/adr/0023-hybrid-kinetic-parallax-brand-manifesto.md`
+   - Spec: `docs/superpowers/specs/2026-11-23-hybrid-kinetic-parallax-manifesto-design.md`
+   - Plan: `docs/superpowers/plans/2026-11-23-hybrid-kinetic-parallax-manifesto.md`
+   - Handover: `docs/superpowers/handover-hybrid-kinetic-parallax-manifesto.md`
+2. Begitu user memberikan instruksi untuk implementasi ("gas", "proceed", atau "mulai"), eksekusi 3 langkah di dokumen Handover:
+   - Terapkan kode multi-planar kinetic pada `src/components/home/BrandManifesto.tsx`.
+   - Jalankan verifikasi 3 lapis: `npm run drift:check`, `npm test`, `npm run build:check`.
 
 ---
 
