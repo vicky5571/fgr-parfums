@@ -136,18 +136,19 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
         {/* Wax Seal Shoulder Emblem */}
         <g
           style={{
-            transform: `translate3d(${b.sealX}px, ${b.sealY}px, 0)`,
+            transform: `translate3d(${b.sealX}px, ${b.sealY}px, 0) scale(${b.sealScale})`,
+            transformOrigin: '0 0',
             transition: 'transform 500ms cubic-bezier(0.4, 0, 0.2, 1)',
           }}
         >
-          <circle cx={b.sealR} cy={b.sealR} r={b.sealR} fill={seal.fill} stroke={seal.ring} strokeWidth="1.5" />
-          <circle cx={b.sealR} cy={b.sealR} r={b.sealR - 4} fill="none" stroke={seal.ring} strokeWidth="0.8" strokeDasharray="2 2" />
+          <circle cx="16" cy="16" r="15" fill={seal.fill} stroke={seal.ring} strokeWidth="1.5" />
+          <circle cx="16" cy="16" r="11" fill="none" stroke={seal.ring} strokeWidth="0.8" strokeDasharray="2 2" />
           <text
-            x={b.sealR}
-            y={b.sealR + 3.5}
+            x="16"
+            y="19.5"
             textAnchor="middle"
             fill={seal.text}
-            fontSize={b.sealR > 14 ? '8' : '7'}
+            fontSize="8"
             fontFamily="monospace"
             fontWeight="bold"
             letterSpacing="1"

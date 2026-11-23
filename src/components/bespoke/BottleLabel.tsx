@@ -13,38 +13,37 @@ export function BottleLabel({ b, formula }: BottleLabelProps) {
   return (
     <g
       style={{
-        transform: `translate3d(${b.lblX}px, ${b.lblY}px, 0)`,
+        transform: `translate3d(${b.lblX}px, ${b.lblY}px, 0) scale(${b.lblScale})`,
+        transformOrigin: '0 0',
         transition: 'transform 500ms cubic-bezier(0.4, 0, 0.2, 1)',
       }}
     >
       <rect
         x="0"
         y="0"
-        width={b.lblW}
-        height={b.lblH}
+        width="184"
+        height="150"
         rx="6"
         fill="#090A0E"
         stroke="#262626"
         strokeWidth="1"
         opacity="0.94"
-        className="transition-all duration-500"
       />
       <rect
         x="4"
         y="4"
-        width={b.lblW - 8}
-        height={b.lblH - 8}
+        width="176"
+        height="142"
         rx="4"
         fill="none"
         stroke="#D97706"
         strokeWidth="0.6"
         opacity="0.4"
-        className="transition-all duration-500"
       />
 
       {/* Label Header */}
       <text
-        x={b.cx}
+        x="92"
         y="24"
         textAnchor="middle"
         fill="#A3A3A3"
@@ -57,11 +56,11 @@ export function BottleLabel({ b, formula }: BottleLabelProps) {
 
       {/* Formula Title */}
       <text
-        x={b.cx}
-        y={b.tTitleY}
+        x="92"
+        y="54"
         textAnchor="middle"
         fill="#FDE68A"
-        fontSize={b.tTitleSize}
+        fontSize="11.5"
         fontFamily="serif"
         fontWeight="600"
         letterSpacing="1.2"
@@ -71,11 +70,11 @@ export function BottleLabel({ b, formula }: BottleLabelProps) {
 
       {/* Customer Inscription */}
       <text
-        x={b.cx}
-        y={b.tInscY}
+        x="92"
+        y="75"
         textAnchor="middle"
         fill="#9CA3AF"
-        fontSize={b.tInscSize}
+        fontSize="8"
         fontFamily="serif"
         fontStyle="italic"
       >
@@ -84,22 +83,21 @@ export function BottleLabel({ b, formula }: BottleLabelProps) {
 
       {/* Hairline Divider */}
       <rect
-        x={b.divX1}
-        y={b.divY}
-        width={b.divX2 - b.divX1}
-        height={1}
+        x="30"
+        y="92"
+        width="124"
+        height="1"
         fill="#404040"
-        opacity={0.8}
-        className="transition-all duration-500"
+        opacity="0.8"
       />
 
       {/* Specs Footer */}
       <text
-        x={b.cx}
-        y={b.tSpecY}
+        x="92"
+        y="112"
         textAnchor="middle"
         fill="#D4D4D4"
-        fontSize={b.tSpecSize}
+        fontSize="7"
         fontFamily="monospace"
         letterSpacing="1.5"
       >
@@ -107,11 +105,11 @@ export function BottleLabel({ b, formula }: BottleLabelProps) {
       </text>
 
       <text
-        x={b.cx}
-        y={b.tSubY}
+        x="92"
+        y="130"
         textAnchor="middle"
         fill="#737373"
-        fontSize={b.tSubSize}
+        fontSize="6.5"
         fontFamily="monospace"
         letterSpacing="1"
       >

@@ -24,23 +24,10 @@ export interface BottleGeometry {
   glassRx: number;
   sealX: number;
   sealY: number;
-  sealR: number;
+  sealScale: number;
   lblX: number;
   lblY: number;
-  lblW: number;
-  lblH: number;
-  cx: number;
-  tTitleY: number;
-  tTitleSize: number;
-  tInscY: number;
-  tInscSize: number;
-  divY: number;
-  divX1: number;
-  divX2: number;
-  tSpecY: number;
-  tSpecSize: number;
-  tSubY: number;
-  tSubSize: number;
+  lblScale: number;
 }
 
 export const WAX_SEAL_CONFIG = {
@@ -57,13 +44,8 @@ export function getBottleGeometry(is50ml: boolean): BottleGeometry {
         bodyX: 45, bodyY: 90, bodyW: 230, bodyH: 330, bodyRx: 24,
         liquidX: 55, liquidY: 104, liquidW: 210, liquidH: 306, liquidRx: 16,
         glassX: 53, glassY: 98, glassW: 214, glassH: 314, glassRx: 18,
-        sealX: 68, sealY: 116, sealR: 15,
-        lblX: 68, lblY: 195, lblW: 184, lblH: 150, cx: 92,
-        tTitleY: 54, tTitleSize: 11.5,
-        tInscY: 75, tInscSize: 8,
-        divY: 92, divX1: 30, divX2: 154,
-        tSpecY: 112, tSpecSize: 7,
-        tSubY: 130, tSubSize: 6.5,
+        sealX: 68, sealY: 116, sealScale: 1,
+        lblX: 68, lblY: 195, lblScale: 1,
       }
     : {
         capX: 138, capY: 82, capW: 44, capH: 44,
@@ -71,12 +53,7 @@ export function getBottleGeometry(is50ml: boolean): BottleGeometry {
         bodyX: 70, bodyY: 142, bodyW: 180, bodyH: 278, bodyRx: 20,
         liquidX: 78, liquidY: 154, liquidW: 164, liquidH: 256, liquidRx: 14,
         glassX: 76, glassY: 148, glassW: 168, glassH: 264, glassRx: 16,
-        sealX: 90, sealY: 162, sealR: 13,
-        lblX: 86, lblY: 224, lblW: 148, lblH: 136, cx: 74,
-        tTitleY: 48, tTitleSize: 10.5,
-        tInscY: 67, tInscSize: 7.5,
-        divY: 82, divX1: 20, divX2: 128,
-        tSpecY: 100, tSpecSize: 6.5,
-        tSubY: 118, tSubSize: 6,
+        sealX: 90, sealY: 162, sealScale: 0.867,
+        lblX: 86, lblY: 226, lblScale: 0.804,
       };
 }
