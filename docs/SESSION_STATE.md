@@ -1,13 +1,23 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Catalog Instant Multi-Field Search & URL Filter
-- **Date:** 2026-11-22
-- **Status:** Implementasi fitur Search Bar instan multi-field di halaman katalog (`/catalog`) telah selesai dan terverifikasi penuh. Dibuat komponen atomik `CatalogSearchBar.tsx` (53 LOC) dan diintegrasikan ke dalam `CatalogViewer.tsx` (135 LOC) dengan pencarian multi-field (nama, slug, tagline, deskripsi, dan aroma piramida notes), debounced 300ms URL param sync `?q=...`, reset button pada empty state, serta pembungkusan Suspense di `src/app/catalog/page.tsx` (56 LOC) untuk mematuhi kontrak PPR Next.js 16. Seluruh gerbang verifikasi lulus 100%.
+- **Active Phase:** Planning Complete — Dynamic Multi-Category & Fragrance Notes CRUD
+- **Date:** 2026-11-23
+- **Status:** Perencanaan arsitektur untuk sistem manajemen CRUD Kategori Dinamis (dengan relasi N:N ke produk) dan Master Fragrance Notes (dengan cascading rename dan deletion guard) telah selesai dan terkunci. Seluruh 4 artefak perencanaan (ADR-0021, Spesifikasi Teknis, Rencana Implementasi, dan Dokumen Handover) telah diproduksi dengan kepatuhan penuh pada invarian `< 250 LOC`, zero emojis, relasional integrity guard, dan preservasi performa statis etalase publik (SSG/PPR).
 
 ---
 
 ## Completed This Session
+- [x] **Dynamic Multi-Category & Fragrance Notes CRUD Planning (ADR-0021, Spec, Plan, Handover):**
+  - **ADR-0021 Authored (`docs/adr/0021-dynamic-multicategory-and-fragrance-notes-crud-architecture.md`):**
+    - Evaluasi 3 opsi (Unified 1:N Taxonomy Hub vs Multi-Category N:N Pivot + Dedicated Admin Tabs vs In-Form Tagging Only).
+    - Keputusan mengadopsi Opsi 2 (N:N Multi-Category Pivot + Dedicated Top-Level Admin Tabs) untuk fleksibilitas tagging koleksi tanpa batasan single-enum.
+  - **Technical Specification Authored (`docs/superpowers/specs/2026-11-23-dynamic-multicategory-and-fragrance-notes-crud-design.md`):**
+    - Mendefinisikan DDL SQL (`public.categories`, `public.product_categories`, `public.fragrance_notes`), kontrak interface domain SSOT (`src/types/index.ts`), Server Actions dengan Deletion Guard, dan integrasi modal dialog dark atelier.
+  - **Implementation Plan Authored (`docs/superpowers/plans/2026-11-23-dynamic-multicategory-and-fragrance-notes-crud.md`):**
+    - 4 fase terurut dari layer SSOT/Actions, antarmuka admin `/admin/categories` & `/admin/notes`, integrasi form produk, hingga etalase publik `/catalog`.
+  - **Handover Document Authored (`docs/superpowers/handover-dynamic-multicategory-and-fragrance-notes-crud.md`):**
+    - Panduan eksekusi presisi 15 langkah bertahap dengan rincian perubahan per file, proteksi 'do not touch', dan kriteria penerimaan.
 - [x] **Product Card Hover Glow Isolation & Stacking Remediation (`ProductCard.tsx`, `CatalogViewer.tsx`, `globals.css`):**
   - Resolved issue where hovering a product card (e.g. Akar Bumi) caused its atmospheric chromatic glow to spill over and obscure adjacent items' images (e.g. Priyayi Heritage).
   - Remedied CSS stacking context: moved `isolate` to the grid container in `CatalogViewer.tsx`, removed `isolate` from individual card links in `ProductCard.tsx`, placed image and typography containers at `relative z-10`, and set `.pcard-glow` to `z-index: 0`.
