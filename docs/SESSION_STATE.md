@@ -8,12 +8,15 @@
 ---
 
 ## Completed This Session
-- [x] **Brand Manifesto Scroll Rendering & GPU Fill-Rate Optimization (`BrandManifesto.tsx` — 206 LOC):**
+- [x] **Storefront Homepage Refinement (`src/app/page.tsx` — 43 LOC):**
+  - Menghapus tombol callout redundant `"Jelajahi Seluruh Koleksi (6 Wewangian)"` yang sebelumnya memisahkan `ProductHighlightShowcase` dan `BrandManifesto`.
+  - Mengalirkan transisi visual secara seamless langsung dari etalase highlight showcase parfum ke manifesto scrollytelling atelier.
+- [x] **Brand Manifesto Scroll Rendering & GPU Fill-Rate Optimization (`BrandManifesto.tsx` — 207 LOC):**
   - Mengeliminasi `useState(progress)` dan menggantikannya dengan `progressBarRef = useRef<HTMLDivElement>(null)`.
   - Mutasi langsung DOM style di dalam rAF scroll loop (`progressBarRef.current.style.width = ...`), menjamin 0 React re-render selama interaksi scroll aktif.
   - Mengurangi beban fill-rate GPU dengan mengganti `backdrop-blur-xl` menjadi `backdrop-blur-sm` dan memadukannya dengan densitas latar `bg-neutral-900/85` pada kedua kartu artefak mengambang (Santalum Album & Alembic Apothecary).
-  - Meningkatkan travel distance kartu artefak melayang hingga 2x lipat (Card 1: $150\text{px} \to 320\text{px}$, Card 2: $-170\text{px} \to -360\text{px}$) untuk efek kedalaman kinetik multi-planar yang lebih dramatis dan ekspresif.
-  - Menjaga ukuran file pada 206 LOC (mematuhi batas ketat `< 250 LOC`), zero emojis, zero runtime dependencies.
+  - Mengoptimasi travel distance kartu artefak melayang proporsional terhadap tinggi section (Card 1 kiri meluncur dari puncak ke 45% tinggi section ke bawah: $Y_1 = p \times 0.45 \times H$; Card 2 kanan meluncur dari dasar ke 45% tinggi section ke atas: $Y_2 = -p \times 0.45 \times H$), menghasilkan efek scrollytelling yang ekspresif, mulus, dan bebas benturan batas kontainer.
+  - Menjaga ukuran file pada 207 LOC (mematuhi batas ketat `< 250 LOC`), zero emojis, zero runtime dependencies.
 - [x] **Journal Content Editor Narrative UX Refinement (`JournalContentEditorFields.tsx` — 107 LOC):**
   - Mengeliminasi kata "paragraf" dari placeholder textarea dan menggantinya dengan petunjuk narasi esai kuratorial Haute Parfumerie (blok 1: latar belakang/filosofi bahan mentah, blok 2: proses peracikan aroma, blok 3: seni ritual pemakaian).
   - Menyelaraskan label menjadi `"Naskah Narasi Esai"` dan memperbarui teks panduan editorial.

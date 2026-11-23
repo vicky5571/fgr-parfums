@@ -1,16 +1,14 @@
 import React from 'react';
-import { getAllProducts, getHighlightStories } from '../lib/catalog.ts';
+import { getHighlightStories } from '../lib/catalog.ts';
 import { getAllArticles } from '../lib/journal.ts';
 import { Header } from '../components/common/Header.tsx';
 import { ApothecaryTicker } from '../components/common/ApothecaryTicker.tsx';
 import { VideoStoryHero } from '../components/home/VideoStoryHero.tsx';
 import { ProductHighlightShowcase } from '../components/home/ProductHighlightShowcase.tsx';
 import { BrandManifesto } from '../components/home/BrandManifesto.tsx';
-import { InteractiveHoverButton } from '../components/ui/InteractiveHoverButton.tsx';
 import { EditorialTeasers } from '../components/home/EditorialTeasers.tsx';
 
 export default function HomePage() {
-  const allProducts = getAllProducts();
   const highlightStories = getHighlightStories();
   const latestArticle = getAllArticles()[0];
 
@@ -27,15 +25,6 @@ export default function HomePage() {
 
         {/* Cinematic Product Highlight Showcase (Rhen Atelier Mirroring) */}
         <ProductHighlightShowcase stories={highlightStories} />
-
-        {/* Action Callout to Full Catalog */}
-        <div className="py-10 text-center border-b border-[var(--line)] bg-[var(--surface)]/30">
-          <div className="page-container">
-            <InteractiveHoverButton href="/catalog">
-              Jelajahi Seluruh Koleksi ({allProducts.length} Wewangian)
-            </InteractiveHoverButton>
-          </div>
-        </div>
 
         {/* Parallax Brand Manifesto */}
         <BrandManifesto />
