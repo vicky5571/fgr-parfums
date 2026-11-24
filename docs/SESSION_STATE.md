@@ -1,13 +1,35 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — First-Note Rising Compounding Animation & Persistent Liquid Slots Architecture (LiveBottleMockup Refinement)
-- **Date:** 2026-11-24
-- **Status:** Implementasi perbaikan animasi pengisian cairan pertama kali (*first-note rising compounding animation*) pada visualizer flacon live (`LiveBottleMockup.tsx`) telah selesai 100%. Dengan mengadopsi Persistent SVG Liquid Slots Engine (`deriveAnimatedLiquidSlots`), seluruh 6 slot tingkatan aroma (2 base, 2 heart, 2 top) selalu ter-mount secara stabil di dalam DOM SVG sejak botol kosong (`height: 0`, `opacity: 0`). Ketika pengguna memilih bahan pertama pada suatu kategori, elemen `<rect>` yang telah ada di DOM bertransisi mulus naik dari dasar botol (`500ms ease-out`), mengeliminasi bug visual 'pop-in tanpa animasi'. Meniskus permukaan cairan juga meluncur naik secara anggun. Subdivisi bahan kedua ($H / 2$) dan deseleksi bahan tetap berjalan mulus. Seluruh berkas mematuhi batas ketat < 250 LOC per berkas, zero emojis, zero runtime dependencies. Seluruh gerbang verifikasi lulus 100%.
+- **Active Phase:** Implementation Complete — Unified Recipient & Shipping Address Capture Across WhatsApp Checkout Flows (ADR-0027, Spec, Plan, Handover)
+- **Date:** 2026-11-25
+- **Status:** Implementasi penyeragaman input nama pemesan (`customerName`), alamat pengiriman (`shippingAddress`), dan catatan tambahan opsional (`notes`) sebelum meluncur ke WhatsApp pada ketiga alur checkout (`/cart`, `/products/[slug]`, dan `/bespoke` Tahap 05) telah selesai 100%. Seluruh jalur kini berbagi kontrak SSOT (`src/types/checkout.ts` re-exported di `src/types/index.ts`), validator + penyimpanan draf `sessionStorage` dengan in-memory fallback (`src/lib/recipient-store.ts`), komponen formulir ganda `RecipientDetailsForm.tsx`, modal pre-checkout ringkas pada detail produk (`DirectOrderModal.tsx`), serta penyematan blok `*Data Pembeli:*` pada generator WhatsApp bespoke. Seluruh berkas mematuhi batas `< 250 LOC`, zero emojis, zero runtime dependencies, dan lolos seluruh gerbang verifikasi.
 
 ---
 
 ## Completed This Session
+- [x] **Unified Recipient & Shipping Address Capture Implementation (ADR-0027, Spec, Plan, Handover):**
+  - **SSOT Contracts & Serialization (`src/types/checkout.ts` — 15 LOC, `src/types/index.ts` — 241 LOC, `src/lib/whatsapp.ts` — 178 LOC):**
+    - Mendefinisikan `RecipientDetails`, `RecipientValidationErrors`, dan `RecipientValidationResult`.
+    - Memperluas `generateBespokeOrderText()` dan `generateBespokeOrderUrl()` secara aditif dengan parameter opsional `recipient` sehingga memformat blok `*Data Pembeli:*`, serta memangkas spasi berlebih pada `generateWhatsAppOrderText()`.
+  - **Shared Draft Store & Validation Guard (`src/lib/recipient-store.ts` — 190 LOC):**
+    - Mengimplementasikan `sanitizeRecipientInput()`, `validateRecipientDetails()` (`Nama >= 2`, `Alamat >= 10`), `useRecipientDetails()` (`useSyncExternalStore` + `sessionStorage` `frg_perfume_recipient_v1` + fallback memori), dan hook `useRecipientValidation()` untuk konsistensi validasi dan pemfokusan field tidak valid tanpa duplikasi antar halaman.
+  - **Shared Dual-Theme Form & PDP Pre-Checkout Modal (`src/components/common/RecipientDetailsForm.tsx` — 127 LOC, `src/components/product/DirectOrderModal.tsx` — 154 LOC):**
+    - Membangun `RecipientDetailsForm` dengan varian `'atelier'` (`/cart`, PDP modal) dan `'bespoke'` (Tahap 05 dark noir), dukungan aksesibilitas (`aria-required`, `aria-invalid`, `aria-describedby`, `role="alert"`).
+    - Membangun `DirectOrderModal` untuk `/products/[slug]` (`role="dialog"`, tombol `Escape`/backdrop dismiss, ringkasan item & badge Pre-Order, tautan `<a href>` aman WebView) tanpa mengubah alur 1-klik *"Tambah ke Keranjang"*.
+  - **Storefront Entry-Point Integrations (`CartSummaryCard.tsx` — 102 LOC, `WhatsAppOrderButton.tsx` — 95 LOC, `BespokeCoordinator.tsx` — 167 LOC, `ReviewStep.tsx` — 237 LOC):**
+    - Menghubungkan semua trigger WhatsApp pemesanan ke data penerima tersinkronisasi dan validasi inline sebelum navigasi ke `wa.me`, seraya membiarkan konsultasi perfumer langsung bebas hambatan.
+  - **Unit Tests (`tests/recipient.test.ts` — 55 LOC, `tests/bespoke.test.ts` — 235 LOC):**
+    - Menambahkan pengujian unit untuk sanitasi input, aturan panjang minimum field wajib, dan format blok `*Data Pembeli:*` di bespoke order.
+- [x] **Unified Recipient & Shipping Address Capture Planning (ADR-0027, Spec, Plan, Handover):**
+  - **ADR-0027 (`docs/adr/0027-unified-recipient-shipping-capture-whatsapp-checkout.md` — 80 LOC):**
+    - Memilih Opsi 1: komponen form atomik bersama (`RecipientDetailsForm.tsx`) secara inline pada `/cart` & `/bespoke` Tahap 05 serta modal pre-checkout ringkas pada `/products/[slug]` (`DirectOrderModal.tsx`), dengan sub-modul SSOT `src/types/checkout.ts` untuk menjaga batas `< 250 LOC` pada `src/types/index.ts`.
+  - **Technical Specification (`docs/superpowers/specs/2026-11-25-unified-recipient-shipping-capture-design.md` — 235 LOC):**
+    - Mengunci state machine modal & inline checkout, validasi wajib (`customerName >= 2`, `shippingAddress >= 10`), `sessionStorage` draft store dengan fallback in-memory, serta blok `*Data Pembeli:*` pada pesan bespoke WhatsApp.
+  - **Implementation Plan (`docs/superpowers/plans/2026-11-25-unified-recipient-shipping-capture.md`) & Handover (`docs/superpowers/handover-unified-recipient-shipping-capture.md`):**
+    - Tersedia rincian 4 fase terurut berbasis ketergantungan dan panduan serah terima 9 langkah berbasis cuplikan kode aktual siap dieksekusi.
+  - **Documentation Indices & Session Checks:**
+    - Terdaftar di `docs/adr/README.md`, `docs/superpowers/specs/README.md`, dan `docs/superpowers/plans/README.md`.
 - [x] **First-Note Rising Compounding Liquid Animation & Persistent Slots Engine:**
   - **Persistent SVG Liquid Slots Engine (`src/lib/bespoke.ts` — 200 LOC):**
     - Mendefinisikan interface `AnimatedLiquidSlot` dan `AnimatedLiquidResult`.
@@ -300,13 +322,13 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. **Interactive Bespoke Custom Fragrance Formulation Architecture & Implementation Selesai 100%:**
-   - ADR-0025: `docs/adr/0025-interactive-bespoke-custom-fragrance-formulation-architecture.md`
-   - Spec: `docs/superpowers/specs/2026-11-24-interactive-bespoke-formulation-design.md`
-   - Plan: `docs/superpowers/plans/2026-11-24-interactive-bespoke-formulation.md`
-   - Handover: `docs/superpowers/handover-interactive-bespoke-formulation.md`
-2. **Status Rute Publik:** Rute `/bespoke` telah aktif dan siap diakses publik dengan fitur racik formula wewangian kustom 5 tahap, live SVG flacon visualizer dengan gradasi cairan dinamis, auto-rebalancing sliders 100%, guardrails olfaktori kuratorial, kalkulasi harga real-time, dan payload order WhatsApp Concierge otomatis.
-3. **Verifikasi:** Seluruh gerbang arsitektur (`npm run drift:check`, `npm test`, `npm run build:check`) saat ini lulus 100% (58/58 tests pass, 0 drift, 38/38 routes terkompilasi bersih).
+1. **Ready for Execution — Unified Recipient & Shipping Address Capture Across WhatsApp Checkout Flows (ADR-0027):**
+   - **ADR-0027:** `docs/adr/0027-unified-recipient-shipping-capture-whatsapp-checkout.md`
+   - **Spec:** `docs/superpowers/specs/2026-11-25-unified-recipient-shipping-capture-design.md`
+   - **Plan:** `docs/superpowers/plans/2026-11-25-unified-recipient-shipping-capture.md`
+   - **Handover:** `docs/superpowers/handover-unified-recipient-shipping-capture.md` (ikutilah urutan eksekusi 9 langkah mulai dari `src/types/checkout.ts` $\rightarrow$ `src/lib/recipient-store.ts` $\rightarrow$ `src/lib/whatsapp.ts` $\rightarrow$ `RecipientDetailsForm.tsx` $\rightarrow$ konsumen `/cart`, `/products/[slug]`, dan `/bespoke`).
+2. **Prior Features Verified & Stable on `vicky` (`eb9c732`):**
+   - `/bespoke` (ADR-0025 + ADR-0026 Stratified Compounding Liquid Animation + nomor WhatsApp seller `6283144995745`) siap dan lulus seluruh pengujian sebelum rencana baru ini dieksekusi.
 
 
 ---

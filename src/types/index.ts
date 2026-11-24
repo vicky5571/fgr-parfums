@@ -237,3 +237,5 @@ export interface BespokePriceBreakdown {
   packagingSurcharge: number;
   totalPrice: number;
 }
+
+export type { RecipientDetails, RecipientValidationErrors, RecipientValidationResult } from './checkout.ts';

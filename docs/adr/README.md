@@ -31,5 +31,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0024](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0024-taxonomy-nomenclature-unification-and-gender-schema-refactor.md) | Taxonomy Nomenclature Unification and Full-Stack Gender Schema Refactor | Accepted |
 | [0025](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0025-interactive-bespoke-custom-fragrance-formulation-architecture.md) | Interactive Bespoke Custom Fragrance Formulation Architecture | Accepted |
 | [0026](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0026-stratified-compounding-liquid-animation-architecture.md) | Stratified Compounding Liquid Animation Architecture | Accepted |
+| [0027](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0027-unified-recipient-shipping-capture-whatsapp-checkout.md) | Unified Recipient & Shipping Address Capture Across WhatsApp Checkout Flows | Accepted |
 
 

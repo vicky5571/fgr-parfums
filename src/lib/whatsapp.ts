@@ -5,6 +5,7 @@ import type {
   MultiItemWhatsAppOrderPayload,
   BespokeFormula,
   BespokePriceBreakdown,
+  RecipientDetails,
 } from '../types/index.ts';
 import { formatRupiah } from './formatters.ts';
 
@@ -28,9 +29,9 @@ export function generateWhatsAppOrderText(
 • Harga: ${priceFormatted}${statusNote}
 
 *Data Pembeli:*
-• Nama: ${payload.customerName || ''}
-• Alamat Pengiriman: ${payload.shippingAddress || ''}
-• Catatan Tambahan: ${payload.notes || '-'}
+• Nama: ${payload.customerName?.trim() || ''}
+• Alamat Pengiriman: ${payload.shippingAddress?.trim() || ''}
+• Catatan Tambahan: ${payload.notes?.trim() || '-'}
 
 Mohon konfirmasi ketersediaan dan total ongkos kirimnya. Terima kasih!`;
 }
@@ -124,11 +125,20 @@ export function generateMultiItemWhatsAppOrderUrl(
 export function generateBespokeOrderText(
   formula: BespokeFormula,
   pricing: BespokePriceBreakdown,
-  storeName: string = 'FRG Parfume'
+  storeName: string = 'FRG Parfume',
+  recipient?: RecipientDetails
 ): string {
   const preciousText = pricing.preciousNotesSurcharges.length > 0
     ? `\n• Bahan Langka: ${pricing.preciousNotesSurcharges.map((p) => `${p.noteName} (+${formatRupiah(p.surcharge)})`).join(', ')}`
     : '';
+
+  const customerName = recipient?.customerName?.trim() || '';
+  const shippingAddress = recipient?.shippingAddress?.trim() || '';
+  const buyerNotes = recipient?.notes?.trim() || '-';
+  const buyerBlock =
+    customerName || shippingAddress
+      ? `\n\n*Data Pembeli:*\n• Nama: ${customerName}\n• Alamat Pengiriman: ${shippingAddress}\n• Catatan Tambahan: ${buyerNotes}`
+      : '';
 
   return `Halo ${storeName} Atelier, saya ingin memesan wewangian racikan kustom:
 
@@ -147,7 +157,7 @@ export function generateBespokeOrderText(
 *Estimasi Biaya:*
 • Format ${formula.vesselSize}ml: ${formatRupiah(pricing.basePrice + pricing.concentrationSurcharge)}${preciousText}
 • Personalisasi & Sertifikat: Gratis (Atelier Privilege)
-• Total Biaya: ${formatRupiah(pricing.totalPrice)}
+• Total Biaya: ${formatRupiah(pricing.totalPrice)}${buyerBlock}
 
 *Estimasi Waktu Maserasi Dingin:* 3-7 Hari Kerja.
 Mohon konfirmasi ketersediaan bahan mentah dan jadwal peracikan botol saya. Terima kasih.`;
@@ -159,9 +169,10 @@ Mohon konfirmasi ketersediaan bahan mentah dan jadwal peracikan botol saya. Teri
 export function generateBespokeOrderUrl(
   formula: BespokeFormula,
   pricing: BespokePriceBreakdown,
-  config: WhatsAppConfig
+  config: WhatsAppConfig,
+  recipient?: RecipientDetails
 ): string {
-  const text = generateBespokeOrderText(formula, pricing, config.storeName);
+  const text = generateBespokeOrderText(formula, pricing, config.storeName, recipient);
   const cleanPhone = config.phoneNumber.replace(/[^0-9]/g, '');
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
 }

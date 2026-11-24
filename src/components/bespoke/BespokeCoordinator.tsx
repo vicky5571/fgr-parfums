@@ -12,6 +12,7 @@ import {
   bespokeReducer,
   INITIAL_FORMULA,
 } from '../../lib/bespoke-reducer.ts';
+import { useRecipientDetails } from '../../lib/recipient-store.ts';
 import { BespokeStepperHeader } from './BespokeStepperHeader.tsx';
 import { LiveBottleMockup } from './LiveBottleMockup.tsx';
 import { VesselStep } from './VesselStep.tsx';
@@ -31,9 +32,15 @@ export function BespokeCoordinator({ activeNotes }: BespokeCoordinatorProps) {
     formula: INITIAL_FORMULA,
   });
   const [showMobilePreview, setShowMobilePreview] = useState(false);
+  const { recipient, setField } = useRecipientDetails();
 
   const pricing = calculateBespokePrice(state.formula, activeNotes);
-  const whatsAppOrderUrl = generateBespokeOrderUrl(state.formula, pricing, DEFAULT_STORE_CONFIG);
+  const whatsAppOrderUrl = generateBespokeOrderUrl(
+    state.formula,
+    pricing,
+    DEFAULT_STORE_CONFIG,
+    recipient
+  );
   const whatsAppInquiryUrl = generateBespokeInquiryUrl(DEFAULT_STORE_CONFIG);
 
   return (
@@ -147,6 +154,8 @@ export function BespokeCoordinator({ activeNotes }: BespokeCoordinatorProps) {
                   onPrev={() => dispatch({ type: 'PREV_STEP' })}
                   whatsAppOrderUrl={whatsAppOrderUrl}
                   whatsAppInquiryUrl={whatsAppInquiryUrl}
+                  recipient={recipient}
+                  onChangeRecipient={setField}
                 />
               )}
             </div>

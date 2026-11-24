@@ -1,8 +1,15 @@
 'use client';
 
 import React from 'react';
-import type { BespokeFormula, BespokePackaging, BespokePriceBreakdown } from '../../types/index.ts';
+import type {
+  BespokeFormula,
+  BespokePackaging,
+  BespokePriceBreakdown,
+  RecipientDetails,
+} from '../../types/index.ts';
 import { formatRupiah } from '../../lib/formatters.ts';
+import { useRecipientValidation } from '../../lib/recipient-store.ts';
+import { RecipientDetailsForm } from '../common/RecipientDetailsForm.tsx';
 
 interface ReviewStepProps {
   formula: BespokeFormula;
@@ -11,6 +18,8 @@ interface ReviewStepProps {
   onPrev: () => void;
   whatsAppOrderUrl: string;
   whatsAppInquiryUrl: string;
+  recipient: RecipientDetails;
+  onChangeRecipient: (field: keyof RecipientDetails, value: string) => void;
 }
 
 export function ReviewStep({
@@ -20,7 +29,12 @@ export function ReviewStep({
   onPrev,
   whatsAppOrderUrl,
   whatsAppInquiryUrl,
+  recipient,
+  onChangeRecipient,
 }: ReviewStepProps) {
+  const { displayedErrors, nameInputRef, addressInputRef, guardOrderAction } =
+    useRecipientValidation(recipient);
+
   const concLabel =
     formula.concentration === 'EXTRAIT_DE_PARFUM'
       ? 'Extrait de Parfum (35%)'
@@ -170,12 +184,29 @@ export function ReviewStep({
         Setiap botol diracik manual menggunakan teknik maserasi dingin (*cold aging*) agar molekul minyak alami berikatan sempurna sebelum penyerahan.
       </div>
 
+      {/* Recipient & Shipping Details */}
+      <div className="rounded-lg border border-neutral-800 bg-neutral-950/60 p-4 space-y-3">
+        <span className="block font-mono text-[11px] uppercase tracking-wider text-neutral-300 border-b border-neutral-800 pb-2">
+          Data Pemesan & Pengiriman
+        </span>
+        <RecipientDetailsForm
+          values={recipient}
+          errors={displayedErrors}
+          onChange={onChangeRecipient}
+          variant="bespoke"
+          idPrefix="bespoke"
+          firstInputRef={nameInputRef}
+          addressInputRef={addressInputRef}
+        />
+      </div>
+
       {/* Action Buttons */}
       <div className="space-y-3 pt-2">
         <a
           href={whatsAppOrderUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={guardOrderAction}
           className="flex w-full items-center justify-center gap-2 rounded-full bg-amber-400 px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-black transition-transform hover:scale-[1.01] hover:bg-amber-300 text-center"
         >
           Pesan Formula Kustom ke Concierge

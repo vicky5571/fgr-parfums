@@ -1,10 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import type { CartItem, MultiItemWhatsAppOrderPayload } from '../../types/index.ts';
 import { formatRupiah } from '../../lib/formatters.ts';
 import { generateMultiItemWhatsAppOrderUrl } from '../../lib/whatsapp.ts';
 import { DEFAULT_STORE_CONFIG } from '../../lib/mock-data.ts';
+import {
+  useRecipientDetails,
+  useRecipientValidation,
+} from '../../lib/recipient-store.ts';
+import { RecipientDetailsForm } from '../common/RecipientDetailsForm.tsx';
 
 interface CartSummaryCardProps {
   items: CartItem[];
@@ -19,15 +24,15 @@ export function CartSummaryCard({
   totalCount,
   onClearCart,
 }: CartSummaryCardProps) {
-  const [customerName, setCustomerName] = useState('');
-  const [shippingAddress, setShippingAddress] = useState('');
-  const [notes, setNotes] = useState('');
+  const { recipient, setField } = useRecipientDetails();
+  const { displayedErrors, nameInputRef, addressInputRef, guardOrderAction } =
+    useRecipientValidation(recipient);
 
   const payload: MultiItemWhatsAppOrderPayload = {
     items,
-    customerName,
-    shippingAddress,
-    notes,
+    customerName: recipient.customerName,
+    shippingAddress: recipient.shippingAddress,
+    notes: recipient.notes,
   };
 
   const whatsappUrl = generateMultiItemWhatsAppOrderUrl(DEFAULT_STORE_CONFIG, payload);
@@ -54,50 +59,16 @@ export function CartSummaryCard({
         </div>
       </div>
 
-      {/* Customer Information (Optional before WA jump) */}
-      <div className="flex flex-col gap-4 text-xs">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="customer-name" className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
-            Nama Pemesan (Opsional)
-          </label>
-          <input
-            id="customer-name"
-            type="text"
-            value={customerName}
-            onChange={(e) => setCustomerName(e.target.value)}
-            placeholder="Contoh: Aditya Pratama"
-            className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--muted)]/50 focus:border-[var(--accent)] focus:outline-none transition-colors"
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="shipping-address" className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
-            Alamat Pengiriman (Opsional)
-          </label>
-          <textarea
-            id="shipping-address"
-            rows={2}
-            value={shippingAddress}
-            onChange={(e) => setShippingAddress(e.target.value)}
-            placeholder="Kota / Kecamatan / Alamat lengkap"
-            className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--muted)]/50 focus:border-[var(--accent)] focus:outline-none transition-colors resize-none"
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="order-notes" className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
-            Catatan Tambahan (Opsional)
-          </label>
-          <input
-            id="order-notes"
-            type="text"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Contoh: Titip pesan di kartu ucapan"
-            className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--muted)]/50 focus:border-[var(--accent)] focus:outline-none transition-colors"
-          />
-        </div>
-      </div>
+      {/* Customer Shipping Information */}
+      <RecipientDetailsForm
+        values={recipient}
+        errors={displayedErrors}
+        onChange={setField}
+        variant="atelier"
+        idPrefix="cart"
+        firstInputRef={nameInputRef}
+        addressInputRef={addressInputRef}
+      />
 
       {/* WhatsApp Action Button */}
       <div className="flex flex-col gap-3 pt-2">
@@ -105,6 +76,7 @@ export function CartSummaryCard({
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={guardOrderAction}
           className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 py-4 px-6 text-sm font-semibold text-white shadow-xl shadow-emerald-600/20 transition cursor-pointer"
         >
           <svg className="h-5 w-5 fill-current" viewBox="0 0 24 24">

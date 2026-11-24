@@ -150,6 +150,25 @@ test('generateBespokeOrderText & Url: produces valid, structured, url-safe Whats
   });
   assert.ok(url.startsWith('https://wa.me/6281234567890?text='));
   assert.ok(url.includes(encodeURIComponent('Nocturne No. 9')));
+  assert.ok(!text.includes('*Data Pembeli:*'));
+
+  const textWithBuyer = generateBespokeOrderText(formula, pricing, 'FRG Parfume', {
+    customerName: '  Aditya Pratama ',
+    shippingAddress: 'Jl. Senopati No. 12, Jakarta Selatan',
+    notes: '',
+  });
+  assert.ok(textWithBuyer.includes('*Data Pembeli:*'));
+  assert.ok(textWithBuyer.includes('• Nama: Aditya Pratama'));
+  assert.ok(textWithBuyer.includes('• Alamat Pengiriman: Jl. Senopati No. 12, Jakarta Selatan'));
+  assert.ok(textWithBuyer.includes('• Catatan Tambahan: -'));
+
+  const urlWithBuyer = generateBespokeOrderUrl(
+    formula,
+    pricing,
+    { phoneNumber: '+62 812-3456-7890', storeName: 'FRG Parfume' },
+    { customerName: 'Aditya Pratama', shippingAddress: 'Jl. Senopati No. 12, Jakarta Selatan', notes: 'Hadiah' }
+  );
+  assert.ok(decodeURIComponent(urlWithBuyer).includes('• Catatan Tambahan: Hadiah'));
 });
 
 test('deriveStratifiedLiquidLayers: returns empty layers and null meniscus when no notes are selected', () => {
