@@ -22,7 +22,7 @@
 | `src/components/bespoke/LiveBottleMockup.tsx` | Create | SVG flacon with dynamic gradient fill, engraved text, and wax seal |
 | `src/components/bespoke/BespokeStepperHeader.tsx` | Create | 5-stage progress indicator with hairline borders (01–05) |
 | `src/components/bespoke/VesselStep.tsx` | Create | Format (30/50ml) and concentration (EDP/Extrait) cards |
-| `src/components/bespoke/PyramidStep.tsx` | Create | Olfactory pyramid note curation with limits (min 1, max 2 per tier) |
+| `src/components/bespoke/PyramidStep.tsx` | Create | Olfactory pyramid note curation (minimum 1 per tier, unlimited selection) |
 | `src/components/bespoke/HarmonizationStep.tsx` | Create | Accord profile presets and auto-balancing 100% sliders |
 | `src/components/bespoke/InscriptionStep.tsx` | Create | Formula name input, customer dedication, wax seal color |
 | `src/components/bespoke/ReviewStep.tsx` | Create | Price breakdown table, maturation note, recipe card, WhatsApp CTAs |
@@ -184,7 +184,7 @@ Create `src/components/bespoke/LiveBottleMockup.tsx` (< 250 LOC) and `src/lib/bo
    - Concentration segment control: Eau de Parfum (20%) vs Extrait de Parfum (35%).
 3. **`PyramidStep.tsx` (< 220 LOC):**
    - 3 olfactory tiers: Top Notes, Heart Notes, Base Notes.
-   - Guardrail badges: shows selected count (e.g. `1/2 terpilih`).
+   - Count badges: shows selected count per tier (e.g. `1` without an upper cap).
    - Note pills with family tag and "Precious" indicator.
    - Validation warning if fewer than 1 note is selected in any tier.
 4. **`HarmonizationStep.tsx` (< 170 LOC):**

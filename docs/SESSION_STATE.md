@@ -1,18 +1,28 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Unified Recipient & Shipping Address Capture Across WhatsApp Checkout Flows (ADR-0027, Spec, Plan, Handover)
+- **Active Phase:** Implementation Complete — Unlimited Bespoke Note Selection Per Category & Lookahead Liquid Animation Refinement
 - **Date:** 2026-11-25
-- **Status:** Implementasi penyeragaman input nama pemesan (`customerName`), alamat pengiriman (`shippingAddress`), dan catatan tambahan opsional (`notes`) sebelum meluncur ke WhatsApp pada ketiga alur checkout (`/cart`, `/products/[slug]`, dan `/bespoke` Tahap 05) telah selesai 100%. Seluruh jalur kini berbagi kontrak SSOT (`src/types/checkout.ts` re-exported di `src/types/index.ts`), validator + penyimpanan draf `sessionStorage` dengan in-memory fallback (`src/lib/recipient-store.ts`), komponen formulir ganda `RecipientDetailsForm.tsx`, modal pre-checkout ringkas pada detail produk (`DirectOrderModal.tsx`), serta penyematan blok `*Data Pembeli:*` pada generator WhatsApp bespoke. Seluruh berkas mematuhi batas `< 250 LOC`, zero emojis, zero runtime dependencies, dan lolos seluruh gerbang verifikasi.
+- **Status:** Menghapus pembatasan maksimal 2 bahan per kategori aroma (*Top / Heart / Base Notes*) di `/bespoke` sesuai hasil pertemuan klien. Pengguna tetap diwajibkan memilih minimal 1 aroma per tingkatan piramida tanpa batas maksimal, indikator `/2` pada tab kategori diganti menjadi jumlah terpilih murni, slot animasi cairan persisten menggunakan lookahead dinamis (`notes.length + 1`) agar penambahan aroma ke-3 dst. tetap beranimasi mulus dari dasar lapisan, serta dokumentasi terkait (ADR-0025, Spec, Plan, Handover) telah diselaraskan. Seluruh berkas `< 250 LOC` dan gerbang verifikasi lulus 100%.
 
 ---
 
 ## Completed This Session
+- [x] **Unlimited Bespoke Note Selection Per Category (Client Alignment + Liquid Slot Lookahead):**
+  - **Reducer Guard Removal (`src/lib/bespoke-reducer.ts` — 95 LOC):**
+    - Menghapus batas `existing.length < 2` pada aksi `TOGGLE_NOTE`, memungkinkan penambahan jumlah bahan tanpa batas atas per kategori.
+  - **UI Pyramid Curation Without `/2` Limit (`src/components/bespoke/PyramidStep.tsx` — 223 LOC, `PyramidNoteCard.tsx` — 71 LOC):**
+    - Menghapus badge `count/2` dan menggantinya dengan badge hitungan murni (`count`).
+    - Memperbarui teks status menjadi `X aroma dipilih` serta menghilangkan mekanisme `disabled` saat mencapai 2 aroma.
+  - **Seamless Multi-Note Liquid Slot Lookahead (`src/lib/bespoke.ts` — 218 LOC, `ReviewStep.tsx` — 237 LOC):**
+    - Mengubah kapasitas slot persisten `deriveAnimatedLiquidSlots()` menjadi `Math.max(2, notes.length + 1)` agar setiap penambahan/pengurangan aroma ke-3 dan seterusnya tetap meluncur animasi halus tanpa *pop-in*, serta memperunik key react pada ringkasan `preciousNotesSurcharges`.
+  - **Unit Tests & Docs Sync (`tests/bespoke.test.ts` — 249 LOC, ADR-0025, Spec, Plan, Handover):**
+    - Menambahkan unit test untuk kurasi $>2$ aroma pada `bespokeReducer` serta pre-mount lookahead slot `slot-top-2`.
 - [x] **Unified Recipient & Shipping Address Capture Implementation (ADR-0027, Spec, Plan, Handover):**
   - **SSOT Contracts & Serialization (`src/types/checkout.ts` — 15 LOC, `src/types/index.ts` — 241 LOC, `src/lib/whatsapp.ts` — 178 LOC):**
     - Mendefinisikan `RecipientDetails`, `RecipientValidationErrors`, dan `RecipientValidationResult`.
     - Memperluas `generateBespokeOrderText()` dan `generateBespokeOrderUrl()` secara aditif dengan parameter opsional `recipient` sehingga memformat blok `*Data Pembeli:*`, serta memangkas spasi berlebih pada `generateWhatsAppOrderText()`.
-  - **Shared Draft Store & Validation Guard (`src/lib/recipient-store.ts` — 190 LOC):**
+  - **Shared Draft Store & Validation Guard (`src/lib/recipient-store.ts` — 196 LOC):**
     - Mengimplementasikan `sanitizeRecipientInput()`, `validateRecipientDetails()` (`Nama >= 2`, `Alamat >= 10`), `useRecipientDetails()` (`useSyncExternalStore` + `sessionStorage` `frg_perfume_recipient_v1` + fallback memori), dan hook `useRecipientValidation()` untuk konsistensi validasi dan pemfokusan field tidak valid tanpa duplikasi antar halaman.
   - **Shared Dual-Theme Form & PDP Pre-Checkout Modal (`src/components/common/RecipientDetailsForm.tsx` — 127 LOC, `src/components/product/DirectOrderModal.tsx` — 154 LOC):**
     - Membangun `RecipientDetailsForm` dengan varian `'atelier'` (`/cart`, PDP modal) dan `'bespoke'` (Tahap 05 dark noir), dukungan aksesibilitas (`aria-required`, `aria-invalid`, `aria-describedby`, `role="alert"`).

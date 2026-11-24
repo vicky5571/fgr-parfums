@@ -130,7 +130,7 @@ export function PyramidStep({
           Kurasi Piramida Aroma
         </h2>
         <p className="mt-2 text-xs leading-relaxed text-neutral-400 sm:text-sm">
-          Pilih 1 hingga 2 bahan mentah untuk setiap tingkatan piramida (Total 3–6 aroma).
+          Pilih minimal 1 bahan mentah untuk setiap tingkatan piramida sesuai karakter aroma Anda.
         </p>
       </div>
 
@@ -151,10 +151,10 @@ export function PyramidStep({
               }`}
             >
               <span>{TIER_CONFIG[tier].title}</span>
-              <span className={`ml-2 text-[10px] px-1.5 py-0.5 rounded-full ${
+              <span className={`ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] ${
                 count > 0 ? 'bg-amber-400/20 text-amber-300' : 'bg-neutral-800 text-neutral-500'
               }`}>
-                {count}/2
+                {count}
               </span>
             </button>
           );
@@ -170,7 +170,7 @@ export function PyramidStep({
           <span className="font-mono text-[10px] text-neutral-400">
             {selectedMap[activeTab].length === 0
               ? 'Wajib memilih minimal 1 aroma'
-              : `${selectedMap[activeTab].length} dari 2 dipilih`}
+              : `${selectedMap[activeTab].length} aroma dipilih`}
           </span>
         </div>
         <p className="mt-1 text-xs text-neutral-400 leading-relaxed">
@@ -182,14 +182,12 @@ export function PyramidStep({
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 max-h-72 overflow-y-auto pr-1">
         {activeNotes.map((note) => {
           const isSelected = selectedMap[activeTab].includes(note.name);
-          const reachedLimit = selectedMap[activeTab].length >= 2 && !isSelected;
 
           return (
             <PyramidNoteCard
               key={note.id || note.name}
               note={note}
               isSelected={isSelected}
-              disabled={reachedLimit}
               onToggle={() => onToggleNote(activeTab, note.name)}
             />
           );

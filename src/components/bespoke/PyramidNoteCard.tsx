@@ -7,14 +7,12 @@ import { PRECIOUS_NOTE_NAMES } from '../../lib/bespoke.ts';
 interface PyramidNoteCardProps {
   note: FragranceNote;
   isSelected: boolean;
-  disabled: boolean;
   onToggle: () => void;
 }
 
 export function PyramidNoteCard({
   note,
   isSelected,
-  disabled,
   onToggle,
 }: PyramidNoteCardProps) {
   const isPrecious = PRECIOUS_NOTE_NAMES.some((pn) =>
@@ -24,14 +22,11 @@ export function PyramidNoteCard({
   return (
     <button
       type="button"
-      disabled={disabled}
       onClick={onToggle}
-      className={`group flex items-center justify-between rounded-lg border p-3 text-left transition-all ${
+      className={`group flex items-center justify-between rounded-lg border p-3 text-left transition-all cursor-pointer ${
         isSelected
           ? 'border-amber-400/80 bg-amber-400/10 shadow-[0_0_12px_rgba(251,191,36,0.1)]'
-          : disabled
-          ? 'border-neutral-900 bg-neutral-950/40 opacity-40 cursor-not-allowed'
-          : 'border-neutral-800 bg-neutral-950/60 hover:border-neutral-700 cursor-pointer'
+          : 'border-neutral-800 bg-neutral-950/60 hover:border-neutral-700'
       }`}
     >
       <div className="min-w-0 pr-2">

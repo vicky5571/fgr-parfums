@@ -149,8 +149,8 @@ export function ReviewStep({
           </div>
         )}
 
-        {pricing.preciousNotesSurcharges.map((p) => (
-          <div key={p.noteName} className="flex justify-between text-xs text-neutral-300">
+        {pricing.preciousNotesSurcharges.map((p, idx) => (
+          <div key={`${p.noteName}-${idx}`} className="flex justify-between text-xs text-neutral-300">
             <span>Bahan Mentah Langka ({p.noteName})</span>
             <span className="font-mono text-amber-400">+{formatRupiah(p.surcharge)}</span>
           </div>

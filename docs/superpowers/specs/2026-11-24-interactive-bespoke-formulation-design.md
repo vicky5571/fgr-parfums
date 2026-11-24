@@ -29,7 +29,7 @@ The formulation experience is governed by a linear, step-bounded finite state ma
        v
 [ 02: Pyramid Notes ] <------------------------------------+
        |                                                    |
-       |-- (1-2 Top, 1-2 Heart, 1-2 Base notes selected)    | (Back navigation
+       |-- (>= 1 Top, >= 1 Heart, >= 1 Base note selected)  | (Back navigation
        v                                                    |  preserves state)
 [ 03: Accord Harmonization ]                                |
        |                                                    |
@@ -47,7 +47,7 @@ The formulation experience is governed by a linear, step-bounded finite state ma
 
 ### 2.2 Stage Validation Guards
 1. **Stage 01 Guard:** Must specify `vesselSize` (30 or 50) and `concentration` (`EAU_DE_PARFUM` or `EXTRAIT_DE_PARFUM`). Default initialized to 50ml Extrait.
-2. **Stage 02 Guard:** Requires at least 1 Top note, 1 Heart note, and 1 Base note. Total notes across all three tiers cannot exceed 6. "Lanjut ke Harmonisasi" remains disabled until this condition evaluates to true.
+2. **Stage 02 Guard:** Requires at least 1 Top note, 1 Heart note, and 1 Base note (unlimited notes per category). "Lanjut ke Harmonisasi" remains disabled until this condition evaluates to true.
 3. **Stage 03 Guard:** The three accord tiers (Top %, Heart %, Base %) must strictly sum to 100. Any adjustment on one slider rebalances adjacent sliders automatically.
 4. **Stage 04 Guard:** `formulaTitle` is mandatory (1 to 28 characters). Optional customer inscription dedication up to 40 characters. Wax seal color must be selected from `'BURGUNDY' | 'OBSIDIAN' | 'AMBER'`.
 5. **Stage 05 Action:** Review step presents itemized price computation, maseration timeline notice (3–7 days), recipe card summary, and triggers pure URL generator to WhatsApp Concierge.

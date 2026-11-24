@@ -189,7 +189,7 @@ Sifat penting:
 ## 5. Non-Goals
 - Tidak menampilkan persentase angka teks di dalam botol (menjaga estetika mewah Haute Parfumerie).
 - Tidak menggunakan runtime Canvas/WebGL shader eksternal.
-- Tidak mengubah kuota pemilihan bahan mentah di `PyramidStep.tsx` pada iterasi saat ini (tetap 1–2 per tier; total 3–6 aroma).
+- Pemilihan bahan di `PyramidStep.tsx` mensyaratkan minimal 1 bahan per tier tanpa batas maksimal per kategori (`H / N` terkalibrasi dinamis untuk jumlah bahan berapa pun).
 
 ---
 

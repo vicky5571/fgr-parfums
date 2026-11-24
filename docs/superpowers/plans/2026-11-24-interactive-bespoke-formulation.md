@@ -88,7 +88,7 @@ All implementation steps strictly enforce the `< 250 LOC` invariant, single sour
 - [x] **Task 3.2: `PyramidStep.tsx` (Olfactory Pyramid Note Curation)**
   - Top, Heart, and Base tabbed/tiered selector.
   - Note cards with olfactory family pill badges and "Precious" surcharge labels.
-  - Enforce curatorial guardrail: minimum 1 per tier, maximum 2 per tier (total 3–6 notes).
+  - Enforce minimum 1 note per tier without an upper limit per tier.
   - Disable "Lanjut" button until minimum criteria satisfied.
 - [x] **Task 3.3: `HarmonizationStep.tsx` (Accord Profile & Ratios)**
   - 3 preset profile selectors: *Fresh-Forward*, *Balanced Harmony*, *Deep-Resinous*.

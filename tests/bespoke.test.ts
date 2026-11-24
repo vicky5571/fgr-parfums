@@ -6,8 +6,8 @@ import {
   deriveFluidChromaticTheme,
   deriveStratifiedLiquidLayers,
   deriveAnimatedLiquidSlots,
-  BASE_PRICES,
 } from '../src/lib/bespoke.ts';
+import { bespokeReducer, INITIAL_FORMULA } from '../src/lib/bespoke-reducer.ts';
 import {
   generateBespokeOrderText,
   generateBespokeOrderUrl,
@@ -232,4 +232,18 @@ test('deriveAnimatedLiquidSlots: provides stable 6 slots with initial 0 height f
   assert.ok(activeTop0);
   assert.ok(activeTop0.height > 0);
   assert.equal(activeTop0.opacity, 0.88);
+
+  const twoTopSlots = deriveAnimatedLiquidSlots({ topNotes: ['Bergamot Calabria', 'Lemon'], heartNotes: [], baseNotes: [] }, SAMPLE_NOTES, { liquidY: 100, liquidH: 300 });
+  const lookaheadTop2 = twoTopSlots.slots.find((s) => s.key === 'slot-top-2');
+  assert.ok(lookaheadTop2 && lookaheadTop2.height === 0 && lookaheadTop2.opacity === 0);
+});
+
+test('bespokeReducer: allows unlimited notes per tier and toggles deselection cleanly', () => {
+  let state = { step: 2, maxReachedStep: 2, formula: INITIAL_FORMULA };
+  for (const noteName of ['Bergamot Calabria', 'Lemon', 'Pink Pepper']) {
+    state = bespokeReducer(state, { type: 'TOGGLE_NOTE', tier: 'top', noteName });
+  }
+  assert.deepEqual(state.formula.topNotes, ['Bergamot Calabria', 'Lemon', 'Pink Pepper']);
+  state = bespokeReducer(state, { type: 'TOGGLE_NOTE', tier: 'top', noteName: 'Lemon' });
+  assert.deepEqual(state.formula.topNotes, ['Bergamot Calabria', 'Pink Pepper']);
 });

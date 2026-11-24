@@ -61,9 +61,7 @@ export function bespokeReducer(state: BespokeState, action: BespokeAction): Besp
       const existing = state.formula[key];
       const nextList = existing.includes(action.noteName)
         ? existing.filter((n) => n !== action.noteName)
-        : existing.length < 2
-        ? [...existing, action.noteName]
-        : existing;
+        : [...existing, action.noteName];
       return { ...state, formula: { ...state.formula, [key]: nextList } };
     }
     case 'SET_ACCORD_PROFILE':

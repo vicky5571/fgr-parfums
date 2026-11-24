@@ -74,7 +74,8 @@ export function deriveAnimatedLiquidSlots(
   let currentY = bottomY;
 
   for (const { tier, notes, ratio } of tierConfigs) {
-    const slotCount = Math.max(2, notes.length);
+    // Keep one lookahead inactive slot so every 1st..Nth addition/removal animates seamlessly
+    const slotCount = Math.max(2, notes.length + 1);
     const subH = notes.length > 0 ? ((ratio / 100) * liquidH) / notes.length : 0;
 
     for (let s = 0; s < slotCount; s++) {

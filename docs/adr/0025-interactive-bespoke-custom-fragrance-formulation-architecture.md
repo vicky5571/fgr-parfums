@@ -29,7 +29,7 @@ The architectural challenge is to engineer this interactive formulation builder 
 ### Option 1: Modular Multi-Step Wizard with State Machine & Live Split-Screen Visualizer (Chosen)
 - **Architecture:** Encapsulate state in a centralized `useReducer` inside `BespokeCoordinator.tsx` (< 200 LOC) managing a 5-stage progression:
   1. `VesselStep`: Format (30ml / 50ml) & Concentration (Eau de Parfum / Extrait de Parfum).
-  2. `PyramidStep`: Curated selection of 1–2 Top, 1–2 Heart, and 1–2 Base notes with curatorial guardrail (max 4–6 total notes).
+  2. `PyramidStep`: Curated selection of Top, Heart, and Base notes requiring minimum 1 note per tier without an upper cap per category.
   3. `HarmonizationStep`: Accord dominance selection (Fresh-Forward / Balanced / Deep-Resinous) with 100% normalized ratio allocation.
   4. `InscriptionStep`: Live custom formula title (up to 28 characters), sub-label customer inscription, and wax seal color (Burgundy, Obsidian, Amber).
   5. `ReviewStep`: Transparent price breakdown, packaging summary, and pre-filled dual-action WhatsApp handoff.
@@ -99,7 +99,7 @@ To respect the `< 250 LOC` rule, the feature is decomposed into atomic modules u
 3. `LiveBottleMockup.tsx` (< 250 LOC): SVG/HTML5 visual bottle renderer showing liquid tint, label typography, and wax seal badge.
 4. `src/lib/bottle-geometry.ts` (< 90 LOC): Parameterized bottle geometry scaling matrix and wax seal configs.
 5. `VesselStep.tsx` (< 150 LOC): Format cards (30ml / 50ml) and concentration toggle (EDP / Extrait).
-6. `PyramidStep.tsx` (< 220 LOC): Olfactory note selector with tabs (Top, Heart, Base), note chips, and max note guardrails.
+6. `PyramidStep.tsx` (< 225 LOC): Olfactory note selector with tabs (Top, Heart, Base), note chips, and minimum 1 per tier validation.
 7. `HarmonizationStep.tsx` (< 180 LOC): Segmented accord profile picker and normalized ratio sliders.
 8. `InscriptionStep.tsx` (< 180 LOC): Formula name input, customer dedication sub-label, and wax seal color selector.
 9. `ReviewStep.tsx` (< 210 LOC): Recipe card, transparent price breakdown, and dual WhatsApp action buttons.
@@ -114,7 +114,7 @@ A critical visual and UX invariant: changing vessel capacity (30ml vs 50ml) dyna
 | Scenario | System Handling |
 | :--- | :--- |
 | **Vessel Capacity Switch (30ml vs 50ml)** | Flacon outline, cap, collar, and label scale smoothly via `getBottleGeometry()`; liquid stays 100% filled in both formats. |
-| **Insufficient Note Selection** | Step 02 "Lanjut" button is disabled until at least 1 Top, 1 Heart, and 1 Base note are selected (minimum 3 notes, maximum 6 notes). |
+| **Insufficient Note Selection** | Step 02 "Lanjut" button is disabled until at least 1 Top, 1 Heart, and 1 Base note are selected (no upper limit per category). |
 | **Out-of-Stock Master Note** | Notes marked `isActive: false` in `/admin/notes` are automatically excluded from the selection palette. |
 | **Excessive Label Text Length** | Formula title capped at 28 chars; inscription capped at 40 chars with instant visual truncation on the live SVG label. |
 | **Ratio Non-Equilibrium** | Changing one slider auto-balances adjacent sliders to guarantee $\text{Top} + \text{Heart} + \text{Base} = 100\%$ at all times. |
