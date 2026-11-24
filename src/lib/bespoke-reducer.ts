@@ -4,7 +4,6 @@ import type {
   BespokeFormula,
   BespokePackaging,
   BespokeVesselSize,
-  BespokeWaxSeal,
 } from '../types/index.ts';
 import { ACCORD_PRESETS, rebalanceAccordRatios } from './bespoke.ts';
 
@@ -25,7 +24,6 @@ export type BespokeAction =
   | { type: 'ADJUST_RATIO'; tier: 'top' | 'heart' | 'base'; value: number }
   | { type: 'SET_TITLE'; title: string }
   | { type: 'SET_INSCRIPTION'; text: string }
-  | { type: 'SET_WAX_SEAL'; seal: BespokeWaxSeal }
   | { type: 'SET_PACKAGING'; packaging: BespokePackaging };
 
 export const INITIAL_FORMULA: BespokeFormula = {
@@ -38,7 +36,6 @@ export const INITIAL_FORMULA: BespokeFormula = {
   ratios: { top: 25, heart: 45, base: 30 },
   formulaTitle: 'Bespoke Atelier',
   inscription: '',
-  waxSealColor: 'BURGUNDY',
   boxPackaging: 'RIGID_COFFRET',
 };
 
@@ -85,8 +82,6 @@ export function bespokeReducer(state: BespokeState, action: BespokeAction): Besp
       return { ...state, formula: { ...state.formula, formulaTitle: action.title } };
     case 'SET_INSCRIPTION':
       return { ...state, formula: { ...state.formula, inscription: action.text } };
-    case 'SET_WAX_SEAL':
-      return { ...state, formula: { ...state.formula, waxSealColor: action.seal } };
     case 'SET_PACKAGING':
       return { ...state, formula: { ...state.formula, boxPackaging: action.packaging } };
     default:

@@ -207,7 +207,6 @@ export interface ProductHighlightStory {
 export type BespokeVesselSize = 30 | 50;
 export type BespokeConcentration = 'EAU_DE_PARFUM' | 'EXTRAIT_DE_PARFUM';
 export type BespokeAccordProfile = 'FRESH_FORWARD' | 'BALANCED_HARMONY' | 'DEEP_RESINOUS';
-export type BespokeWaxSeal = 'BURGUNDY' | 'OBSIDIAN' | 'AMBER';
 export type BespokePackaging = 'RIGID_COFFRET' | 'MAHOGANY_WOOD';
 
 export interface BespokeRatios {
@@ -226,7 +225,6 @@ export interface BespokeFormula {
   ratios: BespokeRatios;
   formulaTitle: string;
   inscription: string;
-  waxSealColor: BespokeWaxSeal;
   boxPackaging: BespokePackaging;
 }
 

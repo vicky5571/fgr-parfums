@@ -27,7 +27,7 @@ All implementation steps strictly enforce the `< 250 LOC` invariant, single sour
 | `src/components/bespoke/VesselStep.tsx` | Create | Format selection (30ml/50ml) & concentration toggle | ~134 LOC | < 250 LOC |
 | `src/components/bespoke/PyramidStep.tsx` | Create | 3-tier olfactory note curation with max-note guards | ~176 LOC | < 250 LOC |
 | `src/components/bespoke/HarmonizationStep.tsx` | Create | Accord profile buttons & auto-balancing sliders (100%) | ~158 LOC | < 250 LOC |
-| `src/components/bespoke/InscriptionStep.tsx` | Create | Formula name input, customer dedication, wax seal color | ~176 LOC | < 250 LOC |
+| `src/components/bespoke/InscriptionStep.tsx` | Create | Formula name input and customer dedication sub-label | ~130 LOC | < 250 LOC |
 | `src/components/bespoke/ReviewStep.tsx` | Create | Price breakdown table, maturation note, recipe card, CTAs | ~202 LOC | < 250 LOC |
 | `src/lib/whatsapp.ts` | Modify | Generator functions for structured bespoke WhatsApp order | ~167 LOC | < 250 LOC |
 | `src/components/bespoke/BespokeCoordinator.tsx` | Create | `useReducer` state orchestrator, split-screen desktop & mobile sheet | ~198 LOC | < 250 LOC |
@@ -40,7 +40,7 @@ All implementation steps strictly enforce the `< 250 LOC` invariant, single sour
 - [x] **Task 1.1: SSOT Domain Models (`src/types/index.ts`)**
   - Define `BespokeVesselSize` (`30 | 50`), `BespokeConcentration` (`'EAU_DE_PARFUM' | 'EXTRAIT_DE_PARFUM'`).
   - Define `BespokeAccordProfile` (`'FRESH_FORWARD' | 'BALANCED_HARMONY' | 'DEEP_RESINOUS'`).
-  - Define `BespokeWaxSeal` (`'BURGUNDY' | 'OBSIDIAN' | 'AMBER'`), `BespokePackaging` (`'RIGID_COFFRET' | 'MAHOGANY_WOOD'`).
+  - Define `BespokePackaging` (`'RIGID_COFFRET' | 'MAHOGANY_WOOD'`).
   - Define `BespokeRatios`, `BespokeFormula`, and `BespokePriceBreakdown` interfaces per Spec Section 3.
   - Verify `src/types/index.ts` remains < 250 LOC (239 LOC).
 - [x] **Task 1.2: Pure Mathematical & Pricing Logic (`src/lib/bespoke.ts`)**
@@ -67,7 +67,6 @@ All implementation steps strictly enforce the `< 250 LOC` invariant, single sour
   - Implement dynamic `<linearGradient>` with stop offsets bound to `formula.ratios.top`, `heart`, and `base`.
   - Render live SVG `<text>` elements for `formula.formulaTitle` in serif font with letter-spacing.
   - Render customer dedication inscription in small italic script below the title.
-  - Render artisanal wax seal emblem positioned at the flacon shoulder with selected color tint.
   - Implement physical vessel scaling invariant: changing vessel capacity (30ml vs 50ml) changes physical bottle dimensions (30ml $180 \times 278\text{px}$ vs 50ml $230 \times 330\text{px}$), maintaining a completely filled flacon in both formats.
   - Support `prefers-reduced-motion` to disable fill transitions for sensitive users.
   - Verify LOC < 250 (LiveBottleMockup: 246 LOC, bottle-geometry: 82 LOC).
@@ -94,13 +93,12 @@ All implementation steps strictly enforce the `< 250 LOC` invariant, single sour
   - 3 preset profile selectors: *Fresh-Forward*, *Balanced Harmony*, *Deep-Resinous*.
   - 3 synchronized range sliders for Top, Heart, and Base percentages.
   - Bind slider changes to `rebalanceAccordRatios()`.
-- [x] **Task 3.4: `InscriptionStep.tsx` (Vessel Personalization & Wax Seal)**
+- [x] **Task 3.4: `InscriptionStep.tsx` (Vessel Personalization)**
   - Input field for `formulaTitle` (max 28 characters) with live character counter.
   - Input field for `inscription` dedication (max 40 characters).
-  - 3-way radio pill for wax seal color: Burgundy Crimson, Obsidian Black, Imperial Amber.
 - [x] **Task 3.5: `ReviewStep.tsx` (Archival Packaging & Summary)**
   - Packaging selector: Atelier Rigid Coffret (Included) vs Mahoni Wooden Box (+Rp 75.000).
-  - Itemized recipe card: pyramid breakdown, percentages, inscription text, wax seal.
+  - Itemized recipe card: pyramid breakdown, percentages, inscription text.
   - Transparent price summary table.
   - Cold maturation lead-time notification (3–7 business days).
 
@@ -113,7 +111,7 @@ All implementation steps strictly enforce the `< 250 LOC` invariant, single sour
   - Implement `generateBespokeOrderUrl(formula, pricing, config)`.
   - Add unit tests in `tests/bespoke.test.ts` to verify serialization and URL-encoding integrity.
 - [x] **Task 4.2: Bespoke State Coordinator (`src/components/bespoke/BespokeCoordinator.tsx` & `src/lib/bespoke-reducer.ts`)**
-  - Implement `useReducer` with actions: `SET_VESSEL`, `SET_CONCENTRATION`, `TOGGLE_NOTE`, `SET_ACCORD_PROFILE`, `ADJUST_RATIO`, `SET_TITLE`, `SET_INSCRIPTION`, `SET_WAX_SEAL`, `SET_PACKAGING`, `NEXT_STEP`, `PREV_STEP`, `SET_STEP`.
+  - Implement `useReducer` with actions: `SET_VESSEL`, `SET_CONCENTRATION`, `TOGGLE_NOTE`, `SET_ACCORD_PROFILE`, `ADJUST_RATIO`, `SET_TITLE`, `SET_INSCRIPTION`, `SET_PACKAGING`, `NEXT_STEP`, `PREV_STEP`, `SET_STEP`.
   - Strangler pattern: Reducer extracted to `src/lib/bespoke-reducer.ts` (117 LOC) keeping coordinator strictly < 200 LOC.
   - Implement responsive split-screen grid:
     - Desktop (>= 1024px): Left sticky column renders `LiveBottleMockup`, right column renders active step component.

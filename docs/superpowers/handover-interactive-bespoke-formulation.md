@@ -19,12 +19,12 @@
 | `src/lib/bespoke-reducer.ts` | Create | State machine reducer, actions, and initial state |
 | `src/lib/bottle-geometry.ts` | Create | Parameterized bottle geometry matrix for 30ml/50ml scaling |
 | `tests/bespoke.test.ts` | Create | Unit tests for pricing, ratios, and note guards |
-| `src/components/bespoke/LiveBottleMockup.tsx` | Create | SVG flacon with dynamic gradient fill, engraved text, and wax seal |
+| `src/components/bespoke/LiveBottleMockup.tsx` | Create | SVG flacon with dynamic gradient fill and engraved label text |
 | `src/components/bespoke/BespokeStepperHeader.tsx` | Create | 5-stage progress indicator with hairline borders (01–05) |
 | `src/components/bespoke/VesselStep.tsx` | Create | Format (30/50ml) and concentration (EDP/Extrait) cards |
 | `src/components/bespoke/PyramidStep.tsx` | Create | Olfactory pyramid note curation (minimum 1 per tier, unlimited selection) |
 | `src/components/bespoke/HarmonizationStep.tsx` | Create | Accord profile presets and auto-balancing 100% sliders |
-| `src/components/bespoke/InscriptionStep.tsx` | Create | Formula name input, customer dedication, wax seal color |
+| `src/components/bespoke/InscriptionStep.tsx` | Create | Formula name input and customer dedication inputs |
 | `src/components/bespoke/ReviewStep.tsx` | Create | Price breakdown table, maturation note, recipe card, WhatsApp CTAs |
 | `src/lib/whatsapp.ts` | Modify | Serializes bespoke formula into structured WhatsApp messages |
 | `src/components/bespoke/BespokeCoordinator.tsx` | Create | Central `useReducer` state machine and responsive split-screen layout |
@@ -50,7 +50,6 @@ Add the bespoke domain models to `src/types/index.ts`:
 export type BespokeVesselSize = 30 | 50;
 export type BespokeConcentration = 'EAU_DE_PARFUM' | 'EXTRAIT_DE_PARFUM';
 export type BespokeAccordProfile = 'FRESH_FORWARD' | 'BALANCED_HARMONY' | 'DEEP_RESINOUS';
-export type BespokeWaxSeal = 'BURGUNDY' | 'OBSIDIAN' | 'AMBER';
 export type BespokePackaging = 'RIGID_COFFRET' | 'MAHOGANY_WOOD';
 
 export interface BespokeRatios {
@@ -69,7 +68,6 @@ export interface BespokeFormula {
   ratios: BespokeRatios;
   formulaTitle: string;
   inscription: string;
-  waxSealColor: BespokeWaxSeal;
   boxPackaging: BespokePackaging;
 }
 
@@ -170,7 +168,6 @@ Create `src/components/bespoke/LiveBottleMockup.tsx` (< 250 LOC) and `src/lib/bo
 - SVG `<linearGradient id="bespokeFluid" x1="0" y1="0" x2="0" y2="1">` bound to top, middle, and base colors derived from selected note families.
 - Live typography rendering for `formula.formulaTitle` in signature serif font (`font-serif tracking-[1.2px] uppercase`).
 - Live sub-label dedication inscription (`font-serif italic text-neutral-400`).
-- Artisanal wax seal badge at flacon shoulder tinted by `formula.waxSealColor`.
 
 ---
 
@@ -193,7 +190,6 @@ Create `src/components/bespoke/LiveBottleMockup.tsx` (< 250 LOC) and `src/lib/bo
 5. **`InscriptionStep.tsx` (< 180 LOC):**
    - Title input (`formulaTitle`, max 28 chars) with character counter.
    - Sub-label dedication input (`inscription`, max 40 chars).
-   - Wax seal 3-state radio buttons (Burgundy Crimson, Obsidian Black, Imperial Amber).
 6. **`ReviewStep.tsx` (< 210 LOC):**
    - Packaging upgrade toggle (Rigid Coffret included vs Mahogany Wood Box +Rp 75k).
    - Itemized price breakdown: Base format, Concentration, Precious notes, Packaging.
@@ -220,7 +216,6 @@ export function generateBespokeOrderText(
 • Nama Formula: "${formula.formulaTitle || 'Bespoke Atelier'}"
 • Format: ${formula.vesselSize}ml ${formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait de Parfum (35%)' : 'Eau de Parfum (20%)'}
 • Inskripsi: "${formula.inscription || '-'}"
-• Wax Seal: ${formula.waxSealColor}
 • Kemasan: ${formula.boxPackaging === 'MAHOGANY_WOOD' ? 'Mahogany Wood Box' : 'Atelier Rigid Coffret Box'}
 
 *Piramida Olfaktori:*

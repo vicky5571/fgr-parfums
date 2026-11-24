@@ -1,13 +1,21 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Unlimited Bespoke Note Selection Per Category & Lookahead Liquid Animation Refinement
+- **Active Phase:** Implementation Complete — Wax Seal Removal & Pure Bespoke Inscription Step Refinement
 - **Date:** 2026-11-25
-- **Status:** Menghapus pembatasan maksimal 2 bahan per kategori aroma (*Top / Heart / Base Notes*) di `/bespoke` sesuai hasil pertemuan klien. Pengguna tetap diwajibkan memilih minimal 1 aroma per tingkatan piramida tanpa batas maksimal, indikator `/2` pada tab kategori diganti menjadi jumlah terpilih murni, slot animasi cairan persisten menggunakan lookahead dinamis (`notes.length + 1`) agar penambahan aroma ke-3 dst. tetap beranimasi mulus dari dasar lapisan, serta dokumentasi terkait (ADR-0025, Spec, Plan, Handover) telah diselaraskan. Seluruh berkas `< 250 LOC` dan gerbang verifikasi lulus 100%.
+- **Status:** Menghapus seluruh opsi dan komponen *custom wax seal* (segel lilin) dari alur Racik Formula Privat (`/bespoke`) karena produk tidak menyediakan kustomisasi segel lilin. Seluruh referensi `BespokeWaxSeal`, `waxSealColor`, `SET_WAX_SEAL`, `WAX_SEAL_CONFIG`, emblem segel lilin pada `LiveBottleMockup.tsx`, pemilih warna segel lilin di `InscriptionStep.tsx`, serta baris `*Wax Seal*` di pesan WhatsApp bespoke telah dibersihkan beserta penyelarasan ADR-0025, spec, plan, handover, dan unit test.
 
 ---
 
 ## Completed This Session
+- [x] **Removal of Custom Wax Seal Feature from `/bespoke`:**
+  - **SSOT & State Reducer Cleanup (`src/types/index.ts`, `src/lib/bespoke-reducer.ts`, `src/lib/bottle-geometry.ts`):**
+    - Menghapus tipe `BespokeWaxSeal`, properti `waxSealColor` dari `BespokeFormula`, aksi `SET_WAX_SEAL`, serta konstanta `WAX_SEAL_CONFIG` dan koordinat `sealX`/`sealY`/`sealScale`.
+  - **UI & SVG Bottle Cleanup (`InscriptionStep.tsx`, `LiveBottleMockup.tsx`, `BespokeCoordinator.tsx`, `src/app/bespoke/page.tsx`):**
+    - Menghapus pemilih warna segel lilin (*Burgundy Crimson, Obsidian Black, Imperial Amber*) dari `InscriptionStep.tsx`, memfokuskan Tahap 04 murni pada ukiran nama formula & inskripsi dedikasi pribadi.
+    - Menghapus emblem segel lilin pundak botol serta caption *"Segel Lilin: ..."* pada `LiveBottleMockup.tsx`, menyederhanakan pill keterangan ke kapasitas & konsentrasi.
+  - **WhatsApp Payload, Tests & Docs Alignment (`src/lib/whatsapp.ts`, `tests/bespoke.test.ts`, ADR-0025, Specs, Plan, Handover):**
+    - Menghapus baris `• Wax Seal` pada `generateBespokeOrderText()` dan memperbarui unit test + dokumentasi teknis.
 - [x] **Unlimited Bespoke Note Selection Per Category (Client Alignment + Liquid Slot Lookahead):**
   - **Reducer Guard Removal (`src/lib/bespoke-reducer.ts` — 95 LOC):**
     - Menghapus batas `existing.length < 2` pada aksi `TOGGLE_NOTE`, memungkinkan penambahan jumlah bahan tanpa batas atas per kategori.

@@ -266,7 +266,6 @@ export function generateBespokeOrderText(
 • Nama Formula: "${formula.formulaTitle || 'Bespoke Atelier'}"
 • Format: ${formula.vesselSize}ml ${formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait de Parfum (35%)' : 'Eau de Parfum (20%)'}
 • Inskripsi: "${formula.inscription || '-'}"
-• Wax Seal: ${formula.waxSealColor}
 • Kemasan: ${formula.boxPackaging === 'MAHOGANY_WOOD' ? 'Mahogany Wood Box' : 'Atelier Rigid Coffret Box'}
 
 *Piramida Olfaktori:*
@@ -326,7 +325,6 @@ export function generateBespokeOrderText(
 • Nama Formula: "${formula.formulaTitle || 'Bespoke Atelier'}"
 • Format: ${formula.vesselSize}ml ${formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait de Parfum (35%)' : 'Eau de Parfum (20%)'}
 • Inskripsi: "${formula.inscription || '-'}"
-• Wax Seal: ${formula.waxSealColor}
 • Kemasan: ${formula.boxPackaging === 'MAHOGANY_WOOD' ? 'Mahogany Wood Box' : 'Atelier Rigid Coffret Box'}
 
 *Piramida Olfaktori:*

@@ -32,7 +32,6 @@ test('calculateBespokePrice: calculates standard 30ml and 50ml EDP and Extrait c
     ratios: { top: 25, heart: 45, base: 30 },
     formulaTitle: 'Test Formula',
     inscription: 'For Testing',
-    waxSealColor: 'AMBER',
     boxPackaging: 'RIGID_COFFRET',
   };
 
@@ -74,7 +73,6 @@ test('calculateBespokePrice: applies surcharges for precious ingredients and mah
     ratios: { top: 15, heart: 35, base: 50 },
     formulaTitle: 'Sovereign Noir',
     inscription: 'Private Reserve',
-    waxSealColor: 'OBSIDIAN',
     boxPackaging: 'MAHOGANY_WOOD', // +75.000
   };
 
@@ -133,7 +131,6 @@ test('generateBespokeOrderText & Url: produces valid, structured, url-safe Whats
     ratios: { top: 20, heart: 35, base: 45 },
     formulaTitle: 'Nocturne No. 9',
     inscription: 'For Adrian',
-    waxSealColor: 'OBSIDIAN',
     boxPackaging: 'RIGID_COFFRET',
   };
   const pricing = calculateBespokePrice(formula);
@@ -143,6 +140,7 @@ test('generateBespokeOrderText & Url: produces valid, structured, url-safe Whats
   assert.ok(text.includes('50ml Extrait de Parfum (35%)'));
   assert.ok(text.includes('Oud Kalimantan'));
   assert.ok(text.includes('Total Biaya:'));
+  assert.ok(!text.includes('Wax Seal'));
 
   const url = generateBespokeOrderUrl(formula, pricing, {
     phoneNumber: '+62 812-3456-7890',

@@ -3,7 +3,7 @@
 import React from 'react';
 import type { BespokeFormula, FragranceNote } from '../../types/index.ts';
 import { deriveFluidChromaticTheme, deriveAnimatedLiquidSlots } from '../../lib/bespoke.ts';
-import { getBottleGeometry, WAX_SEAL_CONFIG } from '../../lib/bottle-geometry.ts';
+import { getBottleGeometry } from '../../lib/bottle-geometry.ts';
 import { BottleLabel } from './BottleLabel.tsx';
 
 interface LiveBottleMockupProps {
@@ -14,7 +14,6 @@ interface LiveBottleMockupProps {
 
 export function LiveBottleMockup({ formula, notesCatalog, className = '' }: LiveBottleMockupProps) {
   const { glowColor } = deriveFluidChromaticTheme(formula, notesCatalog);
-  const seal = WAX_SEAL_CONFIG[formula.waxSealColor] || WAX_SEAL_CONFIG.AMBER;
   const is50ml = formula.vesselSize === 50;
   const b = getBottleGeometry(is50ml);
   const liquid = deriveAnimatedLiquidSlots(formula, notesCatalog, b);
@@ -167,40 +166,16 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
           className="transition-all duration-500"
         />
 
-        {/* Wax Seal Shoulder Emblem */}
-        <g
-          style={{
-            transform: `translate3d(${b.sealX}px, ${b.sealY}px, 0) scale(${b.sealScale})`,
-            transformOrigin: '0 0',
-            transition: 'transform 500ms cubic-bezier(0.4, 0, 0.2, 1)',
-          }}
-        >
-          <circle cx="16" cy="16" r="15" fill={seal.fill} stroke={seal.ring} strokeWidth="1.5" />
-          <circle cx="16" cy="16" r="11" fill="none" stroke={seal.ring} strokeWidth="0.8" strokeDasharray="2 2" />
-          <text
-            x="16"
-            y="19.5"
-            textAnchor="middle"
-            fill={seal.text}
-            fontSize="8"
-            fontFamily="monospace"
-            fontWeight="bold"
-            letterSpacing="1"
-          >
-            FRG
-          </text>
-        </g>
-
         {/* Parchment Center Label */}
         <BottleLabel b={b} formula={formula} />
       </svg>
 
       {/* Caption pill below mockup */}
       <div className="mt-3 flex items-center gap-2 font-mono text-[10px] text-neutral-400">
-        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: seal.ring }} />
-        <span>Segel Lilin: {seal.name}</span>
-        <span className="text-neutral-600">·</span>
-        <span>{formula.vesselSize}ml {formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait' : 'EDP'}</span>
+        <span className="h-1.5 w-1.5 rounded-full bg-amber-400/80" />
+        <span>{formula.vesselSize}ml</span>
+        <span className="text-neutral-600">&middot;</span>
+        <span>{formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait de Parfum' : 'Eau de Parfum'}</span>
       </div>
     </div>
   );

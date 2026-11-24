@@ -133,12 +133,10 @@ export function BespokeCoordinator({ activeNotes }: BespokeCoordinatorProps) {
                 <InscriptionStep
                   formulaTitle={state.formula.formulaTitle}
                   inscription={state.formula.inscription}
-                  waxSealColor={state.formula.waxSealColor}
                   onChangeTitle={(title) => dispatch({ type: 'SET_TITLE', title })}
                   onChangeInscription={(text) =>
                     dispatch({ type: 'SET_INSCRIPTION', text })
                   }
-                  onSelectWaxSeal={(seal) => dispatch({ type: 'SET_WAX_SEAL', seal })}
                   onNext={() => dispatch({ type: 'NEXT_STEP' })}
                   onPrev={() => dispatch({ type: 'PREV_STEP' })}
                 />

@@ -38,7 +38,7 @@ export default async function BespokePage() {
               Racik Formula Privat
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-xs sm:text-sm text-neutral-400 font-light leading-relaxed">
-              Sebuah karya seni cair orisinal yang diciptakan eksklusif untuk Anda. Kurasi bejana, piramida aroma, ukiran etiket, dan segel lilin tradisional.
+              Sebuah karya seni cair orisinal yang diciptakan eksklusif untuk Anda. Kurasi bejana, piramida aroma, harmonisasi rasio, dan ukiran etiket pribadi.
             </p>
           </div>
         </section>

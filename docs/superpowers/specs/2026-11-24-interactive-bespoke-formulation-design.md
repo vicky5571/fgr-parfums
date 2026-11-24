@@ -35,9 +35,9 @@ The formulation experience is governed by a linear, step-bounded finite state ma
        |                                                    |
        |-- (profile chosen & ratios sum to 100%) -> Next    |
        v                                                    |
-[ 04: Bottle Inscription & Seal ]                           |
+[ 04: Bottle Inscription ]                                |
        |                                                    |
-       |-- (valid formulaTitle <= 28 chars & wax seal)      |
+       |-- (valid formulaTitle <= 28 chars)                 |
        v                                                    |
 [ 05: Presentation & Concierge Review ] --------------------+
        |
@@ -49,7 +49,7 @@ The formulation experience is governed by a linear, step-bounded finite state ma
 1. **Stage 01 Guard:** Must specify `vesselSize` (30 or 50) and `concentration` (`EAU_DE_PARFUM` or `EXTRAIT_DE_PARFUM`). Default initialized to 50ml Extrait.
 2. **Stage 02 Guard:** Requires at least 1 Top note, 1 Heart note, and 1 Base note (unlimited notes per category). "Lanjut ke Harmonisasi" remains disabled until this condition evaluates to true.
 3. **Stage 03 Guard:** The three accord tiers (Top %, Heart %, Base %) must strictly sum to 100. Any adjustment on one slider rebalances adjacent sliders automatically.
-4. **Stage 04 Guard:** `formulaTitle` is mandatory (1 to 28 characters). Optional customer inscription dedication up to 40 characters. Wax seal color must be selected from `'BURGUNDY' | 'OBSIDIAN' | 'AMBER'`.
+4. **Stage 04 Guard:** `formulaTitle` is mandatory (1 to 28 characters). Optional customer inscription dedication up to 40 characters.
 5. **Stage 05 Action:** Review step presents itemized price computation, maseration timeline notice (3–7 days), recipe card summary, and triggers pure URL generator to WhatsApp Concierge.
 
 ---
@@ -63,7 +63,6 @@ All domain models are centralized in `src/types/index.ts` to enforce the SSOT in
 export type BespokeVesselSize = 30 | 50;
 export type BespokeConcentration = 'EAU_DE_PARFUM' | 'EXTRAIT_DE_PARFUM';
 export type BespokeAccordProfile = 'FRESH_FORWARD' | 'BALANCED_HARMONY' | 'DEEP_RESINOUS';
-export type BespokeWaxSeal = 'BURGUNDY' | 'OBSIDIAN' | 'AMBER';
 export type BespokePackaging = 'RIGID_COFFRET' | 'MAHOGANY_WOOD';
 
 export interface BespokeRatios {
@@ -82,7 +81,6 @@ export interface BespokeFormula {
   ratios: BespokeRatios;
   formulaTitle: string;
   inscription: string;
-  waxSealColor: BespokeWaxSeal;
   boxPackaging: BespokePackaging;
 }
 
@@ -150,8 +148,8 @@ src/
 │       ├── VesselStep.tsx                   # (< 140 LOC) Bottle volume (30/50ml) & concentration picker
 │       ├── PyramidStep.tsx                  # (< 220 LOC) Olfactory note selector with family pills & limits
 │       ├── HarmonizationStep.tsx            # (< 170 LOC) Accord profile buttons & auto-balancing sliders
-│       ├── InscriptionStep.tsx              # (< 180 LOC) Title text, dedication name, and wax seal selector
-│       └── ReviewStep.tsx                   # (< 210 LOC) Recipe summary card, price table, WhatsApp CTAs
+│       ├── InscriptionStep.tsx              # (< 180 LOC) Title text and dedication name inputs
+│       └── ReviewStep.tsx                   # (< 250 LOC) Recipe summary card, price table, WhatsApp CTAs
 ├── lib/
 │   ├── bespoke.ts                           # (< 200 LOC) Pure pricing, ratio normalization, chromatic tints
 │   ├── bespoke-reducer.ts                   # (< 130 LOC) State machine reducer, actions, and initial state
@@ -166,11 +164,10 @@ src/
 ## 5. Live Bottle SVG Mockup Mechanics
 
 The visual centerpiece is `LiveBottleMockup.tsx`. Rather than using heavy Canvas or 3D WebGL libraries, it renders a precision SVG flacon:
-1. **Flacon Silhouette & Physical Scaling Invariant:** Changing vessel volume (30ml vs 50ml) changes the physical flacon dimensions (30ml compact flacon $180 \times 278\text{px}$ vs 50ml standard flacon $230 \times 330\text{px}$), **NOT the liquid level inside the bottle**. In both capacities, the bottle is 100% full of perfume liquid. The cap, collar, body outline, label parchment, and wax seal scale adaptively via `getBottleGeometry()` in `src/lib/bottle-geometry.ts`, with smooth CSS transitions (`duration-500`).
-2. **Dynamic Fluid Gradient:** The interior fluid path uses an SVG `<linearGradient>` with stop offsets mapped to `ratios.top`, `ratios.heart`, and `ratios.base`. The stop colors dynamically morph based on the chosen olfactory families (e.g. Citrus = pale gold `#F2C94C`, Floral = soft rose `#D88A8A`, Woody = deep amber `#8B5A2B`, Oud/Smoky = midnight obsidian `#2B2523`).
-3. **Typography Inscription Engine:** Renders an SVG `<text>` element in the center label using the project's signature serif typeface (`font-serif`) with letter-spacing. Formula title updates immediately on keystroke; sub-label dedication renders in small italic script below it.
-4. **Artisanal Wax Seal SVG:** Positioned at the flacon shoulder, rendering a rich circular seal with an authentic wax stamp relief in the selected wax seal color (`#7B1818` for Burgundy, `#1A1A1A` for Obsidian, `#C28422` for Imperial Amber).
-5. **Reduced-Motion Compliance:** In accordance with accessibility invariants, all fluid filling animations are governed by `prefers-reduced-motion` media queries.
+1. **Flacon Silhouette & Physical Scaling Invariant:** Changing vessel volume (30ml vs 50ml) changes the physical flacon dimensions (30ml compact flacon $180 \times 278\text{px}$ vs 50ml standard flacon $230 \times 330\text{px}$), **NOT the liquid level inside the bottle**. In both capacities, the bottle is 100% full of perfume liquid. The cap, collar, body outline, and label parchment scale adaptively via `getBottleGeometry()` in `src/lib/bottle-geometry.ts`, with smooth CSS transitions (`duration-500`).
+2. **Dynamic Fluid Gradient:** The interior fluid path renders stratified ingredient color layers or smooth fill gradients matching chosen olfactory families.
+3. **Typography Inscription Engine:** Renders SVG `<text>` elements in the center parchment label using the project's serif typeface (`font-serif`) with letter-spacing. Formula title updates immediately on keystroke; sub-label dedication renders in small italic script below it.
+4. **Reduced-Motion Compliance:** In accordance with accessibility invariants, all fluid filling animations are governed by `prefers-reduced-motion` media queries.
 
 ---
 
@@ -185,7 +182,6 @@ Halo FRG Parfume Atelier, saya ingin memesan wewangian racikan kustom:
 • Nama Formula: "Nocturne No. 9"
 • Format: 50ml Extrait de Parfum (35% Konsentrat)
 • Inskripsi Label: "Formulated for Adrian W."
-• Pilihan Wax Seal: Obsidian Black
 • Kemasan: Atelier Rigid Coffret Box
 
 [PIRAMIDA OLFAKTORI]
@@ -210,7 +206,7 @@ Mohon konfirmasi ketersediaan bahan mentah dan jadwal peracikan botol saya. Teri
 - [ ] **State Integrity:** User can navigate forward and backward across all 5 stages without losing selected notes, ratios, or text inscriptions.
 - [ ] **Curatorial Guardrail Enforcement:** Attempting to proceed from Stage 02 without at least 1 Top, 1 Heart, and 1 Base note is strictly prevented by button disabled state.
 - [ ] **Ratio Invariant:** Ratio sum $\sum(\text{top}, \text{heart}, \text{base}) = 100\%$ is guaranteed across all slider inputs.
-- [ ] **Live Visual Feedback:** Editing formula title or changing wax seal color reflects instantly on `LiveBottleMockup.tsx`.
+- [ ] **Live Visual Feedback:** Editing formula title or inscription reflects instantly on `LiveBottleMockup.tsx`.
 - [ ] **Deterministic Pricing:** Price calculation matches base pricing + precious note surcharges with zero rounding errors.
 - [ ] **WhatsApp Handoff:** WhatsApp CTA generates a valid, properly URL-encoded `wa.me` link with complete formula specifications.
 - [ ] **Architectural Invariants:**
