@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { FragranceNoteWithStats } from '../../../lib/notes-data.ts';
+import { getIngredientColor } from '../../../lib/bespoke-colors.ts';
+import { formatRupiah } from '../../../lib/formatters.ts';
 import { deleteNoteAction } from '../../../actions/notes.ts';
 import { FragranceNoteModal } from './FragranceNoteModal.tsx';
 
@@ -12,7 +14,8 @@ interface FragranceNoteTableProps {
 
 export function FragranceNoteTable({ initialNotes }: FragranceNoteTableProps) {
   const router = useRouter();
-  const [notes, setNotes] = useState(initialNotes);
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
+  const notes = initialNotes.filter((n) => !deletedIds.includes(n.id));
   const [selectedNote, setSelectedNote] = useState<FragranceNoteWithStats | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
@@ -27,7 +30,7 @@ export function FragranceNoteTable({ initialNotes }: FragranceNoteTableProps) {
     setDeletingId(null);
 
     if (res.success) {
-      setNotes((prev) => prev.filter((n) => n.id !== id));
+      setDeletedIds((prev) => [...prev, id]);
       router.refresh();
     } else {
       setErrorBanner(res.error || 'Gagal menghapus aroma note.');
@@ -89,7 +92,24 @@ export function FragranceNoteTable({ initialNotes }: FragranceNoteTableProps) {
               notes.map((item) => (
                 <tr key={item.id} className="hover:bg-neutral-800/40">
                   <td className="px-4 py-3 font-medium text-neutral-100">
-                    {item.name}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-full border border-white/20"
+                        style={{ backgroundColor: getIngredientColor(item.name, [item]) }}
+                        aria-hidden="true"
+                      />
+                      <span>{item.name}</span>
+                      {(item.bespokeSurcharge ?? 0) > 0 && (
+                        <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] text-amber-300 border border-amber-500/25">
+                          +{formatRupiah(item.bespokeSurcharge!)}
+                        </span>
+                      )}
+                      {item.isBespokeActive === false && (
+                        <span className="rounded bg-neutral-800 px-1.5 py-0.5 font-mono text-[10px] text-neutral-500 border border-neutral-700">
+                          Nonaktif Bespoke
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3 font-mono text-neutral-400">
                     <span className="rounded-full bg-neutral-800 px-2.5 py-0.5 text-[10px] text-neutral-300 border border-neutral-700/60">

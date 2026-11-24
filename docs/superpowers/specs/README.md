@@ -6,4 +6,5 @@ Format penamaan: `YYYY-MM-DD-<feature>-design.md`.
 - [2026-11-24: Interactive Bespoke Custom Fragrance Formulation](2026-11-24-interactive-bespoke-formulation-design.md)
 - [2026-11-24: Stratified Compounding Liquid Animation](2026-11-24-stratified-compounding-liquid-animation-design.md)
 - [2026-11-25: Unified Recipient & Shipping Address Capture](2026-11-25-unified-recipient-shipping-capture-design.md)
+- [2026-11-25: Admin-Managed Bespoke Surcharges & Custom Liquid Colors](2026-11-25-admin-managed-bespoke-surcharges-and-liquid-colors-design.md)
 

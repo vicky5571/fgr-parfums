@@ -36,21 +36,24 @@ export const INGREDIENT_COLOR_MAP: Record<string, string> = {
 
 export function getIngredientColor(noteName: string, notesCatalog?: FragranceNote[]): string {
   const lower = noteName.toLowerCase().trim();
+  const found = notesCatalog?.find((n) => n.name.toLowerCase().trim() === lower);
+  if (found?.liquidColor && /^#[0-9A-Fa-f]{6}$/.test(found.liquidColor)) {
+    return found.liquidColor;
+  }
   if (INGREDIENT_COLOR_MAP[lower]) return INGREDIENT_COLOR_MAP[lower];
   for (const [key, color] of Object.entries(INGREDIENT_COLOR_MAP)) {
     if (lower.includes(key)) return color;
   }
-  if (notesCatalog) {
-    const found = notesCatalog.find((n) => n.name.toLowerCase() === lower);
-    const family = found?.olfactoryFamily?.toLowerCase() || '';
-    if (family.includes('citrus')) return '#F59E0B';
-    if (family.includes('floral')) return '#BE185D';
-    if (family.includes('woody')) return '#78350F';
-    if (family.includes('spicy')) return '#A16207';
-    if (family.includes('gourmand')) return '#D97706';
-    if (family.includes('amber') || family.includes('resin')) return '#9A3412';
-    if (family.includes('earthy') || family.includes('green')) return '#4D7C0F';
-  }
+  const family = found?.olfactoryFamily?.toLowerCase() || '';
+  if (family.includes('citrus')) return '#F59E0B';
+  if (family.includes('floral')) return '#BE185D';
+  if (family.includes('woody')) return '#78350F';
+  if (family.includes('spicy')) return '#A16207';
+  if (family.includes('gourmand')) return '#D97706';
+  if (family.includes('amber') || family.includes('resin')) return '#9A3412';
+  if (family.includes('earthy') || family.includes('green')) return '#4D7C0F';
+  if (family.includes('musk')) return '#D6D3D1';
+  if (family.includes('aromatic')) return '#6366F1';
   return '#EAB308';
 }
 

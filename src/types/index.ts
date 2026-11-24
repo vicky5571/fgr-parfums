@@ -34,6 +34,9 @@ export interface FragranceNote {
   name: string;
   description?: string;
   olfactoryFamily?: string;
+  bespokeSurcharge?: number;
+  liquidColor?: string | null;
+  isBespokeActive?: boolean;
   createdAt?: string;
   productCount?: number;
 }

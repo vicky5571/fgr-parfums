@@ -6,6 +6,7 @@ import {
   deriveFluidChromaticTheme,
   deriveStratifiedLiquidLayers,
   deriveAnimatedLiquidSlots,
+  getIngredientColor,
 } from '../src/lib/bespoke.ts';
 import { bespokeReducer, INITIAL_FORMULA } from '../src/lib/bespoke-reducer.ts';
 import {
@@ -244,4 +245,31 @@ test('bespokeReducer: allows unlimited notes per tier and toggles deselection cl
   assert.deepEqual(state.formula.topNotes, ['Bergamot Calabria', 'Lemon', 'Pink Pepper']);
   state = bespokeReducer(state, { type: 'TOGGLE_NOTE', tier: 'top', noteName: 'Lemon' });
   assert.deepEqual(state.formula.topNotes, ['Bergamot Calabria', 'Pink Pepper']);
+});
+
+test('calculateBespokePrice & getIngredientColor: honors dynamic catalog surcharges and custom liquid hex overrides', () => {
+  const customCatalog: FragranceNote[] = [
+    { id: 'c1', name: 'Bergamot Calabria', olfactoryFamily: 'Citrus', bespokeSurcharge: 0, liquidColor: null },
+    { id: 'c2', name: 'Oud', olfactoryFamily: 'Woody', bespokeSurcharge: 80000, liquidColor: '#4A0404' },
+    { id: 'c3', name: 'White Musk', olfactoryFamily: 'Musky', bespokeSurcharge: 35000, liquidColor: null },
+    { id: 'c4', name: 'Herbal Accord', olfactoryFamily: 'Aromatic', bespokeSurcharge: 0, liquidColor: null },
+  ];
+  const formula: BespokeFormula = {
+    vesselSize: 30,
+    concentration: 'EAU_DE_PARFUM',
+    topNotes: ['Bergamot Calabria'],
+    heartNotes: ['Herbal Accord'],
+    baseNotes: ['Oud', 'White Musk'],
+    accordProfile: 'BALANCED_HARMONY',
+    ratios: { top: 25, heart: 45, base: 30 },
+    formulaTitle: 'Custom Fee',
+    inscription: '',
+    boxPackaging: 'RIGID_COFFRET',
+  };
+  const pricing = calculateBespokePrice(formula, customCatalog);
+  assert.equal(pricing.preciousNotesSurcharges.length, 2);
+  assert.equal(pricing.totalPrice, 219000 + 80000 + 35000);
+  assert.equal(getIngredientColor('Oud', customCatalog), '#4A0404');
+  assert.equal(getIngredientColor('White Musk', customCatalog), '#D6D3D1');
+  assert.equal(getIngredientColor('Herbal Accord', customCatalog), '#6366F1');
 });

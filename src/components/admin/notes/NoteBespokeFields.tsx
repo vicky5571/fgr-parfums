@@ -1,0 +1,123 @@
+'use client';
+
+import React from 'react';
+import { getIngredientColor } from '../../../lib/bespoke-colors.ts';
+import { formatRupiah } from '../../../lib/formatters.ts';
+import { Checkbox } from '../../ui/Checkbox.tsx';
+
+export interface NoteBespokeFieldsProps {
+  noteName: string;
+  olfactoryFamily: string;
+  bespokeSurcharge: number;
+  liquidColor: string | null;
+  isBespokeActive: boolean;
+  onChangeSurcharge: (value: number) => void;
+  onChangeColor: (hex: string | null) => void;
+  onChangeBespokeActive: (active: boolean) => void;
+}
+
+const PRESET_SWATCHES = ['#F59E0B', '#BE185D', '#92400E', '#4D7C0F', '#1C1917'] as const;
+
+export function NoteBespokeFields({
+  noteName,
+  olfactoryFamily,
+  bespokeSurcharge,
+  liquidColor,
+  isBespokeActive,
+  onChangeSurcharge,
+  onChangeColor,
+  onChangeBespokeActive,
+}: NoteBespokeFieldsProps) {
+  const effectiveColor = getIngredientColor(noteName || 'preview', [
+    { id: '', name: noteName || 'preview', olfactoryFamily, liquidColor },
+  ]);
+
+  return (
+    <div className="space-y-3.5 rounded-xl border border-neutral-800 bg-neutral-950/60 p-3.5">
+      <div className="flex items-center justify-between border-b border-neutral-800/80 pb-2">
+        <span className="font-mono text-[10px] uppercase tracking-wider text-amber-400">
+          Pengaturan Peracikan Bespoke
+        </span>
+      </div>
+
+      <Checkbox
+        checked={isBespokeActive}
+        onChange={(e) => onChangeBespokeActive(e.target.checked)}
+        label="Aktif di Peracikan Bespoke"
+        description="Tampilkan bahan ini sebagai opsi racikan di halaman /bespoke."
+      />
+
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <label className="font-mono text-xs text-neutral-400">
+            Biaya Tambahan Bespoke (Rp)
+          </label>
+          <span className="font-mono text-[10px] text-amber-400">
+            {bespokeSurcharge > 0
+              ? `+${formatRupiah(bespokeSurcharge)} / formula`
+              : 'Rp 0 (Termasuk)'}
+          </span>
+        </div>
+        <input
+          type="number"
+          min={0}
+          step={5000}
+          value={bespokeSurcharge}
+          onChange={(e) => {
+            const parsed = Number(e.target.value);
+            onChangeSurcharge(Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed) : 0);
+          }}
+          placeholder="0"
+          className="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500/60 focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="font-mono text-xs text-neutral-400">
+            Warna Cairan Botol (Hex)
+          </label>
+          <button
+            type="button"
+            disabled={liquidColor === null}
+            onClick={() => onChangeColor(null)}
+            className="font-mono text-[10px] text-neutral-400 hover:text-amber-400 disabled:opacity-40 disabled:cursor-default cursor-pointer"
+          >
+            Otomatis
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="color"
+            value={effectiveColor}
+            onChange={(e) => onChangeColor(e.target.value.toUpperCase())}
+            aria-label="Pilih warna cairan bespoke"
+            className="h-8 w-10 cursor-pointer rounded border border-neutral-700 bg-neutral-900 p-0.5"
+          />
+
+          <div className="flex items-center gap-1.5">
+            {PRESET_SWATCHES.map((hex) => (
+              <button
+                key={hex}
+                type="button"
+                onClick={() => onChangeColor(hex)}
+                aria-label={`Pilih warna ${hex}`}
+                className={`h-6 w-6 rounded-full border transition-transform hover:scale-110 cursor-pointer ${
+                  liquidColor?.toUpperCase() === hex
+                    ? 'border-amber-400 ring-2 ring-amber-400/30'
+                    : 'border-white/20'
+                }`}
+                style={{ backgroundColor: hex }}
+              />
+            ))}
+          </div>
+
+          <span className="ml-auto font-mono text-[10px] text-neutral-400">
+            {liquidColor ? `Kustom ${liquidColor}` : `Auto (${effectiveColor})`}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,13 +1,34 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Wax Seal Removal & Pure Bespoke Inscription Step Refinement
+- **Active Phase:** Implementation Complete — Admin-Managed Bespoke Surcharges, Custom Liquid Colors & Visibility on Master Fragrance Notes (ADR-0028, Spec, Plan, Handover)
 - **Date:** 2026-11-25
-- **Status:** Menghapus seluruh opsi dan komponen *custom wax seal* (segel lilin) dari alur Racik Formula Privat (`/bespoke`) karena produk tidak menyediakan kustomisasi segel lilin. Seluruh referensi `BespokeWaxSeal`, `waxSealColor`, `SET_WAX_SEAL`, `WAX_SEAL_CONFIG`, emblem segel lilin pada `LiveBottleMockup.tsx`, pemilih warna segel lilin di `InscriptionStep.tsx`, serta baris `*Wax Seal*` di pesan WhatsApp bespoke telah dibersihkan beserta penyelarasan ADR-0025, spec, plan, handover, dan unit test.
+- **Status:** Implementasi penuh pengelolaan atribut peracikan bespoke (`bespokeSurcharge`, `liquidColor`, `isBespokeActive`) di Master Catatan Aroma (`/admin/notes` dan `public.fragrance_notes`) telah selesai 100%. Seluruh aroma awal bernilai default `Rp 0` (`bespokeSurcharge: 0`, `liquidColor: null`, `isBespokeActive: true`), admin dapat memasukkan nominal surcharge Rupiah fleksibel (`>= 0`), memilih warna cairan kustom `#RRGGBB` (atau mereset ke `"Otomatis"`), dan mengatur visibilitas `/bespoke` tanpa mengganggu katalog produk ritel. Perubahan admin langsung merevalidasi cache `/bespoke` (`revalidatePath('/bespoke')`). Seluruh berkas kode sumber `< 250 LOC`, zero emojis, dan lolos semua gerbang verifikasi.
 
 ---
 
 ## Completed This Session
+- [x] **Admin-Managed Bespoke Surcharges, Custom Liquid Colors & Visibility Implementation (ADR-0028, Spec, Plan, Handover):**
+  - **SQL Migration & SSOT Schema (`supabase/migrations/20261125000001_extend_fragrance_notes_bespoke_fields.sql` — 34 LOC, `src/types/index.ts` — 242 LOC):**
+    - Menambahkan kolom idempoten `description`, `olfactory_family`, `bespoke_surcharge INT NOT NULL DEFAULT 0`, `liquid_color TEXT`, dan `is_bespoke_active BOOLEAN NOT NULL DEFAULT true` beserta named `CHECK` constraints (`>= 0` & hex `#RRGGBB`).
+  - **Dynamic Surcharge & Liquid Color Resolution (`src/lib/bespoke-colors.ts` — 104 LOC, `src/lib/bespoke.ts` — 224 LOC):**
+    - Memprioritaskan `note.liquidColor` dalam `getIngredientColor()` serta melengkapi fallback famili `Musky` (`#D6D3D1`) dan `Aromatic` (`#6366F1`).
+    - Mengarahkan `calculateBespokePrice()` untuk membaca `note.bespokeSurcharge` dinamis dari `notesCatalog` secara *case-insensitive*.
+  - **Modular Persistence, Normalization & Cache Revalidation (`src/lib/note-defaults.ts` — 111 LOC, `src/lib/notes-data.ts` — 206 LOC, `src/actions/notes.ts` — 42 LOC):**
+    - Mengekstrak helper seed `0`/auto/aktif, validator hex/nominal, dan mapper Postgres ke `note-defaults.ts` agar `notes-data.ts` tetap ringkas (`206 LOC`).
+    - Menambahkan `revalidatePath('/bespoke')` pada setiap mutasi save/delete note.
+  - **Admin Fieldset, Table Swatches & Bespoke Storefront Integration (`NoteBespokeFields.tsx` — 123 LOC, `FragranceNoteModal.tsx` — 179 LOC, `FragranceNoteTable.tsx` — 167 LOC, `PyramidNoteCard.tsx` — 80 LOC, `src/app/bespoke/page.tsx` — 58 LOC):**
+    - Membangun form input surcharge fleksibel, color picker + 5 preset swatch + reset `"Otomatis"`, serta checkbox `Aktif di Peracikan Bespoke`, dilengkapi sinkronisasi refresh tabel pasca-edit.
+    - Memfilter aroma aktif `/bespoke` (`isBespokeActive !== false`) serta menampilkan swatch dot cairan & badge ongkos dinamis per kartu aroma.
+  - **Unit Tests (`tests/notes.test.ts` — 109 LOC, `tests/bespoke.test.ts` — 275 LOC):**
+    - Memverifikasi default nol/otomatis/aktif, penolakan nominal negatif & hex invalid, penjumlahan surcharge katalog dinamis, serta override warna hex cairan.
+- [x] **Admin-Managed Bespoke Surcharges, Custom Liquid Colors & Visibility Planning (ADR-0028, Spec, Plan, Handover):**
+  - **ADR-0028 (`docs/adr/0028-admin-managed-bespoke-surcharges-and-liquid-colors.md` — 86 LOC):**
+    - Memilih Opsi 1: Kolom aditif pada `public.fragrance_notes` (`bespoke_surcharge INT NOT NULL DEFAULT 0`, `liquid_color TEXT NULL`, `is_bespoke_active BOOLEAN NOT NULL DEFAULT true`) + penutupan gap DDL `description`/`olfactory_family` + fallback warna kurasi aman + `revalidatePath('/bespoke')`.
+  - **Technical Specification (`docs/superpowers/specs/2026-11-25-admin-managed-bespoke-surcharges-and-liquid-colors-design.md` — 208 LOC):**
+    - Skema migrasi Postgres idempoten dengan `DO $$ ... pg_constraint`, aturan validasi `>= 0` & hex `#RRGGBB`, default awal `0` untuk semua aroma, serta pemisahan Strangler `< 250 LOC` (`note-defaults.ts`, `NoteBespokeFields.tsx`).
+  - **Implementation Plan (`docs/superpowers/plans/2026-11-25-admin-managed-bespoke-surcharges-and-liquid-colors.md`) & Handover (`docs/superpowers/handover-admin-managed-bespoke-surcharges-and-liquid-colors.md`):**
+    - Rencana 3 fase & panduan eksekusi 9 langkah lengkap berbasis kode aktual `HEAD` (`e7fcdc1`).
 - [x] **Removal of Custom Wax Seal Feature from `/bespoke`:**
   - **SSOT & State Reducer Cleanup (`src/types/index.ts`, `src/lib/bespoke-reducer.ts`, `src/lib/bottle-geometry.ts`):**
     - Menghapus tipe `BespokeWaxSeal`, properti `waxSealColor` dari `BespokeFormula`, aksi `SET_WAX_SEAL`, serta konstanta `WAX_SEAL_CONFIG` dan koordinat `sealX`/`sealY`/`sealScale`.
@@ -340,13 +361,13 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. **Ready for Execution — Unified Recipient & Shipping Address Capture Across WhatsApp Checkout Flows (ADR-0027):**
-   - **ADR-0027:** `docs/adr/0027-unified-recipient-shipping-capture-whatsapp-checkout.md`
-   - **Spec:** `docs/superpowers/specs/2026-11-25-unified-recipient-shipping-capture-design.md`
-   - **Plan:** `docs/superpowers/plans/2026-11-25-unified-recipient-shipping-capture.md`
-   - **Handover:** `docs/superpowers/handover-unified-recipient-shipping-capture.md` (ikutilah urutan eksekusi 9 langkah mulai dari `src/types/checkout.ts` $\rightarrow$ `src/lib/recipient-store.ts` $\rightarrow$ `src/lib/whatsapp.ts` $\rightarrow$ `RecipientDetailsForm.tsx` $\rightarrow$ konsumen `/cart`, `/products/[slug]`, dan `/bespoke`).
-2. **Prior Features Verified & Stable on `vicky` (`eb9c732`):**
-   - `/bespoke` (ADR-0025 + ADR-0026 Stratified Compounding Liquid Animation + nomor WhatsApp seller `6283144995745`) siap dan lulus seluruh pengujian sebelum rencana baru ini dieksekusi.
+1. **Ready for Execution — Admin-Managed Bespoke Surcharges, Liquid Colors & Visibility (ADR-0028):**
+   - **ADR-0028:** `docs/adr/0028-admin-managed-bespoke-surcharges-and-liquid-colors.md`
+   - **Spec:** `docs/superpowers/specs/2026-11-25-admin-managed-bespoke-surcharges-and-liquid-colors-design.md`
+   - **Plan:** `docs/superpowers/plans/2026-11-25-admin-managed-bespoke-surcharges-and-liquid-colors.md`
+   - **Handover:** `docs/superpowers/handover-admin-managed-bespoke-surcharges-and-liquid-colors.md` (ikutilah urutan 9 langkah mulai migrasi SQL $\rightarrow$ SSOT `FragranceNote` $\rightarrow$ `bespoke-colors.ts` / `bespoke.ts` $\rightarrow$ `note-defaults.ts` / `notes-data.ts` / `actions/notes.ts` $\rightarrow$ Admin UI & `/bespoke`).
+2. **Prior Features Verified & Stable on `vicky` (`e7fcdc1`):**
+   - ADR-0027 Checkout Address (`ca4f59e`), Unlimited Notes (`d3e1954`), dan Wax Seal Removal (`e7fcdc1`) telah selesai dan stabil.
 
 
 ---

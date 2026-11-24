@@ -164,7 +164,7 @@ export const ACCORD_PRESETS: Record<string, BespokeRatios> = {
 
 export function calculateBespokePrice(
   formula: BespokeFormula,
-  _notesCatalog?: FragranceNote[]
+  notesCatalog?: FragranceNote[]
 ): BespokePriceBreakdown {
   const sizePrices = BASE_PRICES[formula.vesselSize] || BASE_PRICES[50];
   const totalPriceForBase = sizePrices[formula.concentration] || sizePrices.EXTRAIT_DE_PARFUM;
@@ -175,11 +175,17 @@ export function calculateBespokePrice(
   const preciousSurcharges: Array<{ noteName: string; surcharge: number }> = [];
 
   for (const noteName of allSelectedNotes) {
-    const isPrecious = PRECIOUS_NOTE_NAMES.some((pn) =>
-      noteName.toLowerCase().includes(pn.toLowerCase())
-    );
-    if (isPrecious) {
-      preciousSurcharges.push({ noteName, surcharge: 50000 });
+    if (notesCatalog) {
+      const matched = notesCatalog.find(
+        (n) => n.name.toLowerCase().trim() === noteName.toLowerCase().trim()
+      );
+      const fee = matched?.bespokeSurcharge && matched.bespokeSurcharge > 0 ? matched.bespokeSurcharge : 0;
+      if (fee > 0) preciousSurcharges.push({ noteName, surcharge: fee });
+    } else {
+      const isPrecious = PRECIOUS_NOTE_NAMES.some((pn) =>
+        noteName.toLowerCase().includes(pn.toLowerCase())
+      );
+      if (isPrecious) preciousSurcharges.push({ noteName, surcharge: 50000 });
     }
   }
 

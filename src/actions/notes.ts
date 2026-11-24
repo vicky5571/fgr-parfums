@@ -10,6 +10,7 @@ import {
 function revalidateAllNotePaths() {
   revalidatePath('/admin/notes');
   revalidatePath('/catalog');
+  revalidatePath('/bespoke');
   revalidatePath('/');
 }
 

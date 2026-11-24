@@ -72,3 +72,38 @@ test('deleteNoteFromDatabase: enforces deletion guard when note is used in activ
   const delRes = await deleteNoteFromDatabase(newNote.data!.id);
   assert.equal(delRes.success, true);
 });
+
+test('saveNoteToDatabase: initializes bespoke defaults to 0/null/true and validates surcharge & hex color', async () => {
+  resetMemoryNotes();
+  const initialNotes = await getAllNotesWithUsage();
+  assert.ok(initialNotes.every((n) => n.bespokeSurcharge === 0 && n.liquidColor === null && n.isBespokeActive === true));
+
+  const negFee = await saveNoteToDatabase({ name: 'Bad Fee', bespokeSurcharge: -5000 });
+  assert.equal(negFee.success, false);
+  assert.match(negFee.error || '', /tidak boleh negatif/);
+
+  const badHex = await saveNoteToDatabase({ name: 'Bad Color', liquidColor: 'red' });
+  assert.equal(badHex.success, false);
+  assert.match(badHex.error || '', /#RRGGBB/);
+
+  const created = await saveNoteToDatabase({
+    name: 'Taif Rose Reserve',
+    olfactoryFamily: 'Floral',
+    bespokeSurcharge: 45000,
+    liquidColor: '#9f1239',
+    isBespokeActive: false,
+  });
+  assert.equal(created.success, true);
+  assert.equal(created.data?.bespokeSurcharge, 45000);
+  assert.equal(created.data?.liquidColor, '#9F1239');
+  assert.equal(created.data?.isBespokeActive, false);
+
+  // Partial update without bespoke fields preserves existing bespoke values
+  const renamed = await saveNoteToDatabase({ id: created.data!.id, name: 'Taif Rose Extra' });
+  assert.equal(renamed.data?.bespokeSurcharge, 45000);
+  assert.equal(renamed.data?.isBespokeActive, false);
+
+  // Explicit null resets liquidColor to automatic
+  const resetColor = await saveNoteToDatabase({ id: created.data!.id, name: 'Taif Rose Extra', liquidColor: null });
+  assert.equal(resetColor.data?.liquidColor, null);
+});

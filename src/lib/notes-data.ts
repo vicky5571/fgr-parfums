@@ -1,43 +1,18 @@
 import type { FragranceNote } from '../types/index.ts';
 import { MOCK_PRODUCTS } from './mock-data.ts';
+import {
+  buildInitialNotes,
+  inferOlfactoryFamily,
+  mapSupabaseRowToNote,
+  normalizeBespokeNoteInput,
+  type RawNoteRow,
+} from './note-defaults.ts';
 
 export interface FragranceNoteWithStats extends FragranceNote {
   totalUsage: number;
   topCount: number;
   middleCount: number;
   baseCount: number;
-}
-
-const DEFAULT_FAMILIES: Record<string, string> = {
-  bergamot: 'Citrus', cardamom: 'Spicy', lavender: 'Floral / Fresh', rose: 'Floral',
-  'damask rose': 'Floral', iris: 'Floral / Powdery', jasmine: 'Floral', sandalwood: 'Woody',
-  cedar: 'Woody', cedarwood: 'Woody', oud: 'Woody / Oriental', amber: 'Amber / Resin',
-  vetiver: 'Earthy / Green', patchouli: 'Earthy / Woody', vanilla: 'Gourmand', musk: 'Musky',
-};
-
-function inferOlfactoryFamily(name: string): string {
-  const lower = name.toLowerCase();
-  for (const [key, family] of Object.entries(DEFAULT_FAMILIES)) {
-    if (lower.includes(key)) return family;
-  }
-  return 'Aromatic';
-}
-
-function buildInitialNotes(): FragranceNote[] {
-  const noteSet = new Set<string>();
-  for (const p of MOCK_PRODUCTS) {
-    if (!p.notes) continue;
-    p.notes.top.forEach((n) => noteSet.add(n));
-    p.notes.middle.forEach((n) => noteSet.add(n));
-    p.notes.base.forEach((n) => noteSet.add(n));
-  }
-
-  return Array.from(noteSet).sort().map((name, i) => ({
-    id: `note-${i + 1}`,
-    name,
-    olfactoryFamily: inferOlfactoryFamily(name),
-    description: `Catatan aroma ${name} berkualitas tinggi.`,
-  }));
 }
 
 export let memoryNotesStore: FragranceNote[] = buildInitialNotes();
@@ -73,18 +48,14 @@ export async function getAllNotesWithUsage(): Promise<FragranceNoteWithStats[]> 
         .order('name', { ascending: true });
 
       if (!error && data) {
-        return data.map((row: any) => {
+        return data.map((row: RawNoteRow & { product_notes?: Array<{ note_type: string }> }) => {
           const notes = Array.isArray(row.product_notes) ? row.product_notes : [];
           return {
-            id: row.id,
-            name: row.name,
-            description: row.description ?? undefined,
-            olfactoryFamily: row.olfactory_family ?? inferOlfactoryFamily(row.name),
-            createdAt: row.created_at,
+            ...mapSupabaseRowToNote(row),
             totalUsage: notes.length,
-            topCount: notes.filter((n: any) => n.note_type === 'TOP').length,
-            middleCount: notes.filter((n: any) => n.note_type === 'MIDDLE').length,
-            baseCount: notes.filter((n: any) => n.note_type === 'BASE').length,
+            topCount: notes.filter((n) => n.note_type === 'TOP').length,
+            middleCount: notes.filter((n) => n.note_type === 'MIDDLE').length,
+            baseCount: notes.filter((n) => n.note_type === 'BASE').length,
             productCount: notes.length,
           };
         });
@@ -114,6 +85,12 @@ export async function saveNoteToDatabase(
     return { success: false, error: 'Nama aroma note wajib diisi.' };
   }
 
+  const existingInMemory = input.id ? memoryNotesStore.find((n) => n.id === input.id) : undefined;
+  const normalized = normalizeBespokeNoteInput(input, existingInMemory);
+  if (!normalized.valid) {
+    return { success: false, error: normalized.error };
+  }
+
   const name = input.name.trim();
   const olfactoryFamily = input.olfactoryFamily?.trim() || inferOlfactoryFamily(name);
   const description = input.description?.trim();
@@ -126,40 +103,56 @@ export async function saveNoteToDatabase(
     try {
       const { createServerSupabaseClient } = await import('./supabase/server.ts');
       const supabase = await createServerSupabaseClient();
-      const payload = { name, olfactory_family: olfactoryFamily, description: description ?? null };
+      const payload: Record<string, unknown> = {
+        name,
+        olfactory_family: olfactoryFamily,
+        description: description ?? null,
+      };
+      if (!input.id || 'bespokeSurcharge' in input) payload.bespoke_surcharge = normalized.bespokeSurcharge;
+      if (!input.id || 'liquidColor' in input) payload.liquid_color = normalized.liquidColor;
+      if (!input.id || 'isBespokeActive' in input) payload.is_bespoke_active = normalized.isBespokeActive;
+
       const query = input.id
         ? supabase.from('fragrance_notes').update(payload).eq('id', input.id)
         : supabase.from('fragrance_notes').insert(payload);
       const { data, error } = await query.select().single();
       if (error) return { success: false, error: error.message };
-      return { success: true, data };
+      return { success: true, data: mapSupabaseRowToNote(data as RawNoteRow) };
     } catch (err: unknown) {
       return { success: false, error: err instanceof Error ? err.message : 'Database error' };
     }
   }
 
   // Memory fallback
-  if (input.id) {
-    const existing = memoryNotesStore.find((n) => n.id === input.id);
-    if (existing) {
-      const oldName = existing.name;
-      existing.name = name;
-      existing.olfactoryFamily = olfactoryFamily;
-      existing.description = description;
+  if (existingInMemory) {
+    const oldName = existingInMemory.name;
+    existingInMemory.name = name;
+    existingInMemory.olfactoryFamily = olfactoryFamily;
+    existingInMemory.description = description;
+    existingInMemory.bespokeSurcharge = normalized.bespokeSurcharge;
+    existingInMemory.liquidColor = normalized.liquidColor;
+    existingInMemory.isBespokeActive = normalized.isBespokeActive;
 
-      if (oldName.toLowerCase() !== name.toLowerCase()) {
-        for (const p of MOCK_PRODUCTS) {
-          if (!p.notes) continue;
-          p.notes.top = p.notes.top.map((n) => (n.toLowerCase() === oldName.toLowerCase() ? name : n));
-          p.notes.middle = p.notes.middle.map((n) => (n.toLowerCase() === oldName.toLowerCase() ? name : n));
-          p.notes.base = p.notes.base.map((n) => (n.toLowerCase() === oldName.toLowerCase() ? name : n));
-        }
+    if (oldName.toLowerCase() !== name.toLowerCase()) {
+      for (const p of MOCK_PRODUCTS) {
+        if (!p.notes) continue;
+        p.notes.top = p.notes.top.map((n) => (n.toLowerCase() === oldName.toLowerCase() ? name : n));
+        p.notes.middle = p.notes.middle.map((n) => (n.toLowerCase() === oldName.toLowerCase() ? name : n));
+        p.notes.base = p.notes.base.map((n) => (n.toLowerCase() === oldName.toLowerCase() ? name : n));
       }
-      return { success: true, data: existing };
     }
+    return { success: true, data: existingInMemory };
   }
 
-  const newNote: FragranceNote = { id: `note-${Date.now()}`, name, olfactoryFamily, description };
+  const newNote: FragranceNote = {
+    id: `note-${Date.now()}`,
+    name,
+    olfactoryFamily,
+    description,
+    bespokeSurcharge: normalized.bespokeSurcharge,
+    liquidColor: normalized.liquidColor,
+    isBespokeActive: normalized.isBespokeActive,
+  };
   memoryNotesStore.push(newNote);
   return { success: true, data: newNote };
 }

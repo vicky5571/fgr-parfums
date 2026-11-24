@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function BespokePage() {
-  const activeNotes = await getAllNotesWithUsage();
+  const allNotes = await getAllNotesWithUsage();
+  const activeNotes = allNotes.filter((n) => n.isBespokeActive !== false);
 
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 selection:bg-amber-400 selection:text-black">

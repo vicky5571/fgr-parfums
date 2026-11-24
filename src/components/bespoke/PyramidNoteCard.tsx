@@ -2,7 +2,8 @@
 
 import React from 'react';
 import type { FragranceNote } from '../../types/index.ts';
-import { PRECIOUS_NOTE_NAMES } from '../../lib/bespoke.ts';
+import { getIngredientColor } from '../../lib/bespoke-colors.ts';
+import { formatRupiah } from '../../lib/formatters.ts';
 
 interface PyramidNoteCardProps {
   note: FragranceNote;
@@ -15,9 +16,12 @@ export function PyramidNoteCard({
   isSelected,
   onToggle,
 }: PyramidNoteCardProps) {
-  const isPrecious = PRECIOUS_NOTE_NAMES.some((pn) =>
-    note.name.toLowerCase().includes(pn.toLowerCase())
-  );
+  const surcharge = note.bespokeSurcharge ?? 0;
+  const liquidTint = getIngredientColor(note.name, [note]);
+  const feeLabel =
+    surcharge >= 1000 && surcharge % 1000 === 0
+      ? `+${surcharge / 1000}rb`
+      : `+${formatRupiah(surcharge)}`;
 
   return (
     <button
@@ -31,10 +35,15 @@ export function PyramidNoteCard({
     >
       <div className="min-w-0 pr-2">
         <div className="flex items-center gap-2">
+          <span
+            className="h-2 w-2 shrink-0 rounded-full border border-white/20"
+            style={{ backgroundColor: liquidTint }}
+            aria-hidden="true"
+          />
           <span className="font-serif text-sm text-white truncate">{note.name}</span>
-          {isPrecious && (
+          {surcharge > 0 && (
             <span className="rounded bg-amber-400/20 px-1 py-0.5 font-mono text-[9px] text-amber-300">
-              +50rb
+              {feeLabel}
             </span>
           )}
         </div>

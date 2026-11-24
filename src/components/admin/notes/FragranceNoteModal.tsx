@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import type { FragranceNote } from '../../../types/index.ts';
 import { saveNoteAction } from '../../../actions/notes.ts';
 import { Select } from '../../ui/Select.tsx';
+import { NoteBespokeFields } from './NoteBespokeFields.tsx';
 
 interface FragranceNoteModalProps {
   isOpen: boolean;
@@ -28,6 +29,9 @@ export function FragranceNoteModal({ isOpen, onClose, note, onSuccess }: Fragran
   const [name, setName] = useState('');
   const [olfactoryFamily, setOlfactoryFamily] = useState('Woody');
   const [description, setDescription] = useState('');
+  const [bespokeSurcharge, setBespokeSurcharge] = useState(0);
+  const [liquidColor, setLiquidColor] = useState<string | null>(null);
+  const [isBespokeActive, setIsBespokeActive] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,10 +40,16 @@ export function FragranceNoteModal({ isOpen, onClose, note, onSuccess }: Fragran
       setName(note.name);
       setOlfactoryFamily(note.olfactoryFamily || 'Woody');
       setDescription(note.description || '');
+      setBespokeSurcharge(note.bespokeSurcharge ?? 0);
+      setLiquidColor(note.liquidColor ?? null);
+      setIsBespokeActive(note.isBespokeActive ?? true);
     } else {
       setName('');
       setOlfactoryFamily('Woody');
       setDescription('');
+      setBespokeSurcharge(0);
+      setLiquidColor(null);
+      setIsBespokeActive(true);
     }
     setError(null);
   }, [note, isOpen]);
@@ -61,6 +71,9 @@ export function FragranceNoteModal({ isOpen, onClose, note, onSuccess }: Fragran
       name: name.trim(),
       olfactoryFamily: olfactoryFamily.trim(),
       description: description.trim() || undefined,
+      bespokeSurcharge,
+      liquidColor,
+      isBespokeActive,
     });
 
     setIsSaving(false);
@@ -75,7 +88,7 @@ export function FragranceNoteModal({ isOpen, onClose, note, onSuccess }: Fragran
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-neutral-800 bg-neutral-900 p-6 text-neutral-100 shadow-2xl">
+      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-neutral-800 bg-neutral-900 p-6 text-neutral-100 shadow-2xl">
         <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
           <h3 className="font-serif text-lg font-medium text-amber-400">
             {note ? 'Edit Catatan Aroma' : 'Tambah Catatan Aroma Baru'}
@@ -130,6 +143,17 @@ export function FragranceNoteModal({ isOpen, onClose, note, onSuccess }: Fragran
               className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500/60 focus:outline-none"
             />
           </div>
+
+          <NoteBespokeFields
+            noteName={name}
+            olfactoryFamily={olfactoryFamily}
+            bespokeSurcharge={bespokeSurcharge}
+            liquidColor={liquidColor}
+            isBespokeActive={isBespokeActive}
+            onChangeSurcharge={setBespokeSurcharge}
+            onChangeColor={setLiquidColor}
+            onChangeBespokeActive={setIsBespokeActive}
+          />
 
           <div className="flex justify-end gap-3 pt-3 border-t border-neutral-800">
             <button
