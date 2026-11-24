@@ -1,13 +1,24 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Stratified Compounding Liquid Animation Architecture (ADR-0026, Spec, Plan, Handover)
+- **Active Phase:** Implementation Complete — First-Note Rising Compounding Animation & Persistent Liquid Slots Architecture (LiveBottleMockup Refinement)
 - **Date:** 2026-11-24
-- **Status:** Implementasi penuh fitur visualisasi pengisian cairan bertingkat (*Stratified Compounding Liquid Animation*) pada visualizer flacon bespoke live (`LiveBottleMockup.tsx`) telah selesai 100%. Flacon kaca dimulai dalam keadaan kosong kristal (*empty flacon depth*). Ketika bahan dipilih di Tahap 02 (Piramida Olfaktori), cairan terisi naik secara proporsional dari dasar botol ke atas mengikuti susunan piramida anatomis (Base di dasar, Heart di tengah, Top di puncak). Setiap bahan terpilih memiliki lapisan warna tingtur alaminya masing-masing (`INGREDIENT_COLOR_MAP`). Jika suatu tingkatan aroma memiliki 2 bahan, alokasi tinggi tingkatan tersebut dibagi rata ($H / 2$) di antara kedua bahan dan arsitektur ini generik untuk $\ge 3$ bahan di masa depan. Seluruh berkas mematuhi invarian arsitektur (< 250 LOC per berkas, zero emojis, zero runtime npm dependencies). Seluruh gerbang verifikasi 3 lapis lulus 100% (63/63 unit tests lulus, 0 drift violations, 38/38 routes Next.js terkompilasi bersih).
+- **Status:** Implementasi perbaikan animasi pengisian cairan pertama kali (*first-note rising compounding animation*) pada visualizer flacon live (`LiveBottleMockup.tsx`) telah selesai 100%. Dengan mengadopsi Persistent SVG Liquid Slots Engine (`deriveAnimatedLiquidSlots`), seluruh 6 slot tingkatan aroma (2 base, 2 heart, 2 top) selalu ter-mount secara stabil di dalam DOM SVG sejak botol kosong (`height: 0`, `opacity: 0`). Ketika pengguna memilih bahan pertama pada suatu kategori, elemen `<rect>` yang telah ada di DOM bertransisi mulus naik dari dasar botol (`500ms ease-out`), mengeliminasi bug visual 'pop-in tanpa animasi'. Meniskus permukaan cairan juga meluncur naik secara anggun. Subdivisi bahan kedua ($H / 2$) dan deseleksi bahan tetap berjalan mulus. Seluruh berkas mematuhi batas ketat < 250 LOC per berkas, zero emojis, zero runtime dependencies. Seluruh gerbang verifikasi lulus 100%.
 
 ---
 
 ## Completed This Session
+- [x] **First-Note Rising Compounding Liquid Animation & Persistent Slots Engine:**
+  - **Persistent SVG Liquid Slots Engine (`src/lib/bespoke.ts` — 200 LOC):**
+    - Mendefinisikan interface `AnimatedLiquidSlot` dan `AnimatedLiquidResult`.
+    - Mengimplementasikan `deriveAnimatedLiquidSlots` yang mengembalikan 6 slot terdefinisi stabil (`key: 'slot-${tier}-${slotIndex}'`) dengan koordinat `y`, `height`, dan `opacity` yang siap dianimasikan oleh browser via CSS transitions tanpa perlu unmount/mount elemen.
+    - Mengintegrasikan `deriveStratifiedLiquidLayers` sebagai pembungkus murni delegasi ke `deriveAnimatedLiquidSlots`, memangkas duplikasi logika matematis dan menjaga ukuran file tetap pada 200 LOC (< 250 LOC).
+  - **Live SVG Flacon Mockup Continuous Animation Integration (`LiveBottleMockup.tsx` — 207 LOC):**
+    - Menggantikan mapping dinamis `stratified.layers` dengan rendering stabil `liquid.slots.map(...)`.
+    - Menjaga garis kilau meniskus permukaan cairan selalu ter-mount di DOM dengan koordinat dinamis `y={liquid.meniscusY - 1}` dan `opacity={liquid.meniscusOpacity}` (0 saat botol kosong, 0.25 saat ada cairan), sehingga meniskus meluncur naik dari dasar botol saat tetes bahan pertama dipilih.
+  - **Unit Test Suite Verification (`tests/bespoke.test.ts` — 216 LOC):**
+    - Menambahkan pengujian unit komprehensif untuk `deriveAnimatedLiquidSlots` yang memvalidasi ketersediaan 6 slot awal berukuran 0 dan opasitas 0, serta transisi aktif pada pemilihan bahan pertama.
+    - Mempertahankan ukuran `tests/bespoke.test.ts` pada 216 LOC (< 250 LOC).
 - [x] **Stratified Compounding Liquid Animation Full-Stack Implementation (ADR-0026, Spec, Plan, Handover):**
   - **ADR-0026 Authored (`docs/adr/0026-stratified-compounding-liquid-animation-architecture.md` — 84 LOC):**
     - Evaluasi 3 opsi arsitektur (Multi-Stop Diffuse Gradient vs Stratified Compounding Layers vs WebGL Fluid Shader).

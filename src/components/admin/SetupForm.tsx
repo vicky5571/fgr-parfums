@@ -80,7 +80,7 @@ export function SetupForm() {
         <input
           type="text"
           name="whatsappPhone"
-          defaultValue="6281234567890"
+          defaultValue="6283144995745"
           className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm text-neutral-100 focus:border-amber-400 focus:outline-none"
         />
       </div>

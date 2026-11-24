@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { BespokeFormula, FragranceNote } from '../../types/index.ts';
-import { deriveFluidChromaticTheme, deriveStratifiedLiquidLayers } from '../../lib/bespoke.ts';
+import { deriveFluidChromaticTheme, deriveAnimatedLiquidSlots } from '../../lib/bespoke.ts';
 import { getBottleGeometry, WAX_SEAL_CONFIG } from '../../lib/bottle-geometry.ts';
 import { BottleLabel } from './BottleLabel.tsx';
 
@@ -17,8 +17,8 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
   const seal = WAX_SEAL_CONFIG[formula.waxSealColor] || WAX_SEAL_CONFIG.AMBER;
   const is50ml = formula.vesselSize === 50;
   const b = getBottleGeometry(is50ml);
-  const stratified = deriveStratifiedLiquidLayers(formula, notesCatalog, b);
-  const hasLiquid = stratified.layers.length > 0;
+  const liquid = deriveAnimatedLiquidSlots(formula, notesCatalog, b);
+  const hasLiquid = liquid.hasLiquid;
 
   return (
     <div className={`relative flex flex-col items-center justify-center ${className}`}>
@@ -130,31 +130,29 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
 
         {/* Stratified Compounding Liquid Layers */}
         <g clipPath="url(#bottleLiquidClip)">
-          {stratified.layers.map((layer) => (
+          {liquid.slots.map((slot) => (
             <rect
-              key={layer.id}
+              key={slot.key}
               x={b.liquidX}
-              y={layer.y}
+              y={slot.y}
               width={b.liquidW}
-              height={layer.height}
-              fill={layer.color}
-              opacity="0.88"
-              className="transition-all duration-500 ease-out"
+              height={slot.height}
+              fill={slot.color}
+              opacity={slot.opacity}
+              className="transition-all duration-500 ease-out pointer-events-none"
             />
           ))}
 
           {/* Liquid Surface Meniscus Line */}
-          {stratified.meniscusY !== null && (
-            <rect
-              x={b.liquidX}
-              y={stratified.meniscusY - 1}
-              width={b.liquidW}
-              height="2"
-              fill="#FFFFFF"
-              opacity="0.25"
-              className="transition-all duration-500 ease-out"
-            />
-          )}
+          <rect
+            x={b.liquidX}
+            y={liquid.meniscusY - 1}
+            width={b.liquidW}
+            height="2"
+            fill="#FFFFFF"
+            opacity={liquid.meniscusOpacity}
+            className="transition-all duration-500 ease-out pointer-events-none"
+          />
         </g>
 
         {/* Glass reflection highlight */}

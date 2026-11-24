@@ -3,7 +3,7 @@ import { MOCK_NOTE_STORIES } from './mock-note-stories.ts';
 export { HIGHLIGHT_STORIES } from './highlight-data.ts';
 
 export const DEFAULT_STORE_CONFIG: WhatsAppConfig = {
-  phoneNumber: '6281234567890',
+  phoneNumber: '6283144995745',
   storeName: 'FRG Parfume Official',
 };
 

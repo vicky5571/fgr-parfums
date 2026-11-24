@@ -28,14 +28,32 @@ export interface StratifiedLiquidResult {
   meniscusY: number | null;
 }
 
-export function deriveStratifiedLiquidLayers(
+export interface AnimatedLiquidSlot {
+  key: string;
+  tier: 'base' | 'heart' | 'top';
+  slotIndex: number;
+  noteName: string | null;
+  color: string;
+  y: number;
+  height: number;
+  opacity: number;
+}
+
+export interface AnimatedLiquidResult {
+  slots: AnimatedLiquidSlot[];
+  meniscusY: number;
+  meniscusOpacity: number;
+  hasLiquid: boolean;
+}
+
+export function deriveAnimatedLiquidSlots(
   formula: Pick<BespokeFormula, 'topNotes' | 'heartNotes' | 'baseNotes'> & {
     accordRatios?: BespokeRatios;
     ratios?: BespokeRatios;
   },
   notesCatalog?: FragranceNote[],
   geometry?: Pick<BottleGeometry, 'liquidY' | 'liquidH'>
-): StratifiedLiquidResult {
+): AnimatedLiquidResult {
   const liquidY = geometry?.liquidY ?? 104;
   const liquidH = geometry?.liquidH ?? 306;
   const bottomY = liquidY + liquidH;
@@ -44,50 +62,85 @@ export function deriveStratifiedLiquidLayers(
   const baseNotes = formula.baseNotes || [];
   const heartNotes = formula.heartNotes || [];
   const topNotes = formula.topNotes || [];
+  const hasLiquid = baseNotes.length + heartNotes.length + topNotes.length > 0;
 
-  const totalNotes = baseNotes.length + heartNotes.length + topNotes.length;
-  if (totalNotes === 0) {
-    return { layers: [], totalFillHeight: 0, meniscusY: null };
-  }
-
-  const tierConfigs: Array<{
-    tier: 'base' | 'heart' | 'top';
-    notes: string[];
-    ratio: number;
-  }> = [
+  const tierConfigs: Array<{ tier: 'base' | 'heart' | 'top'; notes: string[]; ratio: number }> = [
     { tier: 'base', notes: baseNotes, ratio: ratios.base },
     { tier: 'heart', notes: heartNotes, ratio: ratios.heart },
     { tier: 'top', notes: topNotes, ratio: ratios.top },
   ];
 
-  const layers: LiquidLayer[] = [];
+  const slots: AnimatedLiquidSlot[] = [];
   let currentY = bottomY;
 
   for (const { tier, notes, ratio } of tierConfigs) {
-    if (notes.length === 0) continue;
-    const subHeight = ((ratio / 100) * liquidH) / notes.length;
+    const slotCount = Math.max(2, notes.length);
+    const subH = notes.length > 0 ? ((ratio / 100) * liquidH) / notes.length : 0;
 
-    for (let i = 0; i < notes.length; i++) {
-      const noteName = notes[i];
-      const layerH = Math.round(subHeight * 10) / 10;
-      const layerY = Math.round((currentY - subHeight) * 10) / 10;
-      currentY = layerY;
-
-      layers.push({
-        id: `${tier}-${i}-${noteName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`,
-        noteName,
-        tier,
-        color: getIngredientColor(noteName, notesCatalog),
-        y: layerY,
-        height: layerH,
-      });
+    for (let s = 0; s < slotCount; s++) {
+      const note = notes[s] ?? null;
+      if (note) {
+        const h = Math.round(subH * 10) / 10;
+        const y = Math.round((currentY - subH) * 10) / 10;
+        currentY = y;
+        slots.push({
+          key: `slot-${tier}-${s}`,
+          tier,
+          slotIndex: s,
+          noteName: note,
+          color: getIngredientColor(note, notesCatalog),
+          y,
+          height: h,
+          opacity: 0.88,
+        });
+      } else {
+        slots.push({
+          key: `slot-${tier}-${s}`,
+          tier,
+          slotIndex: s,
+          noteName: null,
+          color: notes.length > 0 ? getIngredientColor(notes[0], notesCatalog) : '#D97706',
+          y: currentY,
+          height: 0,
+          opacity: 0,
+        });
+      }
     }
   }
 
-  const totalFillHeight = Math.round((bottomY - currentY) * 10) / 10;
-  const meniscusY = layers.length > 0 ? currentY : null;
+  return {
+    slots,
+    meniscusY: currentY,
+    meniscusOpacity: hasLiquid ? 0.25 : 0,
+    hasLiquid,
+  };
+}
 
-  return { layers, totalFillHeight, meniscusY };
+export function deriveStratifiedLiquidLayers(
+  formula: Pick<BespokeFormula, 'topNotes' | 'heartNotes' | 'baseNotes'> & {
+    accordRatios?: BespokeRatios;
+    ratios?: BespokeRatios;
+  },
+  notesCatalog?: FragranceNote[],
+  geometry?: Pick<BottleGeometry, 'liquidY' | 'liquidH'>
+): StratifiedLiquidResult {
+  const animated = deriveAnimatedLiquidSlots(formula, notesCatalog, geometry);
+  const layers: LiquidLayer[] = animated.slots
+    .filter((s): s is AnimatedLiquidSlot & { noteName: string } => s.noteName !== null && s.height > 0)
+    .map((s) => ({
+      id: `${s.tier}-${s.slotIndex}-${s.noteName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`,
+      noteName: s.noteName,
+      tier: s.tier,
+      color: s.color,
+      y: s.y,
+      height: s.height,
+    }));
+  const totalFillHeight = layers.reduce((acc, l) => acc + l.height, 0);
+  return {
+    layers,
+    totalFillHeight: Math.round(totalFillHeight * 10) / 10,
+    meniscusY: animated.meniscusOpacity > 0 ? animated.meniscusY : null,
+  };
 }
 
 export const PRECIOUS_NOTE_NAMES = [
