@@ -1,13 +1,24 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Bespoke Vessel Readiness & Admin Management (ADR-0029, Spec, Plan, Handover)
+- **Active Phase:** Implementation Complete — Bespoke Real Wax Seal Cutout & 4-Stage Wizard Cleanup (ADR-0025)
 - **Date:** 2026-11-25
-- **Status:** Implementasi pengelolaan kesiapan dan harga dasar bejana bespoke (`30ml Travel Flacon` & `50ml Standard Atelier`) di Backoffice `/admin/vessels` (`public.bespoke_vessels`) serta sinkronisasinya ke `/bespoke` telah selesai 100%. Admin kini dapat mengubah status **Ready** vs **Sedang Habis** dalam 1 klik serta memperbarui harga dasar EDP (20%) & Extrait (35%) per ukuran botol. Di sisi pelanggan (`/bespoke`), botol yang habis tetap tampil dalam keadaan nonaktif (`"Sedang Habis"`), sistem otomatis memilih ukuran tersedia saat halaman dimuat (`50ml` prioritas, fallback `30ml`), dan jika kedua ukuran habis maka tombol lanjut dikunci sambil menyediakan tautan konsultasi restok langsung via WhatsApp. Seluruh berkas `< 250 LOC`, zero emojis, dan lulus semua gerbang verifikasi.
+- **Status:** Implementasi integrasi segel lilin asli (`public/images/brand/wax-seal.png`, hasil cutout dari `public/images/products/crimson-amber-01.jpeg`) pada visualizer botol `/bespoke` selesai, disertai penghapusan stiker label `BottleLabel.tsx` dan Tahap 04 `InscriptionStep.tsx` sehingga alur `/bespoke` menjadi 4 tahap ringkas (`01 Bejana` -> `02 Piramida` -> `03 Harmoni` -> `04 Penyerahan`). Seluruh cairan bertingkat kini tampil jelas di balik segel lilin berbayangan lembut, sementara kontrak SSOT `BespokeFormula`, `bespokeReducer`, `generateBespokeOrderText()`, unit test, dan dokumen arsitektur selaras penuh.
 
 ---
 
 ## Completed This Session
+- [x] **Bespoke Real Wax Seal Cutout & 4-Stage Wizard Simplification (ADR-0025):**
+  - **Wax Seal Asset Extraction (`public/images/brand/wax-seal.png` — 553x601 RGBA):**
+    - Mengekstrak segel lilin crimson embossed beserta tetesan lilin alaminya langsung dari `public/images/products/crimson-amber-01.jpeg` ke PNG transparan bersih dengan anti-aliasing tepi tanpa halo kaca.
+  - **Sticker Removal & Live Wax Seal Flacon Integration (`LiveBottleMockup.tsx`, `src/lib/bottle-geometry.ts`, deleted `BottleLabel.tsx`):**
+    - Menghapus `BottleLabel.tsx` sehingga cairan komposisi parfum tampil utuh di dalam flacon kaca.
+    - Mengganti koordinat `lblX`/`lblY`/`lblScale` dengan `sealX`/`sealY`/`sealScale` di `bottle-geometry.ts` agar segel lilin asli terpusat pada badan botol dan berskala mulus (GPU `translate3d` + `scale`) antara kapasitas 50ml dan 30ml dengan filter `<feDropShadow>`.
+  - **4-Stage Wizard Streamlining & SSOT Cleanup (`src/types/index.ts`, `src/lib/bespoke-reducer.ts`, `BespokeStepperHeader.tsx`, `BespokeCoordinator.tsx`, `VesselStep.tsx`, `PyramidStep.tsx`, `HarmonizationStep.tsx`, `ReviewStep.tsx`, `src/app/bespoke/page.tsx`, `src/lib/whatsapp.ts`, deleted `InscriptionStep.tsx`):**
+    - Menghapus `formulaTitle`, `inscription`, `SET_TITLE`, dan `SET_INSCRIPTION` dari `BespokeFormula` dan `bespokeReducer` (batas maksimum langkah `4`).
+    - Memperbarui label tahap `01 / 04` s.d. `04 / 04`, `BespokeStepperHeader`, ringkasan resep `ReviewStep`, serta `generateBespokeOrderText()` (`Kartu Resep Formula: Gratis (Atelier Privilege)`).
+  - **Tests & Architecture Docs Sync (`tests/bespoke.test.ts`, ADR-0025, Spec, Plan, Handover):**
+    - Memperbarui fixture unit test, memverifikasi penghapusan field nama formula/inskripsi di WhatsApp payload, menguji batas 4 tahap di `bespokeReducer`, serta menyelaraskan dokumen terkait.
 - [x] **Bespoke Vessel Readiness & Admin Management Implementation (ADR-0029, Spec, Plan, Handover):**
   - **Database Schema, RLS & Seed (`supabase/migrations/20261125000002_create_bespoke_vessels.sql` — 47 LOC, `supabase/seed.sql`):**
     - Membuat tabel `public.bespoke_vessels` (`size_ml IN (30, 50)`, `is_available`, `price_edp >= 0`, `price_extrait >= 0`), trigger `updated_at`, kebijakan RLS (`anon` SELECT, `(SELECT auth.uid()) IS NOT NULL` INSERT/UPDATE), serta seed awal 30ml/50ml.

@@ -19,7 +19,6 @@ import { LiveBottleMockup } from './LiveBottleMockup.tsx';
 import { VesselStep } from './VesselStep.tsx';
 import { PyramidStep } from './PyramidStep.tsx';
 import { HarmonizationStep } from './HarmonizationStep.tsx';
-import { InscriptionStep } from './InscriptionStep.tsx';
 import { ReviewStep } from './ReviewStep.tsx';
 
 interface BespokeCoordinatorProps {
@@ -136,19 +135,6 @@ export function BespokeCoordinator({
               )}
 
               {state.step === 4 && (
-                <InscriptionStep
-                  formulaTitle={state.formula.formulaTitle}
-                  inscription={state.formula.inscription}
-                  onChangeTitle={(title) => dispatch({ type: 'SET_TITLE', title })}
-                  onChangeInscription={(text) =>
-                    dispatch({ type: 'SET_INSCRIPTION', text })
-                  }
-                  onNext={() => dispatch({ type: 'NEXT_STEP' })}
-                  onPrev={() => dispatch({ type: 'PREV_STEP' })}
-                />
-              )}
-
-              {state.step === 5 && (
                 <ReviewStep
                   formula={state.formula}
                   pricing={pricing}

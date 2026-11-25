@@ -4,7 +4,6 @@ import React from 'react';
 import type { BespokeFormula, FragranceNote } from '../../types/index.ts';
 import { deriveFluidChromaticTheme, deriveAnimatedLiquidSlots } from '../../lib/bespoke.ts';
 import { getBottleGeometry } from '../../lib/bottle-geometry.ts';
-import { BottleLabel } from './BottleLabel.tsx';
 
 interface LiveBottleMockupProps {
   formula: BespokeFormula;
@@ -34,9 +33,13 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
       <svg
         viewBox="0 0 320 460"
         className="relative z-10 w-full max-w-[280px] sm:max-w-[320px] drop-shadow-2xl"
-        aria-label={`Visual botol bespoke ${formula.formulaTitle || 'Atelier'} ${formula.vesselSize}ml`}
+        aria-label={`Visual botol bespoke ${formula.vesselSize}ml`}
       >
         <defs>
+          <filter id="waxSealShadow" x="-15%" y="-15%" width="130%" height="135%">
+            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#000000" floodOpacity="0.6" />
+          </filter>
+
           <clipPath id="bottleLiquidClip">
             <rect
               x={b.liquidX}
@@ -166,8 +169,24 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
           className="transition-all duration-500"
         />
 
-        {/* Parchment Center Label */}
-        <BottleLabel b={b} formula={formula} />
+        {/* Cutout Real Wax Seal Emblem */}
+        <g
+          style={{
+            transform: `translate3d(${b.sealX}px, ${b.sealY}px, 0) scale(${b.sealScale})`,
+            transformOrigin: '0 0',
+            transition: 'transform 500ms cubic-bezier(0.4, 0, 0.2, 1)',
+          }}
+        >
+          <image
+            href="/images/brand/wax-seal.png"
+            x="0"
+            y="0"
+            width="124"
+            height="135"
+            preserveAspectRatio="xMidYMid meet"
+            filter="url(#waxSealShadow)"
+          />
+        </g>
       </svg>
 
       {/* Caption pill below mockup */}

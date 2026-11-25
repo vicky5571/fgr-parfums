@@ -43,12 +43,12 @@ export default async function BespokePage() {
               Racik Formula Privat
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-xs sm:text-sm text-neutral-400 font-light leading-relaxed">
-              Sebuah karya seni cair orisinal yang diciptakan eksklusif untuk Anda. Kurasi bejana, piramida aroma, harmonisasi rasio, dan ukiran etiket pribadi.
+              Sebuah karya seni cair orisinal yang diciptakan eksklusif untuk Anda. Kurasi bejana, piramida aroma, serta harmonisasi rasio akor pribadi.
             </p>
           </div>
         </section>
 
-        {/* 5-Stage Interactive Bespoke Laboratory */}
+        {/* 4-Stage Interactive Bespoke Laboratory */}
         <BespokeCoordinator activeNotes={activeNotes} vessels={vessels} />
       </main>
 

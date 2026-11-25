@@ -12,8 +12,7 @@ const STEPS = [
   { id: 1, number: '01', title: 'Bejana' },
   { id: 2, number: '02', title: 'Piramida' },
   { id: 3, number: '03', title: 'Harmoni' },
-  { id: 4, number: '04', title: 'Inskripsi' },
-  { id: 5, number: '05', title: 'Penyerahan' },
+  { id: 4, number: '04', title: 'Penyerahan' },
 ];
 
 export function BespokeStepperHeader({

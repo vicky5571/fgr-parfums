@@ -15,7 +15,7 @@ While this served initial brand positioning, it lacked the intimacy, autonomy, a
 1. Interactively explore and select vessel capacities (30ml vs 50ml) and concentrations (Eau de Parfum vs Extrait de Parfum).
 2. Curate their own bespoke olfactory pyramid (Top, Heart, and Base notes) from the active master ingredients catalog.
 3. Balance accord character profiles (*Fresh-Forward, Balanced Harmony, Deep-Resinous*) with intuitive ratio constraints.
-4. Preview their personalized bottle inscription and monogram label typography in real-time.
+4. Preview their bespoke vessel proportions, stratified liquid tinctures, and the authentic house crimson wax seal on the flacon in real-time.
 5. Receive an instantaneous, transparent price calculation and pre-filled, itemized WhatsApp order handoff.
 
 Referencing the artisanal bespoke fragrance mixing experience at **Rhen Atelier (`rhenatelier.store/#racik`)**, the business requirement is to transform `/bespoke` into an interactive, multi-stage **Bespoke Formulation Atelier ("Racik Formula Privat")**.
@@ -27,13 +27,12 @@ The architectural challenge is to engineer this interactive formulation builder 
 ## 2. Options Considered
 
 ### Option 1: Modular Multi-Step Wizard with State Machine & Live Split-Screen Visualizer (Chosen)
-- **Architecture:** Encapsulate state in a centralized `useReducer` inside `BespokeCoordinator.tsx` (< 200 LOC) managing a 5-stage progression:
+- **Architecture:** Encapsulate state in a centralized `useReducer` inside `BespokeCoordinator.tsx` (< 200 LOC) managing a 4-stage progression:
   1. `VesselStep`: Format (30ml / 50ml) & Concentration (Eau de Parfum / Extrait de Parfum).
   2. `PyramidStep`: Curated selection of Top, Heart, and Base notes requiring minimum 1 note per tier without an upper cap per category.
   3. `HarmonizationStep`: Accord dominance selection (Fresh-Forward / Balanced / Deep-Resinous) with 100% normalized ratio allocation.
-  4. `InscriptionStep`: Live custom formula title (up to 28 characters) and optional sub-label customer inscription.
-  5. `ReviewStep`: Transparent price breakdown, packaging summary, and pre-filled dual-action WhatsApp handoff.
-- **Split-Screen UX:** On desktop, the viewport is split: sticky left column renders `LiveBottleMockup.tsx` (an SVG-based bottle rendering fluid color tint matching selected olfactory families and live engraved typography), while the right column hosts the active step form. On mobile, the mockup is anchored compactly with an expandable sheet.
+  4. `ReviewStep`: Transparent price breakdown, packaging summary, and pre-filled dual-action WhatsApp handoff.
+- **Split-Screen UX:** On desktop, the viewport is split: sticky left column renders `LiveBottleMockup.tsx` (an SVG-based bottle rendering fluid color tint matching selected olfactory families and the house wax seal emblem cutout), while the right column hosts the active step form. On mobile, the mockup is anchored compactly with an expandable sheet.
 - **Evaluation:** Provides an unmatched quiet luxury experience mirroring Rhen Atelier. Isolates logic into pure atomic components (< 200 LOC each), highly testable, zero runtime library dependencies.
 
 ### Option 2: Single-Page Dynamic Accordion with Modal Bottle Preview
@@ -51,7 +50,7 @@ The architectural challenge is to engineer this interactive formulation builder 
 | Evaluation Dimension | Option 1: Modular Wizard + Live Visualizer (Chosen) | Option 2: Single-Page Accordion + Modal | Option 3: External Form Embed |
 | :--- | :--- | :--- | :--- |
 | **Haute Parfumerie Luxury Experience** | **Exemplary (immersive live bottle synthesis & quiet luxury)** | Moderate (static form feel, disconnected preview) | Inferior (generic third-party branding) |
-| **Real-Time Visual Feedback** | **Instant (live fluid tint & engraved label typography)** | Delayed (requires clicking preview trigger) | None |
+| **Real-Time Visual Feedback** | **Instant (live fluid tint & authentic wax seal silhouette)** | Delayed (requires clicking preview trigger) | None |
 | **Code Modularity & `< 250 LOC` Limit** | **Ideal (atomic step components < 180 LOC each)** | Difficult (accordion sprawl exceeds 300+ LOC) | Externalized (zero internal code control) |
 | **Master Note SSOT Synchronization** | **Direct (imports active notes from `src/lib/notes-data.ts`)** | Direct | Impossible (manual double-entry sync) |
 | **WhatsApp Handoff Precision** | **100% Deterministic (pure generator in `src/lib/whatsapp.ts`)** | Deterministic | Fragile (webhook dependent) |
@@ -74,8 +73,6 @@ export interface BespokeFormula {
   baseNotes: string[];
   accordProfile: 'FRESH_FORWARD' | 'BALANCED_HARMONY' | 'DEEP_RESINOUS';
   ratios: { top: number; heart: number; base: number };
-  formulaTitle: string;
-  inscription: string;
   boxPackaging: 'RIGID_COFFRET' | 'MAHOGANY_WOOD';
 }
 ```
@@ -86,7 +83,7 @@ $$\text{Price} = \text{BasePrice}(\text{vesselSize}, \text{concentration}) + \su
 - 30ml EDP: Rp 219.000 | 30ml Extrait: Rp 249.000
 - 50ml EDP: Rp 319.000 | 50ml Extrait: Rp 369.000
 - Rare / Precious harvests (*Oud Kalimantan, Pure Damask Rose*): +Rp 35.000 – Rp 65.000 per note.
-- Custom engraving, monogram label, archival certificate: **Gratis (Bespoke Atelier Privilege)**.
+- Archival recipe card & house crimson wax seal: **Gratis (Bespoke Atelier Privilege)**.
 
 ---
 
@@ -95,16 +92,15 @@ $$\text{Price} = \text{BasePrice}(\text{vesselSize}, \text{concentration}) + \su
 To respect the `< 250 LOC` rule, the feature is decomposed into atomic modules under `src/components/bespoke/` and `src/lib/`:
 1. `BespokeCoordinator.tsx` (< 200 LOC): Root state coordinator, step reducer integration, validation guards, and navigation headers.
 2. `src/lib/bespoke-reducer.ts` (< 120 LOC): Pure reducer state machine, action definitions, and initial state.
-3. `LiveBottleMockup.tsx` (< 250 LOC): SVG/HTML5 visual bottle renderer showing liquid layers and engraved label typography.
+3. `LiveBottleMockup.tsx` (< 250 LOC): SVG/HTML5 visual bottle renderer showing liquid layers and cutout house crimson wax seal.
 4. `src/lib/bottle-geometry.ts` (< 90 LOC): Parameterized bottle geometry scaling matrix for 30ml/50ml vessels.
 5. `VesselStep.tsx` (< 150 LOC): Format cards (30ml / 50ml) and concentration toggle (EDP / Extrait).
 6. `PyramidStep.tsx` (< 225 LOC): Olfactory note selector with tabs (Top, Heart, Base), note chips, and minimum 1 per tier validation.
 7. `HarmonizationStep.tsx` (< 180 LOC): Segmented accord profile picker and normalized ratio sliders.
-8. `InscriptionStep.tsx` (< 180 LOC): Formula name input and customer dedication sub-label input.
-9. `ReviewStep.tsx` (< 245 LOC): Recipe card, transparent price breakdown, and dual WhatsApp action buttons.
+8. `ReviewStep.tsx` (< 245 LOC): Recipe card, transparent price breakdown, and dual WhatsApp action buttons.
 
 ### 5.1 Physical Vessel Scaling Invariant
-A critical visual and UX invariant: changing vessel capacity (30ml vs 50ml) dynamically scales the physical dimensions of the flacon (30ml compact travel flacon $180 \times 278\text{px}$ vs 50ml standard atelier flacon $230 \times 330\text{px}$), **NOT the liquid fill level inside the bottle**. In both capacities, the bottle represents a pristine, 100% full flacon of perfume with adaptively scaled cap, collar, and label parchment.
+A critical visual and UX invariant: changing vessel capacity (30ml vs 50ml) dynamically scales the physical dimensions of the flacon (30ml compact travel flacon $180 \times 278\text{px}$ vs 50ml standard atelier flacon $230 \times 330\text{px}$), **NOT the liquid fill level inside the bottle**. In both capacities, the bottle represents a pristine, 100% full flacon of perfume with adaptively scaled cap, collar, and front wax seal cutout.
 
 ---
 
@@ -112,10 +108,9 @@ A critical visual and UX invariant: changing vessel capacity (30ml vs 50ml) dyna
 
 | Scenario | System Handling |
 | :--- | :--- |
-| **Vessel Capacity Switch (30ml vs 50ml)** | Flacon outline, cap, collar, and label scale smoothly via `getBottleGeometry()`; liquid stays 100% filled in both formats. |
+| **Vessel Capacity Switch (30ml vs 50ml)** | Flacon outline, cap, collar, and wax seal scale smoothly via `getBottleGeometry()`; liquid stays 100% filled in both formats. |
 | **Insufficient Note Selection** | Step 02 "Lanjut" button is disabled until at least 1 Top, 1 Heart, and 1 Base note are selected (no upper limit per category). |
 | **Out-of-Stock Master Note** | Notes marked `isActive: false` in `/admin/notes` are automatically excluded from the selection palette. |
-| **Excessive Label Text Length** | Formula title capped at 28 chars; inscription capped at 40 chars with instant visual truncation on the live SVG label. |
 | **Ratio Non-Equilibrium** | Changing one slider auto-balances adjacent sliders to guarantee $\text{Top} + \text{Heart} + \text{Base} = 100\%$ at all times. |
 | **WhatsApp Encoding Corruption** | Payloads are serialized using pure `encodeURIComponent` with sanitized phone numbers, immune to URL corruption. |
 

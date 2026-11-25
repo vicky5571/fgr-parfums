@@ -31,8 +31,6 @@ test('calculateBespokePrice: calculates standard 30ml and 50ml EDP and Extrait c
     baseNotes: ['Cendana Timor'],
     accordProfile: 'BALANCED_HARMONY',
     ratios: { top: 25, heart: 45, base: 30 },
-    formulaTitle: 'Test Formula',
-    inscription: 'For Testing',
     boxPackaging: 'RIGID_COFFRET',
   };
 
@@ -72,8 +70,6 @@ test('calculateBespokePrice: applies surcharges for precious ingredients and mah
     baseNotes: ['Oud Kalimantan'], // Precious (+50.000)
     accordProfile: 'DEEP_RESINOUS',
     ratios: { top: 15, heart: 35, base: 50 },
-    formulaTitle: 'Sovereign Noir',
-    inscription: 'Private Reserve',
     boxPackaging: 'MAHOGANY_WOOD', // +75.000
   };
 
@@ -130,17 +126,17 @@ test('generateBespokeOrderText & Url: produces valid, structured, url-safe Whats
     baseNotes: ['Oud Kalimantan'],
     accordProfile: 'DEEP_RESINOUS',
     ratios: { top: 20, heart: 35, base: 45 },
-    formulaTitle: 'Nocturne No. 9',
-    inscription: 'For Adrian',
     boxPackaging: 'RIGID_COFFRET',
   };
   const pricing = calculateBespokePrice(formula);
 
   const text = generateBespokeOrderText(formula, pricing, 'FRG Parfume');
-  assert.ok(text.includes('Nocturne No. 9'));
   assert.ok(text.includes('50ml Extrait de Parfum (35%)'));
   assert.ok(text.includes('Oud Kalimantan'));
+  assert.ok(text.includes('Kartu Resep Formula: Gratis'));
   assert.ok(text.includes('Total Biaya:'));
+  assert.ok(!text.includes('Nama Formula'));
+  assert.ok(!text.includes('Inskripsi'));
   assert.ok(!text.includes('Wax Seal'));
 
   const url = generateBespokeOrderUrl(formula, pricing, {
@@ -148,7 +144,7 @@ test('generateBespokeOrderText & Url: produces valid, structured, url-safe Whats
     storeName: 'FRG Parfume',
   });
   assert.ok(url.startsWith('https://wa.me/6281234567890?text='));
-  assert.ok(url.includes(encodeURIComponent('Nocturne No. 9')));
+  assert.ok(url.includes(encodeURIComponent('Oud Kalimantan')));
   assert.ok(!text.includes('*Data Pembeli:*'));
 
   const textWithBuyer = generateBespokeOrderText(formula, pricing, 'FRG Parfume', {
@@ -245,6 +241,12 @@ test('bespokeReducer: allows unlimited notes per tier and toggles deselection cl
   assert.deepEqual(state.formula.topNotes, ['Bergamot Calabria', 'Lemon', 'Pink Pepper']);
   state = bespokeReducer(state, { type: 'TOGGLE_NOTE', tier: 'top', noteName: 'Lemon' });
   assert.deepEqual(state.formula.topNotes, ['Bergamot Calabria', 'Pink Pepper']);
+
+  let navState = { step: 3, maxReachedStep: 3, formula: INITIAL_FORMULA };
+  navState = bespokeReducer(navState, { type: 'NEXT_STEP' });
+  assert.equal(navState.step, 4);
+  navState = bespokeReducer(navState, { type: 'NEXT_STEP' });
+  assert.equal(navState.step, 4);
 });
 
 test('calculateBespokePrice & getIngredientColor: honors dynamic catalog surcharges and custom liquid hex overrides', () => {
@@ -262,8 +264,6 @@ test('calculateBespokePrice & getIngredientColor: honors dynamic catalog surchar
     baseNotes: ['Oud', 'White Musk'],
     accordProfile: 'BALANCED_HARMONY',
     ratios: { top: 25, heart: 45, base: 30 },
-    formulaTitle: 'Custom Fee',
-    inscription: '',
     boxPackaging: 'RIGID_COFFRET',
   };
   const pricing = calculateBespokePrice(formula, customCatalog);

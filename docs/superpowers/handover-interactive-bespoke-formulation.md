@@ -19,12 +19,11 @@
 | `src/lib/bespoke-reducer.ts` | Create | State machine reducer, actions, and initial state |
 | `src/lib/bottle-geometry.ts` | Create | Parameterized bottle geometry matrix for 30ml/50ml scaling |
 | `tests/bespoke.test.ts` | Create | Unit tests for pricing, ratios, and note guards |
-| `src/components/bespoke/LiveBottleMockup.tsx` | Create | SVG flacon with dynamic gradient fill and engraved label text |
-| `src/components/bespoke/BespokeStepperHeader.tsx` | Create | 5-stage progress indicator with hairline borders (01–05) |
+| `src/components/bespoke/LiveBottleMockup.tsx` | Create | SVG flacon with stratified liquid layers and cutout house wax seal |
+| `src/components/bespoke/BespokeStepperHeader.tsx` | Create | 4-stage progress indicator with hairline borders (01–04) |
 | `src/components/bespoke/VesselStep.tsx` | Create | Format (30/50ml) and concentration (EDP/Extrait) cards |
 | `src/components/bespoke/PyramidStep.tsx` | Create | Olfactory pyramid note curation (minimum 1 per tier, unlimited selection) |
 | `src/components/bespoke/HarmonizationStep.tsx` | Create | Accord profile presets and auto-balancing 100% sliders |
-| `src/components/bespoke/InscriptionStep.tsx` | Create | Formula name input and customer dedication inputs |
 | `src/components/bespoke/ReviewStep.tsx` | Create | Price breakdown table, maturation note, recipe card, WhatsApp CTAs |
 | `src/lib/whatsapp.ts` | Modify | Serializes bespoke formula into structured WhatsApp messages |
 | `src/components/bespoke/BespokeCoordinator.tsx` | Create | Central `useReducer` state machine and responsive split-screen layout |
@@ -66,8 +65,6 @@ export interface BespokeFormula {
   baseNotes: string[];
   accordProfile: BespokeAccordProfile;
   ratios: BespokeRatios;
-  formulaTitle: string;
-  inscription: string;
   boxPackaging: BespokePackaging;
 }
 
@@ -165,36 +162,31 @@ Run test suite: `node --experimental-strip-types --test tests/bespoke.test.ts`.
 Create `src/components/bespoke/LiveBottleMockup.tsx` (< 250 LOC) and `src/lib/bottle-geometry.ts` (< 90 LOC):
 - Render precision SVG flacon bottle with metal collar, atomiser, and glass reflection gradients.
 - **Physical Vessel Scaling Invariant:** Changing vessel capacity (30ml vs 50ml) changes the physical flacon dimensions (30ml $180 \times 278\text{px}$ vs 50ml $230 \times 330\text{px}$), maintaining a completely filled bottle cavity in both formats rather than reducing the liquid level.
-- SVG `<linearGradient id="bespokeFluid" x1="0" y1="0" x2="0" y2="1">` bound to top, middle, and base colors derived from selected note families.
-- Live typography rendering for `formula.formulaTitle` in signature serif font (`font-serif tracking-[1.2px] uppercase`).
-- Live sub-label dedication inscription (`font-serif italic text-neutral-400`).
+- Render cutout crimson wax seal (`/images/brand/wax-seal.png`) centered on the front glass body via GPU transform scaling (`sealX`, `sealY`, `sealScale`) and `<feDropShadow>`.
 
 ---
 
-### Step 4: Implement 5 Step Components (`src/components/bespoke/`)
+### Step 4: Implement 4 Step Components (`src/components/bespoke/`)
 
-1. **`BespokeStepperHeader.tsx` (< 80 LOC):**
-   - Renders 5 steps: `01 Bejana`, `02 Piramida`, `03 Harmoni`, `04 Inskripsi`, `05 Penyerahan`.
+1. **`BespokeStepperHeader.tsx` (< 85 LOC):**
+   - Renders 4 steps: `01 Bejana`, `02 Piramida`, `03 Harmoni`, `04 Penyerahan`.
    - Indicators: Active (amber text & border), Completed (line indicator), Inactive (neutral-600).
-2. **`VesselStep.tsx` (< 140 LOC):**
-   - Format cards for 30ml (Rp 219k/249k) vs 50ml (Rp 319k/369k).
+2. **`VesselStep.tsx` (< 190 LOC):**
+   - Format cards for 30ml vs 50ml.
    - Concentration segment control: Eau de Parfum (20%) vs Extrait de Parfum (35%).
-3. **`PyramidStep.tsx` (< 220 LOC):**
+3. **`PyramidStep.tsx` (< 230 LOC):**
    - 3 olfactory tiers: Top Notes, Heart Notes, Base Notes.
    - Count badges: shows selected count per tier (e.g. `1` without an upper cap).
    - Note pills with family tag and "Precious" indicator.
    - Validation warning if fewer than 1 note is selected in any tier.
-4. **`HarmonizationStep.tsx` (< 170 LOC):**
+4. **`HarmonizationStep.tsx` (< 180 LOC):**
    - Accord profile buttons: *Fresh-Forward* (40/35/25), *Balanced Harmony* (25/45/30), *Deep-Resinous* (15/35/50).
    - 3 synchronized range inputs (`<input type="range" min="10" max="80" ... />`) calling `rebalanceAccordRatios`.
-5. **`InscriptionStep.tsx` (< 180 LOC):**
-   - Title input (`formulaTitle`, max 28 chars) with character counter.
-   - Sub-label dedication input (`inscription`, max 40 chars).
-6. **`ReviewStep.tsx` (< 210 LOC):**
+5. **`ReviewStep.tsx` (< 240 LOC):**
    - Packaging upgrade toggle (Rigid Coffret included vs Mahogany Wood Box +Rp 75k).
    - Itemized price breakdown: Base format, Concentration, Precious notes, Packaging.
    - Maturation lead-time banner: *"Waktu Maserasi Dingin: 3-7 Hari Kerja"*.
-   - Dual CTAs: "Pesan Formula Kustom ↗" and "Konsultasi Bersama Perfumer ↗".
+   - Dual CTAs: "Pesan Formula Kustom ke Concierge" and "Konsultasi Bersama Perfumer ↗".
 
 ---
 
@@ -213,9 +205,7 @@ export function generateBespokeOrderText(
   return `Halo ${storeName} Atelier, saya ingin memesan wewangian racikan kustom:
 
 *Detail Formula Bespoke:*
-• Nama Formula: "${formula.formulaTitle || 'Bespoke Atelier'}"
 • Format: ${formula.vesselSize}ml ${formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait de Parfum (35%)' : 'Eau de Parfum (20%)'}
-• Inskripsi: "${formula.inscription || '-'}"
 • Kemasan: ${formula.boxPackaging === 'MAHOGANY_WOOD' ? 'Mahogany Wood Box' : 'Atelier Rigid Coffret Box'}
 
 *Piramida Olfaktori:*
@@ -225,7 +215,7 @@ export function generateBespokeOrderText(
 
 *Estimasi Biaya:*
 • Format ${formula.vesselSize}ml: ${formatRupiah(pricing.basePrice + pricing.concentrationSurcharge)}${preciousText}
-• Personalisasi & Sertifikat: Gratis (Atelier Privilege)
+• Kartu Resep Formula: Gratis (Atelier Privilege)
 • Total Biaya: ${formatRupiah(pricing.totalPrice)}
 
 *Estimasi Waktu Maserasi Dingin:* 3-7 Hari Kerja.
@@ -281,10 +271,9 @@ npm run build:check
 - [ ] `npm test` passes with 0 failures across all unit test suites.
 - [ ] `npm run build:check` compiles all routes cleanly without TypeScript errors.
 - [ ] Stage 01 allows selecting 30ml / 50ml and EDP / Extrait.
-- [ ] Stage 02 prevents proceeding until at least 1 Top, 1 Heart, and 1 Base note are selected (max 6 total).
+- [ ] Stage 02 prevents proceeding until at least 1 Top, 1 Heart, and 1 Base note are selected.
 - [ ] Stage 03 sliders rebalance automatically to guarantee $100\%$ sum.
-- [ ] Stage 04 formula title immediately renders on the live SVG flacon label.
-- [ ] Stage 05 displays correct itemized price computation and generates valid WhatsApp pre-filled order URL.
+- [ ] Stage 04 displays correct itemized price computation and generates valid WhatsApp pre-filled order URL.
 
 
 

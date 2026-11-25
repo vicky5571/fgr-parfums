@@ -52,7 +52,7 @@ export function HarmonizationStep({
     <div className="space-y-6 animate-fadeIn">
       <div>
         <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber-400">
-          Tahap 03 / 05 — Harmonisasi Akor
+          Tahap 03 / 04 — Harmonisasi Akor
         </span>
         <h2 className="mt-1 font-serif text-2xl font-normal text-white sm:text-3xl">
           Seimbangkan Rasio Akor
@@ -166,7 +166,7 @@ export function HarmonizationStep({
           onClick={onNext}
           className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-6 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-black transition-transform hover:scale-[1.02] hover:bg-amber-300"
         >
-          Lanjut ke Inskripsi
+          Lanjut ke Penyerahan
           <span aria-hidden="true">&rarr;</span>
         </button>
       </div>

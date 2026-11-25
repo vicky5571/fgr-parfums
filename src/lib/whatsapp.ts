@@ -143,9 +143,7 @@ export function generateBespokeOrderText(
   return `Halo ${storeName} Atelier, saya ingin memesan wewangian racikan kustom:
 
 *Detail Formula Bespoke:*
-• Nama Formula: "${formula.formulaTitle || 'Bespoke Atelier'}"
 • Format: ${formula.vesselSize}ml ${formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait de Parfum (35%)' : 'Eau de Parfum (20%)'}
-• Inskripsi: "${formula.inscription || '-'}"
 • Kemasan: ${formula.boxPackaging === 'MAHOGANY_WOOD' ? 'Mahogany Wood Box' : 'Atelier Rigid Coffret Box'}
 
 *Piramida Olfaktori:*
@@ -155,7 +153,7 @@ export function generateBespokeOrderText(
 
 *Estimasi Biaya:*
 • Format ${formula.vesselSize}ml: ${formatRupiah(pricing.basePrice + pricing.concentrationSurcharge)}${preciousText}
-• Personalisasi & Sertifikat: Gratis (Atelier Privilege)
+• Kartu Resep Formula: Gratis (Atelier Privilege)
 • Total Biaya: ${formatRupiah(pricing.totalPrice)}${buyerBlock}
 
 *Estimasi Waktu Maserasi Dingin:* 3-7 Hari Kerja.

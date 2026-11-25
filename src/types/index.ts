@@ -226,8 +226,6 @@ export interface BespokeFormula {
   baseNotes: string[];
   accordProfile: BespokeAccordProfile;
   ratios: BespokeRatios;
-  formulaTitle: string;
-  inscription: string;
   boxPackaging: BespokePackaging;
 }
 

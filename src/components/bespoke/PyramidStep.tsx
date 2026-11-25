@@ -124,7 +124,7 @@ export function PyramidStep({
     <div className="space-y-6 animate-fadeIn">
       <div>
         <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber-400">
-          Tahap 02 / 05 — Arsitektur Olfaktori
+          Tahap 02 / 04 — Arsitektur Olfaktori
         </span>
         <h2 className="mt-1 font-serif text-2xl font-normal text-white sm:text-3xl">
           Kurasi Piramida Aroma

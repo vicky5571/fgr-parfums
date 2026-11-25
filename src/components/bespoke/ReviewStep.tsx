@@ -44,7 +44,7 @@ export function ReviewStep({
     <div className="space-y-6 animate-fadeIn">
       <div>
         <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber-400">
-          Tahap 05 / 05 — Penyerahan & Pemesanan
+          Tahap 04 / 04 — Penyerahan & Pemesanan
         </span>
         <h2 className="mt-1 font-serif text-2xl font-normal text-white sm:text-3xl">
           Tinjauan Resep Formula Privat
@@ -102,7 +102,7 @@ export function ReviewStep({
       <div className="rounded-lg border border-neutral-800 bg-neutral-950/60 p-4 space-y-3">
         <div className="flex items-center justify-between border-b border-neutral-800/80 pb-2.5">
           <span className="font-mono text-xs uppercase tracking-wider text-amber-300">
-            Resep Formula: {formula.formulaTitle || 'Bespoke Flacon'}
+            Ringkasan Formula Bespoke
           </span>
           <span className="font-mono text-[10px] text-neutral-400">
             {formula.vesselSize}ml | {concLabel}
@@ -122,12 +122,6 @@ export function ReviewStep({
             <span className="font-mono text-neutral-500 w-28 shrink-0">Base ({formula.ratios.base}%):</span>
             <span className="text-neutral-200">{formula.baseNotes.join(', ') || '-'}</span>
           </div>
-          {formula.inscription && (
-            <div className="flex gap-2 pt-1 border-t border-neutral-900">
-              <span className="font-mono text-neutral-500 w-28 shrink-0">Inskripsi:</span>
-              <span className="text-neutral-300 italic">"{formula.inscription}"</span>
-            </div>
-          )}
         </div>
       </div>
 
@@ -164,7 +158,7 @@ export function ReviewStep({
         )}
 
         <div className="flex justify-between text-xs text-neutral-400">
-          <span>Personalisasi Ukiran & Buku Sertifikat</span>
+          <span>Kartu Resep Formula Atelier</span>
           <span className="font-mono text-neutral-400">Termasuk (Gratis)</span>
         </div>
 
@@ -219,7 +213,7 @@ export function ReviewStep({
             onClick={onPrev}
             className="font-mono text-xs uppercase tracking-wider text-neutral-400 hover:text-white"
           >
-            &larr; Kembali ke Inskripsi
+            &larr; Kembali ke Harmonisasi
           </button>
 
           <a

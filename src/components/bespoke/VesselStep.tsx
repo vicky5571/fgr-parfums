@@ -44,7 +44,7 @@ export function VesselStep({
     <div className="space-y-8 animate-fadeIn">
       <div>
         <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber-400">
-          Tahap 01 / 05 — Format Flacon
+          Tahap 01 / 04 — Format Flacon
         </span>
         <h2 className="mt-1 font-serif text-2xl font-normal text-white sm:text-3xl">
           Pilih Dimensi Bejana &amp; Konsentrasi

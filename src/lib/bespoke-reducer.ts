@@ -24,8 +24,6 @@ export type BespokeAction =
   | { type: 'TOGGLE_NOTE'; tier: 'top' | 'heart' | 'base'; noteName: string }
   | { type: 'SET_ACCORD_PROFILE'; profile: BespokeAccordProfile }
   | { type: 'ADJUST_RATIO'; tier: 'top' | 'heart' | 'base'; value: number }
-  | { type: 'SET_TITLE'; title: string }
-  | { type: 'SET_INSCRIPTION'; text: string }
   | { type: 'SET_PACKAGING'; packaging: BespokePackaging };
 
 export const INITIAL_FORMULA: BespokeFormula = {
@@ -36,8 +34,6 @@ export const INITIAL_FORMULA: BespokeFormula = {
   baseNotes: [],
   accordProfile: 'BALANCED_HARMONY',
   ratios: { top: 25, heart: 45, base: 30 },
-  formulaTitle: 'Bespoke Atelier',
-  inscription: '',
   boxPackaging: 'RIGID_COFFRET',
 };
 
@@ -58,7 +54,7 @@ export function bespokeReducer(state: BespokeState, action: BespokeAction): Besp
     case 'SET_STEP':
       return { ...state, step: action.step };
     case 'NEXT_STEP': {
-      const next = Math.min(5, state.step + 1);
+      const next = Math.min(4, state.step + 1);
       return { ...state, step: next, maxReachedStep: Math.max(state.maxReachedStep, next) };
     }
     case 'PREV_STEP':
@@ -92,10 +88,6 @@ export function bespokeReducer(state: BespokeState, action: BespokeAction): Besp
           ratios: rebalanceAccordRatios(action.tier, action.value, state.formula.ratios),
         },
       };
-    case 'SET_TITLE':
-      return { ...state, formula: { ...state.formula, formulaTitle: action.title } };
-    case 'SET_INSCRIPTION':
-      return { ...state, formula: { ...state.formula, inscription: action.text } };
     case 'SET_PACKAGING':
       return { ...state, formula: { ...state.formula, boxPackaging: action.packaging } };
     default:

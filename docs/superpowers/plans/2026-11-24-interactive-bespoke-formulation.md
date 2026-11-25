@@ -22,13 +22,12 @@ All implementation steps strictly enforce the `< 250 LOC` invariant, single sour
 | `src/lib/bespoke-reducer.ts` | Create | State machine reducer, initial state, action contracts | ~117 LOC | < 250 LOC |
 | `src/lib/bottle-geometry.ts` | Create | Parameterized bottle geometry matrix for 30ml/50ml scaling | ~82 LOC | < 250 LOC |
 | `tests/bespoke.test.ts` | Create | Unit test suite: pricing formulas, ratio 100% sum, note guardrails | ~134 LOC | < 250 LOC |
-| `src/components/bespoke/LiveBottleMockup.tsx` | Create | Visual SVG flacon with dynamic gradient fluid & engraved text | ~246 LOC | < 250 LOC |
-| `src/components/bespoke/BespokeStepperHeader.tsx` | Create | 5-stage progress indicator with hairline borders (01–05) | ~83 LOC | < 250 LOC |
-| `src/components/bespoke/VesselStep.tsx` | Create | Format selection (30ml/50ml) & concentration toggle | ~134 LOC | < 250 LOC |
-| `src/components/bespoke/PyramidStep.tsx` | Create | 3-tier olfactory note curation with max-note guards | ~176 LOC | < 250 LOC |
-| `src/components/bespoke/HarmonizationStep.tsx` | Create | Accord profile buttons & auto-balancing sliders (100%) | ~158 LOC | < 250 LOC |
-| `src/components/bespoke/InscriptionStep.tsx` | Create | Formula name input and customer dedication sub-label | ~130 LOC | < 250 LOC |
-| `src/components/bespoke/ReviewStep.tsx` | Create | Price breakdown table, maturation note, recipe card, CTAs | ~202 LOC | < 250 LOC |
+| `src/components/bespoke/LiveBottleMockup.tsx` | Create | Visual SVG flacon with stratified liquid & cutout wax seal | ~195 LOC | < 250 LOC |
+| `src/components/bespoke/BespokeStepperHeader.tsx` | Create | 4-stage progress indicator with hairline borders (01–04) | ~82 LOC | < 250 LOC |
+| `src/components/bespoke/VesselStep.tsx` | Create | Format selection (30ml/50ml) & concentration toggle | ~187 LOC | < 250 LOC |
+| `src/components/bespoke/PyramidStep.tsx` | Create | 3-tier olfactory note curation without upper note cap | ~223 LOC | < 250 LOC |
+| `src/components/bespoke/HarmonizationStep.tsx` | Create | Accord profile buttons & auto-balancing sliders (100%) | ~175 LOC | < 250 LOC |
+| `src/components/bespoke/ReviewStep.tsx` | Create | Price breakdown table, maturation note, recipe card, CTAs | ~231 LOC | < 250 LOC |
 | `src/lib/whatsapp.ts` | Modify | Generator functions for structured bespoke WhatsApp order | ~167 LOC | < 250 LOC |
 | `src/components/bespoke/BespokeCoordinator.tsx` | Create | `useReducer` state orchestrator, split-screen desktop & mobile sheet | ~198 LOC | < 250 LOC |
 | `src/app/bespoke/page.tsx` | Modify | SSR page shell, master notes hydration, SEO metadata | ~58 LOC | < 250 LOC |
@@ -64,22 +63,18 @@ All implementation steps strictly enforce the `< 250 LOC` invariant, single sour
 
 - [x] **Task 2.1: SVG Flacon Visualizer (`src/components/bespoke/LiveBottleMockup.tsx` & `src/lib/bottle-geometry.ts`)**
   - Build precision SVG apothecary bottle with metallic atomizer spray head and neck collar.
-  - Implement dynamic `<linearGradient>` with stop offsets bound to `formula.ratios.top`, `heart`, and `base`.
-  - Render live SVG `<text>` elements for `formula.formulaTitle` in serif font with letter-spacing.
-  - Render customer dedication inscription in small italic script below the title.
+  - Render cutout crimson wax seal (`/images/brand/wax-seal.png`) centered on the front glass body with drop shadow and GPU transform scaling (`sealX`, `sealY`, `sealScale`).
   - Implement physical vessel scaling invariant: changing vessel capacity (30ml vs 50ml) changes physical bottle dimensions (30ml $180 \times 278\text{px}$ vs 50ml $230 \times 330\text{px}$), maintaining a completely filled flacon in both formats.
   - Support `prefers-reduced-motion` to disable fill transitions for sensitive users.
-  - Verify LOC < 250 (LiveBottleMockup: 246 LOC, bottle-geometry: 82 LOC).
 - [x] **Task 2.2: Hairline Stepper Header (`src/components/bespoke/BespokeStepperHeader.tsx`)**
-  - Render 5-stage progress indicator: `01 Bejana`, `02 Piramida`, `03 Harmoni`, `04 Inskripsi`, `05 Penyerahan`.
+  - Render 4-stage progress indicator: `01 Bejana`, `02 Piramida`, `03 Harmoni`, `04 Penyerahan`.
   - Distinguish *Completed*, *Active* (with amber accent highlight), and *Upcoming* states.
   - Accessible ARIA milestone tagging (`aria-current="step"`).
   - Zero-emoji SVG checkmark icon for completed states.
-  - Verify LOC < 100 (83 LOC).
 
 ---
 
-## 4. Phase 3: 5 Modular Step Components
+## 4. Phase 3: 4 Modular Step Components
 
 - [x] **Task 3.1: `VesselStep.tsx` (Format & Concentration)**
   - 30ml vs 50ml card selection with dimensions, description, and base price.
@@ -93,12 +88,9 @@ All implementation steps strictly enforce the `< 250 LOC` invariant, single sour
   - 3 preset profile selectors: *Fresh-Forward*, *Balanced Harmony*, *Deep-Resinous*.
   - 3 synchronized range sliders for Top, Heart, and Base percentages.
   - Bind slider changes to `rebalanceAccordRatios()`.
-- [x] **Task 3.4: `InscriptionStep.tsx` (Vessel Personalization)**
-  - Input field for `formulaTitle` (max 28 characters) with live character counter.
-  - Input field for `inscription` dedication (max 40 characters).
-- [x] **Task 3.5: `ReviewStep.tsx` (Archival Packaging & Summary)**
+- [x] **Task 3.4: `ReviewStep.tsx` (Archival Packaging & Summary)**
   - Packaging selector: Atelier Rigid Coffret (Included) vs Mahoni Wooden Box (+Rp 75.000).
-  - Itemized recipe card: pyramid breakdown, percentages, inscription text.
+  - Itemized recipe card: pyramid breakdown and accord percentages.
   - Transparent price summary table.
   - Cold maturation lead-time notification (3–7 business days).
 
@@ -111,7 +103,7 @@ All implementation steps strictly enforce the `< 250 LOC` invariant, single sour
   - Implement `generateBespokeOrderUrl(formula, pricing, config)`.
   - Add unit tests in `tests/bespoke.test.ts` to verify serialization and URL-encoding integrity.
 - [x] **Task 4.2: Bespoke State Coordinator (`src/components/bespoke/BespokeCoordinator.tsx` & `src/lib/bespoke-reducer.ts`)**
-  - Implement `useReducer` with actions: `SET_VESSEL`, `SET_CONCENTRATION`, `TOGGLE_NOTE`, `SET_ACCORD_PROFILE`, `ADJUST_RATIO`, `SET_TITLE`, `SET_INSCRIPTION`, `SET_PACKAGING`, `NEXT_STEP`, `PREV_STEP`, `SET_STEP`.
+  - Implement `useReducer` with actions: `SET_VESSEL`, `SET_CONCENTRATION`, `TOGGLE_NOTE`, `SET_ACCORD_PROFILE`, `ADJUST_RATIO`, `SET_PACKAGING`, `NEXT_STEP`, `PREV_STEP`, `SET_STEP`.
   - Strangler pattern: Reducer extracted to `src/lib/bespoke-reducer.ts` (117 LOC) keeping coordinator strictly < 200 LOC.
   - Implement responsive split-screen grid:
     - Desktop (>= 1024px): Left sticky column renders `LiveBottleMockup`, right column renders active step component.

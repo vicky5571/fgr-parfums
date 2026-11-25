@@ -19,7 +19,7 @@ All components adhere strictly to project invariants: `< 250 LOC` per file, zero
 
 ## 2. UX Flow & State Machine
 
-### 2.1 5-Stage Formulation State Machine
+### 2.1 4-Stage Formulation State Machine
 The formulation experience is governed by a linear, step-bounded finite state machine:
 
 ```
@@ -35,11 +35,7 @@ The formulation experience is governed by a linear, step-bounded finite state ma
        |                                                    |
        |-- (profile chosen & ratios sum to 100%) -> Next    |
        v                                                    |
-[ 04: Bottle Inscription ]                                |
-       |                                                    |
-       |-- (valid formulaTitle <= 28 chars)                 |
-       v                                                    |
-[ 05: Presentation & Concierge Review ] --------------------+
+[ 04: Presentation & Concierge Review ] --------------------+
        |
        |-- Click "Pesan Formula Kustom ↗" -> wa.me Order Payload
        |-- Click "Konsultasi Bersama Perfumer ↗" -> wa.me Consultation
@@ -49,8 +45,7 @@ The formulation experience is governed by a linear, step-bounded finite state ma
 1. **Stage 01 Guard:** Must specify `vesselSize` (30 or 50) and `concentration` (`EAU_DE_PARFUM` or `EXTRAIT_DE_PARFUM`). Default initialized to 50ml Extrait.
 2. **Stage 02 Guard:** Requires at least 1 Top note, 1 Heart note, and 1 Base note (unlimited notes per category). "Lanjut ke Harmonisasi" remains disabled until this condition evaluates to true.
 3. **Stage 03 Guard:** The three accord tiers (Top %, Heart %, Base %) must strictly sum to 100. Any adjustment on one slider rebalances adjacent sliders automatically.
-4. **Stage 04 Guard:** `formulaTitle` is mandatory (1 to 28 characters). Optional customer inscription dedication up to 40 characters.
-5. **Stage 05 Action:** Review step presents itemized price computation, maseration timeline notice (3–7 days), recipe card summary, and triggers pure URL generator to WhatsApp Concierge.
+4. **Stage 04 Action:** Review step presents itemized price computation, maseration timeline notice (3–7 days), recipe card summary, and triggers pure URL generator to WhatsApp Concierge.
 
 ---
 
@@ -79,8 +74,6 @@ export interface BespokeFormula {
   baseNotes: string[];
   accordProfile: BespokeAccordProfile;
   ratios: BespokeRatios;
-  formulaTitle: string;
-  inscription: string;
   boxPackaging: BespokePackaging;
 }
 
@@ -143,12 +136,11 @@ src/
 ├── components/
 │   └── bespoke/
 │       ├── BespokeCoordinator.tsx           # (< 210 LOC) useReducer state machine & stage orchestrator
-│       ├── LiveBottleMockup.tsx             # (< 250 LOC) Responsive SVG bottle visualizer & live typography
-│       ├── BespokeStepperHeader.tsx         # (< 80 LOC) 5-stage progress indicator (01–05)
+│       ├── LiveBottleMockup.tsx             # (< 250 LOC) Responsive SVG bottle visualizer & wax seal cutout
+│       ├── BespokeStepperHeader.tsx         # (< 80 LOC) 4-stage progress indicator (01–04)
 │       ├── VesselStep.tsx                   # (< 140 LOC) Bottle volume (30/50ml) & concentration picker
 │       ├── PyramidStep.tsx                  # (< 220 LOC) Olfactory note selector with family pills & limits
 │       ├── HarmonizationStep.tsx            # (< 170 LOC) Accord profile buttons & auto-balancing sliders
-│       ├── InscriptionStep.tsx              # (< 180 LOC) Title text and dedication name inputs
 │       └── ReviewStep.tsx                   # (< 250 LOC) Recipe summary card, price table, WhatsApp CTAs
 ├── lib/
 │   ├── bespoke.ts                           # (< 200 LOC) Pure pricing, ratio normalization, chromatic tints
@@ -164,9 +156,9 @@ src/
 ## 5. Live Bottle SVG Mockup Mechanics
 
 The visual centerpiece is `LiveBottleMockup.tsx`. Rather than using heavy Canvas or 3D WebGL libraries, it renders a precision SVG flacon:
-1. **Flacon Silhouette & Physical Scaling Invariant:** Changing vessel volume (30ml vs 50ml) changes the physical flacon dimensions (30ml compact flacon $180 \times 278\text{px}$ vs 50ml standard flacon $230 \times 330\text{px}$), **NOT the liquid level inside the bottle**. In both capacities, the bottle is 100% full of perfume liquid. The cap, collar, body outline, and label parchment scale adaptively via `getBottleGeometry()` in `src/lib/bottle-geometry.ts`, with smooth CSS transitions (`duration-500`).
-2. **Dynamic Fluid Gradient:** The interior fluid path renders stratified ingredient color layers or smooth fill gradients matching chosen olfactory families.
-3. **Typography Inscription Engine:** Renders SVG `<text>` elements in the center parchment label using the project's serif typeface (`font-serif`) with letter-spacing. Formula title updates immediately on keystroke; sub-label dedication renders in small italic script below it.
+1. **Flacon Silhouette & Physical Scaling Invariant:** Changing vessel volume (30ml vs 50ml) changes the physical flacon dimensions (30ml compact flacon $180 \times 278\text{px}$ vs 50ml standard flacon $230 \times 330\text{px}$), **NOT the liquid level inside the bottle**. In both capacities, the bottle is 100% full of perfume liquid. The cap, collar, body outline, and front wax seal cutout scale adaptively via `getBottleGeometry()` in `src/lib/bottle-geometry.ts`, with smooth CSS transitions (`duration-500`).
+2. **Dynamic Fluid Gradient:** The interior fluid path renders stratified ingredient color layers matching chosen olfactory families.
+3. **House Wax Seal Emblem Cutout:** Renders `/images/brand/wax-seal.png` (cropped directly from `crimson-amber-01.jpeg`) centered on the front glass via SVG `<image>` and GPU `translate3d(...) scale(...)` transform with `<feDropShadow>` depth, without a paper sticker covering the liquid.
 4. **Reduced-Motion Compliance:** In accordance with accessibility invariants, all fluid filling animations are governed by `prefers-reduced-motion` media queries.
 
 ---
@@ -178,21 +170,19 @@ The WhatsApp link is compiled via `generateBespokeOrderUrl`:
 ```
 Halo FRG Parfume Atelier, saya ingin memesan wewangian racikan kustom:
 
-[DETAIL FORMULA BESPOKE]
-• Nama Formula: "Nocturne No. 9"
-• Format: 50ml Extrait de Parfum (35% Konsentrat)
-• Inskripsi Label: "Formulated for Adrian W."
+*Detail Formula Bespoke:*
+• Format: 50ml Extrait de Parfum (35%)
 • Kemasan: Atelier Rigid Coffret Box
 
-[PIRAMIDA OLFAKTORI]
-• Aroma Pembuka (Top - 20%): Bergamot Calabria, Pink Pepper
-• Aroma Inti (Heart - 40%): Damask Rose, Tembakau Jawa
-• Aroma Dasar (Base - 40%): Cendana Jawa, Oud Kalimantan [Precious]
+*Piramida Olfaktori:*
+• Top Notes (20%): Bergamot Calabria, Pink Pepper
+• Heart Notes (40%): Damask Rose, Tembakau Jawa
+• Base Notes (40%): Cendana Jawa, Oud Kalimantan
 
-[ESTIMASI BIAYA]
-• Dasar 50ml Extrait: Rp 369.000
-• Bahan Langka (Oud Kalimantan): +Rp 50.000
-• Personalisasi & Sertifikat: Gratis (Atelier Privilege)
+*Estimasi Biaya:*
+• Format 50ml: Rp 369.000
+• Bahan Langka: Oud Kalimantan (+Rp 50.000)
+• Kartu Resep Formula: Gratis (Atelier Privilege)
 • Total Biaya: Rp 419.000
 
 *Estimasi Waktu Maserasi Dingin:* 3-7 Hari Kerja.
@@ -203,10 +193,10 @@ Mohon konfirmasi ketersediaan bahan mentah dan jadwal peracikan botol saya. Teri
 
 ## 7. Acceptance Criteria
 
-- [ ] **State Integrity:** User can navigate forward and backward across all 5 stages without losing selected notes, ratios, or text inscriptions.
+- [ ] **State Integrity:** User can navigate forward and backward across all 4 stages without losing selected notes or ratios.
 - [ ] **Curatorial Guardrail Enforcement:** Attempting to proceed from Stage 02 without at least 1 Top, 1 Heart, and 1 Base note is strictly prevented by button disabled state.
 - [ ] **Ratio Invariant:** Ratio sum $\sum(\text{top}, \text{heart}, \text{base}) = 100\%$ is guaranteed across all slider inputs.
-- [ ] **Live Visual Feedback:** Editing formula title or inscription reflects instantly on `LiveBottleMockup.tsx`.
+- [ ] **Live Visual Feedback:** Selecting vessels (30ml/50ml), fragrance notes, and ratios updates `LiveBottleMockup.tsx` (flacon geometry, liquid layers, and scaled wax seal) immediately.
 - [ ] **Deterministic Pricing:** Price calculation matches base pricing + precious note surcharges with zero rounding errors.
 - [ ] **WhatsApp Handoff:** WhatsApp CTA generates a valid, properly URL-encoded `wa.me` link with complete formula specifications.
 - [ ] **Architectural Invariants:**
