@@ -138,3 +138,143 @@ html, body {
   opacity: 0.95;
   transform: scale(1.08);
 }
+
+/* Brand Manifesto: Offscreen containment & compositor-only Scroll-Driven Animations */
+.manifesto-section {
+  overflow: clip;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 85vh;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .manifesto-line-3-gold {
+    opacity: 0;
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .manifesto-section {
+      view-timeline: --manifesto block;
+    }
+
+    @keyframes manifesto-glow {
+      from { transform: translate3d(0, -70px, 0); }
+      to { transform: translate3d(0, 70px, 0); }
+    }
+    @keyframes manifesto-rings {
+      from { transform: rotate(0deg) scale(1); }
+      to { transform: rotate(40deg) scale(1.08); }
+    }
+    @keyframes manifesto-watermark {
+      from { transform: translate3d(80px, -25px, 0); }
+      to { transform: translate3d(-80px, 25px, 0); }
+    }
+    @keyframes manifesto-card-down {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(0, 38vh, 0); }
+    }
+    @keyframes manifesto-card-up {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(0, -38vh, 0); }
+    }
+    @keyframes manifesto-meta-up {
+      from { transform: translate3d(0, 30px, 0); }
+      to { transform: translate3d(0, -30px, 0); }
+    }
+    @keyframes manifesto-meta-down {
+      from { transform: translate3d(0, -30px, 0); }
+      to { transform: translate3d(0, 30px, 0); }
+    }
+    @keyframes manifesto-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes manifesto-line-1 {
+      0%, 5% { opacity: 0.22; transform: translate3d(0, 8px, 0); }
+      35%, 100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes manifesto-line-2 {
+      0%, 25% { opacity: 0.22; transform: translate3d(0, 8px, 0); }
+      55%, 100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes manifesto-line-3 {
+      0%, 50% { opacity: 0.22; transform: translate3d(0, 8px, 0); }
+      80%, 100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes manifesto-line-3-gold {
+      0%, 62% { opacity: 0; }
+      82%, 100% { opacity: 1; }
+    }
+
+    .manifesto-glow {
+      animation: manifesto-glow linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover 0% cover 100%;
+    }
+    .manifesto-rings {
+      animation: manifesto-rings linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover 0% cover 100%;
+    }
+    .manifesto-watermark {
+      animation: manifesto-watermark linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover 0% cover 100%;
+    }
+    .manifesto-card-down {
+      animation: manifesto-card-down linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover 0% cover 100%;
+    }
+    .manifesto-card-up {
+      animation: manifesto-card-up linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover 0% cover 100%;
+    }
+    .manifesto-meta-up {
+      animation: manifesto-meta-up linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover 0% cover 100%;
+    }
+    .manifesto-meta-down {
+      animation: manifesto-meta-down linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover 0% cover 100%;
+    }
+    .manifesto-progress {
+      animation: manifesto-progress linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover 0% cover 100%;
+    }
+    .manifesto-line-1 {
+      animation: manifesto-line-1 linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover 0% cover 100%;
+    }
+    .manifesto-line-2 {
+      animation: manifesto-line-2 linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover 0% cover 100%;
+    }
+    .manifesto-line-3 {
+      animation: manifesto-line-3 linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover 0% cover 100%;
+    }
+    .manifesto-line-3-gold {
+      animation: manifesto-line-3-gold linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manifesto-line-1,
+  .manifesto-line-2,
+  .manifesto-line-3,
+  .manifesto-line-3-gold {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

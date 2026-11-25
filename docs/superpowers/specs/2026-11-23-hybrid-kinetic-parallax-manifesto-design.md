@@ -31,19 +31,19 @@ $$p = \operatorname{clamp}\left(0, 1, \frac{H_{\text{viewport}} - \text{rect.top
 | **4** | Floating Card 2 (Alembic Vessel) | $Y_2 = -p \times (0.45 \times H_{\text{section}})$ | `translate3d(0, Y_2, 0)` | 20 |
 | **5** | Boutique Micro-Marginalia | $Y_L = (p - 0.5) \times -60\text{px}, Y_R = (p - 0.5) \times 60\text{px}$ | `translate3d(0, Y, 0)` | 10 |
 | **6** | Kinetic Central Typography | See Section 2.2 | `opacity` + `translate3d` | 10 |
-| **7** | Progress Indicator Track | $W = p \times 100\%$ | `style.width = W%` | 10 |
+| **7** | Progress Indicator Track | $S_x = p$ | `transform: scaleX(p)` (`origin-left`) | 10 |
 
 ### 2.2 Kinetic Text Luminance Model
-Instead of static visibility, individual quotation sentences illuminate sequentially:
+Instead of static visibility, individual quotation sentences illuminate sequentially via compositor-only `opacity` and `translate3d`:
 - **Line 1 ("Wewangian sejati..."):**
-  $$p_1 = \operatorname{clamp}\left(0.18, 1, \frac{p - 0.05}{0.30}\right)$$
-  Color: `#ffffff` when $p_1 > 0.75$, otherwise `#737373`. Drift: $(1 - p_1) \times 8\text{px}$.
+  $$p_1 = \operatorname{clamp}\left(0.22, 1, \frac{p - 0.05}{0.30}\right)$$
+  Opacity $p_1$ on `#ffffff`. Drift: $(1 - p_1) \times 8\text{px}$.
 - **Line 2 ("Ia berbicara pelan..."):**
-  $$p_2 = \operatorname{clamp}\left(0.18, 1, \frac{p - 0.25}{0.30}\right)$$
-  Color: `#ffffff` when $p_2 > 0.75$, otherwise `#737373`. Drift: $(1 - p_2) \times 8\text{px}$.
+  $$p_2 = \operatorname{clamp}\left(0.22, 1, \frac{p - 0.25}{0.30}\right)$$
+  Opacity $p_2$ on `#ffffff`. Drift: $(1 - p_2) \times 8\text{px}$.
 - **Line 3 ("meninggalkan jejak ingatan..."):**
-  $$p_3 = \operatorname{clamp}\left(0.18, 1, \frac{p - 0.50}{0.30}\right)$$
-  Color: `#fbbf24` (Amber-400) when $p_3 > 0.75$, otherwise `#737373`. Drift: $(1 - p_3) \times 8\text{px}$.
+  $$p_3 = \operatorname{clamp}\left(0.22, 1, \frac{p - 0.50}{0.30}\right)$$
+  Opacity $p_3$, with an `aria-hidden` amber `#fbbf24` overlay crossfading via `opacity` from $p \in [0.62, 0.82]$ (zero text color repaint). Drift: $(1 - p_3) \times 8\text{px}$.
 
 ---
 
@@ -62,16 +62,13 @@ Instead of static visibility, individual quotation sentences illuminate sequenti
 ## 4. Accessibility & Performance Guards
 
 1. **Vestibular Protection (`prefers-reduced-motion`):**
-   - Media query listener on `(prefers-reduced-motion: reduce)` disables all parallax transforms (`drift = 0`, `rot = 0`).
-   - Text is set to static `opacity-100` and `translate-y-0`.
-2. **IntersectionObserver Disconnect:**
-   - Scroll events are strictly ignored when the section is not intersecting with the viewport threshold (`threshold: 0.05`), guaranteeing 0% background CPU consumption.
-3. **GPU Hardware Acceleration:**
-   - All spatial motion properties exclusively use `transform: translate3d(...)` and `opacity`, avoiding expensive CPU reflow or layout recalculation.
-4. **Zero-Rerender Scroll Architecture (Direct Ref Mutation):**
-   - The scroll progress indicator avoids React state updates (`setProgress`) during scrolling. It mutates `progressBarRef.current.style.width` directly, guaranteeing zero React component re-renders while the user scrolls.
-5. **GPU Fill-Rate Optimization:**
-   - Floating cards use `backdrop-blur-sm` paired with `bg-neutral-900/85` rather than `backdrop-blur-xl`, preventing heavy multi-pass Gaussian framebuffer recalculations on moving composited layers.
+   - `@media (prefers-reduced-motion: reduce)` disables all scroll-driven animations and displays lines statically at `opacity: 1` (`transform: none`); the JS fallback skips initialization when reduced motion is active.
+2. **Compositor-First Execution & Offscreen Containment:**
+   - Browsers supporting `@supports ((animation-timeline: view()) and (animation-range: entry))` run all parallax, ring rotation, line illumination, and progress `scaleX` natively on the compositor via `view-timeline: --manifesto block`.
+   - Non-supporting browsers run a passive `IntersectionObserver`-gated `rAF` fallback that mutates only `transform` and `opacity` (zero React state re-renders, cached section height).
+   - `.manifesto-section` applies `content-visibility: auto`, `contain-intrinsic-block-size: auto 85vh`, and `overflow: clip`.
+3. **Zero Moving `backdrop-filter` or `feTurbulence` Blending:**
+   - Floating cards and micro-marginalia use solid/high-density dark atelier surfaces (`bg-neutral-900/95` / `bg-neutral-950/90`) without `backdrop-blur`, and the full-viewport `feTurbulence` + `mix-blend-soft-light` noise overlay is omitted.
 
 ---
 

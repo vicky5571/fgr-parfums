@@ -59,32 +59,31 @@ Drive the multi-layer transforms using pure CSS scroll timelines.
 
 We adopt **Option 1: Zero-Dependency Native rAF Engine with Multi-Planar Layers**.
 
-### 4.1 Layer Architecture (`src/components/home/BrandManifesto.tsx`)
+### 4.1 Layer Architecture (`src/components/home/BrandManifesto.tsx` & `src/app/globals.css`)
 1. **Background Layer (Z-0):**
    - Radial ambient glow (`rgba(217,119,6,0.20)`) drifting vertically with `translate3d(0, ${drift}px, 0)`.
    - SVG Astrolabe celestial rings rotating smoothly (`rotate(${rot}deg) scale(...)`).
-   - SVG noise grain overlay (`mix-blend-soft-light opacity-[0.16]`).
+   - Full-viewport SVG `feTurbulence` + `mix-blend-soft-light` removed to avoid per-frame full-section GPU blend passes.
 2. **Deep Watermark Layer (Z-5):**
    - Huge outline serif typography (*"HAUTE PARFUMERIE"*) drifting horizontally and vertically.
 3. **Midground Floating Artifacts (Z-20):**
-   - **Card 1 (Top Left):** Botanical origin card (*Santalum Album / Cendana Timor*) drifting downwards at `-0.28x` relative velocity.
-   - **Card 2 (Bottom Right):** Alembic apothecary vessel card (*72-Hour Aging / Batch #01*) drifting upwards at `+0.32x` relative velocity.
+   - **Card 1 (Top Left):** Botanical origin card (*Santalum Album / Cendana Timor*) drifting downwards across 38vh (`~0.45x` height).
+   - **Card 2 (Bottom Right):** Alembic apothecary vessel card (*72-Hour Aging / Batch #01*) drifting upwards across 38vh.
    - **Micro-Marginalia:** Monospace boutique coordinates on far margins.
+   - Solid/high-density dark atelier surfaces (`bg-neutral-900/95` / `bg-neutral-950/90`) without moving `backdrop-blur` passes.
 4. **Foreground Content Layer (Z-10):**
-   - **Kinetic Line Illumination:**
-     - Line 1 (*"Wewangian sejati..."*): Transitions from `opacity-20` to `opacity-100` between progress 10% and 40%.
-     - Line 2 (*"Ia berbicara pelan..."*): Transitions from `opacity-20` to `opacity-100` between progress 35% and 65%.
-     - Line 3 (*"meninggalkan jejak ingatan..."*): Transitions to `opacity-100 text-amber-400` between progress 60% and 90%.
-   - **Progress Indicator:** Amber track expanding dynamically from 0% to 100%.
+   - **Kinetic Line Illumination (Compositor-Only):**
+     - Lines 1–3 animate purely via `opacity` and `translate3d`, eliminating `transition-all` conflicts and `.style.color` repaints (Line 3 crossfades an `aria-hidden` amber overlay via `opacity`).
+   - **Progress Indicator:** Amber track animated via `transform: scaleX(...)` (`origin-left`) instead of `width` layout mutations.
 
-### 4.2 Rendering Performance & Zero-Rerender Contract
-To guarantee locked 60fps–120fps motion without main-thread or GPU jank:
-1. **Zero React Re-Renders on Scroll (Direct Ref Mutation):**
-   - The scroll progress indicator must NOT be driven by React state (`useState`). Calling state setters inside rAF forces full React component re-renders on every scroll tick.
-   - It is strictly bound to a direct DOM ref (`progressBarRef.current.style.width = ...`), guaranteeing **zero component re-renders** while scrolling.
-2. **GPU Fill-Rate & Framebuffer Optimization:**
-   - Moving cards must use lightweight `backdrop-blur-sm` with high-density atelier background (`bg-neutral-900/85`) instead of heavy `backdrop-blur-xl`.
-   - Eliminates expensive 24px multi-pass Gaussian blurs on moving composited textures, reducing GPU memory bandwidth consumption by ~75%.
+### 4.2 Rendering Performance, Compositor Offloading & Offscreen Containment
+1. **Native CSS Scroll-Driven Animations First (`view-timeline`):**
+   - Browsers supporting `@supports ((animation-timeline: view()) and (animation-range: entry))` run all parallax, ring rotation, line illumination, and `scaleX` progress natively off the main thread on the compositor.
+   - Non-supporting browsers fall back automatically to an `IntersectionObserver` + `rAF` compositor-only loop (`transform`/`opacity` only, cached height via resize listener) with zero React state updates during scroll.
+2. **Offscreen Rendering Deferral (`content-visibility: auto`):**
+   - `.manifesto-section` applies `content-visibility: auto` paired with `contain-intrinsic-block-size: auto 85vh` (and `overflow: clip`) so layout and paint are skipped while the user is in the hero above.
+3. **Zero Moving `backdrop-filter` / Global `will-change` Bloat:**
+   - Removed moving `backdrop-blur-*`, `feTurbulence` `mix-blend-soft-light`, and permanent `will-change-transform` flags across background layers.
 
 ---
 

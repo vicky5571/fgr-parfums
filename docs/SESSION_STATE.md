@@ -1,13 +1,21 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Dual-Video Crossfade Hero Integration (ADR-0015)
+- **Active Phase:** Implementation Complete — BrandManifesto Scroll & GPU Compositor Optimization (ADR-0023)
 - **Date:** 2026-11-25
-- **Status:** Integrasi dua video hero (`/images/hero/video_1.mp4` dan `/images/hero/video_2.mp4`) pada homepage `VideoStoryHero.tsx` selesai melalui subkomponen `HeroVideoCanvas.tsx` (131 LOC) dengan transisi crossfade 1 detik berulang tanpa jeda gelap, preloading bertahap agar muat awal fokus pada `video_1.mp4`, sinkronisasi tombol Jeda/Putar dan `prefers-reduced-motion`, serta poster fallback `/images/hero/hero-poster.jpg` yang diekstrak langsung dari frame pertama `video_1.mp4`.
+- **Status:** Optimasi performa menyeluruh pada section `BrandManifesto.tsx` & `globals.css` selesai: menghapus overlay SVG `feTurbulence` + `mix-blend-soft-light`, menghapus 4 `backdrop-blur` pada kartu bergerak, mengganti mutasi `width`/`color` dan `transition-all` dengan properti murni compositor (`transform: scaleX(...)` & `opacity` crossfade), memindahkan animasi scroll-parallax ke CSS Scroll-Driven Animations (`animation-timeline: view()`) dengan fallback `rAF` khusus browser lama tanpa React state re-render, serta menambahkan `content-visibility: auto` + `contain-intrinsic-block-size: auto 85vh` untuk defer rendering di bawah fold.
 
 ---
 
 ## Completed This Session
+- [x] **BrandManifesto Scroll & GPU Compositor Optimization (ADR-0023):**
+  - **CSS Scroll-Driven Animations & Containment (`src/app/globals.css`):**
+    - Menambahkan `content-visibility: auto`, `contain-intrinsic-block-size: auto 85vh`, dan `overflow: clip` pada `.manifesto-section`.
+    - Mengimplementasikan seluruh `@keyframes` paralaks, rotasi astrolabe, iluminasi 3 baris kutipan (termasuk crossfade emas compositor-only `.manifesto-line-3-gold`), dan progress bar `scaleX` via `view-timeline: --manifesto block` di dalam `@supports ((animation-timeline: view()) and (animation-range: entry))` dan `@media (prefers-reduced-motion: no-preference)`.
+  - **Component & Fallback Cleanup (`src/components/home/BrandManifesto.tsx` — < 150 LOC):**
+    - Menghapus overlay `GRAIN` (`feTurbulence` + `mix-blend-soft-light`), seluruh `backdrop-blur-sm`/`backdrop-blur-md` bergerak, 7 `will-change-transform` global, serta `useState(visible)`/`useState(reduced)`.
+    - Mengisolasi fallback JS `IntersectionObserver` + `rAF` (hanya aktif jika `!CSS.supports('(animation-timeline: view()) and (animation-range: entry)')`) dengan caching tinggi elemen saat resize dan mutasi murni `transform` + `opacity`.
+  - **ADR-0023 Sync:** Menyelaraskan dokumentasi arsitektur di `docs/adr/0023-hybrid-kinetic-parallax-brand-manifesto.md`.
 - [x] **Dual-Video Crossfade Hero Integration (ADR-0015):**
   - **Poster Fallback Extraction (`public/images/hero/hero-poster.jpg` — 1280x720):**
     - Mengekstrak frame pembuka (`t=0`) dari `public/images/hero/video_1.mp4` via `AVAssetImageGenerator` sebagai poster fallback resmi hero tanpa mereferensikan `sello-cendana-01.jpeg`.
