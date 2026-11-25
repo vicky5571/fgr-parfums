@@ -14,10 +14,10 @@
   - Outer scroll container: `relative w-full h-[300vh]`.
   - Pinned viewport stage: `sticky top-0 h-[100dvh] w-full overflow-hidden bg-black text-white`.
   - Decoupled Navbar: `Header` supports `isFixed?: boolean` to remove Header from document flow on homepage.
-- [x] Task 1.2: Embed `<video>` element with mandatory attributes:
-  - `autoPlay`, `loop`, `muted`, `playsInline`.
-  - `poster="/images/products/sello-cendana-01.jpeg"` fallback.
-  - Absolute positioning: `absolute inset-0 h-full w-full object-cover z-0 pointer-events-none brightness-[0.72]`.
+- [x] Task 1.2: Embed dual-video background canvas (`src/components/home/HeroVideoCanvas.tsx`) with mandatory attributes:
+  - `autoPlay` (clip 1), `muted`, `playsInline`, sequential crossfade (`video_1.mp4` ↔ `video_2.mp4`).
+  - `poster="/images/hero/hero-poster.jpg"` fallback (extracted from frame 0 of `video_1.mp4`).
+  - Absolute positioning: `absolute inset-0 h-full w-full object-cover pointer-events-none brightness-[0.72]`.
 - [x] Task 1.3: Overlay dark scrim layer:
   - `absolute inset-0 bg-black/45 z-10 pointer-events-none`.
 - [x] Task 1.4: Implement playback toggle control:
@@ -75,7 +75,8 @@
 
 | File Path | Action | Estimated LOC | Responsibility |
 | :--- | :--- | :--- | :--- |
-| `src/components/home/VideoStoryHero.tsx` | Create | ~226 LOC | 300vh scrollytelling container, instant zero-delay pinning, video player, rAF scroll engine, 3 narrative acts with vertical centering |
+| `src/components/home/HeroVideoCanvas.tsx` | Create | ~131 LOC | Dual `<video>` layer sequencing `/images/hero/video_1.mp4` and `/images/hero/video_2.mp4` with 1s crossfade and `hero-poster.jpg` fallback |
+| `src/components/home/VideoStoryHero.tsx` | Create | ~211 LOC | 300vh scrollytelling container, instant zero-delay pinning, rAF scroll engine, 3 narrative acts with vertical centering |
 | `src/components/common/Header.tsx` | Modify | ~170 LOC | Add `isFixed?: boolean` to support out-of-flow navbar on homepage |
 | `src/app/page.tsx` | Modify | ~54 LOC | Mount `<Header isFixed />`, `<VideoStoryHero />`, and reposition `<ApothecaryTicker />` |
 | `docs/SESSION_STATE.md` | Modify | ~30 LOC | Synchronize active phase and verification results |

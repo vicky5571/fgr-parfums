@@ -72,16 +72,17 @@ We adopt Option 1. The homepage hero is transformed into a full-bleed (100dvh x 
 
 ### 4.1 Structural & Technical Contracts
 
-1. **Component Scoping (`src/components/home/VideoStoryHero.tsx`)**:
+1. **Component Scoping (`src/components/home/VideoStoryHero.tsx` & `src/components/home/HeroVideoCanvas.tsx`)**:
    - Replaces the legacy `HeroSection.tsx` in `src/app/page.tsx`.
    - The outer wrapper has height `h-[300vh] relative`, providing 200vh of smooth scroll travel.
    - Pinned inner stage: `sticky top-0 h-[100dvh] w-full overflow-hidden`.
+   - Dual-video background stage extracted to `HeroVideoCanvas.tsx` (< 140 LOC) to preserve the `< 250 LOC` invariant on `VideoStoryHero.tsx`.
    - Ambient dark scrim: `absolute inset-0 bg-black/45 z-10 pointer-events-none` ensuring WCAG AA contrast (>= 4.5:1) for all white serif and sans typography across dynamic video frames.
    - Content layout: Pinned stage content layer (`pt-20 pb-8 sm:pb-12`) holds a single CSS Grid (`col-start-1 row-start-1 my-auto`) ensuring acts stay vertically centered between navbar and bottom controls with zero vertical jumping.
 
 2. **Video Element & Playback Contracts**:
-   - Tag: `<video autoPlay loop muted playsInline poster={posterUrl} className="absolute inset-0 h-full w-full object-cover z-0" />`.
-   - Direct control ref allowing toggle between `paused` and `playing`.
+   - Dual stacked `<video>` layers in `HeroVideoCanvas.tsx` alternating `/images/hero/video_1.mp4` and `/images/hero/video_2.mp4` with `autoPlay` (clip 1), `muted`, `playsInline`, `poster="/images/hero/hero-poster.jpg"` (frame 0 extracted from `video_1.mp4`), and a `1000ms` CSS opacity crossfade triggered ~0.9s before each clip ends.
+   - Direct `isPlaying` control synchronized across both `<video>` refs.
    - Interactive control button in bottom-right corner:
      - Label: `Jeda video` (with pause icon `||` or subtle symbol) when playing; `Putar video` (with play icon `▶`) when paused.
      - Respects `prefers-reduced-motion`: pauses video playback immediately on detection.

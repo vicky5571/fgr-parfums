@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { InteractiveHoverButton } from '../ui/InteractiveHoverButton.tsx';
+import { HeroVideoCanvas } from './HeroVideoCanvas.tsx';
 
 const PYRAMID_NOTES = [
   { level: 'Top', notes: 'Frosted Citrus, Bergamot' },
@@ -19,7 +20,6 @@ const actStyle = (opacity: number, translateY: number): React.CSSProperties => (
 
 export function VideoStoryHero() {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   const [progress, setProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
 
@@ -55,21 +55,13 @@ export function VideoStoryHero() {
   // Handle prefers-reduced-motion
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mediaQuery.matches && videoRef.current) {
-      videoRef.current.pause();
+    if (mediaQuery.matches) {
       setIsPlaying(false);
     }
   }, []);
 
   const togglePlayback = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      video.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
-    } else {
-      video.pause();
-      setIsPlaying(false);
-    }
+    setIsPlaying((prev) => !prev);
   };
 
   const scrollToNext = () => {
@@ -107,19 +99,8 @@ export function VideoStoryHero() {
     <section ref={containerRef} className="relative w-full h-[300vh]">
       {/* Pinned Sticky Stage */}
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-black text-white">
-        {/* Background Video with Poster Fallback */}
-        <video
-          ref={videoRef}
-          autoPlay
-          loop
-          muted
-          playsInline
-          poster="/images/products/sello-cendana-01.jpeg"
-          className="absolute inset-0 h-full w-full object-cover z-0 pointer-events-none brightness-[0.72]"
-          aria-hidden="true"
-        >
-          <source src="/videos/hero-story.mp4" type="video/mp4" />
-        </video>
+        {/* Background Dual-Video Crossfade with Poster Fallback */}
+        <HeroVideoCanvas isPlaying={isPlaying} onPlaybackChange={setIsPlaying} />
 
         {/* Ambient Dark Scrim */}
         <div className="absolute inset-0 bg-black/45 z-10 pointer-events-none" />

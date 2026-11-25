@@ -1,13 +1,22 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Bespoke Real Wax Seal Cutout & 4-Stage Wizard Cleanup (ADR-0025)
+- **Active Phase:** Implementation Complete — Dual-Video Crossfade Hero Integration (ADR-0015)
 - **Date:** 2026-11-25
-- **Status:** Implementasi integrasi segel lilin asli (`public/images/brand/wax-seal.png`, hasil cutout dari `public/images/products/crimson-amber-01.jpeg`) pada visualizer botol `/bespoke` selesai, disertai penghapusan stiker label `BottleLabel.tsx` dan Tahap 04 `InscriptionStep.tsx` sehingga alur `/bespoke` menjadi 4 tahap ringkas (`01 Bejana` -> `02 Piramida` -> `03 Harmoni` -> `04 Penyerahan`). Seluruh cairan bertingkat kini tampil jelas di balik segel lilin berbayangan lembut, sementara kontrak SSOT `BespokeFormula`, `bespokeReducer`, `generateBespokeOrderText()`, unit test, dan dokumen arsitektur selaras penuh.
+- **Status:** Integrasi dua video hero (`/images/hero/video_1.mp4` dan `/images/hero/video_2.mp4`) pada homepage `VideoStoryHero.tsx` selesai melalui subkomponen `HeroVideoCanvas.tsx` (131 LOC) dengan transisi crossfade 1 detik berulang tanpa jeda gelap, preloading bertahap agar muat awal fokus pada `video_1.mp4`, sinkronisasi tombol Jeda/Putar dan `prefers-reduced-motion`, serta poster fallback `/images/hero/hero-poster.jpg` yang diekstrak langsung dari frame pertama `video_1.mp4`.
 
 ---
 
 ## Completed This Session
+- [x] **Dual-Video Crossfade Hero Integration (ADR-0015):**
+  - **Poster Fallback Extraction (`public/images/hero/hero-poster.jpg` — 1280x720):**
+    - Mengekstrak frame pembuka (`t=0`) dari `public/images/hero/video_1.mp4` via `AVAssetImageGenerator` sebagai poster fallback resmi hero tanpa mereferensikan `sello-cendana-01.jpeg`.
+  - **Strangler Dual-Video Player (`src/components/home/HeroVideoCanvas.tsx` — 131 LOC, `src/components/home/VideoStoryHero.tsx` — 211 LOC):**
+    - Memisahkan layer pemutar video dari `VideoStoryHero.tsx` agar seluruh berkas tetap `< 250 LOC`.
+    - Memutar `video_1.mp4` terlebih dahulu (`preload="auto"`), lalu memicu pra-buffering `video_2.mp4` setelah pemutaran awal aktif, dan melakukan crossfade opacity CSS `1000ms` ~0.9 detik sebelum klip aktif berakhir (beserta fallback `onEnded`) dalam siklus berulang.
+    - Menyelaraskan kedua elemen `<video>` dengan kontrol `"Jeda video"` / `"Putar video"` serta `prefers-reduced-motion`.
+  - **Documentation Sync:**
+    - Menyelaraskan ADR-0015, spec, dan plan hero video scrollytelling.
 - [x] **Bespoke Real Wax Seal Cutout & 4-Stage Wizard Simplification (ADR-0025):**
   - **Wax Seal Asset Extraction (`public/images/brand/wax-seal.png` — 553x601 RGBA):**
     - Mengekstrak segel lilin crimson embossed beserta tetesan lilin alaminya langsung dari `public/images/products/crimson-amber-01.jpeg` ke PNG transparan bersih dengan anti-aliasing tepi tanpa halo kaca.

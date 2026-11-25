@@ -93,19 +93,20 @@ Ticker Section: mounted directly below VideoStoryHero in normal flow
   - Act 3 Secondary Editorial CTA:
     - `<Link href="/journal" className="rounded-full border border-white/30 px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-white hover:border-white transition">` ("Lihat Perjalanan Wanginya")
 
-### 3.3 Media Element Contract
+### 3.3 Media Element Contract (`HeroVideoCanvas.tsx`)
 ```tsx
+// Two stacked <video> layers cycling ['/images/hero/video_1.mp4', '/images/hero/video_2.mp4']
+// with 1000ms CSS opacity crossfade ~0.9s before clip end and frame-0 poster fallback.
 <video
-  ref={videoRef}
-  autoPlay
-  loop
+  autoPlay={idx === 0}
   muted
   playsInline
-  poster={posterSrc}
-  className="absolute inset-0 h-full w-full object-cover z-0 pointer-events-none"
+  preload={idx === 0 || preloadSecond ? 'auto' : 'metadata'}
+  poster={idx === 0 ? '/images/hero/hero-poster.jpg' : undefined}
+  className="absolute inset-0 h-full w-full object-cover pointer-events-none brightness-[0.72] transition-opacity duration-1000 ease-in-out"
   aria-hidden="true"
 >
-  <source src="/videos/hero-story.mp4" type="video/mp4" />
+  <source src={src} type="video/mp4" />
 </video>
 ```
 
@@ -115,7 +116,7 @@ Ticker Section: mounted directly below VideoStoryHero in normal flow
 
 | Failure Scenario | Probability | Detection Mechanism | Recovery / Fallback Behavior |
 | :--- | :--- | :--- | :--- |
-| Video file not found (404) or slow network | High (during development / poor 4G) | Browser video `error` event & poster rendering | Poster image (`/images/products/sello-cendana-01.jpeg`) serves as static backdrop; narrative and buttons remain fully functional. |
+| Video file not found (404) or slow network | High (during development / poor 4G) | Browser video `error` event & poster rendering | Poster image (`/images/hero/hero-poster.jpg`) serves as static backdrop; narrative and buttons remain fully functional. |
 | iOS Low Power Mode / Data Saver blocks autoplay | Medium (common on battery saver) | `video.play()` rejection catch | Catch block updates UI toggle to show `Putar video` state with play icon; no console uncaught error; poster remains visible. |
 | User rapid inertial scroll | High (mobile swipe flick) | Scroll progress clamping | Progress is bounded between `0.0` and `1.0`; opacity and translate interpolate synchronously via rAF without lag or frame skipping. |
 | Window resize / orientation change | Medium (mobile device rotation) | Window `resize` listener | Dynamically re-measures `offsetTop` and `scrollHeight` via rAF to ensure progress bounds are accurate. |
