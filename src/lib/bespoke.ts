@@ -2,6 +2,7 @@ import type {
   BespokeFormula,
   BespokePriceBreakdown,
   BespokeRatios,
+  BespokeVesselConfig,
   FragranceNote,
 } from '../types/index.ts';
 import type { BottleGeometry } from './bottle-geometry.ts';
@@ -164,11 +165,17 @@ export const ACCORD_PRESETS: Record<string, BespokeRatios> = {
 
 export function calculateBespokePrice(
   formula: BespokeFormula,
-  notesCatalog?: FragranceNote[]
+  notesCatalog?: FragranceNote[],
+  vesselsCatalog?: BespokeVesselConfig[]
 ): BespokePriceBreakdown {
+  const matchedVessel = vesselsCatalog?.find((v) => v.sizeMl === formula.vesselSize);
   const sizePrices = BASE_PRICES[formula.vesselSize] || BASE_PRICES[50];
-  const totalPriceForBase = sizePrices[formula.concentration] || sizePrices.EXTRAIT_DE_PARFUM;
-  const standardBase = sizePrices.EAU_DE_PARFUM;
+  const standardBase = matchedVessel ? matchedVessel.priceEdp : sizePrices.EAU_DE_PARFUM;
+  const totalPriceForBase = matchedVessel
+    ? formula.concentration === 'EAU_DE_PARFUM'
+      ? matchedVessel.priceEdp
+      : matchedVessel.priceExtrait
+    : sizePrices[formula.concentration] || sizePrices.EXTRAIT_DE_PARFUM;
   const concentrationDiff = totalPriceForBase - standardBase;
 
   const allSelectedNotes = [...formula.topNotes, ...formula.heartNotes, ...formula.baseNotes];

@@ -33,5 +33,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0026](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0026-stratified-compounding-liquid-animation-architecture.md) | Stratified Compounding Liquid Animation Architecture | Accepted |
 | [0027](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0027-unified-recipient-shipping-capture-whatsapp-checkout.md) | Unified Recipient & Shipping Address Capture Across WhatsApp Checkout Flows | Accepted |
 | [0028](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0028-admin-managed-bespoke-surcharges-and-liquid-colors.md) | Admin-Managed Bespoke Surcharges & Custom Liquid Colors on Master Fragrance Notes | Accepted |
+| [0029](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0029-bespoke-vessel-readiness-and-admin-management.md) | Bespoke Vessel Readiness & Admin Management | Accepted |
 
 

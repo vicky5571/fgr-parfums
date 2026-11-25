@@ -13,7 +13,7 @@ import {
   generateBespokeOrderText,
   generateBespokeOrderUrl,
 } from '../src/lib/whatsapp.ts';
-import type { BespokeFormula, FragranceNote } from '../src/types/index.ts';
+import type { BespokeFormula, BespokeVesselConfig, FragranceNote } from '../src/types/index.ts';
 
 const SAMPLE_NOTES: FragranceNote[] = [
   { id: '1', name: 'Bergamot Calabria', olfactoryFamily: 'Citrus' },
@@ -272,4 +272,13 @@ test('calculateBespokePrice & getIngredientColor: honors dynamic catalog surchar
   assert.equal(getIngredientColor('Oud', customCatalog), '#4A0404');
   assert.equal(getIngredientColor('White Musk', customCatalog), '#D6D3D1');
   assert.equal(getIngredientColor('Herbal Accord', customCatalog), '#6366F1');
+
+  const customVessels: BespokeVesselConfig[] = [
+    { sizeMl: 30, label: '30ml', subtitle: 'Travel Flacon', isAvailable: true, priceEdp: 250000, priceExtrait: 290000 },
+    { sizeMl: 50, label: '50ml', subtitle: 'Standard Atelier', isAvailable: true, priceEdp: 350000, priceExtrait: 410000 },
+  ];
+  const dynamicVesselPrice = calculateBespokePrice({ ...formula, vesselSize: 50, concentration: 'EXTRAIT_DE_PARFUM' }, [], customVessels);
+  assert.equal(dynamicVesselPrice.basePrice, 350000);
+  assert.equal(dynamicVesselPrice.concentrationSurcharge, 60000);
+  assert.equal(dynamicVesselPrice.totalPrice, 410000);
 });

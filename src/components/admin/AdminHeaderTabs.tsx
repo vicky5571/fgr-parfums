@@ -11,12 +11,14 @@ export function AdminHeaderTabs() {
     pathname === '/admin' || pathname.startsWith('/admin/products');
   const isCategories = pathname.startsWith('/admin/categories');
   const isNotes = pathname.startsWith('/admin/notes');
+  const isVessels = pathname.startsWith('/admin/vessels');
   const isJournal = pathname.startsWith('/admin/journal');
 
   const tabs = [
     { href: '/admin', label: 'Katalog Wewangian', active: isCatalog },
     { href: '/admin/categories', label: 'Kategori', active: isCategories },
     { href: '/admin/notes', label: 'Catatan Aroma', active: isNotes },
+    { href: '/admin/vessels', label: 'Bejana Bespoke', active: isVessels },
     { href: '/admin/journal', label: 'Jurnal & Esai', active: isJournal },
   ];
 

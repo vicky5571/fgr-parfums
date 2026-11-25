@@ -210,3 +210,10 @@ INSERT INTO public.product_images (product_id, image_url, alt_text, display_orde
 SELECT id, '/images/products/noir-elixir.svg', 'Noir Elixir Perfume Bottle', 1, true
 FROM public.products WHERE slug = 'noir-elixir'
 ON CONFLICT DO NOTHING;
+
+-- 6. Seed Default Bespoke Vessels
+INSERT INTO public.bespoke_vessels (size_ml, label, subtitle, is_available, price_edp, price_extrait)
+VALUES
+  (30, '30ml', 'Travel Flacon', true, 219000, 249000),
+  (50, '50ml', 'Standard Atelier', true, 319000, 369000)
+ON CONFLICT (size_ml) DO NOTHING;

@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useReducer, useState } from 'react';
-import type { FragranceNote } from '../../types/index.ts';
+import type { BespokeVesselConfig, FragranceNote } from '../../types/index.ts';
 import { calculateBespokePrice } from '../../lib/bespoke.ts';
+import { DEFAULT_BESPOKE_VESSELS } from '../../lib/bespoke-vessel-utils.ts';
 import { DEFAULT_STORE_CONFIG } from '../../lib/mock-data.ts';
 import {
   generateBespokeInquiryUrl,
@@ -10,7 +11,7 @@ import {
 } from '../../lib/whatsapp.ts';
 import {
   bespokeReducer,
-  INITIAL_FORMULA,
+  createInitialBespokeState,
 } from '../../lib/bespoke-reducer.ts';
 import { useRecipientDetails } from '../../lib/recipient-store.ts';
 import { BespokeStepperHeader } from './BespokeStepperHeader.tsx';
@@ -23,18 +24,18 @@ import { ReviewStep } from './ReviewStep.tsx';
 
 interface BespokeCoordinatorProps {
   activeNotes: FragranceNote[];
+  vessels?: BespokeVesselConfig[];
 }
 
-export function BespokeCoordinator({ activeNotes }: BespokeCoordinatorProps) {
-  const [state, dispatch] = useReducer(bespokeReducer, {
-    step: 1,
-    maxReachedStep: 1,
-    formula: INITIAL_FORMULA,
-  });
+export function BespokeCoordinator({
+  activeNotes,
+  vessels = DEFAULT_BESPOKE_VESSELS,
+}: BespokeCoordinatorProps) {
+  const [state, dispatch] = useReducer(bespokeReducer, vessels, createInitialBespokeState);
   const [showMobilePreview, setShowMobilePreview] = useState(false);
   const { recipient, setField } = useRecipientDetails();
 
-  const pricing = calculateBespokePrice(state.formula, activeNotes);
+  const pricing = calculateBespokePrice(state.formula, activeNotes, vessels);
   const whatsAppOrderUrl = generateBespokeOrderUrl(
     state.formula,
     pricing,
@@ -42,6 +43,9 @@ export function BespokeCoordinator({ activeNotes }: BespokeCoordinatorProps) {
     recipient
   );
   const whatsAppInquiryUrl = generateBespokeInquiryUrl(DEFAULT_STORE_CONFIG);
+  const whatsAppRestockUrl = generateBespokeInquiryUrl(DEFAULT_STORE_CONFIG, {
+    occasion: 'Tanya Estimasi Restok Botol Bespoke (30ml / 50ml)',
+  });
 
   return (
     <div className="w-full">
@@ -90,6 +94,7 @@ export function BespokeCoordinator({ activeNotes }: BespokeCoordinatorProps) {
             <div className="rounded-2xl border border-neutral-800/80 bg-neutral-950/80 p-6 sm:p-8 backdrop-blur-md shadow-xl">
               {state.step === 1 && (
                 <VesselStep
+                  vessels={vessels}
                   vesselSize={state.formula.vesselSize}
                   concentration={state.formula.concentration}
                   onSelectVessel={(size) => dispatch({ type: 'SET_VESSEL', size })}
@@ -97,6 +102,7 @@ export function BespokeCoordinator({ activeNotes }: BespokeCoordinatorProps) {
                     dispatch({ type: 'SET_CONCENTRATION', concentration })
                   }
                   onNext={() => dispatch({ type: 'NEXT_STEP' })}
+                  whatsAppRestockUrl={whatsAppRestockUrl}
                 />
               )}
 

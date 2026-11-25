@@ -1,13 +1,25 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Admin-Managed Bespoke Surcharges, Custom Liquid Colors & Visibility on Master Fragrance Notes (ADR-0028, Spec, Plan, Handover)
+- **Active Phase:** Implementation Complete — Bespoke Vessel Readiness & Admin Management (ADR-0029, Spec, Plan, Handover)
 - **Date:** 2026-11-25
-- **Status:** Implementasi penuh pengelolaan atribut peracikan bespoke (`bespokeSurcharge`, `liquidColor`, `isBespokeActive`) di Master Catatan Aroma (`/admin/notes` dan `public.fragrance_notes`) telah selesai 100%. Seluruh aroma awal bernilai default `Rp 0` (`bespokeSurcharge: 0`, `liquidColor: null`, `isBespokeActive: true`), admin dapat memasukkan nominal surcharge Rupiah fleksibel (`>= 0`), memilih warna cairan kustom `#RRGGBB` (atau mereset ke `"Otomatis"`), dan mengatur visibilitas `/bespoke` tanpa mengganggu katalog produk ritel. Perubahan admin langsung merevalidasi cache `/bespoke` (`revalidatePath('/bespoke')`). Seluruh berkas kode sumber `< 250 LOC`, zero emojis, dan lolos semua gerbang verifikasi.
+- **Status:** Implementasi pengelolaan kesiapan dan harga dasar bejana bespoke (`30ml Travel Flacon` & `50ml Standard Atelier`) di Backoffice `/admin/vessels` (`public.bespoke_vessels`) serta sinkronisasinya ke `/bespoke` telah selesai 100%. Admin kini dapat mengubah status **Ready** vs **Sedang Habis** dalam 1 klik serta memperbarui harga dasar EDP (20%) & Extrait (35%) per ukuran botol. Di sisi pelanggan (`/bespoke`), botol yang habis tetap tampil dalam keadaan nonaktif (`"Sedang Habis"`), sistem otomatis memilih ukuran tersedia saat halaman dimuat (`50ml` prioritas, fallback `30ml`), dan jika kedua ukuran habis maka tombol lanjut dikunci sambil menyediakan tautan konsultasi restok langsung via WhatsApp. Seluruh berkas `< 250 LOC`, zero emojis, dan lulus semua gerbang verifikasi.
 
 ---
 
 ## Completed This Session
+- [x] **Bespoke Vessel Readiness & Admin Management Implementation (ADR-0029, Spec, Plan, Handover):**
+  - **Database Schema, RLS & Seed (`supabase/migrations/20261125000002_create_bespoke_vessels.sql` — 47 LOC, `supabase/seed.sql`):**
+    - Membuat tabel `public.bespoke_vessels` (`size_ml IN (30, 50)`, `is_available`, `price_edp >= 0`, `price_extrait >= 0`), trigger `updated_at`, kebijakan RLS (`anon` SELECT, `(SELECT auth.uid()) IS NOT NULL` INSERT/UPDATE), serta seed awal 30ml/50ml.
+  - **SSOT, Dual Persistence, Pricing & Reducer Initializer (`src/types/bespoke-vessels.ts` — 18 LOC, `src/types/index.ts` — 243 LOC, `src/lib/bespoke-vessel-utils.ts` — 63 LOC, `src/lib/bespoke-vessels.ts` — 114 LOC, `src/lib/bespoke.ts` — 231 LOC, `src/lib/bespoke-reducer.ts` — 104 LOC):**
+    - Memisahkan utilitas bejana murni isomorfik (`bespoke-vessel-utils.ts`) agar aman diimpor oleh Client Component `/bespoke` tanpa menarik dependensi `next/headers` dari `supabase/server.ts`.
+    - Membangun store dual-mode Supabase + `memoryVesselStore`, validator `normalizeVesselInput()`, helper `resolveInitialVesselSize()` & `hasAvailableVessel()`, dukungan `vesselsCatalog` pada `calculateBespokePrice()`, serta `createInitialBespokeState()`.
+  - **Server Action & Admin Console `/admin/vessels` (`src/actions/bespoke-vessels.ts` — 21 LOC, `AdminHeaderTabs.tsx` — 42 LOC, `BespokeVesselManager.tsx` — 225 LOC, `src/app/admin/vessels/page.tsx` — 31 LOC):**
+    - Menambahkan tab `"Bejana Bespoke"` (`/admin/vessels`) dengan kartu pengelolaan 30ml & 50ml, toggle 1-klik Ready/Sedang Habis, editor harga EDP/Extrait, dan revalidasi `revalidatePath('/admin/vessels')` & `revalidatePath('/bespoke')`.
+  - **Storefront Out-of-Stock Guards (`src/app/bespoke/page.tsx` — 62 LOC, `BespokeCoordinator.tsx` — 171 LOC, `VesselStep.tsx` — 187 LOC):**
+    - Memuat data bejana & catatan aroma secara paralel via `Promise.all`, menonaktifkan kartu `"Sedang Habis"`, memilih ukuran tersedia otomatis, dan menampilkan banner restok + CTA `"Tanya Estimasi Restok via WhatsApp"` bila seluruh ukuran kosong.
+  - **Unit Tests (`tests/bespoke-vessels.test.ts` — 110 LOC, `tests/bespoke.test.ts` — 284 LOC):**
+    - Menambahkan cakupan uji validasi input bejana, 4 kombinasi resolusi ukuran awal, mutasi offline store, serta prioritas `vesselsCatalog` di `calculateBespokePrice()`.
 - [x] **Admin-Managed Bespoke Surcharges, Custom Liquid Colors & Visibility Implementation (ADR-0028, Spec, Plan, Handover):**
   - **SQL Migration & SSOT Schema (`supabase/migrations/20261125000001_extend_fragrance_notes_bespoke_fields.sql` — 34 LOC, `src/types/index.ts` — 242 LOC):**
     - Menambahkan kolom idempoten `description`, `olfactory_family`, `bespoke_surcharge INT NOT NULL DEFAULT 0`, `liquid_color TEXT`, dan `is_bespoke_active BOOLEAN NOT NULL DEFAULT true` beserta named `CHECK` constraints (`>= 0` & hex `#RRGGBB`).

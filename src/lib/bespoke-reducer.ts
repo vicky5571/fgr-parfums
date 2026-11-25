@@ -3,9 +3,11 @@ import type {
   BespokeConcentration,
   BespokeFormula,
   BespokePackaging,
+  BespokeVesselConfig,
   BespokeVesselSize,
 } from '../types/index.ts';
 import { ACCORD_PRESETS, rebalanceAccordRatios } from './bespoke.ts';
+import { resolveInitialVesselSize } from './bespoke-vessel-utils.ts';
 
 export interface BespokeState {
   step: number;
@@ -38,6 +40,18 @@ export const INITIAL_FORMULA: BespokeFormula = {
   inscription: '',
   boxPackaging: 'RIGID_COFFRET',
 };
+
+export function createInitialBespokeState(vessels?: BespokeVesselConfig[]): BespokeState {
+  const vesselSize = vessels ? resolveInitialVesselSize(vessels) : INITIAL_FORMULA.vesselSize;
+  return {
+    step: 1,
+    maxReachedStep: 1,
+    formula: {
+      ...INITIAL_FORMULA,
+      vesselSize,
+    },
+  };
+}
 
 export function bespokeReducer(state: BespokeState, action: BespokeAction): BespokeState {
   switch (action.type) {

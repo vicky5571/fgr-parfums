@@ -4,6 +4,7 @@ import { Header } from '../../components/common/Header.tsx';
 import { ApothecaryTicker } from '../../components/common/ApothecaryTicker.tsx';
 import { BespokeCoordinator } from '../../components/bespoke/BespokeCoordinator.tsx';
 import { getAllNotesWithUsage } from '../../lib/notes-data.ts';
+import { getAllBespokeVessels } from '../../lib/bespoke-vessels.ts';
 
 export const metadata: Metadata = {
   title: 'Racik Formula Privat (Bespoke) — FRG Parfume',
@@ -12,7 +13,10 @@ export const metadata: Metadata = {
 };
 
 export default async function BespokePage() {
-  const allNotes = await getAllNotesWithUsage();
+  const [allNotes, vessels] = await Promise.all([
+    getAllNotesWithUsage(),
+    getAllBespokeVessels(),
+  ]);
   const activeNotes = allNotes.filter((n) => n.isBespokeActive !== false);
 
   return (
@@ -45,7 +49,7 @@ export default async function BespokePage() {
         </section>
 
         {/* 5-Stage Interactive Bespoke Laboratory */}
-        <BespokeCoordinator activeNotes={activeNotes} />
+        <BespokeCoordinator activeNotes={activeNotes} vessels={vessels} />
       </main>
 
       <footer className="border-t border-neutral-900 bg-neutral-950 py-10 text-center text-xs text-neutral-500 font-sans">

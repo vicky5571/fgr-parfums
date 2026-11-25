@@ -240,3 +240,4 @@ export interface BespokePriceBreakdown {
 }
 
 export type { RecipientDetails, RecipientValidationErrors, RecipientValidationResult } from './checkout.ts';
+export type { BespokeVesselConfig, BespokeVesselUpdateInput } from './bespoke-vessels.ts';
