@@ -52,11 +52,11 @@ export function NoteBespokeFields({
           <label className="font-mono text-xs text-neutral-400">
             Biaya Tambahan Bespoke (Rp)
           </label>
-          <span className="font-mono text-[10px] text-amber-400">
-            {bespokeSurcharge > 0
-              ? `+${formatRupiah(bespokeSurcharge)} / formula`
-              : 'Rp 0 (Termasuk)'}
-          </span>
+          {bespokeSurcharge > 0 && (
+            <span className="font-mono text-[10px] text-amber-400">
+              +{formatRupiah(bespokeSurcharge)} / formula
+            </span>
+          )}
         </div>
         <input
           type="number"

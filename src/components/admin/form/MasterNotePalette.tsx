@@ -172,7 +172,7 @@ export function MasterNotePalette({
           className={`flex items-center justify-between min-h-8 rounded-lg border border-dashed border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-left text-xs text-amber-200 hover:bg-amber-500/15 cursor-pointer ${MASTER_CHIP_FOCUS_RING}`}
         >
           <span>+ Tambah &quot;{trimmedQuery}&quot; sebagai catatan baru</span>
-          <span className="text-[10px] text-amber-400/80">Tersimpan saat produk disimpan</span>
+          <span className="text-[10px] text-amber-400/80">Buka form catatan master</span>
         </button>
       )}
     </div>

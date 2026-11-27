@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import type { FragranceNote } from '../../../types/index.ts';
+import { inferOlfactoryFamily } from '../../../lib/note-defaults.ts';
 import { saveNoteAction } from '../../../actions/notes.ts';
 import { Select } from '../../ui/Select.tsx';
 import { NoteBespokeFields } from './NoteBespokeFields.tsx';
@@ -10,7 +12,8 @@ interface FragranceNoteModalProps {
   isOpen: boolean;
   onClose: () => void;
   note?: FragranceNote | null;
-  onSuccess?: () => void;
+  initialName?: string;
+  onSuccess?: (savedNote?: FragranceNote) => void;
 }
 
 const COMMON_FAMILIES = [
@@ -25,7 +28,22 @@ const COMMON_FAMILIES = [
   'Aromatic',
 ];
 
-export function FragranceNoteModal({ isOpen, onClose, note, onSuccess }: FragranceNoteModalProps) {
+function resolveInitialFamily(seedName: string): string {
+  const inferred = inferOlfactoryFamily(seedName).toLowerCase();
+  return (
+    COMMON_FAMILIES.find(
+      (f) => f.toLowerCase().includes(inferred) || inferred.includes(f.toLowerCase())
+    ) || 'Woody'
+  );
+}
+
+export function FragranceNoteModal({
+  isOpen,
+  onClose,
+  note,
+  initialName = '',
+  onSuccess,
+}: FragranceNoteModalProps) {
   const [name, setName] = useState('');
   const [olfactoryFamily, setOlfactoryFamily] = useState('Woody');
   const [description, setDescription] = useState('');
@@ -44,20 +62,22 @@ export function FragranceNoteModal({ isOpen, onClose, note, onSuccess }: Fragran
       setLiquidColor(note.liquidColor ?? null);
       setIsBespokeActive(note.isBespokeActive ?? true);
     } else {
-      setName('');
-      setOlfactoryFamily('Woody');
+      const seed = initialName.trim();
+      setName(seed);
+      setOlfactoryFamily(seed ? resolveInitialFamily(seed) : 'Woody');
       setDescription('');
       setBespokeSurcharge(0);
       setLiquidColor(null);
       setIsBespokeActive(true);
     }
     setError(null);
-  }, [note, isOpen]);
+  }, [note, initialName, isOpen]);
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!name.trim()) {
       setError('Nama aroma note wajib diisi.');
       return;
@@ -82,11 +102,11 @@ export function FragranceNoteModal({ isOpen, onClose, note, onSuccess }: Fragran
       return;
     }
 
-    onSuccess?.();
+    onSuccess?.(res.data);
     onClose();
   };
 
-  return (
+  const modalContent = (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
       <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-neutral-800 bg-neutral-900 p-6 text-neutral-100 shadow-2xl">
         <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
@@ -176,4 +196,6 @@ export function FragranceNoteModal({ isOpen, onClose, note, onSuccess }: Fragran
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 }

@@ -9,6 +9,8 @@ import {
 
 function revalidateAllNotePaths() {
   revalidatePath('/admin/notes');
+  revalidatePath('/admin/products/new');
+  revalidatePath('/admin/products/[id]/edit', 'page');
   revalidatePath('/catalog');
   revalidatePath('/bespoke');
   revalidatePath('/');

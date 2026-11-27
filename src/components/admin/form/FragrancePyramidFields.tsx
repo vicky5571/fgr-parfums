@@ -21,6 +21,7 @@ interface FragrancePyramidFieldsProps {
   availableNotes?: FragranceNoteWithStats[];
   onChange: (notes: { top: string[]; middle: string[]; base: string[] }) => void;
   onStoriesChange: (stories: NoteStory[]) => void;
+  onRequestCreateNote?: (initialName: string, layer: NoteLayer) => void;
 }
 
 const LAYER_TABS: Array<{ key: NoteLayer; shortLabel: string; label: string; activeClass: string }> = [
@@ -29,11 +30,7 @@ const LAYER_TABS: Array<{ key: NoteLayer; shortLabel: string; label: string; act
   { key: 'base', shortLabel: 'Base', label: 'Base Notes', activeClass: 'bg-amber-500/10 text-amber-400 border border-amber-500/30' },
 ];
 
-const LAYER_LABELS: Record<NoteLayer, string> = {
-  top: 'Top',
-  middle: 'Heart',
-  base: 'Base',
-};
+const LAYER_LABELS: Record<NoteLayer, string> = { top: 'Top', middle: 'Heart', base: 'Base' };
 
 /**
  * Interactive Fragrance Pyramid editor combining Master Note selection with inline net-new note creation.
@@ -46,6 +43,7 @@ export function FragrancePyramidFields({
   availableNotes = [],
   onChange,
   onStoriesChange,
+  onRequestCreateNote,
 }: FragrancePyramidFieldsProps) {
   const inputId = useId();
   const [activeTab, setActiveTab] = useState<NoteLayer>('top');
@@ -117,11 +115,6 @@ export function FragrancePyramidFields({
   const confirmMatchedInput = () => {
     if (enterTarget) addNote(activeTab, enterTarget.name);
   };
-  const layerCounts: Record<NoteLayer, number> = {
-    top: topNotes.length,
-    middle: middleNotes.length,
-    base: baseNotes.length,
-  };
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6 backdrop-blur-sm">
@@ -133,20 +126,24 @@ export function FragrancePyramidFields({
       </div>
 
       <div className="flex items-center gap-2 border-b border-neutral-800/80 pb-2" role="tablist">
-        {LAYER_TABS.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-              activeTab === tab.key ? tab.activeClass : 'text-neutral-500 hover:text-neutral-300'
-            }`}
-          >
-            {tab.label} ({layerCounts[tab.key]})
-          </button>
-        ))}
+        {LAYER_TABS.map((tab) => {
+          const count =
+            tab.key === 'top' ? topNotes.length : tab.key === 'middle' ? middleNotes.length : baseNotes.length;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                activeTab === tab.key ? tab.activeClass : 'text-neutral-500 hover:text-neutral-300'
+              }`}
+            >
+              {tab.label} ({count})
+            </button>
+          );
+        })}
       </div>
 
       <div className="flex gap-2">
@@ -189,7 +186,7 @@ export function FragrancePyramidFields({
         enterTargetId={enterTarget?.id}
         onSelectFamily={setSelectedFamily}
         onToggleNote={toggleMasterNote}
-        onCreateNote={(raw) => addNote(activeTab, raw)}
+        onCreateNote={(raw) => onRequestCreateNote?.(raw, activeTab)}
       />
 
       {/* Active selected notes for current pyramid layer */}

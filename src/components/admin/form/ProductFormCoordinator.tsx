@@ -1,15 +1,17 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { Product, Gender, GenderCategory, NoteStory, Category } from '../../../types/index.ts';
+import type { Product, Gender, GenderCategory, NoteLayer, NoteStory, Category, FragranceNote } from '../../../types/index.ts';
 import type { FragranceNoteWithStats } from '../../../lib/notes-data.ts';
+import { hasNoteInLayer, normalizeNoteKey } from '../../../lib/note-pyramid-helpers.ts';
 import { saveProductAction } from '../../../actions/catalog.ts';
 import { BasicInfoFields } from './BasicInfoFields.tsx';
 import { FragrancePyramidFields } from './FragrancePyramidFields.tsx';
 import { VariantManagerTable, type FormVariantItem } from './VariantManagerTable.tsx';
 import { ImageUploader, type FormImageItem } from './ImageUploader.tsx';
+import { FragranceNoteModal } from '../notes/FragranceNoteModal.tsx';
 
 interface ProductFormCoordinatorProps {
   initialData?: Product;
@@ -151,56 +153,88 @@ export function ProductFormCoordinator({
     }
   }
 
+  const [createdNotes, setCreatedNotes] = useState<FragranceNoteWithStats[]>([]);
+  const [noteModalState, setNoteModalState] = useState<{ initialName: string; layer: NoteLayer } | null>(null);
+
+  const mergedNotes = useMemo(() => {
+    const ids = new Set(availableNotes.map((n) => n.id));
+    return [...availableNotes, ...createdNotes.filter((n) => !ids.has(n.id))];
+  }, [availableNotes, createdNotes]);
+
+  function handleMasterNoteCreated(saved?: FragranceNote) {
+    if (!saved || !noteModalState) return;
+    setCreatedNotes((prev) => [...prev, { ...saved, totalUsage: 0, topCount: 0, middleCount: 0, baseCount: 0 }]);
+    const { layer } = noteModalState;
+    setNotes((prev) =>
+      hasNoteInLayer(prev[layer], saved.name) ? prev : { ...prev, [layer]: [...prev[layer], saved.name] }
+    );
+    setNoteStories((prev) =>
+      prev.some((s) => s.layer === layer && normalizeNoteKey(s.note) === normalizeNoteKey(saved.name))
+        ? prev
+        : [...prev, { note: saved.name, layer, tagline: '', paragraph: '' }]
+    );
+  }
+
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-8 pb-16">
-      {errorMessage && (
-        <div className="rounded-2xl border border-rose-500/30 bg-rose-950/60 p-4 text-xs sm:text-sm text-rose-300">
-          {errorMessage}
+    <>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-8 pb-16">
+        {errorMessage && (
+          <div className="rounded-2xl border border-rose-500/30 bg-rose-950/60 p-4 text-xs sm:text-sm text-rose-300">
+            {errorMessage}
+          </div>
+        )}
+
+        <BasicInfoFields
+          {...basicInfo}
+          availableCategories={availableCategories}
+          onChange={(patch) => setBasicInfo((prev) => ({ ...prev, ...patch }))}
+        />
+
+        <FragrancePyramidFields
+          topNotes={notes.top}
+          middleNotes={notes.middle}
+          baseNotes={notes.base}
+          noteStories={noteStories}
+          availableNotes={mergedNotes}
+          onChange={setNotes}
+          onStoriesChange={setNoteStories}
+          onRequestCreateNote={(initialName, layer) => setNoteModalState({ initialName, layer })}
+        />
+
+        <VariantManagerTable
+          variants={variants}
+          onChange={setVariants}
+        />
+
+        <ImageUploader
+          images={images}
+          onChange={setImages}
+        />
+
+        <div className="sticky bottom-6 z-20 flex items-center justify-between rounded-2xl border border-neutral-800 bg-neutral-950/90 p-4 backdrop-blur-md shadow-2xl">
+          <Link
+            href="/admin"
+            className="text-xs font-semibold text-neutral-400 hover:text-neutral-200 transition"
+          >
+            ← Batal & Kembali
+          </Link>
+
+          <button
+            type="submit"
+            disabled={isSaving}
+            className="rounded-xl bg-amber-500 px-6 py-3 text-xs sm:text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 disabled:opacity-50 cursor-pointer shadow-lg shadow-amber-500/20"
+          >
+            {isSaving ? 'Menyimpan...' : initialData ? 'Perbarui Wewangian' : 'Simpan Wewangian Baru'}
+          </button>
         </div>
-      )}
+      </form>
 
-      <BasicInfoFields
-        {...basicInfo}
-        availableCategories={availableCategories}
-        onChange={(patch) => setBasicInfo((prev) => ({ ...prev, ...patch }))}
+      <FragranceNoteModal
+        isOpen={noteModalState !== null}
+        initialName={noteModalState?.initialName ?? ''}
+        onClose={() => setNoteModalState(null)}
+        onSuccess={handleMasterNoteCreated}
       />
-
-      <FragrancePyramidFields
-        topNotes={notes.top}
-        middleNotes={notes.middle}
-        baseNotes={notes.base}
-        noteStories={noteStories}
-        availableNotes={availableNotes}
-        onChange={setNotes}
-        onStoriesChange={setNoteStories}
-      />
-
-      <VariantManagerTable
-        variants={variants}
-        onChange={setVariants}
-      />
-
-      <ImageUploader
-        images={images}
-        onChange={setImages}
-      />
-
-      <div className="sticky bottom-6 z-20 flex items-center justify-between rounded-2xl border border-neutral-800 bg-neutral-950/90 p-4 backdrop-blur-md shadow-2xl">
-        <Link
-          href="/admin"
-          className="text-xs font-semibold text-neutral-400 hover:text-neutral-200 transition"
-        >
-          ← Batal & Kembali
-        </Link>
-
-        <button
-          type="submit"
-          disabled={isSaving}
-          className="rounded-xl bg-amber-500 px-6 py-3 text-xs sm:text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 disabled:opacity-50 cursor-pointer shadow-lg shadow-amber-500/20"
-        >
-          {isSaving ? 'Menyimpan...' : initialData ? 'Perbarui Wewangian' : 'Simpan Wewangian Baru'}
-        </button>
-      </div>
-    </form>
+    </>
   );
 }
