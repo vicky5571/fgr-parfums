@@ -10,4 +10,5 @@ Format penamaan: `YYYY-MM-DD-<feature>-design.md`.
 - [2026-11-25: Bespoke Vessel Readiness & Admin Management](2026-11-25-bespoke-vessel-readiness-design.md)
 - [2026-11-25: Homepage Olfactory Guide Section Architecture](2026-11-25-homepage-olfactory-guide-section-design.md)
 - [2026-11-27: Master-Backed Fragrance Pyramid Picker](2026-11-27-master-backed-fragrance-pyramid-design.md)
+- [2026-11-27: Normalized Note Categories Lookup & Tier Filtering](2026-11-27-note-categories-and-tier-filtering-design.md)
 
