@@ -124,8 +124,8 @@ export function FragranceNoteTable({ initialNotes }: FragranceNoteTableProps) {
                       <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-amber-400" title="Total Wewangian">
                         {item.totalUsage}x
                       </span>
-                      <span className="text-neutral-500">
-                        (T:{item.topCount} M:{item.middleCount} B:{item.baseCount})
+                      <span className="text-neutral-400 whitespace-nowrap">
+                        (Top: {item.topCount} · Heart: {item.middleCount} · Base: {item.baseCount})
                       </span>
                     </div>
                   </td>
