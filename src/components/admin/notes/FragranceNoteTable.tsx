@@ -145,25 +145,41 @@ export function FragranceNoteTable({
                       </span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-right space-x-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedNote(item);
-                        setIsModalOpen(true);
-                      }}
-                      className="text-neutral-400 hover:text-amber-400 font-mono text-[11px]"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      disabled={deletingId === item.id}
-                      onClick={() => handleDelete(item.id, item.name)}
-                      className="text-neutral-500 hover:text-red-400 font-mono text-[11px] disabled:opacity-40"
-                    >
-                      {deletingId === item.id ? 'Menghapus...' : 'Hapus'}
-                    </button>
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-flex items-center justify-end gap-1">
+                      <button
+                        type="button"
+                        aria-label={`Edit ${item.name}`}
+                        title="Edit"
+                        onClick={() => {
+                          setSelectedNote(item);
+                          setIsModalOpen(true);
+                        }}
+                        className="inline-flex min-h-7 min-w-7 items-center justify-center rounded-md p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-amber-400 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2"
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                          <path d="M12 20h9" />
+                          <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Hapus ${item.name}`}
+                        title={deletingId === item.id ? 'Menghapus...' : 'Hapus'}
+                        disabled={deletingId === item.id}
+                        aria-busy={deletingId === item.id}
+                        onClick={() => handleDelete(item.id, item.name)}
+                        className={`inline-flex min-h-7 min-w-7 items-center justify-center rounded-md p-1.5 text-neutral-500 hover:bg-neutral-800 hover:text-red-400 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2 ${
+                          deletingId === item.id ? 'animate-pulse text-red-400' : ''
+                        }`}
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                          <path d="M3 6h18" />
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))
