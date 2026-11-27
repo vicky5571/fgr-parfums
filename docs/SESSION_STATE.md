@@ -3,7 +3,7 @@
 ## Current Status
 - **Active Phase:** Implementation Complete — Normalized Note Categories & Tier-Scoped Filtering (ADR-0032, Spec, Plan, Handover)
 - **Date:** 2026-11-27
-- **Status:** Implementasi tabel referensi `public.note_categories` (`All`, `Top`, `Heart`, `Base`), foreign key `fragrance_notes.note_category_code DEFAULT 'ALL'`, selector di `/admin/notes`, serta penyaringan catatan aroma per tingkatan layer di `/bespoke` (`PyramidStep.tsx`) dan `/admin/products/*` (`FragrancePyramidFields.tsx`, `MasterNotePalette.tsx`, `ProductFormCoordinator.tsx`) selesai 100%. Seluruh gerbang verifikasi lolos (`npm run drift:check` ✅, `npm test` `84/84` pass `fail 0`, `npm run build:check` `41/41` halaman sukses), seluruh file `< 250 LOC`, dan zero emojis.
+- **Status:** Implementasi tabel referensi `public.note_categories` (`All`, `Top`, `Heart`, `Base`), foreign key `fragrance_notes.note_category_code DEFAULT 'ALL'`, selector di `/admin/notes`, kolom `"Penggunaan di Piramida"` adaptif kategori (`(T:X · H:Y · B:Z)` untuk `All` dan `(T:X)`/`(H:Y)`/`(B:Z)` per kategori spesifik via `formatPyramidUsageSummary()`), serta penyaringan catatan aroma per tingkatan layer di `/bespoke` (`PyramidStep.tsx`) dan `/admin/products/*` (`FragrancePyramidFields.tsx`, `MasterNotePalette.tsx`, `ProductFormCoordinator.tsx`) selesai 100%. Seluruh gerbang verifikasi lolos (`npm run drift:check` ✅, `npm test` `85/85` pass `fail 0`, `npm run build:check`), seluruh file `< 250 LOC`, dan zero emojis.
 
 ---
 
@@ -11,10 +11,10 @@
 - [x] **Normalized Note Categories Lookup & Tier-Scoped Filtering (ADR-0032, Spec, Plan, Handover):**
   - **SQL Schema & Seed (`supabase/migrations/20261127000001_create_note_categories.sql` — 48 LOC, `supabase/seed.sql`):**
     - Membuat `public.note_categories` (`ALL`, `TOP`, `HEART`, `BASE`), RLS read-only (`SELECT`), seed idempoten 4 baris, FK `fragrance_notes.note_category_code DEFAULT 'ALL'` (`ON UPDATE CASCADE ON DELETE RESTRICT`), dan indeks B-tree `idx_fragrance_notes_note_category_code`.
-  - **SSOT, Dual Loader & Pure Tier Filtering (`src/types/note-categories.ts` — 15 LOC, `src/types/index.ts` — 246 LOC, `src/lib/note-categories.ts` — 36 LOC, `src/lib/note-defaults.ts` — 172 LOC, `src/lib/notes-data.ts` — 231 LOC):**
-    - Menambahkan `noteCategory?: NoteCategoryCode`, `getAllNoteCategories()`, `mapTierToCategoryCode()`, `isNoteAllowedInTier()`, `filterNotesByTier()`, `formatNoteCategoryLabel()`, validasi input di `normalizeBespokeNoteInput()`, serta persistensi `note_category_code` di Supabase & `memoryNotesStore`.
-  - **Admin Console & Product Picker (`src/app/admin/notes/page.tsx` — 35 LOC, `FragranceNoteTable.tsx` — 178 LOC, `FragranceNoteModal.tsx` — 219 LOC, `FragrancePyramidFields.tsx` — 236 LOC, `MasterNotePalette.tsx` — 193 LOC, `ProductFormCoordinator.tsx` — 242 LOC):**
-    - Menambahkan dropdown `"Kategori Posisi Aroma"` & badge `All`/`Top`/`Heart`/`Base` di `/admin/notes`, serta penyaringan per layer di picker produk sambil mempertahankan catatan produk historis & mencegah duplikasi lintas-layer.
+  - **SSOT, Dual Loader & Pure Tier Filtering (`src/types/note-categories.ts` — 15 LOC, `src/types/index.ts` — 246 LOC, `src/lib/note-categories.ts` — 36 LOC, `src/lib/note-defaults.ts` — 203 LOC, `src/lib/notes-data.ts` — 231 LOC):**
+    - Menambahkan `noteCategory?: NoteCategoryCode`, `getAllNoteCategories()`, `mapTierToCategoryCode()`, `isNoteAllowedInTier()`, `filterNotesByTier()`, `formatNoteCategoryLabel()`, `formatPyramidUsageSummary()`, validasi input di `normalizeBespokeNoteInput()`, serta persistensi `note_category_code` di Supabase & `memoryNotesStore`.
+  - **Admin Console & Product Picker (`src/app/admin/notes/page.tsx` — 35 LOC, `FragranceNoteTable.tsx` — 184 LOC, `FragranceNoteModal.tsx` — 219 LOC, `FragrancePyramidFields.tsx` — 236 LOC, `MasterNotePalette.tsx` — 193 LOC, `ProductFormCoordinator.tsx` — 242 LOC):**
+    - Menambahkan dropdown `"Kategori Posisi Aroma"`, badge `All`/`Top`/`Heart`/`Base`, serta tampilan kolom `"Penggunaan di Piramida"` adaptif kategori (`(T:X · H:Y · B:Z)` atau tier tunggal + tooltip penuh) di `/admin/notes`, serta penyaringan per layer di picker produk sambil mempertahankan catatan produk historis & mencegah duplikasi lintas-layer.
   - **Storefront `/bespoke` & Tests (`src/components/bespoke/PyramidStep.tsx` — 236 LOC, `tests/notes.test.ts`, `tests/bespoke.test.ts`):**
     - Menyaring kartu pilihan di `PyramidStep.tsx` via `filterNotesByTier()` dengan fallback pesan tier kosong.
 - [x] **Master-Backed Fragrance Pyramid Picker Implementation (ADR-0031, Spec, Plan, Handover):**

@@ -8,6 +8,7 @@ import {
   ensureMemoryNotesExist,
 } from '../src/lib/notes-data.ts';
 import { getAllNoteCategories } from '../src/lib/note-categories.ts';
+import { formatPyramidUsageSummary } from '../src/lib/note-defaults.ts';
 import { persistProductNotes } from '../src/lib/note-persistence.ts';
 
 test('getAllNotesWithUsage: returns notes sorted by name with pyramid usage stats', async () => {
@@ -231,4 +232,31 @@ test('getAllNoteCategories & saveNoteToDatabase: manages fixed ALL/TOP/HEART/BAS
   const yuzu = afterEnsure.find((n) => n.name === 'Yuzu');
   assert.equal(yuzu?.noteCategory, 'ALL');
   resetMemoryNotes();
+});
+
+test('formatPyramidUsageSummary: displays T, H, B for ALL and single tier for TOP/HEART/BASE', () => {
+  assert.equal(
+    formatPyramidUsageSummary({ noteCategory: 'ALL', topCount: 1, middleCount: 2, baseCount: 3 }),
+    '(T:1 · H:2 · B:3)'
+  );
+  assert.equal(
+    formatPyramidUsageSummary({ noteCategory: undefined, topCount: 0, middleCount: 1, baseCount: 0 }),
+    '(T:0 · H:1 · B:0)'
+  );
+  assert.equal(
+    formatPyramidUsageSummary({ noteCategory: 'TOP', topCount: 2, middleCount: 0, baseCount: 0 }),
+    '(T:2)'
+  );
+  assert.equal(
+    formatPyramidUsageSummary({ noteCategory: 'HEART', topCount: 0, middleCount: 4, baseCount: 0 }),
+    '(H:4)'
+  );
+  assert.equal(
+    formatPyramidUsageSummary({ noteCategory: 'BASE', topCount: 0, middleCount: 0, baseCount: 1 }),
+    '(B:1)'
+  );
+  assert.equal(
+    formatPyramidUsageSummary({ noteCategory: 'BASE', topCount: 1, middleCount: 0, baseCount: 2 }),
+    '(B:2 · +1 lain)'
+  );
 });

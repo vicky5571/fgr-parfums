@@ -5,7 +5,10 @@ import { useRouter } from 'next/navigation';
 import type { NoteCategory } from '../../../types/index.ts';
 import { DEFAULT_NOTE_CATEGORIES } from '../../../types/index.ts';
 import type { FragranceNoteWithStats } from '../../../lib/notes-data.ts';
-import { formatNoteCategoryLabel } from '../../../lib/note-defaults.ts';
+import {
+  formatNoteCategoryLabel,
+  formatPyramidUsageSummary,
+} from '../../../lib/note-defaults.ts';
 import { getIngredientColor } from '../../../lib/bespoke-colors.ts';
 import { formatRupiah } from '../../../lib/formatters.ts';
 import { deleteNoteAction } from '../../../actions/notes.ts';
@@ -134,8 +137,11 @@ export function FragranceNoteTable({
                       <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-amber-400" title="Total Wewangian">
                         {item.totalUsage}x
                       </span>
-                      <span className="text-neutral-400 whitespace-nowrap">
-                        (Top: {item.topCount} · Heart: {item.middleCount} · Base: {item.baseCount})
+                      <span
+                        className="text-neutral-400 whitespace-nowrap"
+                        title={`Top: ${item.topCount} · Heart: ${item.middleCount} · Base: ${item.baseCount}`}
+                      >
+                        {formatPyramidUsageSummary(item)}
                       </span>
                     </div>
                   </td>

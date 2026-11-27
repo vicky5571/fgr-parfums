@@ -62,6 +62,37 @@ export function formatNoteCategoryLabel(code?: NoteCategoryCode | null): string 
   return 'All';
 }
 
+const PYRAMID_STAT_CONFIG: Record<
+  Exclude<NoteCategoryCode, 'ALL'>,
+  { short: string; key: 'topCount' | 'middleCount' | 'baseCount' }
+> = {
+  TOP: { short: 'T', key: 'topCount' },
+  HEART: { short: 'H', key: 'middleCount' },
+  BASE: { short: 'B', key: 'baseCount' },
+};
+
+/**
+ * Formats pyramid usage stats conditioned on noteCategory: shows T, H, B for ALL and a single tier otherwise.
+ */
+export function formatPyramidUsageSummary(input: {
+  noteCategory?: NoteCategoryCode | null;
+  topCount: number;
+  middleCount: number;
+  baseCount: number;
+}): string {
+  const code = input.noteCategory ?? 'ALL';
+  if (code === 'ALL') {
+    return `(T:${input.topCount} · H:${input.middleCount} · B:${input.baseCount})`;
+  }
+  const { short, key } = PYRAMID_STAT_CONFIG[code];
+  const primaryCount = input[key];
+  const offTierCount = input.topCount + input.middleCount + input.baseCount - primaryCount;
+  if (offTierCount > 0) {
+    return `(${short}:${primaryCount} · +${offTierCount} lain)`;
+  }
+  return `(${short}:${primaryCount})`;
+}
+
 export function inferOlfactoryFamily(name: string): string {
   const lower = name.toLowerCase();
   for (const [key, family] of Object.entries(DEFAULT_FAMILIES)) {

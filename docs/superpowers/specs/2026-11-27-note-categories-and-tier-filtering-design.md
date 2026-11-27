@@ -140,7 +140,7 @@ In `src/types/index.ts`:
 ### 4.1 Admin Notes Console (`/admin/notes`)
 1. **`src/app/admin/notes/page.tsx` & `FragranceNoteTable.tsx`:**
    - Load `[notes, noteCategories] = await Promise.all([getAllNotesWithUsage(), getAllNoteCategories()])` and pass `noteCategories` to `FragranceNoteTable` / `FragranceNoteModal` (defaulting to `DEFAULT_NOTE_CATEGORIES` when omitted by standalone callers such as `ProductFormCoordinator`).
-   - Display a concise category badge per row inside `"Nama Aroma"` (e.g., `Top`, `Heart`, `Base` pill when restricted; subtle `All` badge or tier tag) keeping `FragranceNoteTable.tsx` `< 190 LOC`.
+   - Display a concise category badge per row inside `"Nama Aroma"` (`All` / `Top` / `Heart` / `Base`) and condition `"Penggunaan di Piramida"` on `noteCategory` via `formatPyramidUsageSummary()`: renders `(T:X · H:Y · B:Z)` when `'ALL'`, single-tier `(T:X)` / `(H:Y)` / `(B:Z)` when restricted (appending `· +N lain` only if historical off-tier usage exists), with full breakdown tooltip (`Top: X · Heart: Y · Base: Z`), keeping `FragranceNoteTable.tsx` `< 190 LOC`.
 2. **`src/components/admin/notes/FragranceNoteModal.tsx`:**
    - Track `const [noteCategory, setNoteCategory] = useState<NoteCategoryCode>('ALL');` initialized from `note?.noteCategory ?? 'ALL'` (or `'ALL'` for new notes).
    - Render an accessible `<Select label="Kategori Posisi Aroma" ... />` directly below `"Famili Olfaktori"` populated from `noteCategories.map(c => ({ value: c.code, label: c.label }))` (`All`, `Top`, `Heart`, `Base`).
