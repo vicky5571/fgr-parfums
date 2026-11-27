@@ -1,16 +1,19 @@
 import React from 'react';
 import { getHighlightStories } from '../lib/catalog.ts';
-import { getAllArticles } from '../lib/journal.ts';
+import { fetchLiveArticles, selectGuideArticles } from '../lib/journal.ts';
 import { Header } from '../components/common/Header.tsx';
 import { ApothecaryTicker } from '../components/common/ApothecaryTicker.tsx';
 import { VideoStoryHero } from '../components/home/VideoStoryHero.tsx';
 import { ProductHighlightShowcase } from '../components/home/ProductHighlightShowcase.tsx';
 import { BrandManifesto } from '../components/home/BrandManifesto.tsx';
+import { OlfactoryGuideSection } from '../components/home/OlfactoryGuideSection.tsx';
 import { EditorialTeasers } from '../components/home/EditorialTeasers.tsx';
 
-export default function HomePage() {
+export default async function HomePage() {
   const highlightStories = getHighlightStories();
-  const latestArticle = getAllArticles()[0];
+  const articles = await fetchLiveArticles();
+  const guideArticles = selectGuideArticles(articles, 3);
+  const latestArticle = articles[0];
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] transition-colors">
@@ -28,6 +31,9 @@ export default function HomePage() {
 
         {/* Parallax Brand Manifesto */}
         <BrandManifesto />
+
+        {/* Beginner Olfactory Guide Section (Rhen-Inspired Dual-Canvas) */}
+        <OlfactoryGuideSection articles={guideArticles} />
 
         {/* Editorial Teasers: Journal & Bespoke */}
         <EditorialTeasers latestArticle={latestArticle} />

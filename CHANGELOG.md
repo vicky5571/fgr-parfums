@@ -4,6 +4,11 @@ All notable architectural and feature updates to FRG Parfume are documented here
 
 ## [2026-11-25]
 ### Added
+- **Homepage Olfactory Guide Section (`/`, `/journal`):**
+  - Added pure category-priority selector `selectGuideArticles()` (`src/lib/journal-utils.ts`, re-exported from `src/lib/journal.ts`) prioritizing `OLFACTIVE_GUIDE` and `RITUAL` essays with draft exclusion and deterministic backfill.
+  - Added starter concentration guide `'memilih-edp-vs-extrait'` (`src/lib/mock-journal.ts`) and idempotent PostgreSQL seed (`supabase/migrations/20261125000003_seed_edp_extrait_guide.sql`) plus unit tests (`tests/journal.test.ts`).
+  - Added pure SSR Dual-Canvas component `OlfactoryGuideSection` (`src/components/home/OlfactoryGuideSection.tsx`) and upgraded `HomePage` (`src/app/page.tsx`) to `async` `await fetchLiveArticles()` directly below `BrandManifesto` and above untouched `EditorialTeasers`.
+  - Spec: `docs/superpowers/specs/2026-11-25-homepage-olfactory-guide-section-design.md` | Plan: `docs/superpowers/plans/2026-11-25-homepage-olfactory-guide-section.md` | Refs: `ADR-0030`
 - **Bespoke Vessel Readiness & Admin Management (`/admin/vessels`, `/bespoke`):**
   - Added PostgreSQL schema `public.bespoke_vessels` (`supabase/migrations/20261125000002_create_bespoke_vessels.sql`) and matching idempotent seed in `supabase/seed.sql` for `30ml` (`Travel Flacon`) and `50ml` (`Standard Atelier`) with RLS policies.
   - Added SSOT contracts (`src/types/bespoke-vessels.ts` re-exported from `src/types/index.ts`), dual Supabase/offline memory persistence (`src/lib/bespoke-vessels.ts`), Server Action cache revalidation (`src/actions/bespoke-vessels.ts`), and fifth Admin navigation tab `"Bejana Bespoke"` (`BespokeVesselManager.tsx`).

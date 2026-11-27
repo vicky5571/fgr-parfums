@@ -54,3 +54,30 @@ export function formatArticleDate(iso: string): string {
   if (Number.isNaN(date.getTime())) return iso;
   return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
+
+const GUIDE_CATEGORY_PRIORITY: Record<JournalCategory, number> = {
+  OLFACTIVE_GUIDE: 0,
+  RITUAL: 1,
+  CRAFT: 2,
+  PROVENANCE: 3,
+};
+
+/**
+ * Selects up to `limit` published articles prioritized for beginner olfactory education.
+ */
+export function selectGuideArticles(
+  articles: JournalArticle[],
+  limit: number = 3
+): JournalArticle[] {
+  if (limit <= 0) return [];
+  const published = articles.filter((article) => article.isPublished !== false);
+  return [...published]
+    .sort((a, b) => {
+      const tierDiff =
+        (GUIDE_CATEGORY_PRIORITY[a.category] ?? 99) -
+        (GUIDE_CATEGORY_PRIORITY[b.category] ?? 99);
+      if (tierDiff !== 0) return tierDiff;
+      return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+    })
+    .slice(0, limit);
+}

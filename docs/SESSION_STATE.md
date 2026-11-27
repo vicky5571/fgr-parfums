@@ -1,13 +1,22 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — BrandManifesto Scroll & GPU Compositor Optimization (ADR-0023)
+- **Active Phase:** Implementation Complete — Homepage Olfactory Guide Section Architecture (ADR-0030, Spec, Plan, Handover)
 - **Date:** 2026-11-25
-- **Status:** Optimasi performa menyeluruh pada section `BrandManifesto.tsx` & `globals.css` selesai: menghapus overlay SVG `feTurbulence` + `mix-blend-soft-light`, menghapus 4 `backdrop-blur` pada kartu bergerak, mengganti mutasi `width`/`color` dan `transition-all` dengan properti murni compositor (`transform: scaleX(...)` & `opacity` crossfade), memindahkan animasi scroll-parallax ke CSS Scroll-Driven Animations (`animation-timeline: view()`) dengan fallback `rAF` khusus browser lama tanpa React state re-render, serta menambahkan `content-visibility: auto` + `contain-intrinsic-block-size: auto 85vh` untuk defer rendering di bawah fold.
+- **Status:** Implementasi bagian orientasi pemula `<OlfactoryGuideSection />` tepat di bawah `BrandManifesto` dan di atas `EditorialTeasers` (yang tetap utuh) pada homepage `/` telah selesai 100%. `HomePage` kini menjadi *async Server Component* yang mengambil artikel langsung via `await fetchLiveArticles()`, memprioritaskan 3 panduan pemula (`OLFACTIVE_GUIDE` lalu `RITUAL`, dengan fallback kategori lain) melalui fungsi murni `selectGuideArticles()`, serta dilengkapi artikel starter `'memilih-edp-vs-extrait'` di mock & migrasi idempoten Postgres. Seluruh file `< 250 LOC`, zero emojis, dan terverifikasi penuh.
 
 ---
 
 ## Completed This Session
+- [x] **Homepage Olfactory Guide Section Implementation (ADR-0030, Spec, Plan, Handover):**
+  - **Pure Guide Selector & Starter Essay (`src/lib/journal-utils.ts` — 83 LOC, `src/lib/journal.ts` — 135 LOC, `src/lib/mock-journal.ts` — 80 LOC, `supabase/migrations/20261125000003_seed_edp_extrait_guide.sql` — 17 LOC):**
+    - Menambahkan `selectGuideArticles(articles, limit = 3)` dengan prioritas `OLFACTIVE_GUIDE` > `RITUAL` > `CRAFT` > `PROVENANCE`, penyaringan draf, serta backfill otomatis tanpa placeholder kosong.
+    - Menambahkan esai starter `'memilih-edp-vs-extrait'` (*Eau de Parfum atau Extrait? Memahami Konsentrasi Aroma*) menggunakan aset `/images/products/dharma-surya-01.jpeg` dan migrasi idempoten `ON CONFLICT (slug) DO NOTHING`.
+  - **Dual-Canvas Guide Section & Live Homepage Sync (`src/components/home/OlfactoryGuideSection.tsx` — 104 LOC, `src/app/page.tsx` — 48 LOC):**
+    - Membangun `OlfactoryGuideSection` sebagai Server Component murni dengan SVG lengkung horizon (`--accent`), indeks `01`–`03` menuju `/journal/[slug]`, CTA `/journal`, token tema `--surface`/`--line`/`--ink`/`--muted`, serta `[content-visibility:auto]` + `[contain-intrinsic-block-size:auto_460px]`.
+    - Mengubah `HomePage` menjadi `async` dengan `await fetchLiveArticles()`, menyinkronkan `/` dengan `/admin/journal` (`revalidatePath('/')`) dan menjaga `EditorialTeasers` tetap utuh.
+  - **Unit Tests (`tests/journal.test.ts` — 140 LOC):**
+    - Menambahkan cakupan uji `selectGuideArticles()` untuk urutan prioritas, filter draf, backfill `PROVENANCE`, dan batas array kosong / `limit <= 0`.
 - [x] **BrandManifesto Scroll & GPU Compositor Optimization (ADR-0023):**
   - **CSS Scroll-Driven Animations & Containment (`src/app/globals.css`):**
     - Menambahkan `content-visibility: auto`, `contain-intrinsic-block-size: auto 85vh`, dan `overflow: clip` pada `.manifesto-section`.

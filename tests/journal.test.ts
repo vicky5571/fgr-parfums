@@ -9,6 +9,7 @@ import {
   saveArticleToDatabase,
   mutateArticlePublishedStatus,
   deleteArticleFromDatabase,
+  selectGuideArticles,
 } from '../src/lib/journal.ts';
 
 test('getAllArticles: returns all articles sorted by date descending', () => {
@@ -118,4 +119,23 @@ test('saveArticleToDatabase, mutateArticlePublishedStatus, & deleteArticleFromDa
   assert.equal(deleteResult.success, true);
   const afterDelete = getArticleBySlug(createdSlug, { includeDrafts: true });
   assert.equal(afterDelete, undefined);
+});
+
+test('selectGuideArticles: prioritizes OLFACTIVE_GUIDE and RITUAL, excludes drafts, backfills to limit', () => {
+  const mixed = getAllArticles({ includeDrafts: true });
+  const selected = selectGuideArticles(mixed, 3);
+  assert.equal(selected.length, 3);
+  assert.equal(selected[0].slug, 'memilih-edp-vs-extrait');
+  assert.equal(selected[1].slug, 'arsitektur-piramida-wewangian');
+  assert.equal(selected[2].slug, 'seni-ritual-aplikasi-parfum');
+
+  const withoutGuides = mixed.map((a) =>
+    a.category === 'PROVENANCE' ? a : { ...a, isPublished: false }
+  );
+  const fallbackOnly = selectGuideArticles(withoutGuides, 3);
+  assert.equal(fallbackOnly.length, 1);
+  assert.equal(fallbackOnly[0].category, 'PROVENANCE');
+
+  assert.deepEqual(selectGuideArticles([], 3), []);
+  assert.deepEqual(selectGuideArticles(mixed, 0), []);
 });

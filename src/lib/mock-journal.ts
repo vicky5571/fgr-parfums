@@ -58,4 +58,23 @@ export const MOCK_JOURNAL_ARTICLES: JournalArticle[] = [
     publishedAt: '2026-03-05',
     relatedProductSlugs: ['dharma-surya', 'akar-bumi'],
   },
+  {
+    id: 'art-konsentrasi-edp-extrait',
+    slug: 'memilih-edp-vs-extrait',
+    title: 'Eau de Parfum atau Extrait? Memahami Konsentrasi Aroma',
+    subtitle: 'Panduan memilih kepadatan minyak esensial sesuai ritme keseharian Anda',
+    excerpt:
+      'Memahami perbedaan struktur Eau de Parfum (20%) dan Extrait de Parfum (35%) dalam proyeksi udara, daya tahan di kulit, dan karakter keintiman wewangian.',
+    content: [
+      'Saat memilih botol parfum pertama atau merancang formula privat di atelier FRG Parfume, istilah Eau de Parfum dan Extrait de Parfum sering menjadi pertanyaan paling awal. Perbedaan keduanya bukan semata soal harga atau intensitas semprotan, melainkan proporsi konsentrasi minyak esensial murni yang dilarutkan dalam pelarut berkelas tinggi.',
+      'Eau de Parfum dengan kepadatan sekitar 20% menawarkan proyeksi udara yang lapang dan segar. Karakter volatilitasnya terasa seimbang untuk penggunaan sepanjang hari kerja maupun aktivitas di ruang terbuka, bertahan anggun sekitar 6 hingga 8 jam pada kulit lembap.',
+      'Sementara itu, Extrait de Parfum berada pada puncak keahlian haute parfumerie dengan konsentrasi 35%. Kandungan minyak aromatik yang lebih pekat membuat aroma menempel lebih intim di kulit, bertransisi lebih perlahan dari top notes ke base notes, dan meninggalkan jejak keharuman melebihi 12 jam.',
+    ],
+    coverImage: '/images/products/dharma-surya-01.jpeg',
+    category: 'OLFACTIVE_GUIDE',
+    author: 'Dewan Kurator Aroma FRG',
+    readingTime: '4 min baca',
+    publishedAt: '2026-03-02',
+    relatedProductSlugs: ['dharma-surya', 'noir-mystique'],
+  },
 ];
