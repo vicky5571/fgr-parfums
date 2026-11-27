@@ -1,14 +1,33 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Homepage Olfactory Guide Section Architecture (ADR-0030, Spec, Plan, Handover)
-- **Date:** 2026-11-25
-- **Status:** Implementasi bagian orientasi pemula `<OlfactoryGuideSection />` tepat di bawah `BrandManifesto` dan di atas `EditorialTeasers` (yang tetap utuh) pada homepage `/` telah selesai 100%. `HomePage` kini menjadi *async Server Component* yang mengambil artikel langsung via `await fetchLiveArticles()`, memprioritaskan 3 panduan pemula (`OLFACTIVE_GUIDE` lalu `RITUAL`, dengan fallback kategori lain) melalui fungsi murni `selectGuideArticles()`, serta dilengkapi artikel starter `'memilih-edp-vs-extrait'` di mock & migrasi idempoten Postgres. Seluruh file `< 250 LOC`, zero emojis, dan terverifikasi penuh.
+- **Active Phase:** Implementation Complete — Master-Backed Fragrance Pyramid Picker (ADR-0031, Spec, Plan, Handover)
+- **Date:** 2026-11-27
+- **Status:** Implementasi bagian `2. Piramida Aroma (Fragrance Notes)` pada Admin Product Form selesai 100% dan lolos seluruh gerbang verifikasi (`npm run drift:check`, `npm test` `80/80` pass `fail 0`, `npm run build:check` `41/41` halaman terkompilasi cleanly). Seluruh berkas mematuhi batas `< 250 LOC`, SSOT `src/types/index.ts` tanpa duplikasi interface, dan zero emojis.
 
 ---
 
 ## Completed This Session
-- [x] **Homepage Olfactory Guide Section Implementation (ADR-0030, Spec, Plan, Handover):**
+- [x] **Master-Backed Fragrance Pyramid Picker Implementation (ADR-0031, Spec, Plan, Handover):**
+  - **Pure Helpers & Unit Tests (`src/lib/note-pyramid-helpers.ts` — 136 LOC, `tests/note-pyramid-helpers.test.ts` — 141 LOC):**
+    - Mengimplementasikan `normalizeNoteKey()`, `findExactMasterMatch()`, `resolveCanonicalNoteName()`, `hasNoteInLayer()`, `getCrossLayerUsage()`, `extractOlfactoryFamilies()`, `filterAndSortMasterNotes()`, dan `canonicalizePyramidPayload()` dengan urutan default penggunaan terbanyak lalu alfabetis.
+  - **Persistence, Offline Sync & Cache Alignment (`src/lib/notes-data.ts` — 227 LOC, `src/lib/note-persistence.ts` — 99 LOC, `src/lib/catalog-mutations.ts` — 239 LOC, `src/actions/catalog.ts` — 115 LOC, `tests/admin-catalog.test.ts` — 127 LOC, `tests/notes.test.ts` — 192 LOC):**
+    - Mengekspor `ensureMemoryNotesExist()` untuk mendaftarkan catatan baru hasil input formulir produk ke `memoryNotesStore`.
+    - Meningkatkan `persistProductNotes()` agar meresolusi catatan `fragrance_notes` yang sudah ada secara *case-insensitive* sebelum melakukan upsert nama baru.
+    - Memperluas `revalidateAllCatalogPaths()` dengan `/admin/notes` dan `/catalog`.
+  - **Server Hydration & Edit Query Parity (`src/app/admin/products/new/page.tsx` — 35 LOC, `src/app/admin/products/[id]/edit/page.tsx` — 94 LOC):**
+    - Memuat `getAllNotesWithUsage()` paralel dengan `getAllCategories()` tanpa memfilter `isBespokeActive === false` (ADR-0028) serta melengkapi query `product_notes` dengan `story_tagline` dan `story_paragraph` agar sejalan dengan `src/lib/catalog.ts`.
+  - **Strangler UI Decomposition (`src/components/admin/form/ProductFormCoordinator.tsx` — 206 LOC, `src/components/admin/form/MasterNotePalette.tsx` — 169 LOC, `src/components/admin/form/FragrancePyramidFields.tsx` — 242 LOC):**
+    - Menghapus `POPULAR_SUGGESTIONS` statis; membangun `MasterNotePalette` dengan filter `"Famili Olfaktori"`, dot swatch (`getIngredientColor`), badge jumlah pemakaian & lintas-layer, tombol toggle aksesibel (`aria-pressed`), handler `Enter` IME-safe, serta CTA inline `+ Tambah "<nama>" sebagai catatan baru`.
+- [x] **Master-Backed Fragrance Pyramid Picker Planning (ADR-0031, Spec, Plan, Handover):**
+  - **ADR-0031 (`docs/adr/0031-master-backed-product-fragrance-pyramid-picker.md`):**
+    - Mengevaluasi 3 opsi arsitektural (Live Master Search + Filterable Palette + Canonical Auto-Upsert vs Strict Closed Picker vs Inline Master Modal Creator) beserta *Trade-Off Matrix*.
+    - Menetapkan Opsi 1: hidrasi server unfiltered `getAllNotesWithUsage()` (independen dari `isBespokeActive` sesuai ADR-0028), Strangler UI split `< 250 LOC` (`MasterNotePalette` + `note-pyramid-helpers.ts`), resolusi kanonik case-insensitive UI + DB (`persistProductNotes`), sinkronisasi `memoryNotesStore` (`catalog-mutations.ts`), perbaikan parity query `story_tagline`/`story_paragraph` di `[id]/edit/page.tsx`, dan perluasan revalidasi `/admin/notes` & `/catalog`.
+  - **Technical Specification (`docs/superpowers/specs/2026-11-27-master-backed-fragrance-pyramid-design.md`):**
+    - Mengunci state machine (`activeTab`, `inputVal`, `selectedFamily`), kontrak pure helpers, kontrak UI/persistence/revalidation, failure/recovery modes, dan acceptance criteria.
+  - **Implementation Plan & Execution Handover (`docs/superpowers/plans/2026-11-27-master-backed-fragrance-pyramid.md` & `docs/superpowers/handover-master-backed-fragrance-pyramid.md`):**
+    - Menyusun roadmap 5 fase beserta cuplikan kode verbatim, instruksi perubahan tepat baris, daftar *Do Not Touch*, urutan eksekusi 10 langkah, dan gerbang verifikasi.
+- [x] **Homepage Olfactory Guide Section Architecture (ADR-0030, Spec, Plan, Handover):**
   - **Pure Guide Selector & Starter Essay (`src/lib/journal-utils.ts` — 83 LOC, `src/lib/journal.ts` — 135 LOC, `src/lib/mock-journal.ts` — 80 LOC, `supabase/migrations/20261125000003_seed_edp_extrait_guide.sql` — 17 LOC):**
     - Menambahkan `selectGuideArticles(articles, limit = 3)` dengan prioritas `OLFACTIVE_GUIDE` > `RITUAL` > `CRAFT` > `PROVENANCE`, penyaringan draf, serta backfill otomatis tanpa placeholder kosong.
     - Menambahkan esai starter `'memilih-edp-vs-extrait'` (*Eau de Parfum atau Extrait? Memahami Konsentrasi Aroma*) menggunakan aset `/images/products/dharma-surya-01.jpeg` dan migrasi idempoten `ON CONFLICT (slug) DO NOTHING`.
@@ -410,13 +429,12 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. **Ready for Execution — Admin-Managed Bespoke Surcharges, Liquid Colors & Visibility (ADR-0028):**
-   - **ADR-0028:** `docs/adr/0028-admin-managed-bespoke-surcharges-and-liquid-colors.md`
-   - **Spec:** `docs/superpowers/specs/2026-11-25-admin-managed-bespoke-surcharges-and-liquid-colors-design.md`
-   - **Plan:** `docs/superpowers/plans/2026-11-25-admin-managed-bespoke-surcharges-and-liquid-colors.md`
-   - **Handover:** `docs/superpowers/handover-admin-managed-bespoke-surcharges-and-liquid-colors.md` (ikutilah urutan 9 langkah mulai migrasi SQL $\rightarrow$ SSOT `FragranceNote` $\rightarrow$ `bespoke-colors.ts` / `bespoke.ts` $\rightarrow$ `note-defaults.ts` / `notes-data.ts` / `actions/notes.ts` $\rightarrow$ Admin UI & `/bespoke`).
-2. **Prior Features Verified & Stable on `vicky` (`e7fcdc1`):**
-   - ADR-0027 Checkout Address (`ca4f59e`), Unlimited Notes (`d3e1954`), dan Wax Seal Removal (`e7fcdc1`) telah selesai dan stabil.
+1. **Feature Complete & Verified — Master-Backed Fragrance Pyramid Picker (ADR-0031):**
+   - Seluruh perubahan siap di-commit ke branch `vicky` dan mencakup: `src/lib/note-pyramid-helpers.ts`, `src/lib/notes-data.ts`, `src/lib/note-persistence.ts`, `src/lib/catalog-mutations.ts`, `src/actions/catalog.ts`, `src/app/admin/products/new/page.tsx`, `src/app/admin/products/[id]/edit/page.tsx`, `src/components/admin/form/ProductFormCoordinator.tsx`, `src/components/admin/form/MasterNotePalette.tsx`, `src/components/admin/form/FragrancePyramidFields.tsx`, serta unit tests (`tests/note-pyramid-helpers.test.ts`, `tests/admin-catalog.test.ts`, `tests/notes.test.ts`).
+2. **Verification Gates Passing:**
+   - `npm run drift:check` (`✅ No drift detected`), `npm test` (`80/80` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `41/41` halaman sukses).
+3. **Prior Features Verified & Stable on `vicky` (`3de84fc`):**
+   - Olfactory Guide Section (`3de84fc`), BrandManifesto Perf (`45790ab`), Dual-Video Hero (`679542d`), dan Bespoke Wax Seal (`a9ee3b3`) telah selesai dan stabil.
 
 
 ---

@@ -6,6 +6,7 @@ import {
   deleteNoteFromDatabase,
   resetMemoryNotes,
 } from '../src/lib/notes-data.ts';
+import { persistProductNotes } from '../src/lib/note-persistence.ts';
 
 test('getAllNotesWithUsage: returns notes sorted by name with pyramid usage stats', async () => {
   resetMemoryNotes();
@@ -106,4 +107,86 @@ test('saveNoteToDatabase: initializes bespoke defaults to 0/null/true and valida
   // Explicit null resets liquidColor to automatic
   const resetColor = await saveNoteToDatabase({ id: created.data!.id, name: 'Taif Rose Extra', liquidColor: null });
   assert.equal(resetColor.data?.liquidColor, null);
+});
+
+test('persistProductNotes: reuses existing master notes case-insensitively before inserting new names', async () => {
+  const existingMaster = [{ id: 'db-bergamot', name: 'Bergamot' }];
+  const upsertedBatches: Array<Array<{ name: string }>> = [];
+  const insertedPivots: Array<Record<string, unknown>> = [];
+  let deletedProductId = '';
+
+  const fakeSupabase = {
+    from(table: string) {
+      if (table === 'product_notes') {
+        return {
+          delete() {
+            return {
+              async eq(_col: string, val: string) {
+                deletedProductId = val;
+                return { error: null };
+              },
+            };
+          },
+          async insert(rows: Array<Record<string, unknown>>) {
+            insertedPivots.push(...rows);
+            return { error: null };
+          },
+        };
+      }
+      if (table === 'fragrance_notes') {
+        return {
+          select() {
+            return {
+              in(_col: string, names: string[]) {
+                return Promise.resolve({
+                  data: existingMaster.filter((r) => names.includes(r.name)),
+                  error: null,
+                });
+              },
+              then(resolve: (value: { data: typeof existingMaster; error: null }) => void) {
+                return Promise.resolve({ data: existingMaster, error: null }).then(resolve);
+              },
+            };
+          },
+          async upsert(rows: Array<{ name: string }>) {
+            upsertedBatches.push(rows);
+            for (const row of rows) {
+              if (!existingMaster.some((m) => m.name === row.name)) {
+                existingMaster.push({ id: `db-${row.name.toLowerCase()}`, name: row.name });
+              }
+            }
+            return { error: null };
+          },
+        };
+      }
+      throw new Error(`Unexpected table: ${table}`);
+    },
+  };
+
+  await persistProductNotes(
+    fakeSupabase as never,
+    'prod-1',
+    { top: ['bergamot', 'BERGAMOT'], middle: ['Yuzu'], base: [] },
+    [{ note: 'BERGAMOT', layer: 'top', tagline: 'Bright Zest', paragraph: 'Sparkling opening.' }]
+  );
+
+  assert.equal(deletedProductId, 'prod-1');
+  assert.equal(upsertedBatches.length, 1);
+  assert.deepEqual(upsertedBatches[0], [{ name: 'Yuzu' }]);
+  assert.deepEqual(insertedPivots, [
+    {
+      product_id: 'prod-1',
+      note_id: 'db-bergamot',
+      note_type: 'TOP',
+      story_tagline: 'Bright Zest',
+      story_paragraph: 'Sparkling opening.',
+    },
+    {
+      product_id: 'prod-1',
+      note_id: 'db-yuzu',
+      note_type: 'MIDDLE',
+      story_tagline: null,
+      story_paragraph: null,
+    },
+  ]);
 });

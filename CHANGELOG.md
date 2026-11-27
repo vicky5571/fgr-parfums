@@ -2,6 +2,15 @@
 
 All notable architectural and feature updates to FRG Parfume are documented here with Spec/Plan/ADR traceability.
 
+## [2026-11-27]
+### Added
+- **Master-Backed Fragrance Pyramid Picker (`/admin/products/new`, `/admin/products/[id]/edit`, `/admin/notes`):**
+  - Replaced hardcoded `POPULAR_SUGGESTIONS` in `FragrancePyramidFields.tsx` with decomposed `MasterNotePalette.tsx` driven by `getAllNotesWithUsage()` (unfiltered by `isBespokeActive` per `ADR-0028`), supporting live substring search, `"Famili Olfaktori"` filter pills (`ADR-0024`), swatch indicators (`getIngredientColor`), usage counts, cross-layer tags, and inline net-new note creation CTA.
+  - Added pure canonicalization & layer helpers (`src/lib/note-pyramid-helpers.ts` + `tests/note-pyramid-helpers.test.ts`) enforcing case-insensitive matching, IME-safe Enter handling, and `totalUsage`-first palette ordering.
+  - Upgraded `persistProductNotes()` (`src/lib/note-persistence.ts`), `ensureMemoryNotesExist()` (`src/lib/notes-data.ts`), and `saveProductToDatabase()` (`src/lib/catalog-mutations.ts`) to resolve existing master notes case-insensitively and keep offline memory synced.
+  - Fixed `story_tagline` / `story_paragraph` select parity in `src/app/admin/products/[id]/edit/page.tsx` and extended `revalidateAllCatalogPaths()` (`src/actions/catalog.ts`) with `/admin/notes` and `/catalog`.
+  - Spec: `docs/superpowers/specs/2026-11-27-master-backed-fragrance-pyramid-design.md` | Plan: `docs/superpowers/plans/2026-11-27-master-backed-fragrance-pyramid.md` | Refs: `ADR-0031`
+
 ## [2026-11-25]
 ### Added
 - **Homepage Olfactory Guide Section (`/`, `/journal`):**

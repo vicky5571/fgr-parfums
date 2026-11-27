@@ -1,10 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { getAllCategories } from '../../../../lib/categories.ts';
+import { getAllNotesWithUsage } from '../../../../lib/notes-data.ts';
 import { ProductFormCoordinator } from '../../../../components/admin/form/ProductFormCoordinator.tsx';
 
 export default async function NewProductPage() {
-  const categories = await getAllCategories();
+  const [categories, availableNotes] = await Promise.all([
+    getAllCategories(),
+    getAllNotesWithUsage(),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -25,7 +29,7 @@ export default async function NewProductPage() {
         </p>
       </div>
 
-      <ProductFormCoordinator availableCategories={categories} />
+      <ProductFormCoordinator availableCategories={categories} availableNotes={availableNotes} />
     </div>
   );
 }

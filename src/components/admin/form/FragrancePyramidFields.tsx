@@ -1,61 +1,101 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import type { NoteLayer, NoteStory } from '../../../types/index.ts';
+import type { FragranceNoteWithStats } from '../../../lib/notes-data.ts';
+import { getIngredientColor } from '../../../lib/bespoke-colors.ts';
+import {
+  hasNoteInLayer,
+  normalizeNoteKey,
+  resolveCanonicalNoteName,
+} from '../../../lib/note-pyramid-helpers.ts';
 import { NoteStoryFields } from './NoteStoryFields.tsx';
+import { MasterNotePalette } from './MasterNotePalette.tsx';
 
 interface FragrancePyramidFieldsProps {
   topNotes: string[];
   middleNotes: string[];
   baseNotes: string[];
   noteStories: NoteStory[];
+  availableNotes?: FragranceNoteWithStats[];
   onChange: (notes: { top: string[]; middle: string[]; base: string[] }) => void;
   onStoriesChange: (stories: NoteStory[]) => void;
 }
 
-const POPULAR_SUGGESTIONS = [
-  'Bergamot', 'Vanilla', 'Rose', 'Oud', 'Sandalwood', 'Cardamom',
-  'Cedarwood', 'Iris', 'Amber', 'Musk', 'Patchouli', 'Sea Salt', 'Grapefruit',
-];
+const LAYER_LABELS: Record<NoteLayer, string> = {
+  top: 'Top',
+  middle: 'Heart',
+  base: 'Base',
+};
 
+/**
+ * Interactive Fragrance Pyramid editor combining Master Note selection with inline net-new note creation.
+ */
 export function FragrancePyramidFields({
   topNotes,
   middleNotes,
   baseNotes,
   noteStories,
+  availableNotes = [],
   onChange,
   onStoriesChange,
 }: FragrancePyramidFieldsProps) {
+  const inputId = useId();
   const [activeTab, setActiveTab] = useState<NoteLayer>('top');
   const [inputVal, setInputVal] = useState('');
+  const [selectedFamily, setSelectedFamily] = useState('ALL');
 
-  function addNote(type: NoteLayer, noteName: string) {
-    const trimmed = noteName.trim();
-    if (!trimmed) return;
+  const activeNotes =
+    activeTab === 'top' ? topNotes : activeTab === 'middle' ? middleNotes : baseNotes;
+
+  function addNote(type: NoteLayer, rawNoteName: string, keepQuery = false) {
+    const canonical = resolveCanonicalNoteName(rawNoteName, availableNotes);
+    if (!canonical) return;
+
     const currentList = type === 'top' ? topNotes : type === 'middle' ? middleNotes : baseNotes;
-    if (currentList.includes(trimmed)) return;
+    if (hasNoteInLayer(currentList, canonical)) {
+      if (!keepQuery) setInputVal('');
+      return;
+    }
 
     onChange({
-      top: type === 'top' ? [...topNotes, trimmed] : topNotes,
-      middle: type === 'middle' ? [...middleNotes, trimmed] : middleNotes,
-      base: type === 'base' ? [...baseNotes, trimmed] : baseNotes,
+      top: type === 'top' ? [...topNotes, canonical] : topNotes,
+      middle: type === 'middle' ? [...middleNotes, canonical] : middleNotes,
+      base: type === 'base' ? [...baseNotes, canonical] : baseNotes,
     });
-    onStoriesChange([
-      ...noteStories,
-      { note: trimmed, layer: type, tagline: '', paragraph: '' },
-    ]);
-    setInputVal('');
+
+    const canonicalKey = normalizeNoteKey(canonical);
+    const hasStory = noteStories.some(
+      (s) => s.layer === type && normalizeNoteKey(s.note) === canonicalKey
+    );
+    if (!hasStory) {
+      onStoriesChange([
+        ...noteStories,
+        { note: canonical, layer: type, tagline: '', paragraph: '' },
+      ]);
+    }
+    if (!keepQuery) setInputVal('');
   }
 
   function removeNote(type: NoteLayer, noteName: string) {
+    const targetKey = normalizeNoteKey(noteName);
     onChange({
-      top: type === 'top' ? topNotes.filter((n) => n !== noteName) : topNotes,
-      middle: type === 'middle' ? middleNotes.filter((n) => n !== noteName) : middleNotes,
-      base: type === 'base' ? baseNotes.filter((n) => n !== noteName) : baseNotes,
+      top: type === 'top' ? topNotes.filter((n) => normalizeNoteKey(n) !== targetKey) : topNotes,
+      middle:
+        type === 'middle' ? middleNotes.filter((n) => normalizeNoteKey(n) !== targetKey) : middleNotes,
+      base: type === 'base' ? baseNotes.filter((n) => normalizeNoteKey(n) !== targetKey) : baseNotes,
     });
     onStoriesChange(
-      noteStories.filter((s) => !(s.layer === type && s.note === noteName))
+      noteStories.filter((s) => !(s.layer === type && normalizeNoteKey(s.note) === targetKey))
     );
+  }
+
+  function toggleMasterNote(canonicalName: string) {
+    if (hasNoteInLayer(activeNotes, canonicalName)) {
+      removeNote(activeTab, canonicalName);
+    } else {
+      addNote(activeTab, canonicalName, true);
+    }
   }
 
   function updateStory(story: NoteStory) {
@@ -75,9 +115,11 @@ export function FragrancePyramidFields({
         <span className="text-xs text-neutral-400">Top, Heart, dan Base</span>
       </div>
 
-      <div className="flex items-center gap-2 border-b border-neutral-800/80 pb-2">
+      <div className="flex items-center gap-2 border-b border-neutral-800/80 pb-2" role="tablist">
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'top'}
           onClick={() => setActiveTab('top')}
           className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
             activeTab === 'top'
@@ -89,6 +131,8 @@ export function FragrancePyramidFields({
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'middle'}
           onClick={() => setActiveTab('middle')}
           className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
             activeTab === 'middle'
@@ -100,6 +144,8 @@ export function FragrancePyramidFields({
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'base'}
           onClick={() => setActiveTab('base')}
           className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
             activeTab === 'base'
@@ -112,17 +158,22 @@ export function FragrancePyramidFields({
       </div>
 
       <div className="flex gap-2">
+        <label htmlFor={inputId} className="sr-only">
+          Cari master aroma atau ketik catatan baru untuk {LAYER_LABELS[activeTab]} note
+        </label>
         <input
+          id={inputId}
           type="text"
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
               addNote(activeTab, inputVal);
             }
           }}
-          placeholder={`Ketik nama aroma untuk ${activeTab} note lalu tekan Enter...`}
+          placeholder={`Cari master aroma atau ketik catatan baru untuk ${LAYER_LABELS[activeTab]} note...`}
           className="flex-1 rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2 text-xs sm:text-sm text-neutral-100 placeholder-neutral-500 focus:border-amber-400 focus:outline-none"
         />
         <button
@@ -134,32 +185,37 @@ export function FragrancePyramidFields({
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] text-neutral-500 mr-1">Rekomendasi:</span>
-        {POPULAR_SUGGESTIONS.map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => addNote(activeTab, item)}
-            className="rounded-md border border-neutral-800/80 bg-neutral-950 px-2 py-0.5 text-[10px] text-neutral-400 hover:border-amber-500/30 hover:text-amber-300 cursor-pointer"
-          >
-            + {item}
-          </button>
-        ))}
-      </div>
+      <MasterNotePalette
+        availableNotes={availableNotes}
+        activeTab={activeTab}
+        topNotes={topNotes}
+        middleNotes={middleNotes}
+        baseNotes={baseNotes}
+        searchQuery={inputVal}
+        selectedFamily={selectedFamily}
+        onSelectFamily={setSelectedFamily}
+        onToggleNote={toggleMasterNote}
+        onCreateNote={(raw) => addNote(activeTab, raw)}
+      />
 
-      {/* Render Current List for Active Tab */}
-      <div className="mt-2 flex flex-wrap gap-2 min-h-10 p-3 rounded-xl border border-neutral-800/60 bg-neutral-950/60">
-        {(activeTab === 'top' ? topNotes : activeTab === 'middle' ? middleNotes : baseNotes).map((note) => (
+      {/* Active selected notes for current pyramid layer */}
+      <div className="mt-1 flex flex-wrap gap-2 min-h-10 p-3 rounded-xl border border-neutral-800/60 bg-neutral-950/60">
+        {activeNotes.map((note) => (
           <span
             key={note}
             className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-200"
           >
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full shrink-0"
+              style={{ backgroundColor: getIngredientColor(note, availableNotes) }}
+            />
             <span>{note}</span>
             <button
               type="button"
+              aria-label={`Hapus ${note} dari ${LAYER_LABELS[activeTab]} notes`}
               onClick={() => removeNote(activeTab, note)}
-              className="text-neutral-500 hover:text-rose-400 cursor-pointer text-sm leading-none"
+              className="inline-flex min-h-6 min-w-6 items-center justify-center rounded text-neutral-500 hover:text-rose-400 cursor-pointer text-sm leading-none focus-visible:outline-2 focus-visible:outline-amber-400"
             >
               &times;
             </button>

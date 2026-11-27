@@ -21,6 +21,27 @@ export function resetMemoryNotes(): void {
   memoryNotesStore = buildInitialNotes();
 }
 
+/**
+ * Registers unseen note names into the offline memory master store with inferred family defaults.
+ */
+export function ensureMemoryNotesExist(noteNames: string[]): void {
+  const existingKeys = new Set(memoryNotesStore.map((n) => n.name.trim().toLowerCase()));
+  for (const rawName of noteNames) {
+    const trimmed = rawName.trim();
+    const key = trimmed.toLowerCase();
+    if (!key || existingKeys.has(key)) continue;
+    existingKeys.add(key);
+    memoryNotesStore.push({
+      id: `note-auto-${Date.now()}-${existingKeys.size}`,
+      name: trimmed,
+      olfactoryFamily: inferOlfactoryFamily(trimmed),
+      bespokeSurcharge: 0,
+      liquidColor: null,
+      isBespokeActive: true,
+    });
+  }
+}
+
 function calculateNoteUsageInMemory(noteName: string) {
   let top = 0, middle = 0, base = 0;
   const target = noteName.toLowerCase();

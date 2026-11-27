@@ -1,5 +1,7 @@
 import type { AvailabilityStatus, Gender, GenderCategory, NoteStory, Product } from '../types/index.ts';
 import { persistProductNotes } from './note-persistence.ts';
+import { ensureMemoryNotesExist, memoryNotesStore } from './notes-data.ts';
+import { canonicalizePyramidPayload } from './note-pyramid-helpers.ts';
 import { MOCK_PRODUCTS } from './mock-data.ts';
 import { MOCK_CATEGORIES } from './categories.ts';
 
@@ -162,6 +164,12 @@ export async function saveProductToDatabase(
   }
 
   // Memory fallback
+  const canonical = canonicalizePyramidPayload(input.notes, input.noteStories || [], memoryNotesStore);
+  ensureMemoryNotesExist([
+    ...canonical.notes.top,
+    ...canonical.notes.middle,
+    ...canonical.notes.base,
+  ]);
   const gender = (input.gender || input.category || 'UNISEX') as Gender;
   const existingIdx = MOCK_PRODUCTS.findIndex((p) => p.id === productId || p.slug === slug);
   const matchedCategories = input.categorySlugs && input.categorySlugs.length > 0
@@ -201,8 +209,8 @@ export async function saveProductToDatabase(
       displayOrder: img.displayOrder ?? i,
       isPrimary: img.isPrimary,
     })),
-    notes: input.notes,
-    noteStories: input.noteStories || [],
+    notes: canonical.notes,
+    noteStories: canonical.noteStories,
   };
 
   if (existingIdx >= 0) {

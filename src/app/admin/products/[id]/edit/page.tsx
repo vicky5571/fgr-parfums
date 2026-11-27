@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MOCK_PRODUCTS } from '../../../../../lib/mock-data.ts';
 import { getAllCategories } from '../../../../../lib/categories.ts';
+import { getAllNotesWithUsage } from '../../../../../lib/notes-data.ts';
 import { ProductFormCoordinator } from '../../../../../components/admin/form/ProductFormCoordinator.tsx';
 import type { Product } from '../../../../../types/index.ts';
 
@@ -18,7 +19,10 @@ export const instant = false;
 
 export default async function EditProductPage({ params }: EditProductPageProps) {
   const { id } = await params;
-  const categories = await getAllCategories();
+  const [categories, availableNotes] = await Promise.all([
+    getAllCategories(),
+    getAllNotesWithUsage(),
+  ]);
 
   let product: Product | undefined = MOCK_PRODUCTS.find(
     (p) => p.id === id || p.slug === id
@@ -41,6 +45,8 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
           images:product_images(*),
           product_notes(
             note_type,
+            story_tagline,
+            story_paragraph,
             fragrance_notes(id, name)
           )
         `)
@@ -78,7 +84,11 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
         </p>
       </div>
 
-      <ProductFormCoordinator initialData={product} availableCategories={categories} />
+      <ProductFormCoordinator
+        initialData={product}
+        availableCategories={categories}
+        availableNotes={availableNotes}
+      />
     </div>
   );
 }

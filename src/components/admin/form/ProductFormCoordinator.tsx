@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Product, Gender, GenderCategory, NoteStory, Category } from '../../../types/index.ts';
+import type { FragranceNoteWithStats } from '../../../lib/notes-data.ts';
 import { saveProductAction } from '../../../actions/catalog.ts';
 import { BasicInfoFields } from './BasicInfoFields.tsx';
 import { FragrancePyramidFields } from './FragrancePyramidFields.tsx';
@@ -13,9 +14,14 @@ import { ImageUploader, type FormImageItem } from './ImageUploader.tsx';
 interface ProductFormCoordinatorProps {
   initialData?: Product;
   availableCategories?: Category[];
+  availableNotes?: FragranceNoteWithStats[];
 }
 
-export function ProductFormCoordinator({ initialData, availableCategories }: ProductFormCoordinatorProps) {
+export function ProductFormCoordinator({
+  initialData,
+  availableCategories,
+  availableNotes = [],
+}: ProductFormCoordinatorProps) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -164,6 +170,7 @@ export function ProductFormCoordinator({ initialData, availableCategories }: Pro
         middleNotes={notes.middle}
         baseNotes={notes.base}
         noteStories={noteStories}
+        availableNotes={availableNotes}
         onChange={setNotes}
         onStoriesChange={setNoteStories}
       />

@@ -8,6 +8,7 @@ import {
 } from '../src/lib/catalog-mutations.ts';
 import type { AdminProductInput } from '../src/lib/catalog-mutations.ts';
 import { MOCK_PRODUCTS } from '../src/lib/mock-data.ts';
+import { getAllNotesWithUsage, resetMemoryNotes } from '../src/lib/notes-data.ts';
 
 test('mutateVariantStatus: successfully updates variant availability status in memory', async () => {
   const targetProduct = MOCK_PRODUCTS[0];
@@ -85,4 +86,42 @@ test('saveProductToDatabase & deleteProductFromDatabase: adds and removes produc
   await deleteProductFromDatabase(testId);
   assert.equal(MOCK_PRODUCTS.length, initialCount);
   assert.equal(MOCK_PRODUCTS.find((p) => p.id === testId), undefined);
+});
+
+test('saveProductToDatabase: canonicalizes existing notes and adds unseen notes to memoryNotesStore', async () => {
+  resetMemoryNotes();
+  const initialProductCount = MOCK_PRODUCTS.length;
+  const testId = 'prod-test-yuzu-notes';
+
+  const input: AdminProductInput = {
+    name: 'Yuzu Accord',
+    description: 'Uji sinkronisasi catatan aroma master secara offline.',
+    gender: 'UNISEX',
+    category: 'UNISEX',
+    isFeatured: false,
+    isActive: true,
+    notes: {
+      top: ['  bergamot ', 'BERGAMOT', '  Yuzu  '],
+      middle: ['Oud'],
+      base: [],
+    },
+    noteStories: [
+      { note: 'bergamot', layer: 'top', tagline: 'Fresh Peel', paragraph: 'Citrus lift.' },
+    ],
+    variants: [{ name: '50ml', price: 299000, status: 'IN_STOCK', displayOrder: 1 }],
+    images: [{ imageUrl: '/images/products/noir-elixir.svg', displayOrder: 1, isPrimary: true }],
+  };
+
+  await saveProductToDatabase(input, 'yuzu-accord', testId);
+  const saved = MOCK_PRODUCTS.find((p) => p.id === testId);
+  assert.ok(saved);
+  assert.deepEqual(saved?.notes?.top, ['Bergamot', 'Yuzu']);
+  assert.equal(saved?.noteStories?.[0].note, 'Bergamot');
+
+  const allNotes = await getAllNotesWithUsage();
+  assert.ok(allNotes.some((n) => n.name === 'Yuzu'));
+
+  await deleteProductFromDatabase(testId);
+  assert.equal(MOCK_PRODUCTS.length, initialProductCount);
+  resetMemoryNotes();
 });

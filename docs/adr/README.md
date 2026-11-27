@@ -35,5 +35,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0028](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0028-admin-managed-bespoke-surcharges-and-liquid-colors.md) | Admin-Managed Bespoke Surcharges & Custom Liquid Colors on Master Fragrance Notes | Accepted |
 | [0029](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0029-bespoke-vessel-readiness-and-admin-management.md) | Bespoke Vessel Readiness & Admin Management | Accepted |
 | [0030](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0030-homepage-olfactory-guide-section.md) | Homepage Olfactory Guide Section Architecture | Accepted |
+| [0031](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0031-master-backed-product-fragrance-pyramid-picker.md) | Master-Backed Product Fragrance Pyramid Picker | Accepted |
 
 
