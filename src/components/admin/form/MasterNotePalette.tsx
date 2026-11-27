@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import type { NoteLayer } from '../../../types/index.ts';
 import type { FragranceNoteWithStats } from '../../../lib/notes-data.ts';
+import { formatNoteCategoryLabel } from '../../../lib/note-defaults.ts';
 import { getIngredientColor } from '../../../lib/bespoke-colors.ts';
 import {
   extractOlfactoryFamilies,
@@ -16,6 +17,7 @@ import { MasterNoteChip, MASTER_CHIP_FOCUS_RING } from './MasterNoteChip.tsx';
 
 interface MasterNotePaletteProps {
   availableNotes: FragranceNoteWithStats[];
+  allMasterNotes?: FragranceNoteWithStats[];
   activeTab: NoteLayer;
   topNotes: string[];
   middleNotes: string[];
@@ -33,6 +35,7 @@ interface MasterNotePaletteProps {
  */
 export function MasterNotePalette({
   availableNotes,
+  allMasterNotes = availableNotes,
   activeTab,
   topNotes,
   middleNotes,
@@ -71,9 +74,13 @@ export function MasterNotePalette({
     );
   }, [availableNotes, searchQuery, selectedFamily, visibleNotes, activeLayerNotes]);
 
+  const exactAnyTier = hasSearch ? findExactMasterMatch(trimmedQuery, allMasterNotes) : undefined;
+  const blockedByTier =
+    Boolean(exactAnyTier) && !findExactMasterMatch(trimmedQuery, availableNotes);
+
   const canCreateInline =
     hasSearch &&
-    !findExactMasterMatch(trimmedQuery, availableNotes) &&
+    !exactAnyTier &&
     !hasNoteInLayer(activeLayerNotes, trimmedQuery);
 
   function renderChip(item: FragranceNoteWithStats, isSelected: boolean) {
@@ -163,6 +170,12 @@ export function MasterNotePalette({
             {selectedVisible.map((item) => renderChip(item, true))}
           </div>
         </div>
+      )}
+
+      {blockedByTier && exactAnyTier && (
+        <p className="rounded-lg border border-neutral-800 bg-neutral-900/80 px-3 py-2 text-[11px] text-amber-300/90">
+          Catatan &quot;{exactAnyTier.name}&quot; hanya tersedia pada kategori {formatNoteCategoryLabel(exactAnyTier.noteCategory)} — ubah di Master Catatan Aroma bila ingin dipakai di layer ini.
+        </p>
       )}
 
       {canCreateInline && (

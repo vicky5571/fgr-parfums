@@ -2,7 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import type { FragranceNote } from '../../../types/index.ts';
+import {
+  DEFAULT_NOTE_CATEGORIES,
+  type FragranceNote,
+  type NoteCategory,
+  type NoteCategoryCode,
+} from '../../../types/index.ts';
 import { inferOlfactoryFamily } from '../../../lib/note-defaults.ts';
 import { saveNoteAction } from '../../../actions/notes.ts';
 import { Select } from '../../ui/Select.tsx';
@@ -12,6 +17,7 @@ interface FragranceNoteModalProps {
   isOpen: boolean;
   onClose: () => void;
   note?: FragranceNote | null;
+  noteCategories?: NoteCategory[];
   initialName?: string;
   onSuccess?: (savedNote?: FragranceNote) => void;
 }
@@ -41,11 +47,13 @@ export function FragranceNoteModal({
   isOpen,
   onClose,
   note,
+  noteCategories = DEFAULT_NOTE_CATEGORIES,
   initialName = '',
   onSuccess,
 }: FragranceNoteModalProps) {
   const [name, setName] = useState('');
   const [olfactoryFamily, setOlfactoryFamily] = useState('Woody');
+  const [noteCategory, setNoteCategory] = useState<NoteCategoryCode>('ALL');
   const [description, setDescription] = useState('');
   const [bespokeSurcharge, setBespokeSurcharge] = useState(0);
   const [liquidColor, setLiquidColor] = useState<string | null>(null);
@@ -57,6 +65,7 @@ export function FragranceNoteModal({
     if (note) {
       setName(note.name);
       setOlfactoryFamily(note.olfactoryFamily || 'Woody');
+      setNoteCategory(note.noteCategory ?? 'ALL');
       setDescription(note.description || '');
       setBespokeSurcharge(note.bespokeSurcharge ?? 0);
       setLiquidColor(note.liquidColor ?? null);
@@ -65,6 +74,7 @@ export function FragranceNoteModal({
       const seed = initialName.trim();
       setName(seed);
       setOlfactoryFamily(seed ? resolveInitialFamily(seed) : 'Woody');
+      setNoteCategory('ALL');
       setDescription('');
       setBespokeSurcharge(0);
       setLiquidColor(null);
@@ -90,6 +100,7 @@ export function FragranceNoteModal({
       id: note?.id,
       name: name.trim(),
       olfactoryFamily: olfactoryFamily.trim(),
+      noteCategory,
       description: description.trim() || undefined,
       bespokeSurcharge,
       liquidColor,
@@ -151,6 +162,13 @@ export function FragranceNoteModal({
             value={olfactoryFamily}
             onChange={(val) => setOlfactoryFamily(val)}
             options={COMMON_FAMILIES.map((fam) => ({ value: fam, label: fam }))}
+          />
+
+          <Select
+            label="Kategori Posisi Aroma"
+            value={noteCategory}
+            onChange={(val) => setNoteCategory(val as NoteCategoryCode)}
+            options={noteCategories.map((cat) => ({ value: cat.code, label: cat.label }))}
           />
 
           <div>

@@ -9,6 +9,7 @@ import {
   getIngredientColor,
 } from '../src/lib/bespoke.ts';
 import { bespokeReducer, INITIAL_FORMULA } from '../src/lib/bespoke-reducer.ts';
+import { filterNotesByTier, isNoteAllowedInTier } from '../src/lib/note-defaults.ts';
 import {
   generateBespokeOrderText,
   generateBespokeOrderUrl,
@@ -281,4 +282,34 @@ test('calculateBespokePrice & getIngredientColor: honors dynamic catalog surchar
   assert.equal(dynamicVesselPrice.basePrice, 350000);
   assert.equal(dynamicVesselPrice.concentrationSurcharge, 60000);
   assert.equal(dynamicVesselPrice.totalPrice, 410000);
+});
+
+test('filterNotesByTier & isNoteAllowedInTier: filters ALL/TOP/HEART/BASE across bespoke and admin tiers', () => {
+  const catalog: FragranceNote[] = [
+    { id: 'n-all', name: 'Musk', noteCategory: 'ALL' },
+    { id: 'n-default', name: 'Cardamom' },
+    { id: 'n-top', name: 'Bergamot', noteCategory: 'TOP' },
+    { id: 'n-heart', name: 'Damask Rose', noteCategory: 'HEART' },
+    { id: 'n-base', name: 'Oud', noteCategory: 'BASE' },
+  ];
+
+  assert.deepEqual(
+    filterNotesByTier(catalog, 'top').map((n) => n.name),
+    ['Musk', 'Cardamom', 'Bergamot']
+  );
+  assert.deepEqual(
+    filterNotesByTier(catalog, 'heart').map((n) => n.name),
+    ['Musk', 'Cardamom', 'Damask Rose']
+  );
+  assert.deepEqual(
+    filterNotesByTier(catalog, 'middle').map((n) => n.name),
+    ['Musk', 'Cardamom', 'Damask Rose']
+  );
+  assert.deepEqual(
+    filterNotesByTier(catalog, 'base').map((n) => n.name),
+    ['Musk', 'Cardamom', 'Oud']
+  );
+  assert.equal(isNoteAllowedInTier({ noteCategory: 'BASE' }, 'top'), false);
+  assert.equal(isNoteAllowedInTier({ noteCategory: 'BASE' }, 'base'), true);
+  assert.equal(isNoteAllowedInTier({}, 'heart'), true);
 });

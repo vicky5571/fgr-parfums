@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { getAllNotesWithUsage } from '../../../lib/notes-data.ts';
+import { getAllNoteCategories } from '../../../lib/note-categories.ts';
 import { AdminHeaderTabs } from '../../../components/admin/AdminHeaderTabs.tsx';
 import { FragranceNoteTable } from '../../../components/admin/notes/FragranceNoteTable.tsx';
 
@@ -10,7 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminNotesPage() {
-  const notes = await getAllNotesWithUsage();
+  const [notes, noteCategories] = await Promise.all([
+    getAllNotesWithUsage(),
+    getAllNoteCategories(),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -25,7 +29,7 @@ export default async function AdminNotesPage() {
         </p>
       </div>
 
-      <FragranceNoteTable initialNotes={notes} />
+      <FragranceNoteTable initialNotes={notes} noteCategories={noteCategories} />
     </div>
   );
 }

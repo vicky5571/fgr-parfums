@@ -1,7 +1,7 @@
 # Implementation Plan: Normalized Note Categories Lookup Table & Tier-Scoped Note Availability
 
 **Date:** 2026-11-27  
-**Status:** Ready for Implementation  
+**Status:** Complete  
 **Spec:** `docs/superpowers/specs/2026-11-27-note-categories-and-tier-filtering-design.md`  
 **Refs:** ADR-0032
 
@@ -33,32 +33,32 @@
 ## 2. Dependency-Ordered Engineering Phases
 
 ### Phase 1: Database Migration, SSOT Submodule, Pure Filtering & Unit Tests (Test-First)
-- [ ] **1.1 Postgres Migration & Seed (`supabase/migrations/20261127000001_create_note_categories.sql`, `supabase/seed.sql`):**
+- [x] **1.1 Postgres Migration & Seed (`supabase/migrations/20261127000001_create_note_categories.sql`, `supabase/seed.sql`):**
   - Create `public.note_categories` (`code TEXT PRIMARY KEY CHECK (code IN ('ALL', 'TOP', 'HEART', 'BASE'))`, `label`, `display_order`), read-only RLS, 4-row idempotent seed, `fragrance_notes.note_category_code TEXT NOT NULL DEFAULT 'ALL'` FK with `pg_constraint` guard, and `idx_fragrance_notes_note_category_code`.
-- [ ] **1.2 SSOT Types (`src/types/note-categories.ts`, `src/types/index.ts`):**
+- [x] **1.2 SSOT Types (`src/types/note-categories.ts`, `src/types/index.ts`):**
   - Define `NOTE_CATEGORY_CODES`, `NoteCategoryCode`, `NoteCategory`, extend `FragranceNote`, and re-export via `src/types/index.ts` (`< 250 LOC`).
-- [ ] **1.3 Pure Tier Utilities & Persistence (`src/lib/note-categories.ts`, `src/lib/note-defaults.ts`, `src/lib/notes-data.ts`):**
+- [x] **1.3 Pure Tier Utilities & Persistence (`src/lib/note-categories.ts`, `src/lib/note-defaults.ts`, `src/lib/notes-data.ts`):**
   - Add `DEFAULT_NOTE_CATEGORIES` & `getAllNoteCategories()`.
   - Add `mapTierToCategoryCode`, `isNoteAllowedInTier`, `filterNotesByTier`, and `noteCategory` validation in `normalizeBespokeNoteInput()`.
   - Map and write `note_category_code` / `noteCategory` in `notes-data.ts` (`ensureMemoryNotesExist`, `saveNoteToDatabase`, `mapSupabaseRowToNote`, `buildInitialNotes`).
-- [ ] **1.4 Unit Tests (`tests/notes.test.ts`, `tests/bespoke.test.ts`):**
+- [x] **1.4 Unit Tests (`tests/notes.test.ts`, `tests/bespoke.test.ts`):**
   - Cover `'ALL'` default on new/seeded/auto-created notes, invalid category rejection, preservation on partial edits, and tier filtering across `top`, `heart`/`middle`, `base`.
   - **Verification Gate 1:** `node --experimental-strip-types --test tests/notes.test.ts tests/bespoke.test.ts && npm run drift:check`.
 
 ### Phase 2: Admin Backoffice (`/admin/notes` Config & `/admin/products` Picker Filtering)
-- [ ] **2.1 Admin Notes Console (`src/app/admin/notes/page.tsx`, `FragranceNoteModal.tsx`, `FragranceNoteTable.tsx`):**
+- [x] **2.1 Admin Notes Console (`src/app/admin/notes/page.tsx`, `FragranceNoteModal.tsx`, `FragranceNoteTable.tsx`):**
   - Fetch `getAllNoteCategories()` in `AdminNotesPage`, pass to `FragranceNoteTable` & `FragranceNoteModal`.
   - Add `"Kategori Posisi Aroma"` `<Select>` directly beneath `"Famili Olfaktori"` inside `FragranceNoteModal` and render tier pill badge inside `FragranceNoteTable`.
-- [ ] **2.2 Product Form Pyramid Picker (`FragrancePyramidFields.tsx`, `MasterNotePalette.tsx`, `ProductFormCoordinator.tsx`):**
+- [x] **2.2 Product Form Pyramid Picker (`FragrancePyramidFields.tsx`, `MasterNotePalette.tsx`, `ProductFormCoordinator.tsx`):**
   - Filter `tierNotes = filterNotesByTier(availableNotes, activeTab)` inside `FragrancePyramidFields`, pass `tierNotes` to `resolveEnterMasterMatch` and `availableNotes={tierNotes}` + `allMasterNotes={availableNotes}` to `MasterNotePalette`.
   - Update `MasterNotePalette` `canCreateInline` + message when exact match exists on another tier.
   - Guard `ProductFormCoordinator.handleMasterNoteCreated` with `isNoteAllowedInTier(saved, layer)`.
   - **Verification Gate 2:** `npx tsc --noEmit && npm run drift:check`.
 
 ### Phase 3: Storefront `/bespoke` Filtering, Docs Sync & Full Gates
-- [ ] **3.1 Storefront Pyramid Filtering (`src/components/bespoke/PyramidStep.tsx`):**
+- [x] **3.1 Storefront Pyramid Filtering (`src/components/bespoke/PyramidStep.tsx`):**
   - Compute `eligibleNotes = filterNotesByTier(activeNotes, activeTab)` and render empty-tier availability card if `eligibleNotes.length === 0`.
-- [ ] **3.2 Session Docs (`docs/SESSION_STATE.md`, `CHANGELOG.md`):**
+- [x] **3.2 Session Docs (`docs/SESSION_STATE.md`, `CHANGELOG.md`):**
   - Record completed ADR-0032 deliverables and verification outputs.
   - **Verification Gate 3:** `npm run drift:check && npm test && npm run build:check`.
 

@@ -1,13 +1,22 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Master-Backed Fragrance Pyramid Picker (ADR-0031, Spec, Plan, Handover)
+- **Active Phase:** Implementation Complete — Normalized Note Categories & Tier-Scoped Filtering (ADR-0032, Spec, Plan, Handover)
 - **Date:** 2026-11-27
-- **Status:** Implementasi bagian `2. Piramida Aroma (Fragrance Notes)` pada Admin Product Form selesai 100% dan lolos seluruh gerbang verifikasi (`npm run drift:check`, `npm test` `82/82` pass `fail 0`, `npm run build:check` `41/41` halaman terkompilasi cleanly). Seluruh berkas mematuhi batas `< 250 LOC`, SSOT `src/types/index.ts` tanpa duplikasi interface, dan zero emojis.
+- **Status:** Implementasi tabel referensi `public.note_categories` (`All`, `Top`, `Heart`, `Base`), foreign key `fragrance_notes.note_category_code DEFAULT 'ALL'`, selector di `/admin/notes`, serta penyaringan catatan aroma per tingkatan layer di `/bespoke` (`PyramidStep.tsx`) dan `/admin/products/*` (`FragrancePyramidFields.tsx`, `MasterNotePalette.tsx`, `ProductFormCoordinator.tsx`) selesai 100%. Seluruh gerbang verifikasi lolos (`npm run drift:check` ✅, `npm test` `84/84` pass `fail 0`, `npm run build:check` `41/41` halaman sukses), seluruh file `< 250 LOC`, dan zero emojis.
 
 ---
 
 ## Completed This Session
+- [x] **Normalized Note Categories Lookup & Tier-Scoped Filtering (ADR-0032, Spec, Plan, Handover):**
+  - **SQL Schema & Seed (`supabase/migrations/20261127000001_create_note_categories.sql` — 48 LOC, `supabase/seed.sql`):**
+    - Membuat `public.note_categories` (`ALL`, `TOP`, `HEART`, `BASE`), RLS read-only (`SELECT`), seed idempoten 4 baris, FK `fragrance_notes.note_category_code DEFAULT 'ALL'` (`ON UPDATE CASCADE ON DELETE RESTRICT`), dan indeks B-tree `idx_fragrance_notes_note_category_code`.
+  - **SSOT, Dual Loader & Pure Tier Filtering (`src/types/note-categories.ts` — 15 LOC, `src/types/index.ts` — 246 LOC, `src/lib/note-categories.ts` — 36 LOC, `src/lib/note-defaults.ts` — 172 LOC, `src/lib/notes-data.ts` — 231 LOC):**
+    - Menambahkan `noteCategory?: NoteCategoryCode`, `getAllNoteCategories()`, `mapTierToCategoryCode()`, `isNoteAllowedInTier()`, `filterNotesByTier()`, `formatNoteCategoryLabel()`, validasi input di `normalizeBespokeNoteInput()`, serta persistensi `note_category_code` di Supabase & `memoryNotesStore`.
+  - **Admin Console & Product Picker (`src/app/admin/notes/page.tsx` — 35 LOC, `FragranceNoteTable.tsx` — 178 LOC, `FragranceNoteModal.tsx` — 219 LOC, `FragrancePyramidFields.tsx` — 236 LOC, `MasterNotePalette.tsx` — 193 LOC, `ProductFormCoordinator.tsx` — 242 LOC):**
+    - Menambahkan dropdown `"Kategori Posisi Aroma"` & badge `All`/`Top`/`Heart`/`Base` di `/admin/notes`, serta penyaringan per layer di picker produk sambil mempertahankan catatan produk historis & mencegah duplikasi lintas-layer.
+  - **Storefront `/bespoke` & Tests (`src/components/bespoke/PyramidStep.tsx` — 236 LOC, `tests/notes.test.ts`, `tests/bespoke.test.ts`):**
+    - Menyaring kartu pilihan di `PyramidStep.tsx` via `filterNotesByTier()` dengan fallback pesan tier kosong.
 - [x] **Master-Backed Fragrance Pyramid Picker Implementation (ADR-0031, Spec, Plan, Handover):**
   - **Pure Helpers & Unit Tests (`src/lib/note-pyramid-helpers.ts` — 236 LOC, `tests/note-pyramid-helpers.test.ts` — 202 LOC):**
     - Mengimplementasikan `normalizeNoteKey()`, `findExactMasterMatch()`, `resolveCanonicalNoteName()`, `hasNoteInLayer()`, `getCrossLayerUsage()`, `extractOlfactoryFamilies()`, `filterAndSortMasterNotes()`, `damerauLevenshteinDistance()`, `findFuzzyMasterMatches()`, `resolveEnterMasterMatch()`, dan `canonicalizePyramidPayload()` dengan urutan default penggunaan terbanyak lalu alfabetis serta prioritas target `Enter` pada catatan yang belum dipilih.
@@ -429,12 +438,13 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. **Feature Complete & Verified — Master-Backed Fragrance Pyramid Picker (ADR-0031):**
-   - Seluruh perubahan siap di-commit ke branch `vicky` dan mencakup: `src/lib/note-pyramid-helpers.ts`, `src/lib/notes-data.ts`, `src/lib/note-persistence.ts`, `src/lib/catalog-mutations.ts`, `src/actions/catalog.ts`, `src/app/admin/products/new/page.tsx`, `src/app/admin/products/[id]/edit/page.tsx`, `src/components/admin/form/ProductFormCoordinator.tsx`, `src/components/admin/form/MasterNotePalette.tsx`, `src/components/admin/form/FragrancePyramidFields.tsx`, serta unit tests (`tests/note-pyramid-helpers.test.ts`, `tests/admin-catalog.test.ts`, `tests/notes.test.ts`).
+1. **Feature Complete & Verified — Normalized Note Categories & Tier-Scoped Filtering (ADR-0032):**
+   - Seluruh perubahan siap di-commit ke branch `vicky` (migrasi SQL + `seed.sql`, `src/types/note-categories.ts`, `src/types/index.ts`, `src/lib/note-categories.ts`, `src/lib/note-defaults.ts`, `src/lib/notes-data.ts`, `/admin/notes`, `/admin/products/*` picker, `/bespoke` `PyramidStep.tsx`, serta unit tests `tests/notes.test.ts` & `tests/bespoke.test.ts`).
+   - Pastikan menjalankan `supabase db push` / menerapkan migrasi `20261127000001_create_note_categories.sql` di lingkungan Supabase target.
 2. **Verification Gates Passing:**
-   - `npm run drift:check` (`✅ No drift detected`), `npm test` (`82/82` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `41/41` halaman sukses).
-3. **Prior Features Verified & Stable on `vicky` (`3de84fc`):**
-   - Olfactory Guide Section (`3de84fc`), BrandManifesto Perf (`45790ab`), Dual-Video Hero (`679542d`), dan Bespoke Wax Seal (`a9ee3b3`) telah selesai dan stabil.
+   - `npm run drift:check` (`✅ No drift detected`), `npm test` (`84/84` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `41/41` halaman sukses).
+3. **Prior Features Verified & Stable on `vicky` (`d2840be`):**
+   - ADR-0031 Master-Backed Fragrance Pyramid Picker (`33a479c`), FragranceNoteTable Labels (`406719e`), dan ADR-0030 Olfactory Guide (`3de84fc`) telah selesai dan stabil.
 
 
 ---

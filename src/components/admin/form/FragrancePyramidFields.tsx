@@ -3,6 +3,7 @@
 import React, { useId, useState } from 'react';
 import type { NoteLayer, NoteStory } from '../../../types/index.ts';
 import type { FragranceNoteWithStats } from '../../../lib/notes-data.ts';
+import { filterNotesByTier } from '../../../lib/note-defaults.ts';
 import { getIngredientColor } from '../../../lib/bespoke-colors.ts';
 import {
   hasNoteInLayer,
@@ -111,7 +112,8 @@ export function FragrancePyramidFields({
     );
   }
 
-  const enterTarget = resolveEnterMasterMatch(availableNotes, inputVal, selectedFamily, activeNotes);
+  const tierNotes = filterNotesByTier(availableNotes, activeTab);
+  const enterTarget = resolveEnterMasterMatch(tierNotes, inputVal, selectedFamily, activeNotes);
   const confirmMatchedInput = () => {
     if (enterTarget) addNote(activeTab, enterTarget.name);
   };
@@ -176,7 +178,8 @@ export function FragrancePyramidFields({
       </div>
 
       <MasterNotePalette
-        availableNotes={availableNotes}
+        availableNotes={tierNotes}
+        allMasterNotes={availableNotes}
         activeTab={activeTab}
         topNotes={topNotes}
         middleNotes={middleNotes}

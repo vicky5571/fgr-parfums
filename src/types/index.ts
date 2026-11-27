@@ -4,6 +4,8 @@
  * Aligned with ADR-0001 (Fully Normalized Relational Schema).
  */
 
+import type { NoteCategoryCode } from './note-categories.ts';
+
 export const AVAILABILITY_STATUSES = ['IN_STOCK', 'OUT_OF_STOCK', 'PRE_ORDER'] as const;
 export type AvailabilityStatus = (typeof AVAILABILITY_STATUSES)[number];
 
@@ -34,6 +36,7 @@ export interface FragranceNote {
   name: string;
   description?: string;
   olfactoryFamily?: string;
+  noteCategory?: NoteCategoryCode;
   bespokeSurcharge?: number;
   liquidColor?: string | null;
   isBespokeActive?: boolean;
@@ -239,3 +242,5 @@ export interface BespokePriceBreakdown {
 
 export type { RecipientDetails, RecipientValidationErrors, RecipientValidationResult } from './checkout.ts';
 export type { BespokeVesselConfig, BespokeVesselUpdateInput } from './bespoke-vessels.ts';
+export { NOTE_CATEGORY_CODES, DEFAULT_NOTE_CATEGORIES } from './note-categories.ts';
+export type { NoteCategoryCode, NoteCategory } from './note-categories.ts';

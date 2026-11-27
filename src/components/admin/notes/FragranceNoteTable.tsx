@@ -2,7 +2,10 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import type { NoteCategory } from '../../../types/index.ts';
+import { DEFAULT_NOTE_CATEGORIES } from '../../../types/index.ts';
 import type { FragranceNoteWithStats } from '../../../lib/notes-data.ts';
+import { formatNoteCategoryLabel } from '../../../lib/note-defaults.ts';
 import { getIngredientColor } from '../../../lib/bespoke-colors.ts';
 import { formatRupiah } from '../../../lib/formatters.ts';
 import { deleteNoteAction } from '../../../actions/notes.ts';
@@ -10,9 +13,13 @@ import { FragranceNoteModal } from './FragranceNoteModal.tsx';
 
 interface FragranceNoteTableProps {
   initialNotes: FragranceNoteWithStats[];
+  noteCategories?: NoteCategory[];
 }
 
-export function FragranceNoteTable({ initialNotes }: FragranceNoteTableProps) {
+export function FragranceNoteTable({
+  initialNotes,
+  noteCategories = DEFAULT_NOTE_CATEGORIES,
+}: FragranceNoteTableProps) {
   const router = useRouter();
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const notes = initialNotes.filter((n) => !deletedIds.includes(n.id));
@@ -99,6 +106,9 @@ export function FragranceNoteTable({ initialNotes }: FragranceNoteTableProps) {
                         aria-hidden="true"
                       />
                       <span>{item.name}</span>
+                      <span className="rounded bg-neutral-800/90 px-1.5 py-0.5 font-mono text-[10px] text-neutral-300 border border-neutral-700">
+                        {formatNoteCategoryLabel(item.noteCategory)}
+                      </span>
                       {(item.bespokeSurcharge ?? 0) > 0 && (
                         <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] text-amber-300 border border-amber-500/25">
                           +{formatRupiah(item.bespokeSurcharge!)}
@@ -160,6 +170,7 @@ export function FragranceNoteTable({ initialNotes }: FragranceNoteTableProps) {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         note={selectedNote}
+        noteCategories={noteCategories}
         onSuccess={() => router.refresh()}
       />
     </div>

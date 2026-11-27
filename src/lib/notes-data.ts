@@ -35,6 +35,7 @@ export function ensureMemoryNotesExist(noteNames: string[]): void {
       id: `note-auto-${Date.now()}-${existingKeys.size}`,
       name: trimmed,
       olfactoryFamily: inferOlfactoryFamily(trimmed),
+      noteCategory: 'ALL',
       bespokeSurcharge: 0,
       liquidColor: null,
       isBespokeActive: true,
@@ -129,6 +130,7 @@ export async function saveNoteToDatabase(
         olfactory_family: olfactoryFamily,
         description: description ?? null,
       };
+      if (!input.id || 'noteCategory' in input) payload.note_category_code = normalized.noteCategory;
       if (!input.id || 'bespokeSurcharge' in input) payload.bespoke_surcharge = normalized.bespokeSurcharge;
       if (!input.id || 'liquidColor' in input) payload.liquid_color = normalized.liquidColor;
       if (!input.id || 'isBespokeActive' in input) payload.is_bespoke_active = normalized.isBespokeActive;
@@ -149,6 +151,7 @@ export async function saveNoteToDatabase(
     const oldName = existingInMemory.name;
     existingInMemory.name = name;
     existingInMemory.olfactoryFamily = olfactoryFamily;
+    existingInMemory.noteCategory = normalized.noteCategory;
     existingInMemory.description = description;
     existingInMemory.bespokeSurcharge = normalized.bespokeSurcharge;
     existingInMemory.liquidColor = normalized.liquidColor;
@@ -169,6 +172,7 @@ export async function saveNoteToDatabase(
     id: `note-${Date.now()}`,
     name,
     olfactoryFamily,
+    noteCategory: normalized.noteCategory,
     description,
     bespokeSurcharge: normalized.bespokeSurcharge,
     liquidColor: normalized.liquidColor,

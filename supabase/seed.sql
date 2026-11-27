@@ -217,3 +217,12 @@ VALUES
   (30, '30ml', 'Travel Flacon', true, 219000, 249000),
   (50, '50ml', 'Standard Atelier', true, 319000, 369000)
 ON CONFLICT (size_ml) DO NOTHING;
+
+-- 7. Seed Fixed Note Categories
+INSERT INTO public.note_categories (code, label, display_order)
+VALUES
+  ('ALL', 'All', 0),
+  ('TOP', 'Top', 1),
+  ('HEART', 'Heart', 2),
+  ('BASE', 'Base', 3)
+ON CONFLICT (code) DO NOTHING;

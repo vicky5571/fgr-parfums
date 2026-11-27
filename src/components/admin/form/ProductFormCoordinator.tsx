@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Product, Gender, GenderCategory, NoteLayer, NoteStory, Category, FragranceNote } from '../../../types/index.ts';
 import type { FragranceNoteWithStats } from '../../../lib/notes-data.ts';
+import { isNoteAllowedInTier } from '../../../lib/note-defaults.ts';
 import { hasNoteInLayer, normalizeNoteKey } from '../../../lib/note-pyramid-helpers.ts';
 import { saveProductAction } from '../../../actions/catalog.ts';
 import { BasicInfoFields } from './BasicInfoFields.tsx';
@@ -165,6 +166,7 @@ export function ProductFormCoordinator({
     if (!saved || !noteModalState) return;
     setCreatedNotes((prev) => [...prev, { ...saved, totalUsage: 0, topCount: 0, middleCount: 0, baseCount: 0 }]);
     const { layer } = noteModalState;
+    if (!isNoteAllowedInTier(saved, layer)) return;
     setNotes((prev) =>
       hasNoteInLayer(prev[layer], saved.name) ? prev : { ...prev, [layer]: [...prev[layer], saved.name] }
     );

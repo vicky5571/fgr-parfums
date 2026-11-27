@@ -5,7 +5,9 @@ import {
   saveNoteToDatabase,
   deleteNoteFromDatabase,
   resetMemoryNotes,
+  ensureMemoryNotesExist,
 } from '../src/lib/notes-data.ts';
+import { getAllNoteCategories } from '../src/lib/note-categories.ts';
 import { persistProductNotes } from '../src/lib/note-persistence.ts';
 
 test('getAllNotesWithUsage: returns notes sorted by name with pyramid usage stats', async () => {
@@ -189,4 +191,44 @@ test('persistProductNotes: reuses existing master notes case-insensitively befor
       story_paragraph: null,
     },
   ]);
+});
+
+test('getAllNoteCategories & saveNoteToDatabase: manages fixed ALL/TOP/HEART/BASE category defaults and validation', async () => {
+  resetMemoryNotes();
+  const categories = await getAllNoteCategories();
+  assert.deepEqual(
+    categories.map((c) => c.code),
+    ['ALL', 'TOP', 'HEART', 'BASE']
+  );
+
+  const initialNotes = await getAllNotesWithUsage();
+  assert.ok(initialNotes.every((n) => (n.noteCategory ?? 'ALL') === 'ALL'));
+
+  const invalidRes = await saveNoteToDatabase({
+    name: 'Invalid Tier',
+    noteCategory: 'INVALID' as never,
+  });
+  assert.equal(invalidRes.success, false);
+  assert.match(invalidRes.error || '', /All, Top, Heart, atau Base/);
+
+  const baseRes = await saveNoteToDatabase({
+    name: 'Siam Benzoin',
+    olfactoryFamily: 'Amber / Resin',
+    noteCategory: 'BASE',
+  });
+  assert.equal(baseRes.success, true);
+  assert.equal(baseRes.data?.noteCategory, 'BASE');
+
+  // Partial edit without noteCategory preserves BASE
+  const renamed = await saveNoteToDatabase({
+    id: baseRes.data!.id,
+    name: 'Siam Benzoin Extra',
+  });
+  assert.equal(renamed.data?.noteCategory, 'BASE');
+
+  ensureMemoryNotesExist(['Yuzu']);
+  const afterEnsure = await getAllNotesWithUsage();
+  const yuzu = afterEnsure.find((n) => n.name === 'Yuzu');
+  assert.equal(yuzu?.noteCategory, 'ALL');
+  resetMemoryNotes();
 });

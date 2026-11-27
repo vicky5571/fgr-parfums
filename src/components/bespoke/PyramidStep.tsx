@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import type { FragranceNote } from '../../types/index.ts';
+import { filterNotesByTier } from '../../lib/note-defaults.ts';
 import { PyramidNoteCard } from './PyramidNoteCard.tsx';
 
 interface PyramidStepProps {
@@ -179,20 +180,32 @@ export function PyramidStep({
       </div>
 
       {/* Notes Grid */}
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 max-h-72 overflow-y-auto pr-1">
-        {activeNotes.map((note) => {
-          const isSelected = selectedMap[activeTab].includes(note.name);
-
+      {(() => {
+        const eligibleNotes = filterNotesByTier(activeNotes, activeTab);
+        if (eligibleNotes.length === 0) {
           return (
-            <PyramidNoteCard
-              key={note.id || note.name}
-              note={note}
-              isSelected={isSelected}
-              onToggle={() => onToggleNote(activeTab, note.name)}
-            />
+            <div className="rounded-lg border border-neutral-800 bg-neutral-950/60 p-6 text-center text-xs text-neutral-400">
+              Belum ada bahan aroma aktif untuk tingkatan {TIER_CONFIG[activeTab].title}.
+            </div>
           );
-        })}
-      </div>
+        }
+        return (
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 max-h-72 overflow-y-auto pr-1">
+            {eligibleNotes.map((note) => {
+              const isSelected = selectedMap[activeTab].includes(note.name);
+
+              return (
+                <PyramidNoteCard
+                  key={note.id || note.name}
+                  note={note}
+                  isSelected={isSelected}
+                  onToggle={() => onToggleNote(activeTab, note.name)}
+                />
+              );
+            })}
+          </div>
+        );
+      })()}
 
       {/* Navigation Buttons */}
       <div className="flex items-center justify-between pt-4 border-t border-neutral-800">
