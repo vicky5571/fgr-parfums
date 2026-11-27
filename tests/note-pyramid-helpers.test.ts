@@ -11,6 +11,9 @@ import {
   extractOlfactoryFamilies,
   filterAndSortMasterNotes,
   canonicalizePyramidPayload,
+  damerauLevenshteinDistance,
+  findFuzzyMasterMatches,
+  resolveEnterMasterMatch,
 } from '../src/lib/note-pyramid-helpers.ts';
 
 const MOCK_MASTER: FragranceNoteWithStats[] = [
@@ -54,6 +57,26 @@ const MOCK_MASTER: FragranceNoteWithStats[] = [
     middleCount: 0,
     baseCount: 0,
   },
+  {
+    id: 'n5',
+    name: 'Tuberose',
+    olfactoryFamily: 'Floral',
+    isBespokeActive: true,
+    totalUsage: 1,
+    topCount: 0,
+    middleCount: 1,
+    baseCount: 0,
+  },
+  {
+    id: 'n6',
+    name: 'Pink Pepper',
+    olfactoryFamily: 'Spicy',
+    isBespokeActive: true,
+    totalUsage: 3,
+    topCount: 2,
+    middleCount: 1,
+    baseCount: 0,
+  },
 ];
 
 test('normalizeNoteKey & resolveCanonicalNoteName: resolves master casing cleanly', () => {
@@ -82,6 +105,7 @@ test('extractOlfactoryFamilies & filterAndSortMasterNotes: sorts by usage desc t
   assert.deepEqual(extractOlfactoryFamilies(MOCK_MASTER), [
     'Aromatic',
     'Citrus',
+    'Floral',
     'Spicy',
     'Woody / Oriental',
   ]);
@@ -89,7 +113,7 @@ test('extractOlfactoryFamilies & filterAndSortMasterNotes: sorts by usage desc t
   const allSorted = filterAndSortMasterNotes(MOCK_MASTER, '', 'ALL');
   assert.deepEqual(
     allSorted.map((n) => n.name),
-    ['Bergamot', 'Cardamom', 'Oud', 'Damask Rose']
+    ['Bergamot', 'Pink Pepper', 'Cardamom', 'Oud', 'Tuberose', 'Damask Rose']
   );
 
   // Filter by family name via substring search & explicit family pill
@@ -103,6 +127,43 @@ test('extractOlfactoryFamilies & filterAndSortMasterNotes: sorts by usage desc t
   );
   // Notes with isBespokeActive === false remain included (ADR-0028)
   assert.ok(allSorted.some((n) => n.name === 'Oud' && n.isBespokeActive === false));
+});
+
+test('damerauLevenshteinDistance & findFuzzyMasterMatches: catches typos without short-word false positives', () => {
+  assert.equal(damerauLevenshteinDistance('tubeerose', 'tuberose'), 1);
+  assert.equal(damerauLevenshteinDistance('tuebrose', 'tuberose'), 1);
+
+  assert.deepEqual(
+    findFuzzyMasterMatches(MOCK_MASTER, 'tubeerose', 'ALL').map((n) => n.name),
+    ['Tuberose']
+  );
+  assert.deepEqual(
+    findFuzzyMasterMatches(MOCK_MASTER, 'peper', 'ALL').map((n) => n.name),
+    ['Pink Pepper']
+  );
+  // Short queries (< 4 chars) and distant unseen words (Yuzu) do not fuzzy-match
+  assert.deepEqual(findFuzzyMasterMatches(MOCK_MASTER, 'oue', 'ALL'), []);
+  assert.deepEqual(findFuzzyMasterMatches(MOCK_MASTER, 'yuzu', 'ALL'), []);
+});
+
+test('resolveEnterMasterMatch: picks exact, direct, or fuzzy master note and skips already selected', () => {
+  assert.equal(resolveEnterMasterMatch(MOCK_MASTER, 'bergamot', 'ALL')?.name, 'Bergamot');
+  assert.equal(resolveEnterMasterMatch(MOCK_MASTER, 'berga', 'ALL')?.name, 'Bergamot');
+  assert.equal(resolveEnterMasterMatch(MOCK_MASTER, 'tubeerose', 'ALL')?.name, 'Tuberose');
+  assert.equal(resolveEnterMasterMatch(MOCK_MASTER, 'tuebrose', 'ALL')?.name, 'Tuberose');
+  assert.equal(resolveEnterMasterMatch(MOCK_MASTER, 'peper', 'ALL')?.name, 'Pink Pepper');
+  // Skips notes already active in the current layer so Enter picks the next selectable match
+  const partialCatalog: FragranceNoteWithStats[] = [
+    { id: 'a1', name: 'Benzoin', olfactoryFamily: 'Amber / Resin', totalUsage: 1, topCount: 1, middleCount: 0, baseCount: 0 },
+    ...MOCK_MASTER,
+  ];
+  assert.equal(
+    resolveEnterMasterMatch(partialCatalog, 'be', 'ALL', ['Benzoin'])?.name,
+    'Bergamot'
+  );
+  assert.equal(resolveEnterMasterMatch(MOCK_MASTER, 'bergamot', 'ALL', ['Bergamot']), undefined);
+  // Truly unseen note returns undefined so Enter never triggers quick note creation
+  assert.equal(resolveEnterMasterMatch(MOCK_MASTER, 'Yuzu', 'ALL'), undefined);
 });
 
 test('canonicalizePyramidPayload: deduplicates layers case-insensitively and preserves layer stories', () => {

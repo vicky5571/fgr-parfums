@@ -8,9 +8,11 @@ import {
   extractOlfactoryFamilies,
   filterAndSortMasterNotes,
   findExactMasterMatch,
+  findFuzzyMasterMatches,
   getCrossLayerUsage,
   hasNoteInLayer,
 } from '../../../lib/note-pyramid-helpers.ts';
+import { MasterNoteChip, MASTER_CHIP_FOCUS_RING } from './MasterNoteChip.tsx';
 
 interface MasterNotePaletteProps {
   availableNotes: FragranceNoteWithStats[];
@@ -20,22 +22,14 @@ interface MasterNotePaletteProps {
   baseNotes: string[];
   searchQuery: string;
   selectedFamily: string;
+  enterTargetId?: string;
   onSelectFamily: (family: string) => void;
   onToggleNote: (canonicalName: string) => void;
   onCreateNote: (rawName: string) => void;
 }
 
-const LAYER_SHORT_LABELS: Record<NoteLayer, string> = {
-  top: 'Top',
-  middle: 'Heart',
-  base: 'Base',
-};
-
-const FOCUS_RING =
-  'focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2';
-
 /**
- * Searchable and family-filterable Master Fragrance Notes palette for retail product pyramids.
+ * Searchable, family-filterable, and typo-tolerant Master Fragrance Notes palette.
  */
 export function MasterNotePalette({
   availableNotes,
@@ -45,38 +39,41 @@ export function MasterNotePalette({
   baseNotes,
   searchQuery,
   selectedFamily,
+  enterTargetId,
   onSelectFamily,
   onToggleNote,
   onCreateNote,
 }: MasterNotePaletteProps) {
   const pyramid = { top: topNotes, middle: middleNotes, base: baseNotes };
   const activeLayerNotes = pyramid[activeTab];
+  const trimmedQuery = searchQuery.trim();
+  const hasSearch = trimmedQuery.length > 0;
+
   const families = useMemo(() => extractOlfactoryFamilies(availableNotes), [availableNotes]);
   const visibleNotes = useMemo(
     () => filterAndSortMasterNotes(availableNotes, searchQuery, selectedFamily),
     [availableNotes, searchQuery, selectedFamily]
   );
+  const fuzzyNotes = useMemo(() => {
+    const excludeIds = new Set(visibleNotes.map((n) => n.id));
+    return findFuzzyMasterMatches(availableNotes, searchQuery, selectedFamily, excludeIds);
+  }, [availableNotes, searchQuery, selectedFamily, visibleNotes]);
 
-  const trimmedQuery = searchQuery.trim();
   const canCreateInline =
-    trimmedQuery.length > 0 &&
+    hasSearch &&
     !findExactMasterMatch(trimmedQuery, availableNotes) &&
     !hasNoteInLayer(activeLayerNotes, trimmedQuery);
 
   return (
     <div className="flex flex-col gap-2.5 rounded-xl border border-neutral-800/80 bg-neutral-950/60 p-3">
       {availableNotes.length > 0 ? (
-        <div
-          className="flex flex-wrap items-center gap-1.5"
-          role="group"
-          aria-label="Filter Famili Olfaktori"
-        >
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter Famili Olfaktori">
           <span className="text-[11px] text-neutral-500 mr-1">Famili Olfaktori:</span>
           <button
             type="button"
             aria-pressed={selectedFamily === 'ALL'}
             onClick={() => onSelectFamily('ALL')}
-            className={`min-h-6 rounded-md border px-2.5 py-0.5 text-[11px] transition cursor-pointer ${FOCUS_RING} ${
+            className={`min-h-6 rounded-md border px-2.5 py-0.5 text-[11px] transition cursor-pointer ${MASTER_CHIP_FOCUS_RING} ${
               selectedFamily === 'ALL'
                 ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
                 : 'border-neutral-800 bg-neutral-900 text-neutral-400 hover:text-neutral-200'
@@ -92,7 +89,7 @@ export function MasterNotePalette({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onSelectFamily(active ? 'ALL' : family)}
-                className={`min-h-6 rounded-md border px-2.5 py-0.5 text-[11px] transition cursor-pointer ${FOCUS_RING} ${
+                className={`min-h-6 rounded-md border px-2.5 py-0.5 text-[11px] transition cursor-pointer ${MASTER_CHIP_FOCUS_RING} ${
                   active
                     ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
                     : 'border-neutral-800 bg-neutral-900 text-neutral-400 hover:text-neutral-200'
@@ -105,64 +102,68 @@ export function MasterNotePalette({
         </div>
       ) : (
         <p className="text-[11px] text-neutral-500">
-          Master catatan aroma kosong — ketik nama aroma di atas lalu tekan Enter untuk menambahkan.
+          Master catatan aroma kosong — gunakan pencarian/tombol tambah catatan baru di bawah.
         </p>
+      )}
+
+      {visibleNotes.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1">
+          {visibleNotes.map((item) => {
+            const isSelected = hasNoteInLayer(activeLayerNotes, item.name);
+            return (
+              <MasterNoteChip
+                key={item.id}
+                item={item}
+                isSelected={isSelected}
+                isRecommended={hasSearch}
+                isEnterTarget={hasSearch && !isSelected && enterTargetId === item.id}
+                otherLayers={getCrossLayerUsage(item.name, activeTab, pyramid)}
+                color={getIngredientColor(item.name, availableNotes)}
+                onSelect={() => onToggleNote(item.name)}
+              />
+            );
+          })}
+        </div>
+      )}
+
+      {fuzzyNotes.length > 0 && (
+        <div className="flex flex-col gap-1.5 pt-0.5">
+          <span className="text-[11px] text-amber-300/80">Mungkin Anda maksud:</span>
+          <div className="flex flex-wrap gap-1.5">
+            {fuzzyNotes.map((item) => {
+              const isSelected = hasNoteInLayer(activeLayerNotes, item.name);
+              return (
+                <MasterNoteChip
+                  key={item.id}
+                  item={item}
+                  isSelected={isSelected}
+                  isRecommended
+                  isEnterTarget={hasSearch && !isSelected && enterTargetId === item.id}
+                  otherLayers={getCrossLayerUsage(item.name, activeTab, pyramid)}
+                  color={getIngredientColor(item.name, availableNotes)}
+                  onSelect={() => onToggleNote(item.name)}
+                />
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {availableNotes.length > 0 && visibleNotes.length === 0 && fuzzyNotes.length === 0 && (
+        <span className="text-[11px] text-neutral-500 py-0.5">
+          Tidak ada catatan master yang cocok dengan pencarian/filter.
+        </span>
       )}
 
       {canCreateInline && (
         <button
           type="button"
           onClick={() => onCreateNote(trimmedQuery)}
-          className={`flex items-center justify-between min-h-8 rounded-lg border border-dashed border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-left text-xs text-amber-200 hover:bg-amber-500/15 cursor-pointer ${FOCUS_RING}`}
+          className={`flex items-center justify-between min-h-8 rounded-lg border border-dashed border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-left text-xs text-amber-200 hover:bg-amber-500/15 cursor-pointer ${MASTER_CHIP_FOCUS_RING}`}
         >
           <span>+ Tambah &quot;{trimmedQuery}&quot; sebagai catatan baru</span>
           <span className="text-[10px] text-amber-400/80">Tersimpan saat produk disimpan</span>
         </button>
-      )}
-
-      {availableNotes.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1">
-          {visibleNotes.length === 0 ? (
-            <span className="text-[11px] text-neutral-500 py-1">
-              Tidak ada catatan master yang cocok dengan pencarian/filter.
-            </span>
-          ) : (
-            visibleNotes.map((item) => {
-              const isSelected = hasNoteInLayer(activeLayerNotes, item.name);
-              const otherLayers = getCrossLayerUsage(item.name, activeTab, pyramid);
-              const color = getIngredientColor(item.name, availableNotes);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => onToggleNote(item.name)}
-                  title={item.olfactoryFamily || 'Aromatic'}
-                  className={`inline-flex min-h-7 items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] transition cursor-pointer ${FOCUS_RING} ${
-                    isSelected
-                      ? 'border-amber-500/50 bg-amber-500/15 text-amber-200'
-                      : 'border-neutral-800/90 bg-neutral-900/90 text-neutral-300 hover:border-neutral-700 hover:text-neutral-100'
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="h-2 w-2 rounded-full shrink-0"
-                    style={{ backgroundColor: color }}
-                  />
-                  <span>{item.name}</span>
-                  {(item.totalUsage ?? 0) > 0 && (
-                    <span className="text-[10px] text-neutral-500">· {item.totalUsage}</span>
-                  )}
-                  {otherLayers.length > 0 && (
-                    <span className="rounded bg-neutral-800 px-1 text-[9px] text-neutral-400">
-                      {otherLayers.map((l) => LAYER_SHORT_LABELS[l]).join('/')}
-                    </span>
-                  )}
-                </button>
-              );
-            })
-          )}
-        </div>
       )}
     </div>
   );

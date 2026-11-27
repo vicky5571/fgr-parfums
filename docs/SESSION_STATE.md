@@ -3,22 +3,22 @@
 ## Current Status
 - **Active Phase:** Implementation Complete — Master-Backed Fragrance Pyramid Picker (ADR-0031, Spec, Plan, Handover)
 - **Date:** 2026-11-27
-- **Status:** Implementasi bagian `2. Piramida Aroma (Fragrance Notes)` pada Admin Product Form selesai 100% dan lolos seluruh gerbang verifikasi (`npm run drift:check`, `npm test` `80/80` pass `fail 0`, `npm run build:check` `41/41` halaman terkompilasi cleanly). Seluruh berkas mematuhi batas `< 250 LOC`, SSOT `src/types/index.ts` tanpa duplikasi interface, dan zero emojis.
+- **Status:** Implementasi bagian `2. Piramida Aroma (Fragrance Notes)` pada Admin Product Form selesai 100% dan lolos seluruh gerbang verifikasi (`npm run drift:check`, `npm test` `82/82` pass `fail 0`, `npm run build:check` `41/41` halaman terkompilasi cleanly). Seluruh berkas mematuhi batas `< 250 LOC`, SSOT `src/types/index.ts` tanpa duplikasi interface, dan zero emojis.
 
 ---
 
 ## Completed This Session
 - [x] **Master-Backed Fragrance Pyramid Picker Implementation (ADR-0031, Spec, Plan, Handover):**
-  - **Pure Helpers & Unit Tests (`src/lib/note-pyramid-helpers.ts` — 136 LOC, `tests/note-pyramid-helpers.test.ts` — 141 LOC):**
-    - Mengimplementasikan `normalizeNoteKey()`, `findExactMasterMatch()`, `resolveCanonicalNoteName()`, `hasNoteInLayer()`, `getCrossLayerUsage()`, `extractOlfactoryFamilies()`, `filterAndSortMasterNotes()`, dan `canonicalizePyramidPayload()` dengan urutan default penggunaan terbanyak lalu alfabetis.
+  - **Pure Helpers & Unit Tests (`src/lib/note-pyramid-helpers.ts` — 236 LOC, `tests/note-pyramid-helpers.test.ts` — 202 LOC):**
+    - Mengimplementasikan `normalizeNoteKey()`, `findExactMasterMatch()`, `resolveCanonicalNoteName()`, `hasNoteInLayer()`, `getCrossLayerUsage()`, `extractOlfactoryFamilies()`, `filterAndSortMasterNotes()`, `damerauLevenshteinDistance()`, `findFuzzyMasterMatches()`, `resolveEnterMasterMatch()`, dan `canonicalizePyramidPayload()` dengan urutan default penggunaan terbanyak lalu alfabetis serta prioritas target `Enter` pada catatan yang belum dipilih.
   - **Persistence, Offline Sync & Cache Alignment (`src/lib/notes-data.ts` — 227 LOC, `src/lib/note-persistence.ts` — 99 LOC, `src/lib/catalog-mutations.ts` — 239 LOC, `src/actions/catalog.ts` — 115 LOC, `tests/admin-catalog.test.ts` — 127 LOC, `tests/notes.test.ts` — 192 LOC):**
     - Mengekspor `ensureMemoryNotesExist()` untuk mendaftarkan catatan baru hasil input formulir produk ke `memoryNotesStore`.
     - Meningkatkan `persistProductNotes()` agar meresolusi catatan `fragrance_notes` yang sudah ada secara *case-insensitive* sebelum melakukan upsert nama baru.
     - Memperluas `revalidateAllCatalogPaths()` dengan `/admin/notes` dan `/catalog`.
   - **Server Hydration & Edit Query Parity (`src/app/admin/products/new/page.tsx` — 35 LOC, `src/app/admin/products/[id]/edit/page.tsx` — 94 LOC):**
     - Memuat `getAllNotesWithUsage()` paralel dengan `getAllCategories()` tanpa memfilter `isBespokeActive === false` (ADR-0028) serta melengkapi query `product_notes` dengan `story_tagline` dan `story_paragraph` agar sejalan dengan `src/lib/catalog.ts`.
-  - **Strangler UI Decomposition (`src/components/admin/form/ProductFormCoordinator.tsx` — 206 LOC, `src/components/admin/form/MasterNotePalette.tsx` — 169 LOC, `src/components/admin/form/FragrancePyramidFields.tsx` — 242 LOC):**
-    - Menghapus `POPULAR_SUGGESTIONS` statis; membangun `MasterNotePalette` dengan filter `"Famili Olfaktori"`, dot swatch (`getIngredientColor`), badge jumlah pemakaian & lintas-layer, tombol toggle aksesibel (`aria-pressed`), handler `Enter` IME-safe, serta CTA inline `+ Tambah "<nama>" sebagai catatan baru`.
+  - **Strangler UI Decomposition (`src/components/admin/form/ProductFormCoordinator.tsx` — 206 LOC, `src/components/admin/form/MasterNotePalette.tsx` — 170 LOC, `src/components/admin/form/MasterNoteChip.tsx` — 99 LOC, `src/components/admin/form/FragrancePyramidFields.tsx` — 236 LOC):**
+    - Menghapus `POPULAR_SUGGESTIONS` statis; membangun `MasterNotePalette` + `MasterNoteChip` dengan filter `"Famili Olfaktori"`, dot swatch (`getIngredientColor`), badge jumlah pemakaian & lintas-layer, toleransi typo Damerau-Levenshtein (`"Mungkin Anda maksud:"`), highlight aktif lebih lembut untuk hasil cocok/rekomendasi dibanding catatan terpilih, ikon tombol `Enter` (`CornerDownLeft` SVG) tepat di dalam pill kandidat utama, tombol toggle aksesibel (`aria-pressed`), handler `Enter` IME-safe yang tidak memicu pembuatan catatan baru, serta CTA inline `+ Tambah "<nama>" sebagai catatan baru`.
 - [x] **Master-Backed Fragrance Pyramid Picker Planning (ADR-0031, Spec, Plan, Handover):**
   - **ADR-0031 (`docs/adr/0031-master-backed-product-fragrance-pyramid-picker.md`):**
     - Mengevaluasi 3 opsi arsitektural (Live Master Search + Filterable Palette + Canonical Auto-Upsert vs Strict Closed Picker vs Inline Master Modal Creator) beserta *Trade-Off Matrix*.
@@ -432,7 +432,7 @@
 1. **Feature Complete & Verified — Master-Backed Fragrance Pyramid Picker (ADR-0031):**
    - Seluruh perubahan siap di-commit ke branch `vicky` dan mencakup: `src/lib/note-pyramid-helpers.ts`, `src/lib/notes-data.ts`, `src/lib/note-persistence.ts`, `src/lib/catalog-mutations.ts`, `src/actions/catalog.ts`, `src/app/admin/products/new/page.tsx`, `src/app/admin/products/[id]/edit/page.tsx`, `src/components/admin/form/ProductFormCoordinator.tsx`, `src/components/admin/form/MasterNotePalette.tsx`, `src/components/admin/form/FragrancePyramidFields.tsx`, serta unit tests (`tests/note-pyramid-helpers.test.ts`, `tests/admin-catalog.test.ts`, `tests/notes.test.ts`).
 2. **Verification Gates Passing:**
-   - `npm run drift:check` (`✅ No drift detected`), `npm test` (`80/80` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `41/41` halaman sukses).
+   - `npm run drift:check` (`✅ No drift detected`), `npm test` (`82/82` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `41/41` halaman sukses).
 3. **Prior Features Verified & Stable on `vicky` (`3de84fc`):**
    - Olfactory Guide Section (`3de84fc`), BrandManifesto Perf (`45790ab`), Dual-Video Hero (`679542d`), dan Bespoke Wax Seal (`a9ee3b3`) telah selesai dan stabil.
 

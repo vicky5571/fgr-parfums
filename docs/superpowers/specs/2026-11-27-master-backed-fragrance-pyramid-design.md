@@ -44,13 +44,18 @@ Core architectural deliverables:
    - Checks active layer containment **case-insensitively**: `hasNoteInLayer(currentLayerNotes, masterName)`.
    - **If present in active layer:** calls `removeNote(activeTab, matchedExistingName)` -> removes note from `notes[activeTab]` and filters out matching `(note, layer)` entry in `noteStories`. Does **not** alter `inputVal` or `selectedFamily` so consecutive multi-pick remains uninterrupted.
    - **If absent in active layer:** adds `masterName` (master's canonical casing) to `notes[activeTab]`, appends blank `NoteStory` `{ note: masterName, layer: activeTab, tagline: '', paragraph: '' }` if absent, and keeps `inputVal` intact so operators can click multiple filtered search results in sequence.
-5. **Text Submit (`Enter` key or `+ Tambah` button or inline CTA `+ Tambah "<trimmed>" sebagai catatan baru`):**
-   - Guard: Ignore if `inputVal.trim() === ''`.
-   - Resolves canonical casing via `resolveCanonicalNoteName(inputVal, availableNotes)`:
-     - Matches `n.name.trim().toLowerCase() === trimmed.toLowerCase()` in `availableNotes` -> resolves to `n.name`.
-     - If no master match exists -> resolves to `trimmed` (deferring DB creation until product submit).
-   - Duplicate guard (active layer): if `hasNoteInLayer(currentLayerNotes, canonicalName)` is `true`, clears `inputVal = ''` as a safe no-op without adding a duplicate chip.
-   - Net addition: appends `canonicalName` to `notes[activeTab]`, ensures `NoteStory` entry exists for `(canonicalName, activeTab)`, and clears `inputVal = ''`.
+5. **Text Confirm (`Enter` key or `+ Pilih` button) — Strict Non-Creation Rule & Pill Indicator:**
+   - Guard: Ignore if `inputVal.trim() === ''` or IME composing (`isComposing || keyCode === 229`).
+   - Calls `resolveEnterMasterMatch(availableNotes, inputVal, selectedFamily, activeLayerNotes)`:
+     1. Exact case-insensitive master match (`findExactMasterMatch`) -> eligible only if not yet selected in `activeLayerNotes`.
+     2. Else first unselected direct substring match in `filterAndSortMasterNotes(...)`.
+     3. Else first unselected fuzzy typo match in `findFuzzyMasterMatches(...)` (Restricted Damerau-Levenshtein: query length `4–6` max distance `1`, length `7+` max distance `2`, checked across full name and space/punctuation tokens).
+   - **Visual Keycap Cue:** When `searchQuery` is non-empty, whichever unselected chip matches `enterTargetId` renders an inline Enter keycap SVG icon (`CornerDownLeft` arrow, zero-emoji compliant, plus `<span className="sr-only">(tekan Enter untuk memilih)</span>`) so operators see unambiguously which pill pressing `Enter` will add.
+   - **Never creates net-new notes on `Enter` under any condition:** If `resolveEnterMasterMatch` returns `undefined` (e.g., `"Yuzu"` or already-selected match), pressing `Enter` performs no mutation. Net-new notes can ONLY be created via explicit click on the inline `+ Tambah "<trimmed>" sebagai catatan baru` button inside `MasterNotePalette`.
+6. **Three-Tier Chip Visual Hierarchy (`MasterNotePalette.tsx`):**
+   - **Chosen in active layer (`isSelected`):** High-contrast amber badge (`border-amber-400/80 bg-amber-500/25 font-semibold shadow-sm`).
+   - **Recommended / Matched while searching (`!isSelected && isRecommended`):** Noticeable softer active wash (`border-amber-500/35 bg-amber-500/[0.08]`) clearly lighter than already-chosen chips, covering direct search matches and `"Mungkin Anda maksud:"` fuzzy typo suggestions.
+   - **Idle (`!isSelected && searchQuery.trim() === ''`):** Neutral dark card chrome (`border-neutral-800/90 bg-neutral-900/90`).
 6. **Cross-Layer Behaviour (Approved Default):**
    - Same note ingredient IS permitted in multiple layers (e.g. `Bergamot` in both `Top` and `Base` accords).
    - Master chips already used in one of the *other* two layers display a compact muted layer badge (e.g., `Top`, `Heart`, `Base`) while remaining clickable for the active layer.
@@ -105,6 +110,22 @@ export function filterAndSortMasterNotes(
   searchQuery: string,
   selectedFamily: string
 ): FragranceNoteWithStats[];
+
+export function damerauLevenshteinDistance(a: string, b: string): number;
+
+export function findFuzzyMasterMatches(
+  catalog: FragranceNoteWithStats[],
+  searchQuery: string,
+  selectedFamily: string,
+  excludeIds?: Set<string>
+): FragranceNoteWithStats[];
+
+export function resolveEnterMasterMatch(
+  catalog: FragranceNoteWithStats[],
+  searchQuery: string,
+  selectedFamily: string,
+  activeLayerNotes?: string[]
+): FragranceNoteWithStats | undefined;
 
 export function canonicalizePyramidPayload(
   notes: { top: string[]; middle: string[]; base: string[] },
@@ -214,10 +235,10 @@ export function canonicalizePyramidPayload(
 
 ### Functional & UX Criteria
 1. Opening `/admin/products/new` and `/admin/products/[id]/edit` renders the **Master Note Palette** populated from Master Fragrance Notes (`/admin/notes`), ordered by usage descending then A–Z, with zero `POPULAR_SUGGESTIONS` hardcoded strings remaining.
-2. Each master note chip shows its color swatch (`getIngredientColor`), canonical name, usage count badge (when `> 0`), and toggles active selection on the active pyramid layer (`Top`, `Heart`, `Base`).
-3. Selecting `"Famili Olfaktori"` pills (including `"Semua"`) and/or typing in the search bar filters visible master chips in real time across `name` and `olfactoryFamily`.
+2. Each master note chip shows its color swatch (`getIngredientColor`), canonical name, usage count badge (when `> 0`), and toggles active selection on the active pyramid layer (`Top`, `Heart`, `Base`). Chosen chips render high-contrast active styling (`border-amber-400/80 bg-amber-500/25`), while search-matched and typo-recommended chips render a noticeably softer active wash (`border-amber-500/35 bg-amber-500/[0.08]`).
+3. Selecting `"Famili Olfaktori"` pills (including `"Semua"`) and/or typing in the search bar filters visible master chips in real time across `name` and `olfactoryFamily`. Typo queries (e.g., `"tubeerose"` for `"Tuberose"`, `"peper"` for `"Pink Pepper"`) surface fuzzy suggestions under `"Mungkin Anda maksud:"` using Damerau-Levenshtein tolerance (`length 4–6: <= 1`, `length >= 7: <= 2`).
 4. Notes with `isBespokeActive === false` appear in the palette cleanly and remain fully selectable on retail products (`ADR-0028`).
-5. Typing `"bergamot"` + Enter when `"Bergamot"` exists adds `"Bergamot"` cleanly; typing an unseen note like `"Yuzu"` surfaces `+ Tambah "Yuzu" sebagai catatan baru`, adds `"Yuzu"` to state, and persists it into `fragrance_notes` (`memoryNotesStore` in offline mode / Supabase table in DB mode) only upon saving the product.
+5. Typing `"bergamot"` or `"tubeerose"` + `Enter` selects `"Bergamot"` / `"Tuberose"` cleanly. Pressing `Enter` on an unseen name like `"Yuzu"` does **not** create a new note; unseen notes are added only by explicitly clicking `+ Tambah "Yuzu" sebagai catatan baru`, and persist into `fragrance_notes` (`memoryNotesStore` in offline mode / Supabase table in DB mode) when saving the product.
 6. Selecting a note already placed on another layer displays a compact cross-layer indicator (`Top` / `Heart` / `Base`) without blocking selection.
 7. Editing a Supabase-backed product preserves existing `NoteStory` `tagline` & `paragraph` values (`[id]/edit/page.tsx` fix).
 8. Saving or deleting a product revalidates `/admin/notes` and `/catalog` cleanly (`src/actions/catalog.ts`).

@@ -8,6 +8,7 @@ import {
   hasNoteInLayer,
   normalizeNoteKey,
   resolveCanonicalNoteName,
+  resolveEnterMasterMatch,
 } from '../../../lib/note-pyramid-helpers.ts';
 import { NoteStoryFields } from './NoteStoryFields.tsx';
 import { MasterNotePalette } from './MasterNotePalette.tsx';
@@ -21,6 +22,12 @@ interface FragrancePyramidFieldsProps {
   onChange: (notes: { top: string[]; middle: string[]; base: string[] }) => void;
   onStoriesChange: (stories: NoteStory[]) => void;
 }
+
+const LAYER_TABS: Array<{ key: NoteLayer; shortLabel: string; label: string; activeClass: string }> = [
+  { key: 'top', shortLabel: 'Top', label: 'Top Notes', activeClass: 'bg-sky-500/10 text-sky-400 border border-sky-500/30' },
+  { key: 'middle', shortLabel: 'Heart', label: 'Heart Notes', activeClass: 'bg-rose-500/10 text-rose-400 border border-rose-500/30' },
+  { key: 'base', shortLabel: 'Base', label: 'Base Notes', activeClass: 'bg-amber-500/10 text-amber-400 border border-amber-500/30' },
+];
 
 const LAYER_LABELS: Record<NoteLayer, string> = {
   top: 'Top',
@@ -106,6 +113,16 @@ export function FragrancePyramidFields({
     );
   }
 
+  const enterTarget = resolveEnterMasterMatch(availableNotes, inputVal, selectedFamily, activeNotes);
+  const confirmMatchedInput = () => {
+    if (enterTarget) addNote(activeTab, enterTarget.name);
+  };
+  const layerCounts: Record<NoteLayer, number> = {
+    top: topNotes.length,
+    middle: middleNotes.length,
+    base: baseNotes.length,
+  };
+
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6 backdrop-blur-sm">
       <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
@@ -116,45 +133,20 @@ export function FragrancePyramidFields({
       </div>
 
       <div className="flex items-center gap-2 border-b border-neutral-800/80 pb-2" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'top'}
-          onClick={() => setActiveTab('top')}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-            activeTab === 'top'
-              ? 'bg-sky-500/10 text-sky-400 border border-sky-500/30'
-              : 'text-neutral-500 hover:text-neutral-300'
-          }`}
-        >
-          Top Notes ({topNotes.length})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'middle'}
-          onClick={() => setActiveTab('middle')}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-            activeTab === 'middle'
-              ? 'bg-rose-500/10 text-rose-400 border border-rose-500/30'
-              : 'text-neutral-500 hover:text-neutral-300'
-          }`}
-        >
-          Heart Notes ({middleNotes.length})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'base'}
-          onClick={() => setActiveTab('base')}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-            activeTab === 'base'
-              ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
-              : 'text-neutral-500 hover:text-neutral-300'
-          }`}
-        >
-          Base Notes ({baseNotes.length})
-        </button>
+        {LAYER_TABS.map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              activeTab === tab.key ? tab.activeClass : 'text-neutral-500 hover:text-neutral-300'
+            }`}
+          >
+            {tab.label} ({layerCounts[tab.key]})
+          </button>
+        ))}
       </div>
 
       <div className="flex gap-2">
@@ -170,7 +162,7 @@ export function FragrancePyramidFields({
             if (e.key === 'Enter') {
               e.preventDefault();
               if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-              addNote(activeTab, inputVal);
+              confirmMatchedInput();
             }
           }}
           placeholder={`Cari master aroma atau ketik catatan baru untuk ${LAYER_LABELS[activeTab]} note...`}
@@ -178,10 +170,11 @@ export function FragrancePyramidFields({
         />
         <button
           type="button"
-          onClick={() => addNote(activeTab, inputVal)}
-          className="rounded-xl bg-neutral-800 px-4 py-2 text-xs font-medium text-neutral-200 hover:bg-neutral-700 cursor-pointer"
+          disabled={!enterTarget}
+          onClick={confirmMatchedInput}
+          className="rounded-xl bg-neutral-800 px-4 py-2 text-xs font-medium text-neutral-200 hover:bg-neutral-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
-          + Tambah
+          + Pilih
         </button>
       </div>
 
@@ -193,6 +186,7 @@ export function FragrancePyramidFields({
         baseNotes={baseNotes}
         searchQuery={inputVal}
         selectedFamily={selectedFamily}
+        enterTargetId={enterTarget?.id}
         onSelectFamily={setSelectedFamily}
         onToggleNote={toggleMasterNote}
         onCreateNote={(raw) => addNote(activeTab, raw)}
