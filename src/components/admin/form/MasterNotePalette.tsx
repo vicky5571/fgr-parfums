@@ -54,15 +54,41 @@ export function MasterNotePalette({
     () => filterAndSortMasterNotes(availableNotes, searchQuery, selectedFamily),
     [availableNotes, searchQuery, selectedFamily]
   );
+
+  const unselectedVisible = useMemo(
+    () => visibleNotes.filter((n) => !hasNoteInLayer(activeLayerNotes, n.name)),
+    [visibleNotes, activeLayerNotes]
+  );
+  const selectedVisible = useMemo(
+    () => visibleNotes.filter((n) => hasNoteInLayer(activeLayerNotes, n.name)),
+    [visibleNotes, activeLayerNotes]
+  );
+
   const fuzzyNotes = useMemo(() => {
     const excludeIds = new Set(visibleNotes.map((n) => n.id));
-    return findFuzzyMasterMatches(availableNotes, searchQuery, selectedFamily, excludeIds);
-  }, [availableNotes, searchQuery, selectedFamily, visibleNotes]);
+    return findFuzzyMasterMatches(availableNotes, searchQuery, selectedFamily, excludeIds).filter(
+      (n) => !hasNoteInLayer(activeLayerNotes, n.name)
+    );
+  }, [availableNotes, searchQuery, selectedFamily, visibleNotes, activeLayerNotes]);
 
   const canCreateInline =
     hasSearch &&
     !findExactMasterMatch(trimmedQuery, availableNotes) &&
     !hasNoteInLayer(activeLayerNotes, trimmedQuery);
+
+  function renderChip(item: FragranceNoteWithStats, isSelected: boolean) {
+    return (
+      <MasterNoteChip
+        key={item.id}
+        item={item}
+        isSelected={isSelected}
+        isEnterTarget={!isSelected && hasSearch && enterTargetId === item.id}
+        otherLayers={getCrossLayerUsage(item.name, activeTab, pyramid)}
+        color={getIngredientColor(item.name, availableNotes)}
+        onSelect={() => onToggleNote(item.name)}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-2.5 rounded-xl border border-neutral-800/80 bg-neutral-950/60 p-3">
@@ -106,23 +132,9 @@ export function MasterNotePalette({
         </p>
       )}
 
-      {visibleNotes.length > 0 && (
+      {unselectedVisible.length > 0 && (
         <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1">
-          {visibleNotes.map((item) => {
-            const isSelected = hasNoteInLayer(activeLayerNotes, item.name);
-            return (
-              <MasterNoteChip
-                key={item.id}
-                item={item}
-                isSelected={isSelected}
-                isRecommended={hasSearch}
-                isEnterTarget={hasSearch && !isSelected && enterTargetId === item.id}
-                otherLayers={getCrossLayerUsage(item.name, activeTab, pyramid)}
-                color={getIngredientColor(item.name, availableNotes)}
-                onSelect={() => onToggleNote(item.name)}
-              />
-            );
-          })}
+          {unselectedVisible.map((item) => renderChip(item, false))}
         </div>
       )}
 
@@ -130,29 +142,27 @@ export function MasterNotePalette({
         <div className="flex flex-col gap-1.5 pt-0.5">
           <span className="text-[11px] text-amber-300/80">Mungkin Anda maksud:</span>
           <div className="flex flex-wrap gap-1.5">
-            {fuzzyNotes.map((item) => {
-              const isSelected = hasNoteInLayer(activeLayerNotes, item.name);
-              return (
-                <MasterNoteChip
-                  key={item.id}
-                  item={item}
-                  isSelected={isSelected}
-                  isRecommended
-                  isEnterTarget={hasSearch && !isSelected && enterTargetId === item.id}
-                  otherLayers={getCrossLayerUsage(item.name, activeTab, pyramid)}
-                  color={getIngredientColor(item.name, availableNotes)}
-                  onSelect={() => onToggleNote(item.name)}
-                />
-              );
-            })}
+            {fuzzyNotes.map((item) => renderChip(item, false))}
           </div>
         </div>
       )}
 
-      {availableNotes.length > 0 && visibleNotes.length === 0 && fuzzyNotes.length === 0 && (
-        <span className="text-[11px] text-neutral-500 py-0.5">
-          Tidak ada catatan master yang cocok dengan pencarian/filter.
-        </span>
+      {availableNotes.length > 0 &&
+        unselectedVisible.length === 0 &&
+        fuzzyNotes.length === 0 &&
+        selectedVisible.length === 0 && (
+          <span className="text-[11px] text-neutral-500 py-0.5">
+            Tidak ada catatan master yang cocok dengan pencarian/filter.
+          </span>
+        )}
+
+      {selectedVisible.length > 0 && (
+        <div className="flex flex-col gap-1.5 border-t border-neutral-800/70 pt-2">
+          <span className="text-[11px] text-neutral-500">Sudah dipilih di layer ini:</span>
+          <div className="flex flex-wrap gap-1.5">
+            {selectedVisible.map((item) => renderChip(item, true))}
+          </div>
+        </div>
       )}
 
       {canCreateInline && (

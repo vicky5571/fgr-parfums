@@ -34,7 +34,6 @@ function EnterKeyIcon() {
 interface MasterNoteChipProps {
   item: FragranceNoteWithStats;
   isSelected: boolean;
-  isRecommended: boolean;
   isEnterTarget: boolean;
   otherLayers: NoteLayer[];
   color: string;
@@ -42,12 +41,11 @@ interface MasterNoteChipProps {
 }
 
 /**
- * Interactive master fragrance note toggle pill with chosen, recommended, and Enter-target states.
+ * Interactive master fragrance note toggle pill with chosen, subtle Enter-target, and neutral states.
  */
 export function MasterNoteChip({
   item,
   isSelected,
-  isRecommended,
   isEnterTarget,
   otherLayers,
   color,
@@ -56,10 +54,8 @@ export function MasterNoteChip({
   const toneClass = isSelected
     ? 'border-amber-400/80 bg-amber-500/25 text-amber-100 font-semibold shadow-sm shadow-amber-500/15'
     : isEnterTarget
-      ? 'border-amber-400/50 bg-amber-500/12 text-amber-50 hover:border-amber-400/70 hover:bg-amber-500/20'
-      : isRecommended
-        ? 'border-amber-500/35 bg-amber-500/[0.08] text-amber-100/95 hover:border-amber-500/50 hover:bg-amber-500/15'
-        : 'border-neutral-800/90 bg-neutral-900/90 text-neutral-300 hover:border-neutral-700 hover:text-neutral-100';
+      ? 'border-amber-400/25 bg-amber-500/[0.06] text-neutral-100 hover:border-amber-400/40 hover:bg-amber-500/10'
+      : 'border-neutral-800/90 bg-neutral-900/90 text-neutral-300 hover:border-neutral-700 hover:text-neutral-100';
 
   return (
     <button
@@ -87,7 +83,7 @@ export function MasterNoteChip({
         <>
           <span
             aria-hidden="true"
-            className="inline-flex items-center justify-center rounded border border-amber-400/45 bg-amber-500/15 px-1 py-0.5 text-amber-200"
+            className="inline-flex items-center justify-center rounded border border-amber-400/30 bg-amber-500/10 px-1 py-0.5 text-amber-200/90"
           >
             <EnterKeyIcon />
           </span>
