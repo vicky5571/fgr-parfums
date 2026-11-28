@@ -1,13 +1,19 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Normalized Note Categories & Tier-Scoped Filtering (ADR-0032, Spec, Plan, Handover)
-- **Date:** 2026-11-27
-- **Status:** Implementasi tabel referensi `public.note_categories` (`All`, `Top`, `Heart`, `Base`), foreign key `fragrance_notes.note_category_code DEFAULT 'ALL'`, selector di `/admin/notes`, kolom `"Penggunaan di Piramida"` adaptif kategori (`(T:X · H:Y · B:Z)` untuk `All` dan `(T:X)`/`(H:Y)`/`(B:Z)` per kategori spesifik via `formatPyramidUsageSummary()`), serta penyaringan catatan aroma per tingkatan layer di `/bespoke` (`PyramidStep.tsx`) dan `/admin/products/*` (`FragrancePyramidFields.tsx`, `MasterNotePalette.tsx`, `ProductFormCoordinator.tsx`) selesai 100%. Seluruh gerbang verifikasi lolos (`npm run drift:check` ✅, `npm test` `85/85` pass `fail 0`, `npm run build:check`), seluruh file `< 250 LOC`, dan zero emojis.
+- **Active Phase:** Reseed Complete — Curated 10-Note Tiered Master Catalog (`TOP`/`HEART`/`BASE`)
+- **Date:** 2026-11-28
+- **Status:** Master catatan aroma di-reseed penuh menjadi 10 catatan aroma kurasi beserta tier (`TOP`: `Bergamont`, `Melon`, `Eucalyptus`, `Green`; `HEART`: `Jasmine`, `Tuberose Absolut`; `BASE`: `Guaiacwood`, `Patcholi Sumatra Vanila`, `Skin Scent`, `Animalik`), menghapus catatan aroma lama serta melepaskan piramida produk ritel warisan di `MOCK_PRODUCTS`, `supabase/seed.sql`, dan migrasi idempoten baru `supabase/migrations/20261128000001_reseed_master_notes.sql`. Pemetaan famili olfaktori & warna cairan bespoke ditambahkan di `src/lib/note-defaults.ts` dan `src/lib/bespoke-colors.ts`, serta filter note kosong di `/catalog` dijaga via `FragranceNoteFilter.tsx`. Seluruh gerbang verifikasi dijalankan ulang.
 
 ---
 
 ## Completed This Session
+- [x] **Curated 10-Note Master Catalog Full Reseed (2026-11-28):**
+  - **SQL Migration & Reset Seed (`supabase/migrations/20261128000001_reseed_master_notes.sql`, `supabase/seed.sql`):**
+    - Menjamin baris `public.note_categories` tersedia sebelum `fragrance_notes`, menghapus bersih `public.product_notes` dan seluruh catatan lama `public.fragrance_notes`, lalu mengisikan 10 catatan baru beserta `note_category_code` (`TOP`/`HEART`/`BASE`), `olfactory_family`, `description`, dan status aktif bespoke secara idempoten.
+  - **Offline Master Defaults, Colors & Detached Retail Catalog (`src/lib/note-defaults.ts`, `src/lib/bespoke-colors.ts`, `src/lib/mock-data.ts`, `src/lib/mock-note-stories.ts`, `src/components/catalog/FragranceNoteFilter.tsx`):**
+    - Mengganti `buildInitialNotes()` dengan daftar statis `INITIAL_MASTER_NOTES` (10 catatan bertingkat) serta melengkapi `DEFAULT_FAMILIES` dan `INGREDIENT_COLOR_MAP` untuk `Bergamont`, `Melon`, `Eucalyptus`, `Green`, `Tuberose Absolut`, `Guaiacwood`, `Patcholi Sumatra Vanila`, `Skin Scent`, dan `Animalik`.
+    - Melepaskan catatan produk lama dari `MOCK_PRODUCTS` & `MOCK_NOTE_STORIES`, menyembunyikan strip filter note kosong di `FragranceNoteFilter.tsx`, dan menyelaraskan `tests/notes.test.ts` & `tests/catalog.test.ts`.
 - [x] **Normalized Note Categories Lookup & Tier-Scoped Filtering (ADR-0032, Spec, Plan, Handover):**
   - **SQL Schema & Seed (`supabase/migrations/20261127000001_create_note_categories.sql` — 48 LOC, `supabase/seed.sql`):**
     - Membuat `public.note_categories` (`ALL`, `TOP`, `HEART`, `BASE`), RLS read-only (`SELECT`), seed idempoten 4 baris, FK `fragrance_notes.note_category_code DEFAULT 'ALL'` (`ON UPDATE CASCADE ON DELETE RESTRICT`), dan indeks B-tree `idx_fragrance_notes_note_category_code`.

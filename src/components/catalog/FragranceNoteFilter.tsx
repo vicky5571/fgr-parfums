@@ -21,6 +21,8 @@ export function FragranceNoteFilter({
 }: FragranceNoteFilterProps) {
   const [expanded, setExpanded] = useState(false);
 
+  if (notes.length === 0) return null;
+
   const visibleNotes = expanded
     ? notes
     : notes.filter((note, index) => note === selectedNote || index < VISIBLE_LIMIT);

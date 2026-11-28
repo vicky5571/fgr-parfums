@@ -101,12 +101,12 @@ test('saveProductToDatabase: canonicalizes existing notes and adds unseen notes 
     isFeatured: false,
     isActive: true,
     notes: {
-      top: ['  bergamot ', 'BERGAMOT', '  Yuzu  '],
-      middle: ['Oud'],
+      top: ['  bergamont ', 'BERGAMONT', '  Yuzu  '],
+      middle: ['Jasmine'],
       base: [],
     },
     noteStories: [
-      { note: 'bergamot', layer: 'top', tagline: 'Fresh Peel', paragraph: 'Citrus lift.' },
+      { note: 'bergamont', layer: 'top', tagline: 'Fresh Peel', paragraph: 'Citrus lift.' },
     ],
     variants: [{ name: '50ml', price: 299000, status: 'IN_STOCK', displayOrder: 1 }],
     images: [{ imageUrl: '/images/products/noir-elixir.svg', displayOrder: 1, isPrimary: true }],
@@ -115,8 +115,8 @@ test('saveProductToDatabase: canonicalizes existing notes and adds unseen notes 
   await saveProductToDatabase(input, 'yuzu-accord', testId);
   const saved = MOCK_PRODUCTS.find((p) => p.id === testId);
   assert.ok(saved);
-  assert.deepEqual(saved?.notes?.top, ['Bergamot', 'Yuzu']);
-  assert.equal(saved?.noteStories?.[0].note, 'Bergamot');
+  assert.deepEqual(saved?.notes?.top, ['Bergamont', 'Yuzu']);
+  assert.equal(saved?.noteStories?.[0].note, 'Bergamont');
 
   const allNotes = await getAllNotesWithUsage();
   assert.ok(allNotes.some((n) => n.name === 'Yuzu'));

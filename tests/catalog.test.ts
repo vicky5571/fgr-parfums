@@ -9,6 +9,7 @@ import {
   getHighlightStories,
   type SupabaseProductRow,
 } from '../src/lib/catalog.ts';
+import { MOCK_PRODUCTS } from '../src/lib/mock-data.ts';
 
 test('getAllProducts: returns all active products', () => {
   const products = getAllProducts();
@@ -27,14 +28,22 @@ test('getProductBySlug: retrieves specific product or undefined if missing', () 
 });
 
 test('getAllFragranceNotes: returns deduplicated sorted list of notes', () => {
-  const notes = getAllFragranceNotes();
-  assert.ok(notes.length > 0);
-  assert.ok(notes.includes('Bergamot'));
-  assert.ok(notes.includes('Sandalwood'));
-  assert.ok(notes.includes('Cardamom'));
-  // Check sorting
-  const sortedCopy = [...notes].sort();
-  assert.deepEqual(notes, sortedCopy);
+  assert.deepEqual(getAllFragranceNotes(), []);
+
+  const prev0 = MOCK_PRODUCTS[0].notes;
+  const prev1 = MOCK_PRODUCTS[1].notes;
+  try {
+    MOCK_PRODUCTS[0].notes = { top: ['Bergamont', 'Melon'], middle: ['Jasmine'], base: ['Guaiacwood'] };
+    MOCK_PRODUCTS[1].notes = { top: ['Bergamont'], middle: ['Tuberose Absolut'], base: ['Animalik'] };
+
+    const notes = getAllFragranceNotes();
+    assert.deepEqual(notes, ['Animalik', 'Bergamont', 'Guaiacwood', 'Jasmine', 'Melon', 'Tuberose Absolut']);
+    const sortedCopy = [...notes].sort();
+    assert.deepEqual(notes, sortedCopy);
+  } finally {
+    MOCK_PRODUCTS[0].notes = prev0;
+    MOCK_PRODUCTS[1].notes = prev1;
+  }
 });
 
 test('filterProducts: filters by category and note properly', () => {
@@ -47,8 +56,17 @@ test('filterProducts: filters by category and note properly', () => {
   assert.equal(women[0].slug, 'crimson-amber');
   assert.equal(women[0].gender, 'WOMEN');
 
-  const bergamotProducts = filterProducts('ALL', 'Bergamot');
-  assert.equal(bergamotProducts.length, 2); // Sello Cendana & Priyayi Heritage
+  const prev0 = MOCK_PRODUCTS[0].notes;
+  const prev2 = MOCK_PRODUCTS[2].notes;
+  try {
+    MOCK_PRODUCTS[0].notes = { top: ['Bergamont'], middle: [], base: [] };
+    MOCK_PRODUCTS[2].notes = { top: ['Bergamont'], middle: [], base: [] };
+    const bergamontProducts = filterProducts('ALL', 'Bergamont');
+    assert.equal(bergamontProducts.length, 2); // Sello Cendana & Priyayi Heritage
+  } finally {
+    MOCK_PRODUCTS[0].notes = prev0;
+    MOCK_PRODUCTS[2].notes = prev2;
+  }
 });
 
 test('mapSupabaseRowToProduct: correctly maps relational row to domain entity', () => {

@@ -15,32 +15,38 @@ export function ProductNotesTable({ notes, longevity, sillage }: ProductNotesTab
     { label: 'Top', values: notes.top },
     { label: 'Heart', values: notes.middle },
     { label: 'Base', values: notes.base },
-  ];
+  ].filter((row) => Array.isArray(row.values) && row.values.length > 0);
+
+  if (rows.length === 0 && !longevity && !sillage) return null;
 
   return (
     <div className="flex flex-col">
-      <div className="border-t border-[var(--line)] pt-4">
-        {rows.map((row) => (
-          <div
-            key={row.label}
-            className="flex items-baseline justify-between gap-6 border-b border-[var(--accent)]/25 py-4"
-          >
-            <span className="w-14 shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
-              {row.label}
-            </span>
-            <span className="text-right font-serif text-lg font-normal text-[var(--ink)] sm:text-xl">
-              {row.values.join(', ')}
-            </span>
+      {rows.length > 0 && (
+        <>
+          <div className="border-t border-[var(--line)] pt-4">
+            {rows.map((row) => (
+              <div
+                key={row.label}
+                className="flex items-baseline justify-between gap-6 border-b border-[var(--accent)]/25 py-4"
+              >
+                <span className="w-14 shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
+                  {row.label}
+                </span>
+                <span className="text-right font-serif text-lg font-normal text-[var(--ink)] sm:text-xl">
+                  {row.values.join(', ')}
+                </span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      <Link
-        href="/journal/arsitektur-piramida-wewangian"
-        className="mt-5 w-fit border-b border-[var(--muted)]/50 pb-0.5 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-      >
-        Apa itu top, heart, dan base?
-      </Link>
+          <Link
+            href="/journal/arsitektur-piramida-wewangian"
+            className="mt-5 w-fit border-b border-[var(--muted)]/50 pb-0.5 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            Apa itu top, heart, dan base?
+          </Link>
+        </>
+      )}
 
       {(longevity || sillage) && (
         <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-t border-[var(--line)] pt-4">

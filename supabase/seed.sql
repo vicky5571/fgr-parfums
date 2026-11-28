@@ -1,37 +1,51 @@
 -- ==============================================================================
 -- Seed Data: supabase/seed.sql
--- Description: Signature initial perfumes, notes, and variants for FRG Parfume
+-- Description: Signature initial perfumes, master notes, and variants for FRG Parfume
 -- ==============================================================================
 
--- 1. Insert Fragrance Notes
-INSERT INTO public.fragrance_notes (name) VALUES
-  ('Cardamom'),
-  ('Papyrus'),
-  ('Iris'),
-  ('Violet'),
-  ('Ambrox'),
-  ('Sandalwood'),
-  ('Cedarwood'),
-  ('Leather'),
-  ('Bergamot'),
-  ('Pink Pepper'),
-  ('Damask Rose'),
-  ('Taif Rose'),
-  ('Oud'),
-  ('Amber'),
-  ('Vanilla'),
-  ('Lemon'),
-  ('Grapefruit'),
-  ('Sea Salt'),
-  ('Sage'),
-  ('Vetiver'),
-  ('White Musk'),
-  ('Saffron'),
-  ('Patchouli'),
-  ('Incense')
-ON CONFLICT (name) DO NOTHING;
+-- 1. Seed Fixed Note Categories (must exist before fragrance_notes FK insert)
+INSERT INTO public.note_categories (code, label, display_order)
+VALUES
+  ('ALL', 'All', 0),
+  ('TOP', 'Top', 1),
+  ('HEART', 'Heart', 2),
+  ('BASE', 'Base', 3)
+ON CONFLICT (code) DO NOTHING;
 
--- 2. Insert Products
+-- 2. Replace Master Fragrance Notes (Top / Heart / Base curated list)
+DELETE FROM public.product_notes;
+DELETE FROM public.fragrance_notes;
+
+INSERT INTO public.fragrance_notes (
+  name,
+  olfactory_family,
+  description,
+  note_category_code,
+  bespoke_surcharge,
+  liquid_color,
+  is_bespoke_active
+)
+VALUES
+  ('Bergamont', 'Citrus', 'Catatan aroma Bergamont berkualitas tinggi.', 'TOP', 0, NULL, true),
+  ('Melon', 'Fruity / Fresh', 'Catatan aroma Melon berkualitas tinggi.', 'TOP', 0, NULL, true),
+  ('Eucalyptus', 'Aromatic / Fresh', 'Catatan aroma Eucalyptus berkualitas tinggi.', 'TOP', 0, NULL, true),
+  ('Green', 'Earthy / Green', 'Catatan aroma Green berkualitas tinggi.', 'TOP', 0, NULL, true),
+  ('Jasmine', 'Floral', 'Catatan aroma Jasmine berkualitas tinggi.', 'HEART', 0, NULL, true),
+  ('Tuberose Absolut', 'Floral', 'Catatan aroma Tuberose Absolut berkualitas tinggi.', 'HEART', 0, NULL, true),
+  ('Guaiacwood', 'Woody / Smoky', 'Catatan aroma Guaiacwood berkualitas tinggi.', 'BASE', 0, NULL, true),
+  ('Patcholi Sumatra Vanila', 'Earthy / Gourmand', 'Catatan aroma Patcholi Sumatra Vanila berkualitas tinggi.', 'BASE', 0, NULL, true),
+  ('Skin Scent', 'Musky', 'Catatan aroma Skin Scent berkualitas tinggi.', 'BASE', 0, NULL, true),
+  ('Animalik', 'Animalic', 'Catatan aroma Animalik berkualitas tinggi.', 'BASE', 0, NULL, true)
+ON CONFLICT (name) DO UPDATE
+SET
+  olfactory_family = EXCLUDED.olfactory_family,
+  description = EXCLUDED.description,
+  note_category_code = EXCLUDED.note_category_code,
+  bespoke_surcharge = EXCLUDED.bespoke_surcharge,
+  liquid_color = EXCLUDED.liquid_color,
+  is_bespoke_active = EXCLUDED.is_bespoke_active;
+
+-- 3. Insert Products
 INSERT INTO public.products (slug, name, tagline, description, category, longevity, sillage, is_featured, is_active)
 VALUES
   (
@@ -80,7 +94,7 @@ VALUES
   )
 ON CONFLICT (slug) DO NOTHING;
 
--- 3. Insert Product Variants
+-- 4. Insert Product Variants
 -- Santal Royal Variants
 INSERT INTO public.product_variants (product_id, name, size_ml, price, status, sku, display_order)
 SELECT id, '30ml', 30, 189000, 'IN_STOCK', 'SR-30', 1 FROM public.products WHERE slug = 'santal-royal'
@@ -113,83 +127,6 @@ INSERT INTO public.product_variants (product_id, name, size_ml, price, status, s
 SELECT id, '50ml (Limited Batch)', 50, 349000, 'PRE_ORDER', 'NE-50', 1 FROM public.products WHERE slug = 'noir-elixir'
 ON CONFLICT DO NOTHING;
 
--- 4. Link Product Notes (Pivot: product_notes)
--- Helper function or direct inserts
-INSERT INTO public.product_notes (product_id, note_id, note_type)
-SELECT p.id, n.id, 'TOP'
-FROM public.products p, public.fragrance_notes n
-WHERE p.slug = 'santal-royal' AND n.name IN ('Cardamom', 'Papyrus')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.product_notes (product_id, note_id, note_type)
-SELECT p.id, n.id, 'MIDDLE'
-FROM public.products p, public.fragrance_notes n
-WHERE p.slug = 'santal-royal' AND n.name IN ('Iris', 'Violet', 'Ambrox')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.product_notes (product_id, note_id, note_type)
-SELECT p.id, n.id, 'BASE'
-FROM public.products p, public.fragrance_notes n
-WHERE p.slug = 'santal-royal' AND n.name IN ('Sandalwood', 'Cedarwood', 'Leather')
-ON CONFLICT DO NOTHING;
-
--- Velvet Rose Notes
-INSERT INTO public.product_notes (product_id, note_id, note_type)
-SELECT p.id, n.id, 'TOP'
-FROM public.products p, public.fragrance_notes n
-WHERE p.slug = 'velvet-rose' AND n.name IN ('Bergamot', 'Pink Pepper')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.product_notes (product_id, note_id, note_type)
-SELECT p.id, n.id, 'MIDDLE'
-FROM public.products p, public.fragrance_notes n
-WHERE p.slug = 'velvet-rose' AND n.name IN ('Damask Rose', 'Taif Rose', 'Oud')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.product_notes (product_id, note_id, note_type)
-SELECT p.id, n.id, 'BASE'
-FROM public.products p, public.fragrance_notes n
-WHERE p.slug = 'velvet-rose' AND n.name IN ('Amber', 'Vanilla')
-ON CONFLICT DO NOTHING;
-
--- Citrus Mirage Notes
-INSERT INTO public.product_notes (product_id, note_id, note_type)
-SELECT p.id, n.id, 'TOP'
-FROM public.products p, public.fragrance_notes n
-WHERE p.slug = 'citrus-mirage' AND n.name IN ('Lemon', 'Grapefruit')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.product_notes (product_id, note_id, note_type)
-SELECT p.id, n.id, 'MIDDLE'
-FROM public.products p, public.fragrance_notes n
-WHERE p.slug = 'citrus-mirage' AND n.name IN ('Sea Salt', 'Sage')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.product_notes (product_id, note_id, note_type)
-SELECT p.id, n.id, 'BASE'
-FROM public.products p, public.fragrance_notes n
-WHERE p.slug = 'citrus-mirage' AND n.name IN ('Vetiver', 'White Musk')
-ON CONFLICT DO NOTHING;
-
--- Noir Elixir Notes
-INSERT INTO public.product_notes (product_id, note_id, note_type)
-SELECT p.id, n.id, 'TOP'
-FROM public.products p, public.fragrance_notes n
-WHERE p.slug = 'noir-elixir' AND n.name IN ('Saffron', 'Incense')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.product_notes (product_id, note_id, note_type)
-SELECT p.id, n.id, 'MIDDLE'
-FROM public.products p, public.fragrance_notes n
-WHERE p.slug = 'noir-elixir' AND n.name IN ('Oud', 'Leather')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.product_notes (product_id, note_id, note_type)
-SELECT p.id, n.id, 'BASE'
-FROM public.products p, public.fragrance_notes n
-WHERE p.slug = 'noir-elixir' AND n.name IN ('Patchouli', 'Amber')
-ON CONFLICT DO NOTHING;
-
 -- 5. Insert Product Images
 INSERT INTO public.product_images (product_id, image_url, alt_text, display_order, is_primary)
 SELECT id, '/images/products/santal-royal.svg', 'Santal Royal Perfume Bottle', 1, true
@@ -217,12 +154,3 @@ VALUES
   (30, '30ml', 'Travel Flacon', true, 219000, 249000),
   (50, '50ml', 'Standard Atelier', true, 319000, 369000)
 ON CONFLICT (size_ml) DO NOTHING;
-
--- 7. Seed Fixed Note Categories
-INSERT INTO public.note_categories (code, label, display_order)
-VALUES
-  ('ALL', 'All', 0),
-  ('TOP', 'Top', 1),
-  ('HEART', 'Heart', 2),
-  ('BASE', 'Base', 3)
-ON CONFLICT (code) DO NOTHING;

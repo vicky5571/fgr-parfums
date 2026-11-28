@@ -2,6 +2,12 @@
 
 All notable architectural and feature updates to FRG Parfume are documented here with Spec/Plan/ADR traceability.
 
+## [2026-11-28]
+### Changed
+- **Curated Master Fragrance Notes Reseed (`/admin/notes`, `/bespoke`, `/catalog`, Database Seeds & Migrations):**
+  - Replaced legacy fragrance notes across offline store (`src/lib/note-defaults.ts`), Supabase reset seed (`supabase/seed.sql`), and a new idempotent PostgreSQL migration (`supabase/migrations/20261128000001_reseed_master_notes.sql`) with the curated 10-note tiered catalog: `TOP` (`Bergamont`, `Melon`, `Eucalyptus`, `Green`), `HEART` (`Jasmine`, `Tuberose Absolut`), and `BASE` (`Guaiacwood`, `Patcholi Sumatra Vanila`, `Skin Scent`, `Animalik`).
+  - Added bespoke color and olfactory family mappings (`src/lib/bespoke-colors.ts`, `src/lib/note-defaults.ts`), detached legacy retail pyramids from `src/lib/mock-data.ts`, `src/lib/mock-note-stories.ts`, and `supabase/seed.sql`, guarded empty catalog filter rendering (`src/components/catalog/FragranceNoteFilter.tsx`), and aligned `tests/notes.test.ts` and `tests/catalog.test.ts`.
+
 ## [2026-11-27]
 ### Added
 - **Normalized Note Categories Lookup & Tier-Scoped Note Filtering (`/admin/notes`, `/admin/products/*`, `/bespoke`):**

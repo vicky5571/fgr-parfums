@@ -8,18 +8,52 @@ import {
   ensureMemoryNotesExist,
 } from '../src/lib/notes-data.ts';
 import { getAllNoteCategories } from '../src/lib/note-categories.ts';
-import { formatPyramidUsageSummary } from '../src/lib/note-defaults.ts';
+import { formatPyramidUsageSummary, inferOlfactoryFamily } from '../src/lib/note-defaults.ts';
+import { getIngredientColor } from '../src/lib/bespoke-colors.ts';
+import { MOCK_PRODUCTS } from '../src/lib/mock-data.ts';
 import { persistProductNotes } from '../src/lib/note-persistence.ts';
 
-test('getAllNotesWithUsage: returns notes sorted by name with pyramid usage stats', async () => {
+test('getAllNotesWithUsage: returns curated 10 master notes sorted by name with accurate usage stats and distinct colors', async () => {
   resetMemoryNotes();
-  const notes = await getAllNotesWithUsage();
-  assert.ok(notes.length > 0);
+  const initialNotes = await getAllNotesWithUsage();
+  assert.deepEqual(
+    initialNotes.map((n) => n.name),
+    [
+      'Animalik',
+      'Bergamont',
+      'Eucalyptus',
+      'Green',
+      'Guaiacwood',
+      'Jasmine',
+      'Melon',
+      'Patcholi Sumatra Vanila',
+      'Skin Scent',
+      'Tuberose Absolut',
+    ]
+  );
 
-  const bergamot = notes.find((n) => n.name.toLowerCase() === 'bergamot');
-  assert.ok(bergamot);
-  assert.ok(bergamot!.totalUsage > 0);
-  assert.equal(bergamot!.olfactoryFamily, 'Citrus');
+  const bergamont = initialNotes.find((n) => n.name === 'Bergamont');
+  assert.equal(bergamont?.noteCategory, 'TOP');
+  assert.equal(bergamont?.olfactoryFamily, 'Citrus');
+  assert.equal(bergamont?.totalUsage, 0);
+
+  const patcholi = initialNotes.find((n) => n.name === 'Patcholi Sumatra Vanila');
+  assert.equal(patcholi?.noteCategory, 'BASE');
+  assert.equal(inferOlfactoryFamily('Patcholi Sumatra Vanila'), 'Earthy / Gourmand');
+  assert.equal(getIngredientColor('Bergamont', initialNotes), '#F59E0B');
+  assert.equal(getIngredientColor('Patcholi Sumatra Vanila', initialNotes), '#5C4033');
+  assert.equal(getIngredientColor('Animalik', initialNotes), '#451A03');
+
+  const prevNotes = MOCK_PRODUCTS[0].notes;
+  try {
+    MOCK_PRODUCTS[0].notes = { top: ['Bergamont'], middle: ['Jasmine'], base: ['Guaiacwood'] };
+    const linked = await getAllNotesWithUsage();
+    const linkedBergamont = linked.find((n) => n.name === 'Bergamont');
+    assert.equal(linkedBergamont?.topCount, 1);
+    assert.equal(linkedBergamont?.totalUsage, 1);
+  } finally {
+    MOCK_PRODUCTS[0].notes = prevNotes;
+  }
 });
 
 test('saveNoteToDatabase: creates new master note', async () => {
@@ -36,35 +70,42 @@ test('saveNoteToDatabase: creates new master note', async () => {
 
   const notes = await getAllNotesWithUsage();
   assert.ok(notes.some((n) => n.name === 'Indonesian Nutmeg'));
+  resetMemoryNotes();
 });
 
 test('saveNoteToDatabase: updates note and cascades rename in memory', async () => {
   resetMemoryNotes();
   const notes = await getAllNotesWithUsage();
-  const sandalwood = notes.find((n) => n.name.toLowerCase() === 'sandalwood');
-  assert.ok(sandalwood);
+  const guaiacwood = notes.find((n) => n.name.toLowerCase() === 'guaiacwood');
+  assert.ok(guaiacwood);
 
   const res = await saveNoteToDatabase({
-    id: sandalwood!.id,
-    name: 'Mysore Sandalwood',
-    olfactoryFamily: 'Woody',
+    id: guaiacwood!.id,
+    name: 'Smoky Guaiacwood',
+    olfactoryFamily: 'Woody / Smoky',
   });
   assert.equal(res.success, true);
 
   const updatedNotes = await getAllNotesWithUsage();
-  assert.ok(updatedNotes.some((n) => n.name === 'Mysore Sandalwood'));
+  assert.ok(updatedNotes.some((n) => n.name === 'Smoky Guaiacwood'));
+  resetMemoryNotes();
 });
 
 test('deleteNoteFromDatabase: enforces deletion guard when note is used in active perfumes', async () => {
   resetMemoryNotes();
   const notes = await getAllNotesWithUsage();
-  // Cardamom is used in Sello Cendana
-  const cardamom = notes.find((n) => n.name.toLowerCase() === 'cardamom');
-  assert.ok(cardamom);
+  const bergamont = notes.find((n) => n.name === 'Bergamont');
+  assert.ok(bergamont);
 
-  const res = await deleteNoteFromDatabase(cardamom!.id);
-  assert.equal(res.success, false);
-  assert.match(res.error || '', /Aroma note masih terhubung/);
+  const prevNotes = MOCK_PRODUCTS[0].notes;
+  try {
+    MOCK_PRODUCTS[0].notes = { top: ['Bergamont'], middle: [], base: [] };
+    const res = await deleteNoteFromDatabase(bergamont!.id);
+    assert.equal(res.success, false);
+    assert.match(res.error || '', /Aroma note masih terhubung/);
+  } finally {
+    MOCK_PRODUCTS[0].notes = prevNotes;
+  }
 
   // Unlinked note can be deleted cleanly
   const newNote = await saveNoteToDatabase({
@@ -75,6 +116,7 @@ test('deleteNoteFromDatabase: enforces deletion guard when note is used in activ
 
   const delRes = await deleteNoteFromDatabase(newNote.data!.id);
   assert.equal(delRes.success, true);
+  resetMemoryNotes();
 });
 
 test('saveNoteToDatabase: initializes bespoke defaults to 0/null/true and validates surcharge & hex color', async () => {
@@ -203,7 +245,18 @@ test('getAllNoteCategories & saveNoteToDatabase: manages fixed ALL/TOP/HEART/BAS
   );
 
   const initialNotes = await getAllNotesWithUsage();
-  assert.ok(initialNotes.every((n) => (n.noteCategory ?? 'ALL') === 'ALL'));
+  assert.deepEqual(
+    initialNotes.filter((n) => n.noteCategory === 'TOP').map((n) => n.name),
+    ['Bergamont', 'Eucalyptus', 'Green', 'Melon']
+  );
+  assert.deepEqual(
+    initialNotes.filter((n) => n.noteCategory === 'HEART').map((n) => n.name),
+    ['Jasmine', 'Tuberose Absolut']
+  );
+  assert.deepEqual(
+    initialNotes.filter((n) => n.noteCategory === 'BASE').map((n) => n.name),
+    ['Animalik', 'Guaiacwood', 'Patcholi Sumatra Vanila', 'Skin Scent']
+  );
 
   const invalidRes = await saveNoteToDatabase({
     name: 'Invalid Tier',
