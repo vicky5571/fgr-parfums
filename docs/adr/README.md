@@ -43,6 +43,7 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0036](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0036-shared-admin-light-dark-theme-and-semantic-status-tokens.md) | Shared Admin Light/Dark Theme Toggle & Semantic Status Tokens | Accepted |
 | [0037](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0037-gender-only-taxonomy-and-category-purge.md) | Gender-Only Catalog Taxonomy & Full Removal of Product Categories | Accepted |
 | [0038](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0038-per-product-note-display-name-alias.md) | Per-Product Fragrance Note Display Name Alias on `product_notes` | Accepted |
-| [0039](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0039-bespoke-vessel-rename-modal-and-label-editing.md) | Bespoke Vessel Separate Label & Subtitle Editing via Rename Modal | Accepted |
+| [0039](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0039-bespoke-vessel-rename-modal-and-label-editing.md) | Bespoke Vessel Separate Label & Subtitle Editing via Rename Modal | Superseded in Part (`ADR-0040`) |
+| [0040](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0040-bespoke-vessel-slot-id-and-editable-size-ml.md) | Numeric Bespoke Vessel Slot ID & Editable Integer `size_ml` | Accepted |
 
 

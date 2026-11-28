@@ -258,6 +258,10 @@ test('bespokeReducer: allows unlimited notes per tier and toggles deselection cl
   assert.equal(navState.step, 4);
   navState = bespokeReducer(navState, { type: 'NEXT_STEP' });
   assert.equal(navState.step, 4);
+
+  const switched = bespokeReducer(state, { type: 'SET_VESSEL', size: 35, vesselId: 1 });
+  assert.equal(switched.formula.vesselSize, 35);
+  assert.equal(switched.formula.vesselId, 1);
 });
 
 test('calculateBespokePrice & getIngredientColor: honors dynamic catalog surcharges and custom liquid hex overrides', () => {
@@ -285,13 +289,17 @@ test('calculateBespokePrice & getIngredientColor: honors dynamic catalog surchar
   assert.equal(getIngredientColor('Herbal Accord', customCatalog), '#6366F1');
 
   const customVessels: BespokeVesselConfig[] = [
-    { sizeMl: 30, label: '30ml', subtitle: 'Travel Flacon', isAvailable: true, priceEdp: 250000, priceExtrait: 290000 },
-    { sizeMl: 50, label: '50ml', subtitle: 'Standard Atelier', isAvailable: true, priceEdp: 350000, priceExtrait: 410000 },
+    { id: 1, sizeMl: 35, label: '35ml', subtitle: 'Travel Flacon', isAvailable: true, priceEdp: 250000, priceExtrait: 290000 },
+    { id: 2, sizeMl: 60, label: '60ml', subtitle: 'Standard Atelier', isAvailable: true, priceEdp: 350000, priceExtrait: 410000 },
   ];
-  const dynamicVesselPrice = calculateBespokePrice({ ...formula, vesselSize: 50, concentration: 'EXTRAIT_DE_PARFUM' }, [], customVessels);
+  const dynamicVesselPrice = calculateBespokePrice({ ...formula, vesselId: 2, vesselSize: 60, concentration: 'EXTRAIT_DE_PARFUM' }, [], customVessels);
   assert.equal(dynamicVesselPrice.basePrice, 350000);
   assert.equal(dynamicVesselPrice.concentrationSurcharge, 60000);
   assert.equal(dynamicVesselPrice.totalPrice, 410000);
+
+  const slot1Price = calculateBespokePrice({ ...formula, vesselId: 1, vesselSize: 35, concentration: 'EAU_DE_PARFUM' }, [], customVessels);
+  assert.equal(slot1Price.basePrice, 250000);
+  assert.equal(slot1Price.totalPrice, 250000);
 });
 
 test('filterNotesByTier & isNoteAllowedInTier: filters ALL/TOP/HEART/BASE across bespoke and admin tiers', () => {

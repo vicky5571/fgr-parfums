@@ -20,6 +20,7 @@ interface ReviewStepProps {
   whatsAppInquiryUrl: string;
   recipient: RecipientDetails;
   onChangeRecipient: (field: keyof RecipientDetails, value: string) => void;
+  vesselLabel?: string;
   vesselDisplayName?: string;
 }
 
@@ -32,6 +33,7 @@ export function ReviewStep({
   whatsAppInquiryUrl,
   recipient,
   onChangeRecipient,
+  vesselLabel,
   vesselDisplayName,
 }: ReviewStepProps) {
   const { displayedErrors, nameInputRef, addressInputRef, guardOrderAction } =
@@ -107,7 +109,7 @@ export function ReviewStep({
             Ringkasan Formula Bespoke
           </span>
           <span className="font-mono text-[10px] text-[var(--muted)]">
-            {formula.vesselSize}ml | {concLabel}
+            {vesselLabel?.trim() || `${formula.vesselSize}ml`} | {concLabel}
           </span>
         </div>
 

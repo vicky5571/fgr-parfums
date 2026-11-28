@@ -2,6 +2,14 @@
 
 All notable architectural and feature updates to FRG Parfume are documented here with Spec/Plan/ADR traceability.
 
+## [2026-11-29]
+### Changed
+- **Numeric Bespoke Vessel Slot ID & Editable Integer `size_ml` (`/admin/vessels`, `/bespoke`, SQL):**
+  - Added idempotent migration `supabase/migrations/20261129000001_add_bespoke_vessel_slot_id.sql` converting `public.bespoke_vessels` primary key from `size_ml` to numeric `id SMALLINT CHECK (id IN (1, 2))` (`30 -> 1`, `50 -> 2` preserving live prices/subtitles), setting `size_ml SMALLINT UNIQUE CHECK (size_ml >= 5 AND size_ml <= 500)`, and updating `supabase/seed.sql`.
+  - Extended SSOT contracts (`src/types/index.ts` `237` LOC, `src/types/bespoke-vessels.ts` `22` LOC) with `BespokeVesselId = 1 | 2` and optional `BespokeFormula.vesselId`, added integer range (`5..500`) + duplicate-size validation and `"${sizeMl}ml"` auto-label derivation in `bespoke-vessel-utils.ts` (`119` LOC), and keyed upserts (`onConflict: 'id'`) + Postgres `23505` handling inside `bespoke-vessels.ts` (`176` LOC).
+  - Replaced `"Label Ukuran"` in `VesselRenameModal.tsx` (`188` LOC) with whole-number `"Ukuran Botol (ml)"`, re-keyed `BespokeVesselManager.tsx` (`228` LOC) by `vessel.id`, and synchronized custom volumes/silhouettes (`id === 2`) across `bespoke.ts` (`234` LOC), `bespoke-reducer.ts` (`106` LOC), `VesselStep.tsx` (`191` LOC), `LiveBottleMockup.tsx` (`208` LOC), `ReviewStep.tsx` (`235` LOC), and `BespokeCoordinator.tsx` (`236` LOC).
+  - Spec: `docs/superpowers/specs/2026-11-29-bespoke-vessel-slot-id-and-editable-size-ml-design.md`, Plan: `docs/superpowers/plans/2026-11-29-bespoke-vessel-slot-id-and-editable-size-ml.md`, Refs: `ADR-0040` (Extends `ADR-0029`, Supersedes `ADR-0039` in Part).
+
 ## [2026-11-28]
 ### Changed
 - **Gender-Only Catalog Taxonomy & Product Category Purge (`/catalog`, `/admin/*`, SQL):**

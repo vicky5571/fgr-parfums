@@ -1,13 +1,17 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Completed — Bespoke Vessel Separate Label & Subtitle Editing via Rename Modal (`ADR-0039`)
-- **Date:** 2026-11-28
-- **Status:** Implementasi penuh **ADR-0039** (*Bespoke Vessel Separate Label & Subtitle Editing via Rename Modal*) selesai: ikon pensil ditambahkan di samping judul tiap bejana pada `BespokeVesselManager.tsx` (`228` LOC) yang membuka dialog modal `VesselRenameModal.tsx` (`179` LOC) dengan dua input terpisah (`label` 1–30 karakter, `subtitle` 1–60 karakter), pratinjau langsung, validasi, serta sinkronisasi ke Stage 4 `ReviewStep.tsx` (`233` LOC) dan teks WhatsApp (`whatsapp.ts` `178` LOC). Seluruh gerbang `drift:check`, `npm test` (`85/85`), dan `npm run build:check` (`40/40` rute) lulus 100%.
+- **Active Phase:** Completed — Numeric Bespoke Vessel Slot ID & Editable Integer `size_ml` (`ADR-0040`)
+- **Date:** 2026-11-29
+- **Status:** Implementasi penuh **ADR-0040** selesai: migrasi `supabase/migrations/20261129000001_add_bespoke_vessel_slot_id.sql` mempromosikan `id SMALLINT PRIMARY KEY CHECK (id IN (1, 2))` dan membuka edit integer unik `size_ml` (`5..500`); `VesselRenameModal.tsx` (`188` LOC) mengganti input teks `"Label Ukuran"` menjadi input angka `"Ukuran Botol (ml)"` dengan validasi rentang & duplikasi; seluruh UI `/admin/vessels` dan `/bespoke` (`LiveBottleMockup`, `VesselStep`, `ReviewStep`, `BespokeCoordinator`) tersinkronisasi penuh ke slot `id` (`1 | 2`) dan `sizeMl`/`label` aktif. Gerbang `drift:check`, `npm test` (`84/84`), dan `npm run build:check` (`40/40` rute) lulus 100%.
 
 ---
 
 ## Completed This Session
+- [x] **Numeric Bespoke Vessel Slot ID & Editable Integer `size_ml` (ADR-0040, Spec, Plan):**
+  - Menambahkan migrasi idempoten `supabase/migrations/20261129000001_add_bespoke_vessel_slot_id.sql` (backfill `30 -> 1`, `50 -> 2`, PK numeric `id`, constraint unik `size_ml` `5..500`) dan memperbarui `supabase/seed.sql` (`ON CONFLICT (id)`).
+  - Memperbarui SSOT (`src/types/index.ts` `237` LOC, `src/types/bespoke-vessels.ts` `22` LOC), validator (`bespoke-vessel-utils.ts` `119` LOC), dan persistensi (`bespoke-vessels.ts` `176` LOC) untuk key numerik `id: 1 | 2`, penjagaan duplikat `sizeMl` lintas slot, serta `onConflict: 'id'`.
+  - Mengganti `"Label Ukuran"` menjadi `"Ukuran Botol (ml)"` di `VesselRenameModal.tsx` (`188` LOC), memperbarui `BespokeVesselManager.tsx` (`228` LOC), dan menyinkronkan ukuran/siluet (`id === 2`) pada `bespoke.ts` (`234` LOC), `bespoke-reducer.ts` (`106` LOC), `VesselStep.tsx` (`191` LOC), `LiveBottleMockup.tsx` (`208` LOC), `ReviewStep.tsx` (`235` LOC), serta `BespokeCoordinator.tsx` (`236` LOC) dengan uji unit (`84/84` pass).
 - [x] **Bespoke Vessel Separate Label & Subtitle Editing via Rename Modal (ADR-0039, Spec, Plan):**
   - Menambahkan field opsional `label?: string` dan `subtitle?: string` pada `BespokeVesselUpdateInput` (`src/types/bespoke-vessels.ts` `20` LOC), helper `formatVesselDisplayName()` + validasi `normalizeVesselInput()` (`src/lib/bespoke-vessel-utils.ts` `93` LOC), serta persistensi di `updateBespokeVesselInDatabase()` (`src/lib/bespoke-vessels.ts` `129` LOC) agar pembaruan harga/status menjaga nama kustom tetap utuh.
   - Membuat `src/components/admin/vessels/VesselRenameModal.tsx` (`179` LOC) terportal ke `document.body` (mendukung Light/Dark tokens, `Escape`/backdrop close, live preview) dan memasang tombol ikon pensil SVG di `src/components/admin/vessels/BespokeVesselManager.tsx` (`228` LOC) dengan ekstraksi helper `applyVesselUpdate`/`parseDraftPrice` untuk mematuhi batas `< 250 LOC`.
@@ -495,13 +499,13 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. **Ready to Commit & Visual QA — Bespoke Vessel Rename Modal (`ADR-0039`):**
-   - Seluruh implementasi **ADR-0039** siap diuji secara visual di browser pada `/admin/vessels` (klik ikon pensil di sebelah `"30ml Travel Flacon"` / `"50ml Standard Atelier"` -> uji modal Light/Dark theme, pratinjau langsung, simpan, lalu verifikasi `/bespoke` Stage 1 & Stage 4) dan di-commit pada `vicky`.
-   - Tidak ada migrasi SQL baru untuk ADR-0039 (kolom `label` dan `subtitle` pada `public.bespoke_vessels` sudah tersedia). *(Catatan sesi sebelumnya: pastikan migrasi `20261128000003_add_product_note_display_name.sql` sudah diterapkan di Supabase remote untuk `ADR-0038`.)*
+1. **Apply Database Migration & Visual QA (`ADR-0040`):**
+   - Jalankan migrasi `supabase/migrations/20261129000001_add_bespoke_vessel_slot_id.sql` terhadap database Supabase sebelum menguji edit `"Ukuran Botol (ml)"` pada `/admin/vessels` secara langsung di browser (verifikasi mengubah `30ml -> 35ml` memperbarui Postgres `size_ml`, `/bespoke` Stage 1, kapsul SVG `LiveBottleMockup`, Stage 4 badge & breakdown, serta link WhatsApp tanpa teks `30ml` tersisa).
+   - *(Catatan: pastikan juga migrasi `20261128000003_add_product_note_display_name.sql` sudah diterapkan di remote Supabase untuk `ADR-0038`.)*
 2. **Verification Gates Passing:**
-   - `npm run drift:check` (`✅ No drift detected`, semua file `< 250` LOC termasuk `BespokeVesselManager.tsx` `228` LOC & `VesselRenameModal.tsx` `179` LOC), `npm test` (`85/85` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `40/40` rute sukses).
-3. **Prior Features Verified & Stable on `vicky` (`adb7e9b`):**
-   - Per-Product Fragrance Note Display Name Alias (`ADR-0038`), Pyramid Selected-Note Deduplication (`ADR-0031`), Gender-Only Catalog Taxonomy (`ADR-0037`), Shared Admin Light/Dark Theme (`ADR-0036`), Homepage Navbar Theme Parity (`ADR-0018`), Bespoke WCAG Contrast (`ADR-0035`), dan Storefront Light Atelier Parity (`ADR-0034`).
+   - `npm run drift:check` (`✅ No drift detected`, semua file `< 250` LOC termasuk `src/types/index.ts` `237`, `BespokeCoordinator.tsx` `236`, `ReviewStep.tsx` `235`, `BespokeVesselManager.tsx` `228`), `npm test` (`84/84` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `40/40` rute sukses).
+3. **Prior Features Verified & Stable on `vicky` (`8497784`):**
+   - Bespoke Vessel Rename Modal (`ADR-0039`), Per-Product Fragrance Note Display Name Alias (`ADR-0038`), Pyramid Selected-Note Deduplication (`ADR-0031`), Gender-Only Catalog Taxonomy (`ADR-0037`), Shared Admin Light/Dark Theme (`ADR-0036`), Homepage Navbar Theme Parity (`ADR-0018`), Bespoke WCAG Contrast (`ADR-0035`), dan Storefront Light Atelier Parity (`ADR-0034`).
 
 
 ---

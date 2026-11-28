@@ -199,7 +199,8 @@ export interface ProductHighlightStory {
 }
 
 // Bespoke Perfumery Domain Models
-export type BespokeVesselSize = 30 | 50;
+export type BespokeVesselId = 1 | 2;
+export type BespokeVesselSize = number;
 export type BespokeConcentration = 'EAU_DE_PARFUM' | 'EXTRAIT_DE_PARFUM';
 export type BespokeAccordProfile = 'FRESH_FORWARD' | 'BALANCED_HARMONY' | 'DEEP_RESINOUS';
 export type BespokePackaging = 'RIGID_COFFRET' | 'MAHOGANY_WOOD';
@@ -211,6 +212,7 @@ export interface BespokeRatios {
 }
 
 export interface BespokeFormula {
+  vesselId?: BespokeVesselId;
   vesselSize: BespokeVesselSize;
   concentration: BespokeConcentration;
   topNotes: string[];

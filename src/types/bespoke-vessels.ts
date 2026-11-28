@@ -1,6 +1,7 @@
-import type { BespokeVesselSize } from './index.ts';
+import type { BespokeVesselId, BespokeVesselSize } from './index.ts';
 
 export interface BespokeVesselConfig {
+  id: BespokeVesselId;
   sizeMl: BespokeVesselSize;
   label: string;
   subtitle: string;
@@ -11,7 +12,8 @@ export interface BespokeVesselConfig {
 }
 
 export interface BespokeVesselUpdateInput {
-  sizeMl: BespokeVesselSize;
+  id: BespokeVesselId;
+  sizeMl?: number;
   isAvailable: boolean;
   priceEdp: number;
   priceExtrait: number;

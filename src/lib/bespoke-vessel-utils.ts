@@ -1,11 +1,16 @@
 import type {
   BespokeVesselConfig,
+  BespokeVesselId,
   BespokeVesselSize,
   BespokeVesselUpdateInput,
 } from '../types/index.ts';
 
+export const MIN_VESSEL_SIZE_ML = 5;
+export const MAX_VESSEL_SIZE_ML = 500;
+
 export const DEFAULT_BESPOKE_VESSELS: BespokeVesselConfig[] = [
   {
+    id: 1,
     sizeMl: 30,
     label: '30ml',
     subtitle: 'Travel Flacon',
@@ -14,6 +19,7 @@ export const DEFAULT_BESPOKE_VESSELS: BespokeVesselConfig[] = [
     priceExtrait: 249000,
   },
   {
+    id: 2,
     sizeMl: 50,
     label: '50ml',
     subtitle: 'Standard Atelier',
@@ -36,7 +42,8 @@ export function cloneDefaultVessels(): BespokeVesselConfig[] {
 export function normalizeVesselInput(input: BespokeVesselUpdateInput):
   | {
       valid: true;
-      sizeMl: BespokeVesselSize;
+      id: BespokeVesselId;
+      sizeMl?: BespokeVesselSize;
       isAvailable: boolean;
       priceEdp: number;
       priceExtrait: number;
@@ -44,13 +51,25 @@ export function normalizeVesselInput(input: BespokeVesselUpdateInput):
       subtitle?: string;
     }
   | { valid: false; error: string } {
-  if (input.sizeMl !== 30 && input.sizeMl !== 50) {
-    return { valid: false, error: 'Ukuran bejana harus 30ml atau 50ml.' };
+  if (input.id !== 1 && input.id !== 2) {
+    return { valid: false, error: 'Slot bejana tidak valid (harus 1 atau 2).' };
   }
   const priceEdp = Number(input.priceEdp);
   const priceExtrait = Number(input.priceExtrait);
   if (!Number.isFinite(priceEdp) || priceEdp < 0 || !Number.isFinite(priceExtrait) || priceExtrait < 0) {
     return { valid: false, error: 'Harga bejana tidak boleh negatif atau tidak valid.' };
+  }
+
+  let sizeMl: BespokeVesselSize | undefined;
+  if (input.sizeMl !== undefined) {
+    const rawSize = Number(input.sizeMl);
+    if (!Number.isInteger(rawSize) || rawSize < MIN_VESSEL_SIZE_ML || rawSize > MAX_VESSEL_SIZE_ML) {
+      return {
+        valid: false,
+        error: `Ukuran botol harus bilangan bulat antara ${MIN_VESSEL_SIZE_ML} ml hingga ${MAX_VESSEL_SIZE_ML} ml.`,
+      };
+    }
+    sizeMl = rawSize;
   }
 
   let label: string | undefined;
@@ -59,6 +78,8 @@ export function normalizeVesselInput(input: BespokeVesselUpdateInput):
     if (label.length === 0 || label.length > 30) {
       return { valid: false, error: 'Label ukuran bejana wajib diisi (maks. 30 karakter).' };
     }
+  } else if (sizeMl !== undefined) {
+    label = `${sizeMl}ml`;
   }
 
   let subtitle: string | undefined;
@@ -71,7 +92,8 @@ export function normalizeVesselInput(input: BespokeVesselUpdateInput):
 
   return {
     valid: true,
-    sizeMl: input.sizeMl,
+    id: input.id,
+    ...(sizeMl !== undefined ? { sizeMl } : {}),
     isAvailable: Boolean(input.isAvailable),
     priceEdp: Math.round(priceEdp),
     priceExtrait: Math.round(priceExtrait),
@@ -80,12 +102,16 @@ export function normalizeVesselInput(input: BespokeVesselUpdateInput):
   };
 }
 
+export function resolveInitialVessel(vessels: BespokeVesselConfig[]): BespokeVesselConfig {
+  const slot2Ready = vessels.find((v) => v.id === 2 && v.isAvailable);
+  if (slot2Ready) return slot2Ready;
+  const slot1Ready = vessels.find((v) => v.id === 1 && v.isAvailable);
+  if (slot1Ready) return slot1Ready;
+  return vessels.find((v) => v.id === 2) ?? vessels[0] ?? DEFAULT_BESPOKE_VESSELS[1];
+}
+
 export function resolveInitialVesselSize(vessels: BespokeVesselConfig[]): BespokeVesselSize {
-  const v50 = vessels.find((v) => v.sizeMl === 50 && v.isAvailable);
-  if (v50) return 50;
-  const v30 = vessels.find((v) => v.sizeMl === 30 && v.isAvailable);
-  if (v30) return 30;
-  return 50;
+  return resolveInitialVessel(vessels).sizeMl;
 }
 
 export function hasAvailableVessel(vessels: BespokeVesselConfig[]): boolean {

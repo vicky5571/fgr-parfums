@@ -6,6 +6,8 @@ import type {
   BespokeConcentration,
   BespokePackaging,
   BespokeVesselConfig,
+  BespokeVesselId,
+  BespokeVesselSize,
   FragranceNote,
 } from '../../types/index.ts';
 import { calculateBespokePrice } from '../../lib/bespoke.ts';
@@ -50,18 +52,30 @@ export function BespokeCoordinator({
     []
   );
 
-  const whatsAppRestockUrl = useMemo(
-    () =>
-      generateBespokeInquiryUrl(DEFAULT_STORE_CONFIG, {
-        occasion: 'Tanya Estimasi Restok Botol Bespoke (30ml / 50ml)',
-      }),
-    []
-  );
+  const whatsAppRestockUrl = useMemo(() => {
+    const sizeList = [...vessels]
+      .sort((a, b) => a.id - b.id)
+      .map((v) => v.label)
+      .join(' / ');
+    return generateBespokeInquiryUrl(DEFAULT_STORE_CONFIG, {
+      occasion: `Tanya Estimasi Restok Botol Bespoke (${sizeList || '30ml / 50ml'})`,
+    });
+  }, [vessels]);
 
-  const selectedVesselDisplayName = useMemo(() => {
-    const match = vessels.find((v) => v.sizeMl === state.formula.vesselSize);
-    return match ? formatVesselDisplayName(match) : `${state.formula.vesselSize}ml`;
-  }, [vessels, state.formula.vesselSize]);
+  const selectedVessel = useMemo(
+    () =>
+      vessels.find((v) =>
+        state.formula.vesselId !== undefined
+          ? v.id === state.formula.vesselId
+          : v.sizeMl === state.formula.vesselSize
+      ),
+    [vessels, state.formula.vesselId, state.formula.vesselSize]
+  );
+  const selectedVesselLabel = selectedVessel?.label ?? `${state.formula.vesselSize}ml`;
+  const selectedVesselDisplayName = selectedVessel
+    ? formatVesselDisplayName(selectedVessel)
+    : selectedVesselLabel;
+  const isLargeBottle = selectedVessel ? selectedVessel.id === 2 : state.formula.vesselSize >= 50;
 
   const whatsAppOrderUrl = useMemo(
     () =>
@@ -79,7 +93,8 @@ export function BespokeCoordinator({
 
   const handleSelectStep = useCallback((step: number) => dispatch({ type: 'SET_STEP', step }), []);
   const handleSelectVessel = useCallback(
-    (size: BespokeVesselConfig['sizeMl']) => dispatch({ type: 'SET_VESSEL', size }),
+    (size: BespokeVesselSize, vesselId?: BespokeVesselId) =>
+      dispatch({ type: 'SET_VESSEL', size, vesselId }),
     []
   );
   const handleSelectConcentration = useCallback(
@@ -129,7 +144,12 @@ export function BespokeCoordinator({
           {showMobilePreview && (
             <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6 flex justify-center">
               <div className="w-full max-w-xs">
-                <LiveBottleMockup formula={state.formula} notesCatalog={activeNotes} />
+                <LiveBottleMockup
+                  formula={state.formula}
+                  notesCatalog={activeNotes}
+                  isLargeBottle={isLargeBottle}
+                  vesselLabel={selectedVesselLabel}
+                />
               </div>
             </div>
           )}
@@ -145,7 +165,12 @@ export function BespokeCoordinator({
                   Visualisasi Flacon Langsung
                 </span>
               </div>
-              <LiveBottleMockup formula={state.formula} notesCatalog={activeNotes} />
+              <LiveBottleMockup
+                formula={state.formula}
+                notesCatalog={activeNotes}
+                isLargeBottle={isLargeBottle}
+                vesselLabel={selectedVesselLabel}
+              />
             </div>
           </div>
 
@@ -155,6 +180,7 @@ export function BespokeCoordinator({
               {state.step === 1 && (
                 <VesselStep
                   vessels={vessels}
+                  vesselId={state.formula.vesselId}
                   vesselSize={state.formula.vesselSize}
                   concentration={state.formula.concentration}
                   onSelectVessel={handleSelectVessel}
@@ -197,6 +223,7 @@ export function BespokeCoordinator({
                   whatsAppInquiryUrl={whatsAppInquiryUrl}
                   recipient={recipient}
                   onChangeRecipient={setField}
+                  vesselLabel={selectedVesselLabel}
                   vesselDisplayName={selectedVesselDisplayName}
                 />
               )}

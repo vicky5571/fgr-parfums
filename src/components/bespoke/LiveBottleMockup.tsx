@@ -8,16 +8,21 @@ import { getBottleGeometry } from '../../lib/bottle-geometry.ts';
 interface LiveBottleMockupProps {
   formula: BespokeFormula;
   notesCatalog?: FragranceNote[];
+  isLargeBottle?: boolean;
+  vesselLabel?: string;
   className?: string;
 }
 
 export const LiveBottleMockup = React.memo(function LiveBottleMockup({
   formula,
   notesCatalog,
+  isLargeBottle,
+  vesselLabel,
   className = '',
 }: LiveBottleMockupProps) {
   const { glowColor } = deriveFluidChromaticTheme(formula, notesCatalog);
-  const is50ml = formula.vesselSize === 50;
+  const is50ml = isLargeBottle ?? (formula.vesselId !== undefined ? formula.vesselId === 2 : formula.vesselSize >= 50);
+  const sizeText = vesselLabel?.trim() || `${formula.vesselSize}ml`;
   const b = getBottleGeometry(is50ml);
   const liquid = deriveAnimatedLiquidSlots(formula, notesCatalog, b);
   const hasLiquid = liquid.hasLiquid;
@@ -40,7 +45,7 @@ export const LiveBottleMockup = React.memo(function LiveBottleMockup({
       <svg
         viewBox="0 0 320 460"
         className="relative z-10 w-full max-w-[280px] sm:max-w-[320px]"
-        aria-label={`Visual botol bespoke ${formula.vesselSize}ml`}
+        aria-label={`Visual botol bespoke ${sizeText}`}
       >
         <defs>
           <clipPath id="bottleLiquidClip">
@@ -194,7 +199,7 @@ export const LiveBottleMockup = React.memo(function LiveBottleMockup({
       {/* Caption pill below mockup */}
       <div className="mt-3 flex items-center gap-2 font-mono text-[10px] text-[var(--muted)]">
         <span className="h-1.5 w-1.5 rounded-full bg-[var(--gold)]" />
-        <span>{formula.vesselSize}ml</span>
+        <span>{sizeText}</span>
         <span className="text-[var(--line)]">&middot;</span>
         <span>{formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait de Parfum' : 'Eau de Parfum'}</span>
       </div>

@@ -18,4 +18,5 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [2026-11-28: Gender-Only Catalog Taxonomy & Full Removal of Product Categories](2026-11-28-gender-only-taxonomy-and-category-purge.md)
 - [2026-11-28: Per-Product Fragrance Note Display Name Alias (`displayName`)](2026-11-28-per-product-note-display-name.md)
 - [2026-11-28: Bespoke Vessel Separate Label & Subtitle Editing via Rename Modal](2026-11-28-bespoke-vessel-rename-modal.md)
+- [2026-11-29: Numeric Bespoke Vessel Slot ID & Editable Integer `size_ml`](2026-11-29-bespoke-vessel-slot-id-and-editable-size-ml.md)
 

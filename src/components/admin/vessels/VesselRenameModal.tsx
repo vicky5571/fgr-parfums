@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { BespokeVesselConfig } from '../../../types/index.ts';
+import { MAX_VESSEL_SIZE_ML, MIN_VESSEL_SIZE_ML } from '../../../lib/bespoke-vessel-utils.ts';
 import { updateBespokeVesselAction } from '../../../actions/bespoke-vessels.ts';
 
 interface VesselRenameModalProps {
@@ -12,14 +13,14 @@ interface VesselRenameModalProps {
 }
 
 export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameModalProps) {
-  const [label, setLabel] = useState('');
+  const [sizeMlInput, setSizeMlInput] = useState('');
   const [subtitle, setSubtitle] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (vessel) {
-      setLabel(vessel.label);
+      setSizeMlInput(String(vessel.sizeMl));
       setSubtitle(vessel.subtitle);
       setError(null);
     }
@@ -38,12 +39,13 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmedLabel = label.trim();
-    const trimmedSubtitle = subtitle.trim();
-    if (!trimmedLabel) {
-      setError('Label ukuran bejana wajib diisi.');
+    const parsedSize = sizeMlInput.trim() === '' ? Number.NaN : Number(sizeMlInput.trim());
+    if (!Number.isInteger(parsedSize) || parsedSize < MIN_VESSEL_SIZE_ML || parsedSize > MAX_VESSEL_SIZE_ML) {
+      setError(`Ukuran botol harus bilangan bulat antara ${MIN_VESSEL_SIZE_ML} ml hingga ${MAX_VESSEL_SIZE_ML} ml.`);
       return;
     }
+
+    const trimmedSubtitle = subtitle.trim();
     if (!trimmedSubtitle) {
       setError('Nama / subjudul bejana wajib diisi.');
       return;
@@ -53,23 +55,27 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
     setError(null);
 
     const res = await updateBespokeVesselAction({
-      sizeMl: vessel.sizeMl,
+      id: vessel.id,
+      sizeMl: parsedSize,
       isAvailable: vessel.isAvailable,
       priceEdp: vessel.priceEdp,
       priceExtrait: vessel.priceExtrait,
-      label: trimmedLabel,
+      label: `${parsedSize}ml`,
       subtitle: trimmedSubtitle,
     });
 
     setIsSaving(false);
     if (!res.success || !res.data) {
-      setError(res.error || 'Gagal memperbarui nama bejana.');
+      setError(res.error || 'Gagal memperbarui ukuran dan nama bejana.');
       return;
     }
 
     onSuccess(res.data);
     onClose();
   };
+
+  const trimmedSize = sizeMlInput.trim();
+  const previewLabel = trimmedSize ? `${trimmedSize}ml` : '...';
 
   const modalContent = (
     <div
@@ -85,10 +91,10 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
         <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
           <div>
             <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
-              Kapasitas Flacon {vessel.sizeMl}ml
+              Slot Flacon #{vessel.id} &bull; Saat Ini {vessel.sizeMl}ml
             </span>
             <h3 id="rename-vessel-title" className="font-serif text-lg font-medium text-[var(--gold)]">
-              Ubah Nama Bejana
+              Ubah Ukuran &amp; Nama Bejana
             </h3>
           </div>
           <button
@@ -112,18 +118,21 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
-            <label htmlFor="vessel-label" className="block font-mono text-xs text-[var(--muted)] mb-1">
-              Label Ukuran <span className="text-[var(--gold)]">*</span>
+            <label htmlFor="vessel-size-ml" className="block font-mono text-xs text-[var(--muted)] mb-1">
+              Ukuran Botol (ml) <span className="text-[var(--gold)]">*</span>
             </label>
             <input
-              id="vessel-label"
-              type="text"
-              maxLength={30}
+              id="vessel-size-ml"
+              type="number"
+              min={MIN_VESSEL_SIZE_ML}
+              max={MAX_VESSEL_SIZE_ML}
+              step={1}
+              inputMode="numeric"
               required
               autoFocus
-              value={label}
-              onChange={(e) => setLabel(e.target.value)}
-              placeholder={`Contoh: ${vessel.sizeMl}ml`}
+              value={sizeMlInput}
+              onChange={(e) => setSizeMlInput(e.target.value)}
+              placeholder={`Contoh: ${vessel.id === 1 ? '35' : '50'}`}
               className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
             />
           </div>
@@ -139,7 +148,7 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
               required
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
-              placeholder={vessel.sizeMl === 30 ? 'Contoh: Travel Flacon' : 'Contoh: Standard Atelier'}
+              placeholder={vessel.id === 1 ? 'Contoh: Travel Flacon' : 'Contoh: Standard Atelier'}
               className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
             />
           </div>
@@ -149,7 +158,7 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
               Pratinjau Tampilan
             </span>
             <span className="font-serif text-base font-semibold text-[var(--ink)]">
-              {label.trim() || '...'} {subtitle.trim() || '...'}
+              {previewLabel} {subtitle.trim() || '...'}
             </span>
           </div>
 
@@ -167,7 +176,7 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
               disabled={isSaving}
               className="rounded-lg bg-[var(--gold)] px-5 py-2 text-xs font-medium text-[var(--gold-ink)] hover:bg-[var(--gold-strong)] disabled:opacity-50 cursor-pointer"
             >
-              {isSaving ? 'Menyimpan...' : 'Simpan Nama'}
+              {isSaving ? 'Menyimpan...' : 'Simpan Perubahan'}
             </button>
           </div>
         </form>

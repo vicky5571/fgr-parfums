@@ -149,8 +149,8 @@ FROM public.products WHERE slug = 'noir-elixir'
 ON CONFLICT DO NOTHING;
 
 -- 6. Seed Default Bespoke Vessels
-INSERT INTO public.bespoke_vessels (size_ml, label, subtitle, is_available, price_edp, price_extrait)
+INSERT INTO public.bespoke_vessels (id, size_ml, label, subtitle, is_available, price_edp, price_extrait)
 VALUES
-  (30, '30ml', 'Travel Flacon', true, 219000, 249000),
-  (50, '50ml', 'Standard Atelier', true, 319000, 369000)
-ON CONFLICT (size_ml) DO NOTHING;
+  (1, 30, '30ml', 'Travel Flacon', true, 219000, 249000),
+  (2, 50, '50ml', 'Standard Atelier', true, 319000, 369000)
+ON CONFLICT (id) DO NOTHING;

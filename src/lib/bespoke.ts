@@ -168,8 +168,11 @@ export function calculateBespokePrice(
   notesCatalog?: FragranceNote[],
   vesselsCatalog?: BespokeVesselConfig[]
 ): BespokePriceBreakdown {
-  const matchedVessel = vesselsCatalog?.find((v) => v.sizeMl === formula.vesselSize);
-  const sizePrices = BASE_PRICES[formula.vesselSize] || BASE_PRICES[50];
+  const matchedVessel = vesselsCatalog?.find((v) =>
+    formula.vesselId !== undefined ? v.id === formula.vesselId : v.sizeMl === formula.vesselSize
+  );
+  const sizePrices =
+    BASE_PRICES[formula.vesselSize] || (formula.vesselId === 1 ? BASE_PRICES[30] : BASE_PRICES[50]);
   const standardBase = matchedVessel ? matchedVessel.priceEdp : sizePrices.EAU_DE_PARFUM;
   const totalPriceForBase = matchedVessel
     ? formula.concentration === 'EAU_DE_PARFUM'

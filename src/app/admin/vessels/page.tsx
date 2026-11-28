@@ -6,7 +6,7 @@ import { BespokeVesselManager } from '../../../components/admin/vessels/BespokeV
 
 export const metadata: Metadata = {
   title: 'Bejana Bespoke — FRG Backoffice',
-  description: 'Kelola kesiapan stok botol kaca 30ml dan 50ml serta harga dasar peracikan bespoke.',
+  description: 'Kelola ukuran, nama, kesiapan stok botol kaca, dan harga dasar peracikan bespoke.',
 };
 
 export default async function AdminVesselsPage() {
@@ -21,7 +21,7 @@ export default async function AdminVesselsPage() {
           Manajemen Bejana Bespoke
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-[var(--muted)]">
-          Atur ketersediaan flacon kaca 30ml / 50ml dan harga dasar atelier (EDP &amp; Extrait) yang tampil langsung di halaman peracikan /bespoke.
+          Atur ukuran botol, nama bejana, ketersediaan flacon kaca, serta harga dasar atelier (EDP &amp; Extrait) yang tampil langsung di halaman peracikan /bespoke.
         </p>
       </div>
 

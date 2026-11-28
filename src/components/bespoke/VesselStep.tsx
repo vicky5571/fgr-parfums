@@ -4,6 +4,7 @@ import React from 'react';
 import type {
   BespokeConcentration,
   BespokeVesselConfig,
+  BespokeVesselId,
   BespokeVesselSize,
 } from '../../types/index.ts';
 import { formatRupiah } from '../../lib/formatters.ts';
@@ -11,21 +12,23 @@ import { hasAvailableVessel } from '../../lib/bespoke-vessel-utils.ts';
 
 interface VesselStepProps {
   vessels: BespokeVesselConfig[];
+  vesselId?: BespokeVesselId;
   vesselSize: BespokeVesselSize;
   concentration: BespokeConcentration;
-  onSelectVessel: (size: BespokeVesselSize) => void;
+  onSelectVessel: (size: BespokeVesselSize, id?: BespokeVesselId) => void;
   onSelectConcentration: (concentration: BespokeConcentration) => void;
   onNext: () => void;
   whatsAppRestockUrl: string;
 }
 
-const VESSEL_DESCRIPTIONS: Record<BespokeVesselSize, string> = {
-  30: 'Format ringkas ideal untuk mobilitas tinggi, rotasi aroma, dan eksplorasi profil personal.',
-  50: 'Format definitif dengan kehadiran siluet kokoh, proporsi ideal untuk koleksi meja rias utama.',
+const VESSEL_DESCRIPTIONS: Record<BespokeVesselId, string> = {
+  1: 'Format ringkas ideal untuk mobilitas tinggi, rotasi aroma, dan eksplorasi profil personal.',
+  2: 'Format definitif dengan kehadiran siluet kokoh, proporsi ideal untuk koleksi meja rias utama.',
 };
 
 export function VesselStep({
   vessels,
+  vesselId,
   vesselSize,
   concentration,
   onSelectVessel,
@@ -33,12 +36,13 @@ export function VesselStep({
   onNext,
   whatsAppRestockUrl,
 }: VesselStepProps) {
-  const sortedVessels = [...vessels].sort((a, b) => a.sizeMl - b.sizeMl);
+  const sortedVessels = [...vessels].sort((a, b) => a.id - b.id);
   const anyVesselReady = hasAvailableVessel(vessels);
-  const selectedVesselReady = vessels.some(
-    (v) => v.sizeMl === vesselSize && v.isAvailable
-  );
+  const isMatched = (v: BespokeVesselConfig) =>
+    vesselId !== undefined ? v.id === vesselId : v.sizeMl === vesselSize;
+  const selectedVesselReady = vessels.some((v) => isMatched(v) && v.isAvailable);
   const canProceed = anyVesselReady && selectedVesselReady;
+  const restockSizeLabels = sortedVessels.map((v) => v.label).join(' & ') || 'bejana';
 
   return (
     <div className="space-y-8 animate-fadeIn">
@@ -61,7 +65,7 @@ export function VesselStep({
         </label>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {sortedVessels.map((vessel) => {
-            const isSelected = vesselSize === vessel.sizeMl && vessel.isAvailable;
+            const isSelected = isMatched(vessel) && vessel.isAvailable;
             const price =
               concentration === 'EAU_DE_PARFUM'
                 ? vessel.priceEdp
@@ -69,11 +73,11 @@ export function VesselStep({
 
             return (
               <button
-                key={vessel.sizeMl}
+                key={vessel.id}
                 type="button"
                 disabled={!vessel.isAvailable}
                 aria-disabled={!vessel.isAvailable}
-                onClick={() => vessel.isAvailable && onSelectVessel(vessel.sizeMl)}
+                onClick={() => vessel.isAvailable && onSelectVessel(vessel.sizeMl, vessel.id)}
                 className={`group rounded-lg border p-4 text-left transition-all ${
                   !vessel.isAvailable
                     ? 'border-[var(--line)] bg-[var(--surface)]/70 cursor-not-allowed'
@@ -97,7 +101,7 @@ export function VesselStep({
                   )}
                 </div>
                 <p className="mt-2 text-xs text-[var(--muted)]">
-                  {VESSEL_DESCRIPTIONS[vessel.sizeMl]}
+                  {VESSEL_DESCRIPTIONS[vessel.id]}
                 </p>
               </button>
             );
@@ -109,7 +113,7 @@ export function VesselStep({
       {!anyVesselReady && (
         <div className="rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] p-4 space-y-3">
           <p className="text-xs leading-relaxed text-[var(--ink)]">
-            Seluruh stok flacon kaca kosong (30ml &amp; 50ml) sedang dalam proses restok di atelier kami. Hubungi Concierge untuk mengetahui jadwal kesiapan botol berikutnya.
+            Seluruh stok flacon kaca kosong ({restockSizeLabels}) sedang dalam proses restok di atelier kami. Hubungi Concierge untuk mengetahui jadwal kesiapan botol berikutnya.
           </p>
           <a
             href={whatsAppRestockUrl}

@@ -4,10 +4,11 @@ import type {
   BespokeFormula,
   BespokePackaging,
   BespokeVesselConfig,
+  BespokeVesselId,
   BespokeVesselSize,
 } from '../types/index.ts';
 import { ACCORD_PRESETS, rebalanceAccordRatios } from './bespoke.ts';
-import { resolveInitialVesselSize } from './bespoke-vessel-utils.ts';
+import { resolveInitialVessel } from './bespoke-vessel-utils.ts';
 
 export interface BespokeState {
   step: number;
@@ -19,7 +20,7 @@ export type BespokeAction =
   | { type: 'SET_STEP'; step: number }
   | { type: 'NEXT_STEP' }
   | { type: 'PREV_STEP' }
-  | { type: 'SET_VESSEL'; size: BespokeVesselSize }
+  | { type: 'SET_VESSEL'; size: BespokeVesselSize; vesselId?: BespokeVesselId }
   | { type: 'SET_CONCENTRATION'; concentration: BespokeConcentration }
   | { type: 'TOGGLE_NOTE'; tier: 'top' | 'heart' | 'base'; noteName: string }
   | { type: 'SET_ACCORD_PROFILE'; profile: BespokeAccordProfile }
@@ -27,6 +28,7 @@ export type BespokeAction =
   | { type: 'SET_PACKAGING'; packaging: BespokePackaging };
 
 export const INITIAL_FORMULA: BespokeFormula = {
+  vesselId: 2,
   vesselSize: 50,
   concentration: 'EXTRAIT_DE_PARFUM',
   topNotes: [],
@@ -38,13 +40,14 @@ export const INITIAL_FORMULA: BespokeFormula = {
 };
 
 export function createInitialBespokeState(vessels?: BespokeVesselConfig[]): BespokeState {
-  const vesselSize = vessels ? resolveInitialVesselSize(vessels) : INITIAL_FORMULA.vesselSize;
+  const initial = vessels ? resolveInitialVessel(vessels) : undefined;
   return {
     step: 1,
     maxReachedStep: 1,
     formula: {
       ...INITIAL_FORMULA,
-      vesselSize,
+      vesselId: initial?.id ?? INITIAL_FORMULA.vesselId,
+      vesselSize: initial?.sizeMl ?? INITIAL_FORMULA.vesselSize,
     },
   };
 }
@@ -60,7 +63,14 @@ export function bespokeReducer(state: BespokeState, action: BespokeAction): Besp
     case 'PREV_STEP':
       return { ...state, step: Math.max(1, state.step - 1) };
     case 'SET_VESSEL':
-      return { ...state, formula: { ...state.formula, vesselSize: action.size } };
+      return {
+        ...state,
+        formula: {
+          ...state.formula,
+          vesselSize: action.size,
+          ...(action.vesselId !== undefined ? { vesselId: action.vesselId } : {}),
+        },
+      };
     case 'SET_CONCENTRATION':
       return { ...state, formula: { ...state.formula, concentration: action.concentration } };
     case 'TOGGLE_NOTE': {
