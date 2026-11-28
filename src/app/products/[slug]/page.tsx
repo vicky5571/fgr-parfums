@@ -142,7 +142,7 @@ async function ProductDetailContent({ params }: PageProps) {
 
 export default function ProductDetailPage({ params }: PageProps) {
   return (
-    <div className="min-h-screen bg-[var(--bg)] storefront-aurora text-[var(--ink)] transition-colors">
+    <div className="min-h-screen bg-[var(--bg)] storefront-aurora storefront-aurora-product text-[var(--ink)] transition-colors">
       <Header showBackLink />
 
       <main className="page-container py-8 sm:py-12">

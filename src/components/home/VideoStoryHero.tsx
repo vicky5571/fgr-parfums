@@ -11,43 +11,96 @@ const PYRAMID_NOTES = [
   { level: 'Base', notes: 'Sandalwood, Tonka Bean, Musk' },
 ];
 
-const actStyle = (opacity: number, translateY: number): React.CSSProperties => ({
-  opacity,
-  transform: `translate3d(0, ${translateY}px, 0)`,
-  pointerEvents: opacity > 0.5 ? 'auto' : 'none',
-  visibility: opacity <= 0 ? 'hidden' : 'visible',
-});
+const applyActStyle = (el: HTMLDivElement | null, opacity: number, translateY: number) => {
+  if (!el) return;
+  el.style.opacity = `${opacity}`;
+  el.style.transform = `translate3d(0, ${translateY}px, 0)`;
+  el.style.pointerEvents = opacity > 0.5 ? 'auto' : 'none';
+  el.style.visibility = opacity <= 0 ? 'hidden' : 'visible';
+  el.setAttribute('aria-hidden', opacity <= 0.5 ? 'true' : 'false');
+};
 
 export function VideoStoryHero() {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [progress, setProgress] = useState(0);
+  const act1Ref = useRef<HTMLDivElement | null>(null);
+  const act2Ref = useRef<HTMLDivElement | null>(null);
+  const act3Ref = useRef<HTMLDivElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [isHeroInView, setIsHeroInView] = useState(true);
 
-  // Measure normalized scroll progress inside 300vh container
+  // Measure normalized scroll progress inside 300vh container without React re-renders
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     let rafId: number | null = null;
+    let inView = true;
+    let totalScrollable = Math.max(1, container.offsetHeight - window.innerHeight);
 
-    const handleScroll = () => {
-      if (rafId !== null) return;
-      rafId = window.requestAnimationFrame(() => {
-        const rect = container.getBoundingClientRect();
-        const total = container.offsetHeight - window.innerHeight;
-        if (total > 0) {
-          setProgress(Math.min(Math.max(-rect.top / total, 0), 1));
-        }
-        rafId = null;
-      });
+    const updateActs = () => {
+      rafId = null;
+      const rect = container.getBoundingClientRect();
+      const p = Math.min(Math.max(-rect.top / totalScrollable, 0), 1);
+
+      const act1Opacity = p < 0.22 ? 1 : Math.max(0, 1 - (p - 0.22) / 0.16);
+      const act1Y = p < 0.22 ? 0 : -((p - 0.22) / 0.16) * 16;
+
+      const act2Opacity =
+        p < 0.28
+          ? 0
+          : p < 0.44
+          ? (p - 0.28) / 0.16
+          : p < 0.62
+          ? 1
+          : Math.max(0, 1 - (p - 0.62) / 0.14);
+      const act2Y =
+        p < 0.28
+          ? 16
+          : p < 0.44
+          ? (1 - (p - 0.28) / 0.16) * 16
+          : p < 0.62
+          ? 0
+          : -((p - 0.62) / 0.14) * 16;
+
+      const act3Opacity = p < 0.7 ? 0 : Math.min(1, (p - 0.7) / 0.14);
+      const act3Y = p < 0.7 ? 16 : Math.max(0, (1 - (p - 0.7) / 0.14) * 16);
+
+      applyActStyle(act1Ref.current, act1Opacity, act1Y);
+      applyActStyle(act2Ref.current, act2Opacity, act2Y);
+      applyActStyle(act3Ref.current, act3Opacity, act3Y);
     };
 
+    const handleScroll = () => {
+      if (!inView || rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateActs);
+    };
+
+    const handleResize = () => {
+      totalScrollable = Math.max(1, container.offsetHeight - window.innerHeight);
+      if (inView && rafId === null) {
+        rafId = window.requestAnimationFrame(updateActs);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        setIsHeroInView(inView);
+        if (inView && rafId === null) {
+          rafId = window.requestAnimationFrame(updateActs);
+        }
+      },
+      { threshold: 0 }
+    );
+    observer.observe(container);
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
-    handleScroll();
+    window.addEventListener('resize', handleResize, { passive: true });
+    updateActs();
 
     return () => {
+      observer.disconnect();
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
+      window.removeEventListener('resize', handleResize);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, []);
@@ -71,36 +124,12 @@ export function VideoStoryHero() {
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   };
 
-  // Interpolate opacity & translation per act (calibrated for generous 300vh travel)
-  const act1Opacity = progress < 0.22 ? 1 : Math.max(0, 1 - (progress - 0.22) / 0.16);
-  const act1Y = progress < 0.22 ? 0 : -((progress - 0.22) / 0.16) * 16;
-
-  const act2Opacity =
-    progress < 0.28
-      ? 0
-      : progress < 0.44
-      ? (progress - 0.28) / 0.16
-      : progress < 0.62
-      ? 1
-      : Math.max(0, 1 - (progress - 0.62) / 0.14);
-  const act2Y =
-    progress < 0.28
-      ? 16
-      : progress < 0.44
-      ? (1 - (progress - 0.28) / 0.16) * 16
-      : progress < 0.62
-      ? 0
-      : -((progress - 0.62) / 0.14) * 16;
-
-  const act3Opacity = progress < 0.7 ? 0 : Math.min(1, (progress - 0.7) / 0.14);
-  const act3Y = progress < 0.7 ? 16 : Math.max(0, (1 - (progress - 0.7) / 0.14) * 16);
-
   return (
     <section ref={containerRef} className="relative w-full h-[300vh]">
       {/* Pinned Sticky Stage */}
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-black text-white">
         {/* Background Dual-Video Crossfade with Poster Fallback */}
-        <HeroVideoCanvas isPlaying={isPlaying} onPlaybackChange={setIsPlaying} />
+        <HeroVideoCanvas isPlaying={isPlaying && isHeroInView} onPlaybackChange={setIsPlaying} />
 
         {/* Ambient Dark Scrim */}
         <div className="absolute inset-0 bg-black/45 z-10 pointer-events-none" />
@@ -112,9 +141,8 @@ export function VideoStoryHero() {
           <div className="grid grid-cols-1 w-full max-w-2xl my-auto">
             {/* Act 1 */}
             <div
-              className="col-start-1 row-start-1 flex flex-col items-start justify-center transition-opacity duration-150 motion-reduce:transition-none"
-              style={actStyle(act1Opacity, act1Y)}
-              aria-hidden={act1Opacity <= 0.5}
+              ref={act1Ref}
+              className="col-start-1 row-start-1 flex flex-col items-start justify-center will-change-transform"
             >
               <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.05] tracking-tight">
                 Wangi yang menyimpan ingatan.
@@ -131,9 +159,10 @@ export function VideoStoryHero() {
 
             {/* Act 2 */}
             <div
-              className="col-start-1 row-start-1 flex flex-col items-start justify-center transition-opacity duration-150 motion-reduce:transition-none"
-              style={actStyle(act2Opacity, act2Y)}
-              aria-hidden={act2Opacity <= 0.5}
+              ref={act2Ref}
+              className="col-start-1 row-start-1 flex flex-col items-start justify-center will-change-transform"
+              style={{ opacity: 0, visibility: 'hidden', pointerEvents: 'none' }}
+              aria-hidden="true"
             >
               <span className="font-mono text-xs uppercase tracking-[0.25em] text-white/60 mb-2">
                 Memory Line 01
@@ -156,9 +185,10 @@ export function VideoStoryHero() {
 
             {/* Act 3 */}
             <div
-              className="col-start-1 row-start-1 flex flex-col items-start justify-center transition-opacity duration-150 motion-reduce:transition-none"
-              style={actStyle(act3Opacity, act3Y)}
-              aria-hidden={act3Opacity <= 0.5}
+              ref={act3Ref}
+              className="col-start-1 row-start-1 flex flex-col items-start justify-center will-change-transform"
+              style={{ opacity: 0, visibility: 'hidden', pointerEvents: 'none' }}
+              aria-hidden="true"
             >
               <h2 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.08] tracking-tight max-w-[14ch]">
                 Dari citrus dingin sampai musk.

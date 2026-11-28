@@ -16,7 +16,7 @@ export default async function CatalogPage() {
   const categories = await getAllCategories();
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] storefront-aurora text-[var(--ink)] transition-colors">
+    <div className="min-h-screen bg-[var(--bg)] storefront-aurora storefront-aurora-catalog text-[var(--ink)] transition-colors">
       <Header />
       <ApothecaryTicker />
 

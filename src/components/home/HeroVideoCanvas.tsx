@@ -15,7 +15,7 @@ interface HeroVideoCanvasProps {
   onPlaybackChange?: (playing: boolean) => void;
 }
 
-export function HeroVideoCanvas({ isPlaying, onPlaybackChange }: HeroVideoCanvasProps) {
+export const HeroVideoCanvas = React.memo(function HeroVideoCanvas({ isPlaying, onPlaybackChange }: HeroVideoCanvasProps) {
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([null, null]);
   const isTransitioningRef = useRef(false);
   const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -138,4 +138,4 @@ export function HeroVideoCanvas({ isPlaying, onPlaybackChange }: HeroVideoCanvas
       })}
     </>
   );
-}
+});

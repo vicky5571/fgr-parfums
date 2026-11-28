@@ -29,9 +29,9 @@
   --brand-vermilion: #F02400;
   --brand-ember: #F76031;
   --brand-coral: #FF9C5A;
-  --aura-alpha-1: 6.5%;
-  --aura-alpha-2: 5.5%;
-  --aura-alpha-3: 4.5%;
+  --aura-alpha-1: 9%;
+  --aura-alpha-2: 7%;
+  --aura-alpha-3: 6%;
 }
 
 [data-theme="dark"] {
@@ -45,9 +45,9 @@
   --accent-soft: #1D1640;
   --danger: #F2B8B5;
 
-  --aura-alpha-1: 16%;
-  --aura-alpha-2: 14%;
-  --aura-alpha-3: 11%;
+  --aura-alpha-1: 24%;
+  --aura-alpha-2: 18%;
+  --aura-alpha-3: 15%;
 }
 
 @theme inline {
@@ -120,27 +120,25 @@ html, body {
   margin-right: auto;
 }
 
-/* Rhen Atelier Atmospheric Chromatic Hover Glow */
+/* Rhen Atelier Atmospheric Chromatic Hover Glow (zero filter:blur) */
 .pcard-glow {
   position: absolute;
   z-index: 0;
-  left: -12%;
-  right: -12%;
-  top: 0;
-  margin-top: -10%;
+  left: -16%;
+  right: -16%;
+  top: -8%;
   aspect-ratio: 1 / 1.1;
   border-radius: 50%;
-  filter: blur(28px);
   pointer-events: none;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--c, #1F3BD6) 75%, transparent),
-    color-mix(in srgb, var(--c, #1F3BD6) 38%, transparent) 65%,
-    color-mix(in srgb, var(--c, #1F3BD6) 12%, transparent) 85%,
-    transparent
+    color-mix(in srgb, var(--c, #1F3BD6) 48%, transparent) 0%,
+    color-mix(in srgb, var(--c, #1F3BD6) 22%, transparent) 45%,
+    color-mix(in srgb, var(--c, #1F3BD6) 6%, transparent) 72%,
+    transparent 100%
   );
   opacity: 0;
-  transform: scale(0.9);
+  transform: scale(0.92);
   transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
@@ -150,11 +148,9 @@ html, body {
   transform: scale(1.08);
 }
 
-/* Brand Manifesto: Offscreen containment & compositor-only Scroll-Driven Animations */
+/* Brand Manifesto: Compositor-only Scroll-Driven Animations */
 .manifesto-section {
   overflow: clip;
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto 85vh;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -290,54 +286,101 @@ html, body {
   }
 }
 
-/* Brand Logo Radial Aurora Storefront Backdrop (ADR-0033, zero filter:blur) */
-.storefront-aurora {
+/* Brand Logo Radial Aurora Storefront Backdrop (ADR-0033, zero filter:blur, GPU-composited) */
+.storefront-aurora,
+.storefront-aurora-noir {
+  position: relative;
+  isolation: isolate;
+}
+
+.storefront-aurora::before,
+.storefront-aurora-noir::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-repeat: no-repeat;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.storefront-aurora::before {
   background-image:
     radial-gradient(
-      clamp(340px, 50vw, 760px) clamp(260px, 36vh, 500px) at 10% 8%,
+      var(--aura-1-w, clamp(480px, 65vw, 960px)) var(--aura-1-h, clamp(360px, 48vh, 660px)) at var(--aura-1-x, 32%) var(--aura-1-y, 16%),
       color-mix(in oklab, var(--brand-vermilion) var(--aura-alpha-1), transparent) 0%,
-      color-mix(in oklab, var(--brand-ember) calc(var(--aura-alpha-1) * 0.45), transparent) 38%,
-      transparent 72%
-    ),
-    radial-gradient(
-      clamp(320px, 46vw, 680px) clamp(280px, 40vh, 540px) at 88% 28%,
-      color-mix(in oklab, var(--brand-coral) var(--aura-alpha-2), transparent) 0%,
-      color-mix(in oklab, var(--brand-ember) calc(var(--aura-alpha-2) * 0.4), transparent) 42%,
+      color-mix(in oklab, var(--brand-ember) calc(var(--aura-alpha-1) * 0.55), transparent) 42%,
       transparent 74%
     ),
     radial-gradient(
-      clamp(360px, 52vw, 780px) clamp(260px, 38vh, 520px) at 20% 78%,
+      var(--aura-2-w, clamp(420px, 55vw, 840px)) var(--aura-2-h, clamp(340px, 46vh, 620px)) at var(--aura-2-x, 82%) var(--aura-2-y, 40%),
+      color-mix(in oklab, var(--brand-coral) var(--aura-alpha-2), transparent) 0%,
+      color-mix(in oklab, var(--brand-ember) calc(var(--aura-alpha-2) * 0.5), transparent) 42%,
+      transparent 75%
+    ),
+    radial-gradient(
+      var(--aura-3-w, clamp(460px, 60vw, 900px)) var(--aura-3-h, clamp(340px, 44vh, 600px)) at var(--aura-3-x, 45%) var(--aura-3-y, 86%),
       color-mix(in oklab, var(--brand-ember) var(--aura-alpha-3), transparent) 0%,
-      color-mix(in oklab, var(--brand-coral) calc(var(--aura-alpha-3) * 0.35), transparent) 40%,
-      transparent 72%
+      color-mix(in oklab, var(--brand-coral) calc(var(--aura-alpha-3) * 0.45), transparent) 42%,
+      transparent 74%
     );
 }
 
-.storefront-aurora-noir {
-  background-repeat: no-repeat;
+.storefront-aurora-catalog {
+  --aura-1-x: 74%; --aura-1-y: 14%; --aura-1-w: clamp(520px, 70vw, 1040px); --aura-1-h: clamp(340px, 44vh, 600px);
+  --aura-2-x: 14%; --aura-2-y: 52%; --aura-2-w: clamp(440px, 56vw, 860px);  --aura-2-h: clamp(380px, 50vh, 680px);
+  --aura-3-x: 78%; --aura-3-y: 88%; --aura-3-w: clamp(400px, 52vw, 780px);  --aura-3-h: clamp(320px, 42vh, 560px);
+}
+
+.storefront-aurora-product {
+  --aura-1-x: 26%; --aura-1-y: 26%; --aura-1-w: clamp(420px, 52vw, 780px); --aura-1-h: clamp(420px, 56vh, 740px);
+  --aura-2-x: 76%; --aura-2-y: 22%; --aura-2-w: clamp(380px, 48vw, 720px); --aura-2-h: clamp(300px, 40vh, 540px);
+  --aura-3-x: 62%; --aura-3-y: 82%; --aura-3-w: clamp(460px, 58vw, 880px); --aura-3-h: clamp(320px, 42vh, 560px);
+}
+
+.storefront-aurora-journal {
+  --aura-1-x: 20%; --aura-1-y: 22%; --aura-1-w: clamp(460px, 60vw, 900px); --aura-1-h: clamp(340px, 46vh, 620px);
+  --aura-2-x: 85%; --aura-2-y: 62%; --aura-2-w: clamp(440px, 58vw, 860px); --aura-2-h: clamp(360px, 48vh, 640px);
+  --aura-3-x: 35%; --aura-3-y: 90%; --aura-3-w: clamp(380px, 50vw, 740px); --aura-3-h: clamp(280px, 38vh, 520px);
+}
+
+.storefront-aurora-article {
+  --aura-1-x: 50%; --aura-1-y: 18%; --aura-1-w: clamp(520px, 68vw, 1000px); --aura-1-h: clamp(320px, 42vh, 560px);
+  --aura-2-x: 18%; --aura-2-y: 58%; --aura-2-w: clamp(360px, 46vw, 700px);  --aura-2-h: clamp(340px, 46vh, 620px);
+  --aura-3-x: 80%; --aura-3-y: 80%; --aura-3-w: clamp(380px, 48vw, 720px);  --aura-3-h: clamp(320px, 42vh, 560px);
+}
+
+.storefront-aurora-cart {
+  --aura-1-x: 68%; --aura-1-y: 24%; --aura-1-w: clamp(440px, 56vw, 840px); --aura-1-h: clamp(340px, 44vh, 600px);
+  --aura-2-x: 22%; --aura-2-y: 48%; --aura-2-w: clamp(380px, 48vw, 720px); --aura-2-h: clamp(320px, 42vh, 560px);
+  --aura-3-x: 55%; --aura-3-y: 88%; --aura-3-w: clamp(400px, 52vw, 780px); --aura-3-h: clamp(280px, 36vh, 480px);
+}
+
+.storefront-aurora-noir::before {
   background-image:
     radial-gradient(
-      clamp(340px, 50vw, 760px) clamp(260px, 36vh, 500px) at 10% 8%,
-      color-mix(in oklab, var(--brand-vermilion) 16%, transparent) 0%,
-      color-mix(in oklab, var(--brand-ember) 7%, transparent) 38%,
-      transparent 72%
-    ),
-    radial-gradient(
-      clamp(320px, 46vw, 680px) clamp(280px, 40vh, 540px) at 88% 28%,
-      color-mix(in oklab, var(--brand-coral) 12%, transparent) 0%,
+      clamp(500px, 64vw, 940px) clamp(380px, 50vh, 680px) at 64% 18%,
+      color-mix(in oklab, var(--brand-vermilion) 24%, transparent) 0%,
+      color-mix(in oklab, var(--brand-ember) 13%, transparent) 42%,
       transparent 74%
     ),
     radial-gradient(
-      clamp(360px, 52vw, 780px) clamp(260px, 38vh, 520px) at 20% 78%,
-      color-mix(in oklab, var(--brand-ember) 14%, transparent) 0%,
-      transparent 72%
+      clamp(400px, 52vw, 800px) clamp(360px, 48vh, 640px) at 18% 54%,
+      color-mix(in oklab, var(--brand-coral) 18%, transparent) 0%,
+      color-mix(in oklab, var(--brand-ember) 9%, transparent) 42%,
+      transparent 75%
+    ),
+    radial-gradient(
+      clamp(440px, 56vw, 860px) clamp(320px, 42vh, 580px) at 74% 84%,
+      color-mix(in oklab, var(--brand-ember) 15%, transparent) 0%,
+      transparent 74%
     );
 }
 
 @media (forced-colors: active) {
-  .storefront-aurora,
-  .storefront-aurora-noir {
-    background-image: none;
+  .storefront-aurora::before,
+  .storefront-aurora-noir::before {
+    display: none;
   }
 }
