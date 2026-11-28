@@ -4,6 +4,12 @@ All notable architectural and feature updates to FRG Parfume are documented here
 
 ## [2026-11-28]
 ### Added
+- **Storefront Light Atelier Theme Parity & Warm Canvas Calibration (`/`, `/bespoke`, `/catalog`, Storefront Chrome & Tokens):**
+  - Added `<meta name="color-scheme" content="light dark" />` (`src/app/layout.tsx`) and `color-scheme` bindings in `src/app/globals.css`, calibrated Light Mode paper (`--bg: #FAF8F5`, `--surface: #F2EFE9`, `--ink: #141210`, `--muted: #5C5954`, `--line: #E2DACF`) alongside WCAG-verified dual-theme `--gold*` tokens (`#9A5B13` / `#FFFFFF` Light, `#FBBF24` / `#141210` Dark), `--pcard-glow-opacity` light attenuation (`0.42`), and `.storefront-aurora-bespoke`.
+  - Converted `/bespoke` (`src/app/bespoke/page.tsx`, all 8 bespoke components in `src/components/bespoke/`, and `VARIANT_STYLES.bespoke` in `RecipientDetailsForm.tsx`) from dark-only literals to semantic dual-theme tokens using `.storefront-aurora storefront-aurora-bespoke`.
+  - Adapted `BrandManifesto.tsx` to theme variables while preserving `ADR-0023` scroll keyframes/refs intact; replaced OS-bound `dark:` pause class in `HighlightControls.tsx`, bound post-hero active nav accent in `Header.tsx` to `var(--gold)`, and softened `ProductCard.tsx` empty spotlight fallback for ivory surfaces.
+  - Spec: `docs/superpowers/specs/2026-11-28-maximize-light-atelier-theme-design.md`, Plan: `docs/superpowers/plans/2026-11-28-maximize-light-atelier-theme.md`, Refs: `ADR-0034`.
+
 - **Brand Logo Radial Aurora Storefront Background Architecture (`/`, `/catalog`, `/products/[slug]`, `/journal`, `/journal/[slug]`, `/cart`, `/bespoke`):**
   - Defined pure-CSS multi-stop radial brand tokens (`--brand-vermilion: #F02400`, `--brand-ember: #F76031`, `--brand-coral: #FF9C5A`) and theme-adaptive `--aura-alpha-1..3` (`9%/7%/6%` light, `24%/18%/15%` dark) in `src/app/globals.css`, rendered via GPU-composited `position: fixed` `.storefront-aurora::before` / `.storefront-aurora-noir::before` layers with `@media (forced-colors: active)` fallback.
   - Applied `.storefront-aurora` with dedicated per-route coordinate and ellipse presets across the 6 theme-adaptive public storefront routes (`storefront-aurora`, `-catalog`, `-product`, `-journal`, `-article`, `-cart`) and `.storefront-aurora-noir` on fixed-dark `/bespoke` (with transparent hero section).

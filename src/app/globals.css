@@ -1,19 +1,27 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --page-gutter: clamp(20px, 4vw, 56px);
   --page-max: 1440px;
   --page-edge: max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
 
-  --bg: #FFFFFF;
-  --surface: #F6F6F7;
-  --surface-hover: #EEEEF0;
-  --ink: #000000;
-  --muted: #6B6B6A;
-  --line: #E2E2E2;
+  --bg: #FAF8F5;
+  --surface: #F2EFE9;
+  --surface-hover: #EAE4DB;
+  --ink: #141210;
+  --muted: #5C5954;
+  --line: #E2DACF;
   --accent: #1A00AA;
-  --accent-soft: #E9E6F8;
+  --accent-soft: #EAE6FA;
   --danger: #B3261E;
+
+  --gold: #9A5B13;
+  --gold-strong: #783F04;
+  --gold-ink: #FFFFFF;
+  --gold-soft: rgba(154, 91, 19, 0.10);
+  --gold-border: rgba(154, 91, 19, 0.40);
+  --pcard-glow-opacity: 0.42;
 
   --f-citrus: #E0B232;
   --f-green: #86B46C;
@@ -35,6 +43,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #000000;
   --surface: #111113;
   --surface-hover: #1A1A1D;
@@ -44,6 +53,13 @@
   --accent: #8F80FF;
   --accent-soft: #1D1640;
   --danger: #F2B8B5;
+
+  --gold: #FBBF24;
+  --gold-strong: #FCD34D;
+  --gold-ink: #141210;
+  --gold-soft: rgba(251, 191, 36, 0.12);
+  --gold-border: rgba(251, 191, 36, 0.45);
+  --pcard-glow-opacity: 0.95;
 
   --aura-alpha-1: 24%;
   --aura-alpha-2: 18%;
@@ -144,7 +160,7 @@ html, body {
 }
 
 .group:hover .pcard-glow {
-  opacity: 0.95;
+  opacity: var(--pcard-glow-opacity, 0.42);
   transform: scale(1.08);
 }
 
@@ -357,6 +373,12 @@ html, body {
   --aura-1-x: 68%; --aura-1-y: 24%; --aura-1-w: clamp(440px, 56vw, 840px); --aura-1-h: clamp(340px, 44vh, 600px);
   --aura-2-x: 22%; --aura-2-y: 48%; --aura-2-w: clamp(380px, 48vw, 720px); --aura-2-h: clamp(320px, 42vh, 560px);
   --aura-3-x: 55%; --aura-3-y: 88%; --aura-3-w: clamp(400px, 52vw, 780px); --aura-3-h: clamp(280px, 36vh, 480px);
+}
+
+.storefront-aurora-bespoke {
+  --aura-1-x: 64%; --aura-1-y: 18%; --aura-1-w: clamp(500px, 64vw, 940px); --aura-1-h: clamp(380px, 50vh, 680px);
+  --aura-2-x: 18%; --aura-2-y: 54%; --aura-2-w: clamp(400px, 52vw, 800px); --aura-2-h: clamp(360px, 48vh, 640px);
+  --aura-3-x: 74%; --aura-3-y: 84%; --aura-3-w: clamp(440px, 56vw, 860px); --aura-3-h: clamp(320px, 42vh, 580px);
 }
 
 .storefront-aurora-noir::before {

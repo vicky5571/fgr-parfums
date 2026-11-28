@@ -21,7 +21,7 @@ export const BespokeStepperHeader = React.memo(function BespokeStepperHeader({
   maxReachedStep = 1,
 }: BespokeStepperHeaderProps) {
   return (
-    <nav aria-label="Tahapan Racik Bespoke" className="w-full border-b border-neutral-800 bg-neutral-950/90">
+    <nav aria-label="Tahapan Racik Bespoke" className="w-full border-b border-[var(--line)] bg-[var(--bg)]/90 transition-colors">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
         {STEPS.map((step, idx) => {
           const isActive = step.id === currentStep;
@@ -38,20 +38,20 @@ export const BespokeStepperHeader = React.memo(function BespokeStepperHeader({
                   isClickable ? 'cursor-pointer' : 'cursor-default'
                 } ${
                   isActive
-                    ? 'text-amber-400 font-semibold'
+                    ? 'text-[var(--gold)] font-semibold'
                     : isCompleted
-                    ? 'text-neutral-300 hover:text-amber-300'
-                    : 'text-neutral-600'
+                    ? 'text-[var(--ink)]/80 hover:text-[var(--gold)]'
+                    : 'text-[var(--muted)]/55'
                 }`}
                 aria-current={isActive ? 'step' : undefined}
               >
                 <span
                   className={`flex h-5 w-5 items-center justify-center rounded-full text-[9px] border transition-colors ${
                     isActive
-                      ? 'border-amber-400 bg-amber-400/10 text-amber-300 shadow-[0_0_8px_rgba(251,191,36,0.2)]'
+                      ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold)]'
                       : isCompleted
-                      ? 'border-neutral-700 bg-neutral-900 text-neutral-300'
-                      : 'border-neutral-800 bg-neutral-950 text-neutral-600'
+                      ? 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]'
+                      : 'border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]/55'
                   }`}
                 >
                   {isCompleted ? (
@@ -68,7 +68,7 @@ export const BespokeStepperHeader = React.memo(function BespokeStepperHeader({
               {idx < STEPS.length - 1 && (
                 <div
                   className={`h-px flex-1 mx-2 sm:mx-3 transition-colors ${
-                    isCompleted ? 'bg-amber-400/40' : 'bg-neutral-800'
+                    isCompleted ? 'bg-[var(--gold-border)]' : 'bg-[var(--line)]'
                   }`}
                   aria-hidden="true"
                 />

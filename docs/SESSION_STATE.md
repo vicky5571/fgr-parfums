@@ -1,13 +1,20 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Brand Logo Radial Aurora Storefront Background (ADR-0033, Spec, Plan, Handover)
+- **Active Phase:** Implementation Complete — Storefront Light Atelier Theme Parity & Warm Canvas Calibration (ADR-0034, Spec, Plan, Handover)
 - **Date:** 2026-11-28
-- **Status:** Implementasi latar radial aurora bermerek (`--brand-vermilion`, `--brand-ember`, `--brand-coral`, `.storefront-aurora::before`, `.storefront-aurora-noir::before`, `@media (forced-colors: active)`) di `src/app/globals.css`, preset koordinat/ukuran per halaman untuk 7 rute storefront publik (`/`, `/catalog`, `/products/[slug]`, `/journal`, `/journal/[slug]`, `/cart`, `/bespoke`), harmonisasi halo lokal (`bespoke/page.tsx`, `EditorialTeasers.tsx`) dengan mempertahankan halo `--accent` asli di `BrandManifesto.tsx`, serta optimasi performa runtime homepage (`VideoStoryHero.tsx`, `HeroVideoCanvas.tsx`, `.pcard-glow`) dan `/bespoke` (`BespokeCoordinator.tsx`, `BespokeStepperHeader.tsx`, `LiveBottleMockup.tsx`, `PyramidNoteCard.tsx`) selesai 100% dan terdokumentasi penuh di ADR-0033/Spec/Plan. Seluruh gerbang verifikasi lolos (`npm run drift:check` ✅, `npm test` `85/85` pass `fail 0`, `npm run build:check` `41/41` halaman sukses).
+- **Status:** Implementasi penuh kesetaraan tema **Light Atelier** (`ADR-0034`) selesai 100%: sinkronisasi `<meta name="color-scheme" content="light dark" />` (`layout.tsx`), kalibrasi kertas gading hangat (`#FAF8F5` / `#F2EFE9`) & token `--gold*` terverifikasi WCAG AA (`#9A5B13` Light / `#FBBF24` Dark), atenuasi `.pcard-glow`, preset `.storefront-aurora-bespoke`, migrasi dual-tema penuh `/bespoke` (`page.tsx`, 8 subkomponen, & `RecipientDetailsForm.tsx`), konversi `BrandManifesto.tsx` (motion `ADR-0023` utuh), `HighlightControls.tsx`, `Header.tsx`, dan `ProductCard.tsx`. Seluruh gerbang verifikasi lolos (`npm run drift:check` ✅, `npm test` `85/85` pass `fail 0`, `npm run build:check` `41/41` rute sukses).
 
 ---
 
 ## Completed This Session
+- [x] **Storefront Light Atelier Theme Parity & Warm Canvas Calibration (ADR-0034, Spec, Plan, Handover):**
+  - Menambahkan `<meta name="color-scheme" content="light dark" />` (`src/app/layout.tsx`) dan aturan `color-scheme` CSS, memperbarui `:root` ke palet kertas hangat (`--bg: #FAF8F5`, `--surface: #F2EFE9`, `--surface-hover: #EAE4DB`, `--ink: #141210`, `--muted: #5C5954`, `--line: #E2DACF`), menambahkan token `--gold*` & `--pcard-glow-opacity`, serta preset `.storefront-aurora-bespoke` di `src/app/globals.css`.
+  - Mengonversi seluruh `/bespoke` (`src/app/bespoke/page.tsx`, `BespokeStepperHeader.tsx`, `BespokeCoordinator.tsx`, `VesselStep.tsx`, `PyramidStep.tsx`, `PyramidNoteCard.tsx`, `HarmonizationStep.tsx`, `ReviewStep.tsx`, `LiveBottleMockup.tsx`, dan `VARIANT_STYLES.bespoke` di `RecipientDetailsForm.tsx`) ke variabel tema semantik.
+  - Mengadaptasi `BrandManifesto.tsx` ke token tema dengan mempertahankan seluruh refs dan keyframes `ADR-0023` utuh, menghapus `dark:` pada `HighlightControls.tsx`, menautkan nav aktif pasca-hero di `Header.tsx` ke `var(--gold)`, dan melembutkan fallback spotlight kosong pada `ProductCard.tsx`.
+  - Memastikan seluruh file TS/TSX tetap `< 250 LOC` dan lulus `npm run drift:check` (`✅ No drift detected`), `npm test` (`85/85` pass, `0` fail), dan `npm run build:check` (`41/41` rute sukses).
+- [x] **Storefront Light Atelier Theme Parity Planning (ADR-0034, Spec, Plan, Handover):**
+  - Menyetujui Opsi 1 dan mengunci Spec, Plan, serta Handover berbasis kondisi aktual file pasca-`ADR-0033` di `docs/adr/0034-maximize-light-atelier-theme-parity.md`, `docs/superpowers/specs/2026-11-28-maximize-light-atelier-theme-design.md`, `docs/superpowers/plans/2026-11-28-maximize-light-atelier-theme.md`, dan `docs/superpowers/handover-maximize-light-atelier-theme.md`.
 - [x] **Brand Logo Radial Aurora Storefront Background & Runtime Perf (ADR-0033, Spec, Plan, Handover):**
   - Menambahkan token CSS murni (`--brand-vermilion: #F02400`, `--brand-ember: #F76031`, `--brand-coral: #FF9C5A`) dan `--aura-alpha-1..3` (`9%/7%/6%` Light & `24%/18%/15%` Dark), `.storefront-aurora::before`, `.storefront-aurora-noir::before` (fixed GPU-composited backdrop), preset koordinat per halaman (`-catalog`, `-product`, `-journal`, `-article`, `-cart`), serta `@media (forced-colors: active)` di `src/app/globals.css`.
   - Menerapkan `.storefront-aurora` + preset rute pada 6 storefront adaptif tema (`/`, `/catalog`, `/products/[slug]`, `/journal`, `/journal/[slug]`, `/cart`) dan `.storefront-aurora-noir` + hero transparan pada `/bespoke`.
@@ -455,12 +462,12 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. **Feature Complete, Committed & Documented — Brand Logo Radial Aurora & Storefront Performance (ADR-0033):**
-   - Seluruh implementasi ADR-0033 (`c906f57`), preset koordinat/ukuran per halaman & fixed GPU `::before` backdrop (`3f646f8`), pemulihan `BrandManifesto.tsx` asli (`2604795`), serta optimasi performa `/bespoke` (`dbdd493`) telah tersimpan di branch `vicky` beserta pembaruan ADR-0033, Spec, Plan, `CHANGELOG.md`, dan `SESSION_STATE.md`.
+1. **Feature Complete & Verified — Storefront Light Atelier Theme Parity (ADR-0034):**
+   - Seluruh perubahan ADR-0034 (`layout.tsx`, `globals.css`, `/bespoke` & 8 subkomponen, `RecipientDetailsForm.tsx`, `BrandManifesto.tsx`, `HighlightControls.tsx`, `Header.tsx`, `ProductCard.tsx`, plus Spec, Plan, `CHANGELOG.md`, `SESSION_STATE.md`) telah diimplementasikan dan siap di-commit ke branch `vicky`.
 2. **Verification Gates Passing:**
-   - `npm run drift:check` (`✅ No drift detected`), `npm test` (`85/85` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `41/41` halaman sukses).
-3. **Prior Features Verified & Stable on `vicky`:**
-   - ADR-0032 Normalized Note Categories & Tier-Scoped Filtering, Curated 10-Note Master Catalog Reseed, dan Navbar Brand Logo Placement telah selesai dan stabil.
+   - `npm run drift:check` (`✅ No drift detected`), `npm test` (`85/85` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `41/41` rute sukses).
+3. **Prior Features Verified & Stable on `vicky` (`6922687`):**
+   - ADR-0033 Brand Logo Radial Aurora + Perf Pass, ADR-0032 Normalized Note Categories & Tier-Scoped Filtering, Curated 10-Note Master Catalog Reseed, dan Navbar Brand Logo Placement telah selesai dan stabil.
 
 
 ---

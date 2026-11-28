@@ -21,7 +21,7 @@ export const LiveBottleMockup = React.memo(function LiveBottleMockup({
   const b = getBottleGeometry(is50ml);
   const liquid = deriveAnimatedLiquidSlots(formula, notesCatalog, b);
   const hasLiquid = liquid.hasLiquid;
-  const activeGlow = hasLiquid ? glowColor : '#404040';
+  const activeGlow = hasLiquid ? glowColor : '#8A8177';
 
   return (
     <div className={`relative flex flex-col items-center justify-center ${className}`}>
@@ -192,10 +192,10 @@ export const LiveBottleMockup = React.memo(function LiveBottleMockup({
       </svg>
 
       {/* Caption pill below mockup */}
-      <div className="mt-3 flex items-center gap-2 font-mono text-[10px] text-neutral-400">
-        <span className="h-1.5 w-1.5 rounded-full bg-amber-400/80" />
+      <div className="mt-3 flex items-center gap-2 font-mono text-[10px] text-[var(--muted)]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[var(--gold)]" />
         <span>{formula.vesselSize}ml</span>
-        <span className="text-neutral-600">&middot;</span>
+        <span className="text-[var(--line)]">&middot;</span>
         <span>{formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait de Parfum' : 'Eau de Parfum'}</span>
       </div>
     </div>

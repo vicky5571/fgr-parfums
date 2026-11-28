@@ -29,26 +29,26 @@ export const PyramidNoteCard = React.memo(function PyramidNoteCard({
       onClick={onToggle}
       className={`group flex items-center justify-between rounded-lg border p-3 text-left transition-colors cursor-pointer ${
         isSelected
-          ? 'border-amber-400/80 bg-amber-400/10 shadow-[0_0_12px_rgba(251,191,36,0.1)]'
-          : 'border-neutral-800 bg-neutral-950/60 hover:border-neutral-700'
+          ? 'border-[var(--gold)] bg-[var(--gold-soft)]'
+          : 'border-[var(--line)] bg-[var(--bg)] hover:border-[var(--muted)]/60'
       }`}
     >
       <div className="min-w-0 pr-2">
         <div className="flex items-center gap-2">
           <span
-            className="h-2 w-2 shrink-0 rounded-full border border-white/20"
+            className="h-2 w-2 shrink-0 rounded-full border border-[var(--ink)]/20"
             style={{ backgroundColor: liquidTint }}
             aria-hidden="true"
           />
-          <span className="font-serif text-sm text-white truncate">{note.name}</span>
+          <span className="font-serif text-sm text-[var(--ink)] truncate">{note.name}</span>
           {surcharge > 0 && (
-            <span className="rounded bg-amber-400/20 px-1 py-0.5 font-mono text-[9px] text-amber-300">
+            <span className="rounded bg-[var(--gold-soft)] px-1 py-0.5 font-mono text-[9px] text-[var(--gold)]">
               {feeLabel}
             </span>
           )}
         </div>
         {note.olfactoryFamily && (
-          <span className="block font-mono text-[10px] text-neutral-500 uppercase tracking-wider">
+          <span className="block font-mono text-[10px] text-[var(--muted)] uppercase tracking-wider">
             {note.olfactoryFamily}
           </span>
         )}
@@ -57,8 +57,8 @@ export const PyramidNoteCard = React.memo(function PyramidNoteCard({
       <div
         className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[8px] transition-colors ${
           isSelected
-            ? 'border-amber-400 bg-amber-400 text-black'
-            : 'border-neutral-700 bg-neutral-900 text-transparent'
+            ? 'border-[var(--gold)] bg-[var(--gold)] text-[var(--gold-ink)]'
+            : 'border-[var(--line)] bg-[var(--bg)] text-transparent'
         }`}
       >
         {isSelected && (

@@ -110,13 +110,13 @@ export function BespokeCoordinator({
           <button
             type="button"
             onClick={() => setShowMobilePreview(!showMobilePreview)}
-            className="flex w-full items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900/80 px-4 py-3 font-mono text-xs uppercase tracking-wider text-amber-400"
+            className="flex w-full items-center justify-between rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 py-3 font-mono text-xs uppercase tracking-wider text-[var(--gold)]"
           >
             <span>{showMobilePreview ? 'Tutup Pratinjau Flacon' : 'Lihat Pratinjau Flacon Botol'}</span>
             <span aria-hidden="true">{showMobilePreview ? '\u2191' : '\u2193'}</span>
           </button>
           {showMobilePreview && (
-            <div className="mt-3 rounded-xl border border-neutral-800 bg-neutral-950 p-6 flex justify-center">
+            <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6 flex justify-center">
               <div className="w-full max-w-xs">
                 <LiveBottleMockup formula={state.formula} notesCatalog={activeNotes} />
               </div>
@@ -128,9 +128,9 @@ export function BespokeCoordinator({
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Left Column: Visual Flacon Mockup */}
           <div className="hidden lg:col-span-5 lg:block">
-            <div className="sticky top-28 rounded-2xl border border-neutral-800/80 bg-neutral-950/88 p-8 shadow-2xl">
+            <div className="sticky top-28 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/85 p-8 shadow-xl transition-colors">
               <div className="mb-4 text-center">
-                <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-neutral-500">
+                <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[var(--muted)]">
                   Visualisasi Flacon Langsung
                 </span>
               </div>
@@ -140,7 +140,7 @@ export function BespokeCoordinator({
 
           {/* Right Column: Active Step Module */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-neutral-800/80 bg-neutral-950/90 p-6 sm:p-8 shadow-xl">
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-6 sm:p-8 shadow-lg transition-colors">
               {state.step === 1 && (
                 <VesselStep
                   vessels={vessels}

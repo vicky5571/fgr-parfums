@@ -10,7 +10,7 @@ interface ProductCardProps {
 
 function getMoodSpotlight(notes?: FragrancePyramid): string {
   if (!notes) {
-    return 'radial-gradient(circle at 50% 65%, rgba(26, 0, 170, 0.22) 0%, rgba(12, 12, 16, 0.98) 75%)';
+    return 'radial-gradient(circle at 50% 65%, color-mix(in oklab, var(--accent) 8%, var(--surface)) 0%, var(--surface) 75%)';
   }
   const allNotes = [...notes.top, ...notes.middle, ...notes.base].join(' ').toLowerCase();
 

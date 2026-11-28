@@ -101,7 +101,9 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
               href={link.href}
               className={`group relative py-1 transition-colors ${
                 link.active
-                  ? 'text-amber-500 font-medium'
+                  ? isHeroActive
+                    ? 'text-amber-400 font-medium'
+                    : 'text-[var(--gold)] font-medium'
                   : isHeroActive
                   ? 'text-white/70 hover:text-white'
                   : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -109,7 +111,9 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
             >
               {link.label}
               <span
-                className={`absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-amber-500 origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+                className={`absolute bottom-0 left-0 right-0 h-0.5 rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+                  isHeroActive ? 'bg-amber-400' : 'bg-[var(--gold)]'
+                } ${
                   link.active
                     ? 'scale-x-100 opacity-100'
                     : 'scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-50'
@@ -194,7 +198,7 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
               href={link.href}
               onClick={() => setMobileMenuOpen(false)}
               className={`font-mono text-xs uppercase tracking-wider py-2 transition-colors ${
-                link.active ? 'text-amber-500 font-semibold' : 'text-[var(--muted)]'
+                link.active ? 'text-[var(--gold)] font-semibold' : 'text-[var(--muted)]'
               }`}
             >
               {link.label}

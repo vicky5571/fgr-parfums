@@ -96,7 +96,7 @@ export function BrandManifesto() {
   return (
     <section
       ref={sectionRef}
-      className="manifesto-section relative isolate border-b border-[var(--line)] bg-[#08080B]"
+      className="manifesto-section relative isolate border-b border-[var(--line)] bg-[var(--bg)] transition-colors"
       aria-label="Manifesto Butik"
     >
       <div
@@ -108,8 +108,8 @@ export function BrandManifesto() {
         aria-hidden="true"
       />
 
-      <div ref={ringsRef} className="manifesto-rings pointer-events-none absolute inset-0 flex items-center justify-center opacity-10" aria-hidden="true">
-        <svg viewBox="0 0 800 800" className="h-[130%] w-[130%] stroke-amber-400" fill="none" strokeWidth="1">
+      <div ref={ringsRef} className="manifesto-rings pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.16]" aria-hidden="true">
+        <svg viewBox="0 0 800 800" className="h-[130%] w-[130%] stroke-[var(--gold)]" fill="none" strokeWidth="1">
           <circle cx="400" cy="400" r="160" strokeDasharray="4 8" />
           <circle cx="400" cy="400" r="280" />
           <circle cx="400" cy="400" r="390" strokeDasharray="2 12" />
@@ -118,90 +118,90 @@ export function BrandManifesto() {
         </svg>
       </div>
 
-      <div ref={watermarkRef} className="manifesto-watermark pointer-events-none absolute inset-0 flex items-center justify-center whitespace-nowrap opacity-15" aria-hidden="true">
-        <span className="font-serif text-7xl sm:text-9xl tracking-[0.3em] uppercase text-amber-200/40 select-none">
+      <div ref={watermarkRef} className="manifesto-watermark pointer-events-none absolute inset-0 flex items-center justify-center whitespace-nowrap opacity-[0.12]" aria-hidden="true">
+        <span className="font-serif text-7xl sm:text-9xl tracking-[0.3em] uppercase text-[var(--gold)] opacity-35 select-none">
           HAUTE PARFUMERIE
         </span>
       </div>
 
-      <div ref={card1Ref} className="manifesto-card-down absolute left-6 sm:left-14 top-14 w-44 sm:w-52 p-3.5 rounded-2xl border border-neutral-800 bg-neutral-900/95 shadow-2xl z-20 hidden md:block">
-        <div className="h-28 rounded-xl bg-gradient-to-br from-amber-950/40 via-neutral-950 to-black border border-neutral-800 flex flex-col justify-between p-3 relative overflow-hidden">
-          <div className="flex items-center justify-between font-mono text-[8px] text-amber-400/80">
+      <div ref={card1Ref} className="manifesto-card-down absolute left-6 sm:left-14 top-14 w-44 sm:w-52 p-3.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 shadow-2xl z-20 hidden md:block">
+        <div className="h-28 rounded-xl bg-[var(--bg)] border border-[var(--line)] flex flex-col justify-between p-3 relative overflow-hidden">
+          <div className="flex items-center justify-between font-mono text-[8px] text-[var(--gold)]">
             <span>BOTANICAL ORIGIN</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)]" />
           </div>
-          <div className="font-serif text-amber-200/90 text-xs italic tracking-wider">Santalum Album</div>
-          <div className="font-mono text-[8px] text-neutral-500">KAYU CENDANA TIMOR</div>
+          <div className="font-serif text-[var(--ink)] text-xs italic tracking-wider">Santalum Album</div>
+          <div className="font-mono text-[8px] text-[var(--muted)]">KAYU CENDANA TIMOR</div>
         </div>
-        <div className="mt-2.5 flex items-center justify-between font-mono text-[9px] text-neutral-400">
+        <div className="mt-2.5 flex items-center justify-between font-mono text-[9px] text-[var(--muted)]">
           <span>KEMURNIAN</span>
-          <span className="text-amber-400 font-semibold">DISTILASI MURNI</span>
+          <span className="text-[var(--gold)] font-semibold">DISTILASI MURNI</span>
         </div>
       </div>
 
-      <div ref={card2Ref} className="manifesto-card-up absolute right-6 sm:right-14 bottom-14 w-48 sm:w-56 p-3.5 rounded-2xl border border-neutral-800 bg-neutral-900/95 shadow-2xl z-20 hidden md:block">
-        <div className="h-26 rounded-xl bg-gradient-to-tr from-neutral-950 via-neutral-900 to-amber-950/30 border border-neutral-800 flex flex-col justify-between p-3 relative overflow-hidden">
-          <div className="flex justify-between items-center font-mono text-[8px] text-neutral-400">
+      <div ref={card2Ref} className="manifesto-card-up absolute right-6 sm:right-14 bottom-14 w-48 sm:w-56 p-3.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 shadow-2xl z-20 hidden md:block">
+        <div className="h-26 rounded-xl bg-[var(--bg)] border border-[var(--line)] flex flex-col justify-between p-3 relative overflow-hidden">
+          <div className="flex justify-between items-center font-mono text-[8px] text-[var(--muted)]">
             <span>ALEMBIC APOTHECARY</span>
-            <span className="text-emerald-400 font-mono">BATCH #01</span>
+            <span className="text-[var(--gold)] font-mono font-semibold">BATCH #01</span>
           </div>
-          <div className="font-mono text-xs text-white tracking-widest uppercase">72-Hour Aging</div>
-          <div className="text-[9px] text-amber-400 font-serif italic">Sensasi Hangat Kulit</div>
+          <div className="font-mono text-xs text-[var(--ink)] tracking-widest uppercase">72-Hour Aging</div>
+          <div className="text-[9px] text-[var(--gold)] font-serif italic">Sensasi Hangat Kulit</div>
         </div>
-        <div className="mt-2 flex items-center justify-between font-mono text-[9px] text-neutral-400">
+        <div className="mt-2 flex items-center justify-between font-mono text-[9px] text-[var(--muted)]">
           <span>EDISI TERBATAS</span>
-          <span className="text-white font-mono">50 BOTOL / BATCH</span>
+          <span className="text-[var(--ink)] font-mono">50 BOTOL / BATCH</span>
         </div>
       </div>
 
-      <div ref={metaLeftRef} className="manifesto-meta-up absolute left-6 sm:left-14 bottom-14 font-mono text-[9px] text-amber-500/70 uppercase tracking-widest hidden lg:block z-10">
-        <div className="p-2 border-l border-amber-500/40 bg-neutral-950/90 rounded-r">
-          <span className="block text-neutral-500 text-[8px]">FILOSOFI INTI</span>
+      <div ref={metaLeftRef} className="manifesto-meta-up absolute left-6 sm:left-14 bottom-14 font-mono text-[9px] text-[var(--gold)] uppercase tracking-widest hidden lg:block z-10">
+        <div className="p-2 border-l border-[var(--gold-border)] bg-[var(--bg)]/95 rounded-r">
+          <span className="block text-[var(--muted)] text-[8px]">FILOSOFI INTI</span>
           SOLIVAGANT ATELIER
         </div>
       </div>
 
-      <div ref={metaRightRef} className="manifesto-meta-down absolute right-6 sm:right-14 top-14 font-mono text-[9px] text-amber-500/70 uppercase tracking-widest hidden lg:block z-10 text-right">
-        <div className="p-2 border-r border-amber-500/40 bg-neutral-950/90 rounded-l">
-          <span className="block text-neutral-500 text-[8px]">METODE ATELIER</span>
+      <div ref={metaRightRef} className="manifesto-meta-down absolute right-6 sm:right-14 top-14 font-mono text-[9px] text-[var(--gold)] uppercase tracking-widest hidden lg:block z-10 text-right">
+        <div className="p-2 border-r border-[var(--gold-border)] bg-[var(--bg)]/95 rounded-l">
+          <span className="block text-[var(--muted)] text-[8px]">METODE ATELIER</span>
           HAND-CRAFTED PURITY
         </div>
       </div>
 
       <div className="page-container relative flex min-h-[85vh] flex-col items-center justify-center py-24 text-center z-10 pointer-events-none">
         <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-[var(--accent)] flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)]" />
           Manifesto Butik
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)]" />
         </span>
 
-        <blockquote className="mt-8 max-w-3xl font-serif text-2xl leading-relaxed italic sm:text-3xl lg:text-4xl space-y-2 text-white">
+        <blockquote className="mt-8 max-w-3xl font-serif text-2xl leading-relaxed italic sm:text-3xl lg:text-4xl space-y-2 text-[var(--ink)]">
           <span ref={line1Ref} className="manifesto-line-1 block">
             &ldquo;Wewangian sejati tidak berteriak untuk mencari perhatian.
           </span>
           <span ref={line2Ref} className="manifesto-line-2 block">
             Ia berbicara pelan melalui kehangatan kulit,
           </span>
-          <span ref={line3Ref} className="manifesto-line-3 relative block text-neutral-400">
+          <span ref={line3Ref} className="manifesto-line-3 relative block text-[var(--muted)]">
             meninggalkan jejak ingatan yang abadi.&rdquo;
             <span
               ref={line3GoldRef}
               aria-hidden="true"
-              className="manifesto-line-3-gold pointer-events-none absolute inset-0 text-amber-400"
+              className="manifesto-line-3-gold pointer-events-none absolute inset-0 text-[var(--gold)]"
             >
               meninggalkan jejak ingatan yang abadi.&rdquo;
             </span>
           </span>
         </blockquote>
 
-        <p className="mt-8 max-w-xl font-sans text-xs sm:text-sm font-light leading-relaxed text-white/55">
+        <p className="mt-8 max-w-xl font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)]">
           Setiap formula FRG Parfume diracik tangan dari distilasi bahan alami Nusantara dan belahan dunia. Diproduksi dalam batch terbatas untuk menjaga kemurnian dan kedalaman emosional aroma.
         </p>
 
-        <div className="mt-14 h-px w-48 bg-white/15" aria-hidden="true">
+        <div className="mt-14 h-px w-48 bg-[var(--line)]" aria-hidden="true">
           <div
             ref={progressBarRef}
-            className="manifesto-progress h-full w-full origin-left bg-[var(--accent)] shadow-[0_0_12px_rgba(251,191,36,0.6)]"
+            className="manifesto-progress h-full w-full origin-left bg-[var(--gold)]"
           />
         </div>
       </div>

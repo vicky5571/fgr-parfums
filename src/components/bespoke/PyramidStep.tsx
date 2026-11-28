@@ -124,19 +124,19 @@ export function PyramidStep({
   return (
     <div className="space-y-6 animate-fadeIn">
       <div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber-400">
+        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[var(--gold)]">
           Tahap 02 / 04 — Arsitektur Olfaktori
         </span>
-        <h2 className="mt-1 font-serif text-2xl font-normal text-white sm:text-3xl">
+        <h2 className="mt-1 font-serif text-2xl font-normal text-[var(--ink)] sm:text-3xl">
           Kurasi Piramida Aroma
         </h2>
-        <p className="mt-2 text-xs leading-relaxed text-neutral-400 sm:text-sm">
+        <p className="mt-2 text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
           Pilih minimal 1 bahan mentah untuk setiap tingkatan piramida sesuai karakter aroma Anda.
         </p>
       </div>
 
       {/* Tier Tabs */}
-      <div className="flex border-b border-neutral-800">
+      <div className="flex border-b border-[var(--line)]">
         {(['top', 'heart', 'base'] as const).map((tier) => {
           const count = selectedMap[tier].length;
           const isActive = activeTab === tier;
@@ -147,13 +147,13 @@ export function PyramidStep({
               onClick={() => setActiveTab(tier)}
               className={`flex-1 pb-3 text-center transition-colors border-b-2 font-mono text-xs uppercase tracking-wider ${
                 isActive
-                  ? 'border-amber-400 text-amber-300 font-semibold'
-                  : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                  ? 'border-[var(--gold)] text-[var(--gold)] font-semibold'
+                  : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)]'
               }`}
             >
               <span>{TIER_CONFIG[tier].title}</span>
               <span className={`ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] ${
-                count > 0 ? 'bg-amber-400/20 text-amber-300' : 'bg-neutral-800 text-neutral-500'
+                count > 0 ? 'bg-[var(--gold-soft)] text-[var(--gold)]' : 'bg-[var(--bg)] border border-[var(--line)] text-[var(--muted)]'
               }`}>
                 {count}
               </span>
@@ -163,18 +163,18 @@ export function PyramidStep({
       </div>
 
       {/* Tier Description & Guardrail Notice */}
-      <div className="rounded-lg border border-neutral-800/80 bg-neutral-900/40 p-3.5">
+      <div className="rounded-lg border border-[var(--line)] bg-[var(--bg)] p-3.5">
         <div className="flex items-center justify-between">
-          <span className="font-serif text-sm text-neutral-200">
+          <span className="font-serif text-sm text-[var(--ink)]/90">
             {TIER_CONFIG[activeTab].subtitle}
           </span>
-          <span className="font-mono text-[10px] text-neutral-400">
+          <span className="font-mono text-[10px] text-[var(--muted)]">
             {selectedMap[activeTab].length === 0
               ? 'Wajib memilih minimal 1 aroma'
               : `${selectedMap[activeTab].length} aroma dipilih`}
           </span>
         </div>
-        <p className="mt-1 text-xs text-neutral-400 leading-relaxed">
+        <p className="mt-1 text-xs text-[var(--muted)] leading-relaxed">
           {TIER_CONFIG[activeTab].desc}
         </p>
       </div>
@@ -184,7 +184,7 @@ export function PyramidStep({
         const eligibleNotes = filterNotesByTier(activeNotes, activeTab);
         if (eligibleNotes.length === 0) {
           return (
-            <div className="rounded-lg border border-neutral-800 bg-neutral-950/60 p-6 text-center text-xs text-neutral-400">
+            <div className="rounded-lg border border-[var(--line)] bg-[var(--bg)] p-6 text-center text-xs text-[var(--muted)]">
               Belum ada bahan aroma aktif untuk tingkatan {TIER_CONFIG[activeTab].title}.
             </div>
           );
@@ -208,11 +208,11 @@ export function PyramidStep({
       })()}
 
       {/* Navigation Buttons */}
-      <div className="flex items-center justify-between pt-4 border-t border-neutral-800">
+      <div className="flex items-center justify-between pt-4 border-t border-[var(--line)]">
         <button
           type="button"
           onClick={handlePrev}
-          className="font-mono text-xs uppercase tracking-wider text-neutral-400 hover:text-white transition-colors"
+          className="font-mono text-xs uppercase tracking-wider text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
         >
           &larr; {prevButtonLabel}
         </button>
@@ -223,8 +223,8 @@ export function PyramidStep({
           onClick={nextButtonAction}
           className={`inline-flex items-center gap-2 rounded-full px-6 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] transition-transform ${
             !isNextDisabled
-              ? 'bg-amber-400 text-black hover:scale-[1.02] hover:bg-amber-300 cursor-pointer shadow-[0_0_15px_rgba(251,191,36,0.2)]'
-              : 'bg-neutral-800 text-neutral-500 cursor-not-allowed'
+              ? 'bg-[var(--gold)] text-[var(--gold-ink)] hover:scale-[1.02] hover:bg-[var(--gold-strong)] cursor-pointer'
+              : 'bg-[var(--line)] text-[var(--muted)] cursor-not-allowed'
           }`}
         >
           {nextButtonLabel}

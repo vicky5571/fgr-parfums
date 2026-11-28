@@ -86,7 +86,7 @@ export function HighlightControls({
           onClick={onTogglePause}
           className={`h-11 w-11 rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer ${
             isPaused
-              ? 'border-amber-500/60 bg-amber-500/15 text-amber-500 dark:text-amber-400 shadow-sm'
+              ? 'border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold)] shadow-sm'
               : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)]'
           }`}
           aria-label={isPaused ? 'Lanjutkan rotasi otomatis' : 'Jeda rotasi otomatis'}
