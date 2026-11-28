@@ -5,9 +5,10 @@ All notable architectural and feature updates to FRG Parfume are documented here
 ## [2026-11-28]
 ### Added
 - **Brand Logo Radial Aurora Storefront Background Architecture (`/`, `/catalog`, `/products/[slug]`, `/journal`, `/journal/[slug]`, `/cart`, `/bespoke`):**
-  - Defined pure-CSS multi-stop radial brand tokens (`--brand-vermilion: #F02400`, `--brand-ember: #F76031`, `--brand-coral: #FF9C5A`) and theme-adaptive `--aura-alpha-1..3` in `src/app/globals.css`, plus `.storefront-aurora`, `.storefront-aurora-noir`, and `@media (forced-colors: active)` fallback.
-  - Applied `.storefront-aurora` across the 6 theme-adaptive public storefront routes and `.storefront-aurora-noir` on fixed-dark `/bespoke`.
-  - Harmonized localized glow halos in `src/app/bespoke/page.tsx` and `EditorialTeasers.tsx` with the warm vermilion/ember/coral brand gradient (preserving `BrandManifesto.tsx` original `--accent` glow), parameterized per-page aurora coordinates, and moved the backdrop onto a GPU-composited fixed `::before` layer alongside `VideoStoryHero` scroll ref optimization.
+  - Defined pure-CSS multi-stop radial brand tokens (`--brand-vermilion: #F02400`, `--brand-ember: #F76031`, `--brand-coral: #FF9C5A`) and theme-adaptive `--aura-alpha-1..3` (`9%/7%/6%` light, `24%/18%/15%` dark) in `src/app/globals.css`, rendered via GPU-composited `position: fixed` `.storefront-aurora::before` / `.storefront-aurora-noir::before` layers with `@media (forced-colors: active)` fallback.
+  - Applied `.storefront-aurora` with dedicated per-route coordinate and ellipse presets across the 6 theme-adaptive public storefront routes (`storefront-aurora`, `-catalog`, `-product`, `-journal`, `-article`, `-cart`) and `.storefront-aurora-noir` on fixed-dark `/bespoke` (with transparent hero section).
+  - Harmonized localized glow halos in `src/app/bespoke/page.tsx` and `EditorialTeasers.tsx` with the warm vermilion/ember/coral brand gradient while preserving `BrandManifesto.tsx` original `--accent` (`20%`) halo unchanged.
+  - Optimized homepage & `/bespoke` runtime performance: replaced `.pcard-glow` `filter: blur(28px)` with a multi-stop radial gradient, moved `VideoStoryHero.tsx` scroll updates to direct DOM refs with memoized `HeroVideoCanvas.tsx` off-screen pause, removed `backdrop-blur-md` / `blur-3xl` / SVG `drop-shadow` filters in `BespokeCoordinator.tsx`, `BespokeStepperHeader.tsx`, and `LiveBottleMockup.tsx`, and memoized step pricing/handlers/`PyramidNoteCard.tsx`.
   - Spec: `docs/superpowers/specs/2026-11-28-brand-logo-radial-aurora-design.md`, Plan: `docs/superpowers/plans/2026-11-28-brand-logo-radial-aurora.md`, Refs: `ADR-0033`.
 
 ### Changed

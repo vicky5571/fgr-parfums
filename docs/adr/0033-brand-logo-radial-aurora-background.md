@@ -15,7 +15,7 @@ Adding blurred atmospheric shapes tinted with the logo's palette directly to sto
 
 1. **GPU Compositor & Mobile Safari FPS (`ADR-0023`):** Full-viewport or scroll-pinned elements using large CSS `filter: blur(...)` radii or `feTurbulence` force offscreen rasterization and per-frame GPU texture uploads, risking dropped frames on mobile Safari and low-power devices.
 2. **Dual-Canvas Legibility & WCAG Contrast (`ADR-0003`, WCAG 1.4.3):** Applying saturated vermilion-orange hues across bright Light Atelier canvases (`#FFFFFF` with `--muted: #6B6B6A`) can drop secondary body contrast below `4.5:1` unless lightness and alpha opacity are tightly bounded per theme.
-3. **Color Harmony & Editorial Restraint (`ADR-0012`):** Public pages use restrained borderless surfaces, subtle corner glows (`BrandManifesto.tsx`, `bespoke/page.tsx`), and `.pcard-glow` (`ADR-0006`). Cluttered shapes over admin data tables (`/admin/*`) or product specification grids would dilute the haute parfumerie aesthetic.
+3. **Color Harmony & Editorial Restraint (`ADR-0012`):** Public pages use restrained borderless surfaces, `.pcard-glow` (`ADR-0006`), and `BrandManifesto.tsx` keeps its signature `--accent` (`20%`) indigo halo unchanged. Cluttered shapes over admin data tables (`/admin/*`) or product specification grids would dilute the haute parfumerie aesthetic.
 4. **In-Gamut Color Interpolation Safety:** Browser `color-mix()` / gradient fades using polar `oklch` toward transparent/neutral edges can trigger Chromium low-chroma hue-angle shifts; `in oklab` alpha interpolation preserves true warm ember hues cleanly.
 
 ---
@@ -23,7 +23,7 @@ Adding blurred atmospheric shapes tinted with the logo's palette directly to sto
 ## 2. Options Considered
 
 ### Option 1: Pure CSS Multi-Stop Radial Aurora Layer on Storefront Shell (Chosen)
-Define semantic brand aurora tokens (`--brand-vermilion: #F02400`, `--brand-ember: #F76031`, `--brand-coral: #FF9C5A`) in `src/app/globals.css` paired with theme-adaptive opacity levels, rendered as overlapping asymmetric elliptical `radial-gradient(... in oklab)` spots inside a passive utility/layer (`pointer-events: none`, zero `filter: blur()`) scoped to public storefront routes while keeping `/admin/*` crisp.
+Define semantic brand aurora tokens (`--brand-vermilion: #F02400`, `--brand-ember: #F76031`, `--brand-coral: #FF9C5A`) in `src/app/globals.css` paired with theme-adaptive opacity levels and CSS custom property coordinates (`--aura-{1..3}-{x,y,w,h}`), rendered inside a GPU-composited `position: fixed; inset: 0; z-index: -1` `::before` pseudo-layer (`isolation: isolate`, zero `filter: blur()`, zero `background-attachment: fixed`) scoped to public storefront routes while keeping `/admin/*` crisp.
 
 ### Option 2: Asymmetric Organic Blurred SVG/CSS Blob Backdrop
 Mount a fixed viewport backdrop (`pointer-events-none fixed inset-0 -z-10 overflow-clip`) containing 2–4 irregular SVG/clip-path organic shapes colored from `#F02400`–`#FF9C5A` softened with large `filter: blur(...)` radii.
@@ -48,14 +48,14 @@ Leave root `#FFFFFF` / `#000000` canvases plain and swap the existing localized 
 We adopt **Option 1: Pure CSS Multi-Stop Radial Aurora Layer on Storefront Shell**.
 
 1. **Token Architecture (`src/app/globals.css`):**
-   - Extract fixed logo spectrum tokens (`#F02400`, `#F76031`, `#FF9C5A`) alongside theme-scoped tint levels (`--aura-alpha-*`) so Light Atelier maintains strict `>= 4.5:1` text contrast while Dark Noir carries atmospheric depth.
+   - Extract fixed logo spectrum tokens (`#F02400`, `#F76031`, `#FF9C5A`) alongside theme-scoped tint levels (`--aura-alpha-1..3`: `9%/7%/6%` Light Atelier, `24%/18%/15%` Dark Noir) and overridable coordinate/dimension tokens (`--aura-{1..3}-{x,y,w,h}`) with distinct per-route modifier classes (`.storefront-aurora-catalog`, `.storefront-aurora-product`, `.storefront-aurora-journal`, `.storefront-aurora-article`, `.storefront-aurora-cart`, plus `.storefront-aurora` on `/` and `.storefront-aurora-noir` on `/bespoke`).
    - Use `color-mix(in oklab, ...)` fades to `transparent` (never `in oklch` against neutrals/transparent) cleanly inside CSS variable + radial utilities.
-2. **Rendering & GPU Contract:**
-   - Strictly multi-stop layered `radial-gradient()` backgrounds (no full-viewport `filter: blur()`, no `feTurbulence`, no `mix-blend-mode: soft-light` full-page passes).
-   - Decorative background layer remains strictly `pointer-events-none`, `aria-hidden="true"`, and contained within `overflow-x: clip` (`0px` CLS, zero pointer capture).
+2. **Rendering & GPU Contract (`ADR-0023` Alignment):**
+   - Render `.storefront-aurora::before` and `.storefront-aurora-noir::before` as a GPU-composited fixed layer (`position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0); will-change: transform;` inside `position: relative; isolation: isolate;` wrapper). **Forbidden:** `background-attachment: fixed` (causes main-thread per-frame repaints), full-viewport `filter: blur()`, `feTurbulence`, or overlapping `backdrop-blur-md` / `blur-3xl` panels over the fixed backdrop (removed across `/bespoke` wizard panels and `.pcard-glow`).
+   - Homepage `VideoStoryHero.tsx` animates acts via direct DOM refs (`rAF` + `IntersectionObserver`) with memoized `HeroVideoCanvas.tsx` auto-pausing off-screen, while `BrandManifesto.tsx` and `.manifesto-section` preserve their original `--accent` (`20%`) halo and containment unchanged.
    - Admin routes (`/admin/*`) are explicitly excluded so operational CRUD consoles keep pure crisp contrast.
 3. **Granular Scope Parameters Locked in Spec (Checkpoint 2):**
-   - Exact public route coverage (`/` vs `/catalog`, `/bespoke`, `/journal`, `/products/[slug]`, `/cart`), Light vs Dark mode visibility intensity, and coexistence vs alignment with existing `--accent` glows are governed explicitly in the companion Spec upon Checkpoint 2 approval.
+   - Exact public route coordinate/size presets (`/`, `/catalog`, `/products/[slug]`, `/journal`, `/journal/[slug]`, `/cart`, `/bespoke`), Light vs Dark mode visibility intensity, and coexistence with existing `--accent` glows (`BrandManifesto.tsx`) are governed explicitly in the companion Spec.
 
 ---
 
