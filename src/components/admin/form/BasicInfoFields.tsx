@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import type { Gender, GenderCategory, Category } from '../../../types/index.ts';
+import type { Gender, GenderCategory } from '../../../types/index.ts';
 import { Checkbox } from '../../ui/Checkbox.tsx';
 import { Select } from '../../ui/Select.tsx';
 
@@ -18,8 +18,6 @@ interface BasicInfoFieldsProps {
   description: string;
   gender?: Gender;
   category?: GenderCategory;
-  categorySlugs?: string[];
-  availableCategories?: Category[];
   longevity: string;
   sillage: string;
   isFeatured: boolean;
@@ -31,7 +29,6 @@ interface BasicInfoFieldsProps {
     description: string;
     gender: Gender;
     category: GenderCategory;
-    categorySlugs: string[];
     longevity: string;
     sillage: string;
     isFeatured: boolean;
@@ -46,8 +43,6 @@ export function BasicInfoFields({
   description,
   gender,
   category,
-  categorySlugs,
-  availableCategories,
   longevity,
   sillage,
   isFeatured,
@@ -126,46 +121,6 @@ export function BasicInfoFields({
           className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] p-4 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
         />
       </div>
-
-      {availableCategories && availableCategories.length > 0 && (
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-2">
-            Kategori Koleksi (Bisa Pilih Lebih Dari Satu)
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {availableCategories.map((cat) => {
-              const isSelected = (categorySlugs || []).includes(cat.slug);
-              return (
-                <button
-                  type="button"
-                  key={cat.id}
-                  onClick={() => {
-                    const current = categorySlugs || [];
-                    const next = isSelected
-                      ? current.filter((s) => s !== cat.slug)
-                      : [...current, cat.slug];
-                    const updates: Record<string, any> = { categorySlugs: next };
-                    // If a gender category is toggled on, align primary category
-                    if (!isSelected && ['unisex', 'men', 'women'].includes(cat.slug)) {
-                      const g = cat.slug.toUpperCase() as Gender;
-                      updates.gender = g;
-                      updates.category = g;
-                    }
-                    onChange(updates);
-                  }}
-                  className={`rounded-full px-3.5 py-1.5 font-mono text-xs transition cursor-pointer ${
-                    isSelected
-                      ? 'bg-[var(--gold)] text-[var(--gold-ink)] font-semibold'
-                      : 'bg-[var(--surface-hover)] text-[var(--muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Select

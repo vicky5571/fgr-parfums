@@ -4,6 +4,12 @@ All notable architectural and feature updates to FRG Parfume are documented here
 
 ## [2026-11-28]
 ### Changed
+- **Gender-Only Catalog Taxonomy & Product Category Purge (`/catalog`, `/admin/*`, SQL):**
+  - Added idempotent migration `supabase/migrations/20261128000002_drop_legacy_product_categories.sql` dropping `public.product_categories` and `public.categories` (`ADR-0021` superseded in part, leaving Master Notes & Journal taxonomies intact).
+  - Removed `Category` and `Product.categories` from `src/types/index.ts` (`233` LOC), cleaned `src/lib/catalog.ts` (`filterProducts(gender?, note?)`) and `src/lib/catalog-mutations.ts` (`225` LOC), and deleted the `/admin/categories` route, `CategoryTable.tsx`, `CategoryModal.tsx`, `src/actions/categories.ts`, `src/lib/categories.ts`, and `tests/categories.test.ts`.
+  - Switched `/catalog` (`CatalogPage` `56` LOC, `CatalogViewer.tsx` `132` LOC, `GenderFilter.tsx` `94` LOC replacing `CategoryFilter.tsx`) to `Semua Gender | Unisex | Pria | Wanita`, removed the duplicate `Kategori Koleksi` pills from `BasicInfoFields.tsx` (`177` LOC) / `ProductFormCoordinator.tsx` (`234` LOC), removed the `Kategori` tab from `AdminHeaderTabs.tsx` (`40` LOC), and renamed `CatalogTable.tsx` (`167` LOC) to display `Gender`.
+  - Spec: `docs/superpowers/specs/2026-11-28-gender-only-taxonomy-and-category-purge-design.md`, Plan: `docs/superpowers/plans/2026-11-28-gender-only-taxonomy-and-category-purge.md`, Refs: `ADR-0037`.
+
 - **Homepage Navbar Theme Parity (`src/app/page.tsx`, `Header.tsx`, `AdminNavButton.tsx`):**
   - Removed `dynamicHero` and the dark-over-hero scroll override (`bg-black/60 text-white`) so the fixed homepage header uses theme variables uniformly (`bg-[var(--bg)]/85 backdrop-blur-md text-[var(--ink)] border-b border-[var(--line)]`), displaying frosted warm ivory over `VideoStoryHero` in Light Atelier and frosted black in Dark Noir (`ADR-0018` superseded in part).
 

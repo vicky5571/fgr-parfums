@@ -1,13 +1,18 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Completed — Shared Admin Light/Dark Theme Toggle & Semantic Status Tokens (ADR-0036)
+- **Active Phase:** Completed — Gender-Only Catalog Taxonomy & Full Removal of Product Categories (ADR-0037)
 - **Date:** 2026-11-28
-- **Status:** Implementasi penuh **ADR-0036** selesai: `<ThemeSwitcher />` bersama terpasang di `src/app/admin/layout.tsx` (`57` LOC), token status semantik (`--ok-*`, `--danger-*`, `--info-*`) ditambahkan ke `src/app/globals.css` (`438` LOC), dan seluruh `36` berkas admin + primitif `Checkbox.tsx` (`79` LOC) & `Select.tsx` (`193` LOC) bermigrasi ke token tema tanpa kebocoran kelas gelap (`bg-black/75` hanya pada backdrop modal). Gerbang `drift:check`, `npm test` (`85/85`), dan `npm run build:check` (`41/41` rute) lulus 100%.
+- **Status:** Implementasi penuh **ADR-0037** selesai: `Kategori Koleksi` (`public.categories`, `public.product_categories`, `/admin/categories`, `CategoryTable/Modal`, `actions/categories`, `lib/categories`, `tests/categories.test.ts`) telah dihapus menyeluruh dan digantikan oleh klasifikasi tunggal `Gender` (`UNISEX | MEN | WOMEN`) di form admin (`ProductFormCoordinator.tsx` `234` LOC, `BasicInfoFields.tsx` `177` LOC), `CatalogTable.tsx` (`167` LOC), serta filter etalase `/catalog` (`GenderFilter.tsx` `94` LOC). Gerbang `drift:check`, `npm test` (`81/81`), dan `npm run build:check` (`40/40` rute) lulus 100%.
 
 ---
 
 ## Completed This Session
+- [x] **Gender-Only Catalog Taxonomy & Product Category Purge (ADR-0037, Spec, Plan):**
+  - Menambahkan migrasi SQL `supabase/migrations/20261128000002_drop_legacy_product_categories.sql` (`DROP TABLE IF EXISTS public.product_categories, public.categories CASCADE`).
+  - Menghapus interface `Category` dan `Product.categories` dari `src/types/index.ts` (`233` LOC), membersihkan `src/lib/catalog.ts` (`filterProducts(gender?, note?)`) serta `src/lib/catalog-mutations.ts` (`225` LOC), dan menghapus route `/admin/categories`, `CategoryTable/Modal`, `src/actions/categories.ts`, `src/lib/categories.ts`, serta `tests/categories.test.ts`.
+  - Mengganti `CategoryFilter.tsx` dengan `GenderFilter.tsx` (`94` LOC — `Semua Gender | Unisex | Pria | Wanita`), memperbarui `CatalogViewer.tsx` (`132` LOC) & `src/app/catalog/page.tsx` (`56` LOC), menghapus tab `Kategori` di `AdminHeaderTabs.tsx` (`40` LOC), mengubah kolom `CatalogTable.tsx` (`167` LOC) menjadi `Gender`, serta menghapus pil duplikat `Kategori Koleksi` di `BasicInfoFields.tsx` (`177` LOC) & `ProductFormCoordinator.tsx` (`234` LOC).
+  - Memverifikasi zero referensi yatim lewat `rg`, `npm run drift:check` (`✅ No drift detected`), `npm test` (`81/81` pass, `0` fail), dan `npm run build:check` (`40/40` rute sukses).
 - [x] **Shared Admin Light/Dark Theme & Semantic Status Tokens Implementation (ADR-0036):**
   - Menambahkan token status semantik (`--ok-*`, `--danger-*`, `--info-*`) untuk mode Light Atelier dan Dark Noir di `src/app/globals.css` serta mengonversi `Checkbox.tsx` (`79` LOC) dan `Select.tsx` (`193` LOC) agar adaptif di kedua tema.
   - Memasang `<ThemeSwitcher />` di `src/app/admin/layout.tsx` (`57` LOC) dan memigrasikan `AdminHeaderTabs.tsx`, halaman login/setup, `LoginForm.tsx`, `SetupForm.tsx`, 9 rute halaman `/admin/**`, seluruh tabel/modal/quick-stock manager, serta seluruh 12 komponen form produk & jurnal (`ProductFormCoordinator.tsx` `242` LOC, `JournalFormCoordinator.tsx` `237` LOC, `FragrancePyramidFields.tsx` `236` LOC).
@@ -478,12 +483,12 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. **Ready to Commit — Shared Admin Light/Dark Theme & Semantic Status Tokens (`ADR-0036`):**
-   - `<ThemeSwitcher />` terpasang di `src/app/admin/layout.tsx`, token `--ok-*`, `--danger-*`, `--info-*` aktif pada `:root` & `[data-theme="dark"]` di `src/app/globals.css`, dan seluruh 36 berkas `/admin` + `Checkbox.tsx` + `Select.tsx` telah bermigrasi ke token semantik (`< 250 LOC` per berkas TSX).
+1. **Ready to Commit — Gender-Only Catalog Taxonomy & Product Category Purge (`ADR-0037`):**
+   - `Kategori Koleksi` dan seluruh CRUD `/admin/categories` + migrasi SQL `supabase/migrations/20261128000002_drop_legacy_product_categories.sql` telah disinkronkan; form admin dan etalase `/catalog` (`GenderFilter.tsx`) kini murni berbasis `Gender` (`UNISEX | MEN | WOMEN`).
 2. **Verification Gates Passing:**
-   - `rg` dark-literal audit bersih (hanya scrim modal `bg-black/75` di `CategoryModal.tsx` & `FragranceNoteModal.tsx`), `npm run drift:check` (`✅ No drift detected`), `npm test` (`85/85` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `41/41` rute sukses).
-3. **Prior Features Verified & Stable on `vicky` (`6628583`):**
-   - Homepage Navbar Theme Parity (`ADR-0018`), Bespoke WCAG Contrast (`ADR-0035`), Storefront Light Atelier Parity (`ADR-0034`), Brand Logo Radial Aurora (`ADR-0033`), Normalized Note Categories (`ADR-0032`), dan Curated 10-Note Master Catalog Reseed stabil.
+   - Zero referensi yatim (`rg`), `npm run drift:check` (`✅ No drift detected`), `npm test` (`81/81` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `40/40` rute sukses).
+3. **Prior Features Verified & Stable on `vicky` (`3785ec7`):**
+   - Shared Admin Light/Dark Theme Toggle (`ADR-0036`), Homepage Navbar Theme Parity (`ADR-0018`), Bespoke WCAG Contrast (`ADR-0035`), Storefront Light Atelier Parity (`ADR-0034`), Brand Logo Radial Aurora (`ADR-0033`), dan Normalized Note Categories (`ADR-0032`).
 
 
 ---

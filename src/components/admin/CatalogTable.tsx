@@ -7,6 +7,12 @@ import type { Product } from '../../types/index.ts';
 import { QuickStockToggle } from './QuickStockToggle.tsx';
 import { toggleProductActiveAction, deleteProductAction } from '../../actions/catalog.ts';
 
+const GENDER_LABELS: Record<string, string> = {
+  UNISEX: 'Unisex',
+  MEN: 'Pria',
+  WOMEN: 'Wanita',
+};
+
 interface CatalogTableProps {
   products: Product[];
 }
@@ -17,11 +23,12 @@ export function CatalogTable({ products }: CatalogTableProps) {
 
   const filteredProducts = products.filter((p) => {
     const term = searchTerm.toLowerCase();
+    const productGender = (p.gender || p.category || 'UNISEX').toUpperCase();
+    const genderLabel = GENDER_LABELS[productGender] || productGender;
     return (
       p.name.toLowerCase().includes(term) ||
-      (p.gender && p.gender.toLowerCase().includes(term)) ||
-      (p.category && p.category.toLowerCase().includes(term)) ||
-      p.categories?.some((c) => c.name.toLowerCase().includes(term))
+      productGender.toLowerCase().includes(term) ||
+      genderLabel.toLowerCase().includes(term)
     );
   });
 
@@ -45,7 +52,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <input
           type="text"
-          placeholder="Cari parfum atau kategori..."
+          placeholder="Cari parfum atau gender..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="w-full sm:w-72 rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2 text-xs sm:text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
@@ -60,7 +67,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
           <thead className="border-b border-[var(--line)] bg-[var(--surface-hover)]/75 text-[11px] uppercase tracking-wider text-[var(--muted)]">
             <tr>
               <th className="px-5 py-4">Wewangian</th>
-              <th className="px-5 py-4">Kategori</th>
+              <th className="px-5 py-4">Gender</th>
               <th className="px-5 py-4">Status Stok Varian</th>
               <th className="px-5 py-4 text-center">Tampil di Etalase</th>
               <th className="px-5 py-4 text-right">Aksi</th>
@@ -99,9 +106,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
 
                   <td className="px-5 py-4">
                     <span className="rounded-full bg-[var(--bg)] border border-[var(--line)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--ink)]/85">
-                      {p.categories && p.categories.length > 0
-                        ? p.categories.map((c) => c.name).join(', ')
-                        : p.gender || p.category || 'UNISEX'}
+                      {GENDER_LABELS[(p.gender || p.category || 'UNISEX').toUpperCase()] || p.gender || 'Unisex'}
                     </span>
                   </td>
 

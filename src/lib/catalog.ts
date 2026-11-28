@@ -11,7 +11,6 @@ import { MOCK_PRODUCTS, DEFAULT_STORE_CONFIG, HIGHLIGHT_STORIES } from './mock-d
 export { getHighlightStories } from './highlight-data.ts';
 
 export { DEFAULT_STORE_CONFIG, MOCK_PRODUCTS, HIGHLIGHT_STORIES };
-export { getAllCategories, MOCK_CATEGORIES } from './categories.ts';
 export { getAllNotesWithUsage } from './notes-data.ts';
 
 /**
@@ -36,9 +35,10 @@ export function getAllFragranceNotes(): string[] {
   return Array.from(noteSet).sort();
 }
 
-export function filterProducts(category?: string, note?: string): Product[] {
+export function filterProducts(gender?: string, note?: string): Product[] {
   return getAllProducts().filter((product) => {
-    if (category && category !== 'ALL' && product.category !== category) {
+    const productGender = product.gender || product.category;
+    if (gender && gender !== 'ALL' && productGender !== gender) {
       return false;
     }
     if (note && note !== 'ALL') {

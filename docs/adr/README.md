@@ -25,7 +25,7 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0018](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0018-dynamic-hero-navbar-translucent-blur-architecture.md) | Dynamic Hero Navbar Translucent Blur Architecture | Superseded (Theme-Adaptive) |
 | [0019](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0019-storefront-navbar-admin-quick-access-button.md) | Storefront Navbar Admin Quick-Access Button Architecture | Accepted |
 | [0020](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0020-catalog-instant-search-and-multimodal-filtering.md) | Catalog Instant Search and Multi-Modal Filtering Architecture | Accepted |
-| [0021](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0021-dynamic-multicategory-and-fragrance-notes-crud-architecture.md) | Dynamic Multi-Category and Fragrance Notes CRUD Architecture | Accepted |
+| [0021](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0021-dynamic-multicategory-and-fragrance-notes-crud-architecture.md) | Dynamic Multi-Category and Fragrance Notes CRUD Architecture | Superseded in Part (Notes CRUD Accepted) |
 | [0022](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0022-accessible-atelier-custom-select-dropdown-component.md) | Accessible Atelier Custom Select Dropdown Component | Accepted |
 | [0023](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0023-hybrid-kinetic-parallax-brand-manifesto.md) | Hybrid Kinetic Parallax Brand Manifesto Architecture | Accepted |
 | [0024](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0024-taxonomy-nomenclature-unification-and-gender-schema-refactor.md) | Taxonomy Nomenclature Unification and Full-Stack Gender Schema Refactor | Accepted |
@@ -41,5 +41,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0034](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0034-maximize-light-atelier-theme-parity.md) | Storefront Light Atelier Theme Parity & Warm Canvas Calibration | Accepted |
 | [0035](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0035-bespoke-light-atelier-wcag-contrast-and-control-legibility.md) | Bespoke Light Atelier WCAG Contrast & Interactive Control Legibility | Accepted |
 | [0036](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0036-shared-admin-light-dark-theme-and-semantic-status-tokens.md) | Shared Admin Light/Dark Theme Toggle & Semantic Status Tokens | Accepted |
+| [0037](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0037-gender-only-taxonomy-and-category-purge.md) | Gender-Only Catalog Taxonomy & Full Removal of Product Categories | Accepted |
 
 

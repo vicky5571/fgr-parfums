@@ -1,6 +1,6 @@
 # ADR 0021: Dynamic Multi-Category & Fragrance Notes CRUD Architecture
 
-- **Status:** Accepted
+- **Status:** Superseded in part by ADR-0037 (2026-11-28) — Product Categories CRUD and `product_categories` pivot removed in favor of Gender-only classification; Master Fragrance Notes CRUD & `product_notes` remain Accepted
 - **Date:** 2026-11-23
 - **Deciders:** User & Antigravity AI
 - **Refs:** ADR-0001, ADR-0003, ADR-0007, ADR-0016, ADR-0019, ADR-0020

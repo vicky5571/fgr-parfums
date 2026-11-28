@@ -19,18 +19,6 @@ export type GenderCategory = Gender;
 export const NOTE_TYPES = ['TOP', 'MIDDLE', 'BASE'] as const;
 export type NoteType = (typeof NOTE_TYPES)[number];
 
-export interface Category {
-  id: string;
-  slug: string;
-  name: string;
-  description?: string;
-  displayOrder: number;
-  isActive: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-  productCount?: number;
-}
-
 export interface FragranceNote {
   id: string;
   name: string;
@@ -97,7 +85,6 @@ export interface Product {
   tagline?: string;
   description: string;
   category?: Gender; // Transition alias (ADR-0024)
-  categories?: Category[];    // N:N dynamic multi-category collection
   longevity?: string;
   sillage?: string;
   isFeatured: boolean;

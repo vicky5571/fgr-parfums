@@ -2,26 +2,25 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import type { Product, Category } from '../../types/index.ts';
+import type { Product } from '../../types/index.ts';
 import { matchesProductSearch } from '../../lib/formatters.ts';
 import { CatalogSearchBar } from './CatalogSearchBar.tsx';
-import { CategoryFilter } from './CategoryFilter.tsx';
+import { GenderFilter } from './GenderFilter.tsx';
 import { FragranceNoteFilter } from './FragranceNoteFilter.tsx';
 import { ProductCard } from './ProductCard.tsx';
 
 interface CatalogViewerProps {
   initialProducts: Product[];
   notes: string[];
-  categories?: Category[];
 }
 
-export function CatalogViewer({ initialProducts, notes, categories }: CatalogViewerProps) {
+export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [selectedGender, setSelectedGender] = useState<string>('ALL');
   const [selectedNote, setSelectedNote] = useState<string>('ALL');
   const lastPushedQueryRef = useRef(initialQuery);
 
@@ -54,12 +53,9 @@ export function CatalogViewer({ initialProducts, notes, categories }: CatalogVie
 
   const filteredProducts = useMemo(() => {
     return initialProducts.filter((product) => {
-      if (selectedCategory !== 'ALL') {
-        const matchesLegacy = product.category?.toUpperCase() === selectedCategory;
-        const matchesMulti = product.categories?.some(
-          (c) => c.slug.toUpperCase() === selectedCategory || c.name.toUpperCase() === selectedCategory
-        );
-        if (!matchesLegacy && !matchesMulti) return false;
+      if (selectedGender !== 'ALL') {
+        const productGender = (product.gender || product.category || 'UNISEX').toUpperCase();
+        if (productGender !== selectedGender) return false;
       }
 
       if (selectedNote !== 'ALL') {
@@ -70,7 +66,7 @@ export function CatalogViewer({ initialProducts, notes, categories }: CatalogVie
 
       return matchesProductSearch(product, searchQuery);
     });
-  }, [initialProducts, selectedCategory, selectedNote, searchQuery]);
+  }, [initialProducts, selectedGender, selectedNote, searchQuery]);
 
   return (
     <section id="katalog" className="mt-12 flex flex-col gap-10">
@@ -78,7 +74,7 @@ export function CatalogViewer({ initialProducts, notes, categories }: CatalogVie
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="block font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--muted)]">
-              Koleksi
+              Etalase
             </span>
             <h2 className="mt-2 font-serif text-3xl font-normal text-[var(--ink)] sm:text-4xl">
               Katalog Wewangian
@@ -95,10 +91,9 @@ export function CatalogViewer({ initialProducts, notes, categories }: CatalogVie
           onClear={() => setSearchQuery('')}
         />
 
-        <CategoryFilter
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-          categories={categories}
+        <GenderFilter
+          selectedGender={selectedGender}
+          onSelectGender={setSelectedGender}
         />
 
         <FragranceNoteFilter
@@ -123,7 +118,7 @@ export function CatalogViewer({ initialProducts, notes, categories }: CatalogVie
             type="button"
             onClick={() => {
               setSearchQuery('');
-              setSelectedCategory('ALL');
+              setSelectedGender('ALL');
               setSelectedNote('ALL');
             }}
             className="mt-4 text-sm font-medium text-[var(--accent)] hover:underline cursor-pointer"

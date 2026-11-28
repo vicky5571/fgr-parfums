@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { Product, Gender, GenderCategory, NoteLayer, NoteStory, Category, FragranceNote } from '../../../types/index.ts';
+import type { Product, Gender, NoteLayer, NoteStory, FragranceNote } from '../../../types/index.ts';
 import type { FragranceNoteWithStats } from '../../../lib/notes-data.ts';
 import { isNoteAllowedInTier } from '../../../lib/note-defaults.ts';
 import { hasNoteInLayer, normalizeNoteKey } from '../../../lib/note-pyramid-helpers.ts';
@@ -16,13 +16,11 @@ import { FragranceNoteModal } from '../notes/FragranceNoteModal.tsx';
 
 interface ProductFormCoordinatorProps {
   initialData?: Product;
-  availableCategories?: Category[];
   availableNotes?: FragranceNoteWithStats[];
 }
 
 export function ProductFormCoordinator({
   initialData,
-  availableCategories,
   availableNotes = [],
 }: ProductFormCoordinatorProps) {
   const router = useRouter();
@@ -44,11 +42,6 @@ export function ProductFormCoordinator({
     description: initialData?.description || '',
     gender: (initialData?.gender || initialData?.category || 'UNISEX') as Gender,
     category: (initialData?.gender || initialData?.category || 'UNISEX') as Gender,
-    categorySlugs: (
-      initialData?.categories && initialData.categories.length > 0
-        ? initialData.categories.map((c) => c.slug)
-        : [((initialData?.gender || initialData?.category || 'UNISEX') as string).toLowerCase()]
-    ),
     longevity: initialData?.longevity || '8-12 Jam',
     sillage: initialData?.sillage || 'Moderate to Strong',
     isFeatured: initialData?.isFeatured ?? false,
@@ -188,7 +181,6 @@ export function ProductFormCoordinator({
 
         <BasicInfoFields
           {...basicInfo}
-          availableCategories={availableCategories}
           onChange={(patch) => setBasicInfo((prev) => ({ ...prev, ...patch }))}
         />
 
