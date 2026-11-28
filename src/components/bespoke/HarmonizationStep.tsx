@@ -80,7 +80,7 @@ export function HarmonizationStep({
               <div className="flex items-center justify-between">
                 <span className="font-serif text-sm font-medium text-[var(--ink)]">{preset.name}</span>
               </div>
-              <span className="mt-1 block font-mono text-[10px] text-[var(--gold)]">
+              <span className={`mt-1 block font-mono text-[10px] ${isSelected ? 'font-semibold text-[var(--gold-strong)]' : 'text-[var(--gold)]'}`}>
                 {preset.ratiosText}
               </span>
               <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted)]">
@@ -97,7 +97,7 @@ export function HarmonizationStep({
           <span className="font-mono text-xs uppercase tracking-wider text-[var(--ink)]/80">
             Penyesuaian Akor Bebas
           </span>
-          <span className="rounded bg-[var(--gold-soft)] px-2.5 py-1 font-mono text-[11px] text-[var(--gold)] border border-[var(--gold-border)]">
+          <span className="rounded bg-[var(--gold-soft)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--gold-strong)] border border-[var(--gold-border)]">
             Total Rasio: {sum}%
           </span>
         </div>
@@ -114,7 +114,7 @@ export function HarmonizationStep({
             max={80}
             value={ratios.top}
             onChange={(e) => onChangeRatio('top', Number(e.target.value))}
-            className="w-full accent-[var(--gold)] h-1.5 bg-[var(--line)] rounded-lg cursor-pointer"
+            className="w-full accent-[var(--gold)] h-1.5 bg-[var(--control-line)] rounded-lg cursor-pointer"
           />
         </div>
 
@@ -130,7 +130,7 @@ export function HarmonizationStep({
             max={80}
             value={ratios.heart}
             onChange={(e) => onChangeRatio('heart', Number(e.target.value))}
-            className="w-full accent-[var(--gold)] h-1.5 bg-[var(--line)] rounded-lg cursor-pointer"
+            className="w-full accent-[var(--gold)] h-1.5 bg-[var(--control-line)] rounded-lg cursor-pointer"
           />
         </div>
 
@@ -146,7 +146,7 @@ export function HarmonizationStep({
             max={80}
             value={ratios.base}
             onChange={(e) => onChangeRatio('base', Number(e.target.value))}
-            className="w-full accent-[var(--gold)] h-1.5 bg-[var(--line)] rounded-lg cursor-pointer"
+            className="w-full accent-[var(--gold)] h-1.5 bg-[var(--control-line)] rounded-lg cursor-pointer"
           />
         </div>
       </div>

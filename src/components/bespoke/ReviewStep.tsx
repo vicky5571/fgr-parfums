@@ -89,7 +89,7 @@ export function ReviewStep({
           >
             <div className="flex items-center justify-between">
               <span className="font-serif text-sm font-medium text-[var(--ink)]">Mahogany Wood Box</span>
-              <span className="font-mono text-[10px] text-[var(--gold)] font-semibold">+Rp 75.000</span>
+              <span className={`font-mono text-[10px] font-semibold ${formula.boxPackaging === 'MAHOGANY_WOOD' ? 'text-[var(--gold-strong)]' : 'text-[var(--gold)]'}`}>+Rp 75.000</span>
             </div>
             <p className="mt-1.5 text-xs text-[var(--muted)] leading-relaxed">
               Kotak kayu mahoni solid berukir dengan engsel dan pengait kuningan artisan.
@@ -172,7 +172,7 @@ export function ReviewStep({
 
       {/* Maturation Notice */}
       <div className="rounded-lg border border-[var(--gold-border)] bg-[var(--gold-soft)] p-3.5 text-xs text-[var(--ink)]/80">
-        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--gold)] block mb-1">
+        <span className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[var(--gold-strong)] block mb-1">
           Waktu Maserasi Dingin: 3–7 Hari Kerja
         </span>
         Setiap botol diracik manual menggunakan teknik maserasi dingin (*cold aging*) agar molekul minyak alami berikatan sempurna sebelum penyerahan.

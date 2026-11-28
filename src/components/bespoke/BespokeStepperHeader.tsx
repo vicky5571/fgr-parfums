@@ -40,18 +40,18 @@ export const BespokeStepperHeader = React.memo(function BespokeStepperHeader({
                   isActive
                     ? 'text-[var(--gold)] font-semibold'
                     : isCompleted
-                    ? 'text-[var(--ink)]/80 hover:text-[var(--gold)]'
-                    : 'text-[var(--muted)]/55'
+                    ? 'text-[var(--ink)]/85 hover:text-[var(--gold)]'
+                    : 'text-[var(--muted)]'
                 }`}
                 aria-current={isActive ? 'step' : undefined}
               >
                 <span
                   className={`flex h-5 w-5 items-center justify-center rounded-full text-[9px] border transition-colors ${
                     isActive
-                      ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold)]'
+                      ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-strong)]'
                       : isCompleted
                       ? 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]'
-                      : 'border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]/55'
+                      : 'border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]'
                   }`}
                 >
                   {isCompleted ? (

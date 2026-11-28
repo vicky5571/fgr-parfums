@@ -42,7 +42,7 @@ export const PyramidNoteCard = React.memo(function PyramidNoteCard({
           />
           <span className="font-serif text-sm text-[var(--ink)] truncate">{note.name}</span>
           {surcharge > 0 && (
-            <span className="rounded bg-[var(--gold-soft)] px-1 py-0.5 font-mono text-[9px] text-[var(--gold)]">
+            <span className="rounded bg-[var(--gold-soft)] px-1 py-0.5 font-mono text-[9px] font-semibold text-[var(--gold-strong)]">
               {feeLabel}
             </span>
           )}

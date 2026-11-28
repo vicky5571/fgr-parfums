@@ -39,5 +39,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0032](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0032-note-categories-table-and-tier-filtering.md) | Normalized Note Categories Lookup Table & Tier-Scoped Note Availability | Accepted |
 | [0033](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0033-brand-logo-radial-aurora-background.md) | Brand Logo Radial Aurora Storefront Background Architecture | Accepted |
 | [0034](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0034-maximize-light-atelier-theme-parity.md) | Storefront Light Atelier Theme Parity & Warm Canvas Calibration | Accepted |
+| [0035](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0035-bespoke-light-atelier-wcag-contrast-and-control-legibility.md) | Bespoke Light Atelier WCAG Contrast & Interactive Control Legibility | Accepted |
 
 

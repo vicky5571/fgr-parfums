@@ -4,6 +4,11 @@ All notable architectural and feature updates to FRG Parfume are documented here
 
 ## [2026-11-28]
 ### Added
+- **Bespoke Light Atelier WCAG Contrast & Interactive Control Legibility (`/bespoke`, `/cart`, `/products/[slug]`):**
+  - Added theme-scoped `--control-line` (`#8F877C` Light / `#63636B` Dark, WCAG 1.4.11 `>= 3.0:1`) and `--panel-shadow` in `src/app/globals.css` while preserving subtle `--line` editorial hairlines.
+  - Hardened text & control legibility across `BespokeStepperHeader.tsx` (dropped `/55` fade on locked steps to `--muted`), `BespokeCoordinator.tsx` (`[box-shadow:var(--panel-shadow)]`), `VesselStep.tsx` (replaced whole-card `opacity-55` out-of-stock dimming and applied `--gold-strong` on selected pricing/Extrait), `PyramidStep.tsx` (active tier count pill), `PyramidNoteCard.tsx` (nested surcharge pill), `HarmonizationStep.tsx` (`--gold-strong` ratio pills & `bg-[var(--control-line)]` slider rails), `ReviewStep.tsx` (Mahogany surcharge & Cold Maceration header), and both `'atelier'` & `'bespoke'` variants in `RecipientDetailsForm.tsx` (`border-[var(--control-line)]`, `placeholder:text-[var(--muted)]`).
+  - Spec: `docs/superpowers/specs/2026-11-28-bespoke-light-atelier-wcag-contrast-design.md`, Plan: `docs/superpowers/plans/2026-11-28-bespoke-light-atelier-wcag-contrast.md`, Refs: `ADR-0035`.
+
 - **Storefront Light Atelier Theme Parity & Warm Canvas Calibration (`/`, `/bespoke`, `/catalog`, Storefront Chrome & Tokens):**
   - Added `<meta name="color-scheme" content="light dark" />` (`src/app/layout.tsx`) and `color-scheme` bindings in `src/app/globals.css`, calibrated Light Mode paper (`--bg: #FAF8F5`, `--surface: #F2EFE9`, `--ink: #141210`, `--muted: #5C5954`, `--line: #E2DACF`) alongside WCAG-verified dual-theme `--gold*` tokens (`#9A5B13` / `#FFFFFF` Light, `#FBBF24` / `#141210` Dark), `--pcard-glow-opacity` light attenuation (`0.42`), and `.storefront-aurora-bespoke`.
   - Converted `/bespoke` (`src/app/bespoke/page.tsx`, all 8 bespoke components in `src/components/bespoke/`, and `VARIANT_STYLES.bespoke` in `RecipientDetailsForm.tsx`) from dark-only literals to semantic dual-theme tokens using `.storefront-aurora storefront-aurora-bespoke`.

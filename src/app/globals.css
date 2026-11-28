@@ -21,6 +21,8 @@
   --gold-ink: #FFFFFF;
   --gold-soft: rgba(154, 91, 19, 0.10);
   --gold-border: rgba(154, 91, 19, 0.40);
+  --control-line: #8F877C;
+  --panel-shadow: 0 12px 32px -12px rgba(20, 18, 16, 0.08);
   --pcard-glow-opacity: 0.42;
 
   --f-citrus: #E0B232;
@@ -59,6 +61,8 @@
   --gold-ink: #141210;
   --gold-soft: rgba(251, 191, 36, 0.12);
   --gold-border: rgba(251, 191, 36, 0.45);
+  --control-line: #63636B;
+  --panel-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.65);
   --pcard-glow-opacity: 0.95;
 
   --aura-alpha-1: 24%;

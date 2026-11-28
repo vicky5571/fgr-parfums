@@ -18,8 +18,8 @@ const VARIANT_STYLES = {
     label: 'font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]',
     required: 'text-[var(--accent)]',
     baseInput:
-      'rounded-xl border bg-[var(--bg)] px-3.5 py-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--muted)]/50 focus:outline-none transition-colors',
-    validBorder: 'border-[var(--line)] focus:border-[var(--accent)]',
+      'rounded-xl border bg-[var(--bg)] px-3.5 py-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none transition-colors',
+    validBorder: 'border-[var(--control-line)] focus:border-[var(--accent)]',
     invalidBorder: 'border-[var(--danger)] focus:border-[var(--danger)]',
     errorText: 'text-[11px] text-[var(--danger)]',
   },
@@ -27,8 +27,8 @@ const VARIANT_STYLES = {
     label: 'font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]',
     required: 'text-[var(--gold)]',
     baseInput:
-      'rounded-lg border bg-[var(--bg)] px-3.5 py-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--muted)]/50 focus:outline-none transition-colors',
-    validBorder: 'border-[var(--line)] focus:border-[var(--gold)]',
+      'rounded-lg border bg-[var(--bg)] px-3.5 py-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none transition-colors',
+    validBorder: 'border-[var(--control-line)] focus:border-[var(--gold)]',
     invalidBorder: 'border-[var(--danger)] focus:border-[var(--danger)]',
     errorText: 'text-[11px] text-[var(--danger)]',
   },

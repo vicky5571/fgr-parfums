@@ -128,7 +128,7 @@ export function BespokeCoordinator({
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Left Column: Visual Flacon Mockup */}
           <div className="hidden lg:col-span-5 lg:block">
-            <div className="sticky top-28 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/85 p-8 shadow-xl transition-colors">
+            <div className="sticky top-28 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/85 p-8 [box-shadow:var(--panel-shadow)] transition-colors">
               <div className="mb-4 text-center">
                 <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[var(--muted)]">
                   Visualisasi Flacon Langsung
@@ -140,7 +140,7 @@ export function BespokeCoordinator({
 
           {/* Right Column: Active Step Module */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-6 sm:p-8 shadow-lg transition-colors">
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-6 sm:p-8 [box-shadow:var(--panel-shadow)] transition-colors">
               {state.step === 1 && (
                 <VesselStep
                   vessels={vessels}

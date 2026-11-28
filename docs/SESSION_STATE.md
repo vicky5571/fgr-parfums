@@ -1,14 +1,21 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Storefront Light Atelier Theme Parity & Warm Canvas Calibration (ADR-0034, Spec, Plan, Handover)
+- **Active Phase:** Implementation Complete — Bespoke Light Atelier WCAG Contrast & Interactive Control Legibility (ADR-0035, Spec, Plan, Handover)
 - **Date:** 2026-11-28
-- **Status:** Implementasi penuh kesetaraan tema **Light Atelier** (`ADR-0034`) selesai 100%: sinkronisasi `<meta name="color-scheme" content="light dark" />` (`layout.tsx`), kalibrasi kertas gading hangat (`#FAF8F5` / `#F2EFE9`) & token `--gold*` terverifikasi WCAG AA (`#9A5B13` Light / `#FBBF24` Dark), atenuasi `.pcard-glow`, preset `.storefront-aurora-bespoke`, migrasi dual-tema penuh `/bespoke` (`page.tsx`, 8 subkomponen, & `RecipientDetailsForm.tsx`), konversi `BrandManifesto.tsx` (motion `ADR-0023` utuh), `HighlightControls.tsx`, `Header.tsx`, dan `ProductCard.tsx`. Seluruh gerbang verifikasi lolos (`npm run drift:check` ✅, `npm test` `85/85` pass `fail 0`, `npm run build:check` `41/41` rute sukses).
+- **Status:** Implementasi penuh peningkat kontras WCAG 2.1 AA `/bespoke` & form checkout bersama (`ADR-0035`) selesai 100%: token `--control-line` (`#8F877C` Light / `#63636B` Dark) & `--panel-shadow` di `globals.css` (mempertahankan `--line` editorial), penghapusan fade `/55` di `BespokeStepperHeader.tsx`, `[box-shadow:var(--panel-shadow)]` di `BespokeCoordinator.tsx`, penggantian `opacity-55` stok habis di `VesselStep.tsx`, penggunaan `text-[var(--gold-strong)]` pada seluruh pill `--gold-soft` & harga/rasio terpilih (`VesselStep.tsx`, `PyramidStep.tsx`, `PyramidNoteCard.tsx`, `HarmonizationStep.tsx`, `ReviewStep.tsx`), rel slider `bg-[var(--control-line)]`, serta `border-[var(--control-line)]` & `placeholder:text-[var(--muted)]` di kedua varian `RecipientDetailsForm.tsx`. Cache `.next/dev` dibersihkan dan seluruh gerbang verifikasi lulus (`npm run drift:check` ✅, `npm test` `85/85` pass `fail 0`, `npm run build:check` `41/41` rute sukses).
 
 ---
 
 ## Completed This Session
-- [x] **Storefront Light Atelier Theme Parity & Warm Canvas Calibration (ADR-0034, Spec, Plan, Handover):**
+- [x] **Bespoke Light Atelier WCAG Contrast & Control Legibility (ADR-0035, Spec, Plan, Handover):**
+  - Menambahkan token `--control-line` dan `--panel-shadow` pada `:root` serta `[data-theme="dark"]` di `src/app/globals.css` tanpa mengubah `--line`.
+  - Memperbarui `BespokeStepperHeader.tsx`, `BespokeCoordinator.tsx`, `VesselStep.tsx`, `PyramidStep.tsx`, `PyramidNoteCard.tsx`, `HarmonizationStep.tsx`, `ReviewStep.tsx`, dan `RecipientDetailsForm.tsx` (`atelier` & `bespoke`) agar seluruh teks/lencana `--gold-soft` (`--gold-strong`, `>= 6.08:1`), langkah terkunci (`>= 6.58:1`), rel slider, serta border & placeholder input (`>= 3.09:1` / `>= 6.58:1`) memenuhi WCAG AA.
+  - Membersihkan `.next/dev` dan memverifikasi `< 250 LOC` per file TSX, `npm run drift:check` (`✅ No drift detected`), `npm test` (`85/85` pass, `0` fail), dan `npm run build:check` (`41/41` rute sukses).
+- [x] **Bespoke Light Atelier WCAG Contrast Planning (ADR-0035, Spec, Plan, Handover):**
+  - Mendiagnosis penyebab screenshot `/bespoke` terlihat gelap (split `.next/dev` client bundle vs SSR Light hero) serta mengaudit rasio kontras kode `e74ed39` di seluruh tahapan `/bespoke` & `RecipientDetailsForm.tsx`.
+  - Menyelesaikan Checkpoint 1–3 bersama user dan menghasilkan `docs/adr/0035-bespoke-light-atelier-wcag-contrast-and-control-legibility.md`, `docs/superpowers/specs/2026-11-28-bespoke-light-atelier-wcag-contrast-design.md`, `docs/superpowers/plans/2026-11-28-bespoke-light-atelier-wcag-contrast.md`, dan `docs/superpowers/handover-bespoke-light-atelier-wcag-contrast.md`.
+- [x] **Storefront Light Atelier Theme Parity & Warm Canvas Calibration (ADR-0034):**
   - Menambahkan `<meta name="color-scheme" content="light dark" />` (`src/app/layout.tsx`) dan aturan `color-scheme` CSS, memperbarui `:root` ke palet kertas hangat (`--bg: #FAF8F5`, `--surface: #F2EFE9`, `--surface-hover: #EAE4DB`, `--ink: #141210`, `--muted: #5C5954`, `--line: #E2DACF`), menambahkan token `--gold*` & `--pcard-glow-opacity`, serta preset `.storefront-aurora-bespoke` di `src/app/globals.css`.
   - Mengonversi seluruh `/bespoke` (`src/app/bespoke/page.tsx`, `BespokeStepperHeader.tsx`, `BespokeCoordinator.tsx`, `VesselStep.tsx`, `PyramidStep.tsx`, `PyramidNoteCard.tsx`, `HarmonizationStep.tsx`, `ReviewStep.tsx`, `LiveBottleMockup.tsx`, dan `VARIANT_STYLES.bespoke` di `RecipientDetailsForm.tsx`) ke variabel tema semantik.
   - Mengadaptasi `BrandManifesto.tsx` ke token tema dengan mempertahankan seluruh refs dan keyframes `ADR-0023` utuh, menghapus `dark:` pada `HighlightControls.tsx`, menautkan nav aktif pasca-hero di `Header.tsx` ke `var(--gold)`, dan melembutkan fallback spotlight kosong pada `ProductCard.tsx`.
@@ -462,12 +469,13 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. **Feature Complete & Verified — Storefront Light Atelier Theme Parity (ADR-0034):**
-   - Seluruh perubahan ADR-0034 (`layout.tsx`, `globals.css`, `/bespoke` & 8 subkomponen, `RecipientDetailsForm.tsx`, `BrandManifesto.tsx`, `HighlightControls.tsx`, `Header.tsx`, `ProductCard.tsx`, plus Spec, Plan, `CHANGELOG.md`, `SESSION_STATE.md`) telah diimplementasikan dan siap di-commit ke branch `vicky`.
+1. **Feature Complete & Verified — Bespoke Light Atelier WCAG Contrast & Control Legibility (ADR-0035):**
+   - Seluruh perubahan ADR-0035 (`globals.css`, `BespokeStepperHeader.tsx`, `BespokeCoordinator.tsx`, `VesselStep.tsx`, `PyramidStep.tsx`, `PyramidNoteCard.tsx`, `HarmonizationStep.tsx`, `ReviewStep.tsx`, `RecipientDetailsForm.tsx`, plus Spec, Plan, `CHANGELOG.md`, `SESSION_STATE.md`) telah diimplementasikan dan siap di-commit ke branch `vicky`.
+   - Catatan QA visual: cache `.next/dev` sudah dibersihkan; lakukan hard refresh (`Cmd+Shift+R`) bila server dev berjalan untuk konfirmasi visual akhir di `/bespoke`, `/cart`, dan `/products/[slug]`.
 2. **Verification Gates Passing:**
    - `npm run drift:check` (`✅ No drift detected`), `npm test` (`85/85` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `41/41` rute sukses).
-3. **Prior Features Verified & Stable on `vicky` (`6922687`):**
-   - ADR-0033 Brand Logo Radial Aurora + Perf Pass, ADR-0032 Normalized Note Categories & Tier-Scoped Filtering, Curated 10-Note Master Catalog Reseed, dan Navbar Brand Logo Placement telah selesai dan stabil.
+3. **Prior Features Verified & Stable on `vicky` (`e74ed39`):**
+   - ADR-0034 Storefront Light Atelier Parity, ADR-0033 Brand Logo Radial Aurora + Perf Pass, ADR-0032 Normalized Note Categories & Tier-Scoped Filtering, dan Curated 10-Note Master Catalog Reseed telah selesai dan stabil.
 
 
 ---

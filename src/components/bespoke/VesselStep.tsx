@@ -76,22 +76,22 @@ export function VesselStep({
                 onClick={() => vessel.isAvailable && onSelectVessel(vessel.sizeMl)}
                 className={`group rounded-lg border p-4 text-left transition-all ${
                   !vessel.isAvailable
-                    ? 'border-[var(--line)] bg-[var(--bg)]/50 opacity-55 cursor-not-allowed'
+                    ? 'border-[var(--line)] bg-[var(--surface)]/70 cursor-not-allowed'
                     : isSelected
                     ? 'border-[var(--gold)] bg-[var(--gold-soft)] cursor-pointer'
                     : 'border-[var(--line)] bg-[var(--bg)] hover:border-[var(--muted)]/60 cursor-pointer'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-serif text-lg text-[var(--ink)]">
+                  <span className={`font-serif text-lg ${vessel.isAvailable ? 'text-[var(--ink)]' : 'text-[var(--muted)]'}`}>
                     {vessel.label} {vessel.subtitle}
                   </span>
                   {vessel.isAvailable ? (
-                    <span className="font-mono text-xs text-[var(--gold)]">
+                    <span className={`font-mono text-xs ${isSelected ? 'text-[var(--gold-strong)] font-semibold' : 'text-[var(--gold)]'}`}>
                       {formatRupiah(price)}
                     </span>
                   ) : (
-                    <span className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                    <span className="rounded-full border border-[var(--control-line)] bg-[var(--bg)] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
                       Sedang Habis
                     </span>
                   )}
@@ -158,7 +158,7 @@ export function VesselStep({
           >
             <div className="flex items-center justify-between">
               <span className="font-serif text-base text-[var(--ink)]">Extrait de Parfum</span>
-              <span className="font-mono text-[11px] text-[var(--gold)] font-semibold">35% Konsentrasi</span>
+              <span className={`font-mono text-[11px] font-semibold ${concentration === 'EXTRAIT_DE_PARFUM' ? 'text-[var(--gold-strong)]' : 'text-[var(--gold)]'}`}>35% Konsentrasi</span>
             </div>
             <p className="mt-2 text-xs text-[var(--muted)]">
               Konsentrasi tertinggi Haute Parfumerie. Bertahan 12+ jam dengan jejak intim yang memikat.

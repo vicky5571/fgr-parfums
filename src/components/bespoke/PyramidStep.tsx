@@ -153,7 +153,7 @@ export function PyramidStep({
             >
               <span>{TIER_CONFIG[tier].title}</span>
               <span className={`ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] ${
-                count > 0 ? 'bg-[var(--gold-soft)] text-[var(--gold)]' : 'bg-[var(--bg)] border border-[var(--line)] text-[var(--muted)]'
+                count > 0 ? 'bg-[var(--gold-soft)] text-[var(--gold-strong)] font-semibold' : 'bg-[var(--bg)] border border-[var(--line)] text-[var(--muted)]'
               }`}>
                 {count}
               </span>

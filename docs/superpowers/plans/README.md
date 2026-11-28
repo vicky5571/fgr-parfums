@@ -13,4 +13,5 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [2026-11-27: Normalized Note Categories Lookup & Tier Filtering](2026-11-27-note-categories-and-tier-filtering.md)
 - [2026-11-28: Brand Logo Radial Aurora Storefront Background](2026-11-28-brand-logo-radial-aurora.md)
 - [2026-11-28: Maximize Light Atelier Theme Parity & Warm Canvas Calibration](2026-11-28-maximize-light-atelier-theme.md)
+- [2026-11-28: Bespoke Light Atelier WCAG Contrast & Interactive Control Legibility](2026-11-28-bespoke-light-atelier-wcag-contrast.md)
 
