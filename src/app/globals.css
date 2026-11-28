@@ -25,6 +25,13 @@
   --l-top: #D3CCFF;
   --l-heart: #9A74E0;
   --l-base: #5A45E6;
+
+  --brand-vermilion: #F02400;
+  --brand-ember: #F76031;
+  --brand-coral: #FF9C5A;
+  --aura-alpha-1: 6.5%;
+  --aura-alpha-2: 5.5%;
+  --aura-alpha-3: 4.5%;
 }
 
 [data-theme="dark"] {
@@ -37,6 +44,10 @@
   --accent: #8F80FF;
   --accent-soft: #1D1640;
   --danger: #F2B8B5;
+
+  --aura-alpha-1: 16%;
+  --aura-alpha-2: 14%;
+  --aura-alpha-3: 11%;
 }
 
 @theme inline {
@@ -276,5 +287,57 @@ html, body {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+/* Brand Logo Radial Aurora Storefront Backdrop (ADR-0033, zero filter:blur) */
+.storefront-aurora {
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(
+      clamp(340px, 50vw, 760px) clamp(260px, 36vh, 500px) at 10% 8%,
+      color-mix(in oklab, var(--brand-vermilion) var(--aura-alpha-1), transparent) 0%,
+      color-mix(in oklab, var(--brand-ember) calc(var(--aura-alpha-1) * 0.45), transparent) 38%,
+      transparent 72%
+    ),
+    radial-gradient(
+      clamp(320px, 46vw, 680px) clamp(280px, 40vh, 540px) at 88% 28%,
+      color-mix(in oklab, var(--brand-coral) var(--aura-alpha-2), transparent) 0%,
+      color-mix(in oklab, var(--brand-ember) calc(var(--aura-alpha-2) * 0.4), transparent) 42%,
+      transparent 74%
+    ),
+    radial-gradient(
+      clamp(360px, 52vw, 780px) clamp(260px, 38vh, 520px) at 20% 78%,
+      color-mix(in oklab, var(--brand-ember) var(--aura-alpha-3), transparent) 0%,
+      color-mix(in oklab, var(--brand-coral) calc(var(--aura-alpha-3) * 0.35), transparent) 40%,
+      transparent 72%
+    );
+}
+
+.storefront-aurora-noir {
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(
+      clamp(340px, 50vw, 760px) clamp(260px, 36vh, 500px) at 10% 8%,
+      color-mix(in oklab, var(--brand-vermilion) 16%, transparent) 0%,
+      color-mix(in oklab, var(--brand-ember) 7%, transparent) 38%,
+      transparent 72%
+    ),
+    radial-gradient(
+      clamp(320px, 46vw, 680px) clamp(280px, 40vh, 540px) at 88% 28%,
+      color-mix(in oklab, var(--brand-coral) 12%, transparent) 0%,
+      transparent 74%
+    ),
+    radial-gradient(
+      clamp(360px, 52vw, 780px) clamp(260px, 38vh, 520px) at 20% 78%,
+      color-mix(in oklab, var(--brand-ember) 14%, transparent) 0%,
+      transparent 72%
+    );
+}
+
+@media (forced-colors: active) {
+  .storefront-aurora,
+  .storefront-aurora-noir {
+    background-image: none;
   }
 }

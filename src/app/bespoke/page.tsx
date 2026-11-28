@@ -20,7 +20,7 @@ export default async function BespokePage() {
   const activeNotes = allNotes.filter((n) => n.isBespokeActive !== false);
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 selection:bg-amber-400 selection:text-black">
+    <div className="min-h-screen bg-neutral-950 storefront-aurora-noir text-neutral-100 selection:bg-amber-400 selection:text-black">
       <Header />
       <ApothecaryTicker />
 
@@ -28,10 +28,10 @@ export default async function BespokePage() {
         {/* Atelier Atmospheric Hero Header */}
         <section className="relative overflow-hidden border-b border-neutral-800/80 bg-neutral-950 py-12 sm:py-16">
           <div
-            className="pointer-events-none absolute inset-0 opacity-40"
+            className="pointer-events-none absolute inset-0 opacity-50"
             style={{
               background:
-                'radial-gradient(ellipse 70% 60% at 50% 20%, rgba(251,191,36,0.12) 0%, transparent 70%)',
+                'radial-gradient(ellipse 70% 60% at 50% 20%, color-mix(in oklab, var(--brand-vermilion) 14%, transparent) 0%, color-mix(in oklab, var(--brand-coral) 6%, transparent) 45%, transparent 70%)',
             }}
             aria-hidden="true"
           />

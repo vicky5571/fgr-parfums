@@ -16,7 +16,7 @@ export default async function HomePage() {
   const latestArticle = articles[0];
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] transition-colors">
+    <div className="min-h-screen bg-[var(--bg)] storefront-aurora text-[var(--ink)] transition-colors">
       <Header isFixed dynamicHero />
 
       <main className="w-full pb-24">

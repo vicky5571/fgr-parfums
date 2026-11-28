@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function CartPage() {
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] transition-colors">
+    <div className="min-h-screen bg-[var(--bg)] storefront-aurora text-[var(--ink)] transition-colors">
       <Header showBackLink />
 
       <main className="page-container py-8 sm:py-12">

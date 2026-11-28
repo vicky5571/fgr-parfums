@@ -21,7 +21,7 @@ export default async function JournalFeedPage() {
   const secondaryArticles = articles.slice(1);
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] transition-colors">
+    <div className="min-h-screen bg-[var(--bg)] storefront-aurora text-[var(--ink)] transition-colors">
       <Header />
       <ApothecaryTicker />
 

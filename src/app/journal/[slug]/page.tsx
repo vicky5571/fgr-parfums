@@ -48,7 +48,7 @@ export default async function JournalArticlePage({ params }: PageProps) {
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] transition-colors">
+    <div className="min-h-screen bg-[var(--bg)] storefront-aurora text-[var(--ink)] transition-colors">
       <Header />
       <ApothecaryTicker />
 

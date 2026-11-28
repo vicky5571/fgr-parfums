@@ -54,7 +54,13 @@ export function EditorialTeasers({ latestArticle }: EditorialTeasersProps) {
           </div>
 
           {/* Bespoke */}
-          <div className="flex flex-col justify-between gap-10 bg-[var(--accent)]/[0.04] py-10 lg:py-14 lg:pl-12">
+          <div
+            className="flex flex-col justify-between gap-10 py-10 lg:py-14 lg:pl-12"
+            style={{
+              background:
+                'radial-gradient(ellipse 85% 75% at 88% 18%, color-mix(in oklab, var(--brand-ember) 7%, transparent), transparent 72%)',
+            }}
+          >
             <div>
               <span className={EYEBROW_CLASS}>Layanan Privat</span>
               <h3 className="mt-6 font-serif text-2xl leading-snug sm:text-3xl">

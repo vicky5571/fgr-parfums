@@ -37,5 +37,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0030](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0030-homepage-olfactory-guide-section.md) | Homepage Olfactory Guide Section Architecture | Accepted |
 | [0031](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0031-master-backed-product-fragrance-pyramid-picker.md) | Master-Backed Product Fragrance Pyramid Picker | Accepted |
 | [0032](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0032-note-categories-table-and-tier-filtering.md) | Normalized Note Categories Lookup Table & Tier-Scoped Note Availability | Accepted |
+| [0033](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0033-brand-logo-radial-aurora-background.md) | Brand Logo Radial Aurora Storefront Background Architecture | Accepted |
 
 

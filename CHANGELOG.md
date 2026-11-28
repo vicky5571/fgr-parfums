@@ -3,6 +3,13 @@
 All notable architectural and feature updates to FRG Parfume are documented here with Spec/Plan/ADR traceability.
 
 ## [2026-11-28]
+### Added
+- **Brand Logo Radial Aurora Storefront Background Architecture (`/`, `/catalog`, `/products/[slug]`, `/journal`, `/journal/[slug]`, `/cart`, `/bespoke`):**
+  - Defined pure-CSS multi-stop radial brand tokens (`--brand-vermilion: #F02400`, `--brand-ember: #F76031`, `--brand-coral: #FF9C5A`) and theme-adaptive `--aura-alpha-1..3` in `src/app/globals.css`, plus `.storefront-aurora`, `.storefront-aurora-noir`, and `@media (forced-colors: active)` fallback.
+  - Applied `.storefront-aurora` across the 6 theme-adaptive public storefront routes and `.storefront-aurora-noir` on fixed-dark `/bespoke`.
+  - Harmonized localized glow halos in `BrandManifesto.tsx`, `src/app/bespoke/page.tsx`, and `EditorialTeasers.tsx` with the warm vermilion/ember/coral brand gradient.
+  - Spec: `docs/superpowers/specs/2026-11-28-brand-logo-radial-aurora-design.md`, Plan: `docs/superpowers/plans/2026-11-28-brand-logo-radial-aurora.md`, Refs: `ADR-0033`.
+
 ### Changed
 - **Curated Master Fragrance Notes Reseed (`/admin/notes`, `/bespoke`, `/catalog`, Database Seeds & Migrations):**
   - Replaced legacy fragrance notes across offline store (`src/lib/note-defaults.ts`), Supabase reset seed (`supabase/seed.sql`), and a new idempotent PostgreSQL migration (`supabase/migrations/20261128000001_reseed_master_notes.sql`) with the curated 10-note tiered catalog: `TOP` (`Bergamont`, `Melon`, `Eucalyptus`, `Green`), `HEART` (`Jasmine`, `Tuberose Absolut`), and `BASE` (`Guaiacwood`, `Patcholi Sumatra Vanila`, `Skin Scent`, `Animalik`).

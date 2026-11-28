@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { ThemeSwitcher } from './ThemeSwitcher.tsx';
 import { AdminNavButton } from './AdminNavButton.tsx';
@@ -62,11 +63,26 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
         <div className="flex items-center gap-6">
           <Link
             href="/"
-            className={`font-serif text-lg sm:text-xl font-normal tracking-[0.2em] transition ${
+            className={`inline-flex items-center gap-2.5 sm:gap-3 whitespace-nowrap font-serif text-base sm:text-xl font-normal tracking-[0.2em] transition ${
               isHeroActive ? 'text-white hover:text-white/80' : 'text-[var(--ink)] hover:opacity-80'
             }`}
           >
-            FRG PARFUME
+            <span
+              className={`relative h-8 w-8 sm:h-9 sm:w-9 shrink-0 overflow-hidden rounded-md border transition-colors ${
+                isHeroActive ? 'border-white/20' : 'border-[var(--line)]'
+              }`}
+              aria-hidden="true"
+            >
+              <Image
+                src="/images/brand/frg-logo.jpeg"
+                alt=""
+                fill
+                sizes="36px"
+                priority
+                className="object-cover object-[50%_52%] scale-[1.5]"
+              />
+            </span>
+            <span>FRG PARFUME</span>
           </Link>
           <span
             className={`hidden lg:inline-block font-mono text-[9px] uppercase tracking-[0.2em] border-l pl-6 ${
