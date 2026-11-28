@@ -154,22 +154,12 @@ export function MasterNotePalette({
         </div>
       )}
 
-      {availableNotes.length > 0 &&
-        unselectedVisible.length === 0 &&
-        fuzzyNotes.length === 0 &&
-        selectedVisible.length === 0 && (
-          <span className="text-[11px] text-[var(--muted)] py-0.5">
-            Tidak ada catatan master yang cocok dengan pencarian/filter.
-          </span>
-        )}
-
-      {selectedVisible.length > 0 && (
-        <div className="flex flex-col gap-1.5 border-t border-[var(--line)] pt-2">
-          <span className="text-[11px] text-[var(--muted)]">Sudah dipilih di layer ini:</span>
-          <div className="flex flex-wrap gap-1.5">
-            {selectedVisible.map((item) => renderChip(item, true))}
-          </div>
-        </div>
+      {availableNotes.length > 0 && unselectedVisible.length === 0 && fuzzyNotes.length === 0 && (
+        <span className="text-[11px] text-[var(--muted)] py-0.5">
+          {selectedVisible.length > 0
+            ? 'Semua catatan yang cocok sudah dipilih di layer ini.'
+            : 'Tidak ada catatan master yang cocok dengan pencarian/filter.'}
+        </span>
       )}
 
       {blockedByTier && exactAnyTier && (

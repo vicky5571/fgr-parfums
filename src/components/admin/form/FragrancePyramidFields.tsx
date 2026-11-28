@@ -193,28 +193,35 @@ export function FragrancePyramidFields({
       />
 
       {/* Active selected notes for current pyramid layer */}
-      <div className="mt-1 flex flex-wrap gap-2 min-h-10 p-3 rounded-xl border border-[var(--line)] bg-[var(--bg)]">
-        {activeNotes.map((note) => (
-          <span
-            key={note}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--control-line)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--ink)]"
-          >
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full shrink-0"
-              style={{ backgroundColor: getIngredientColor(note, availableNotes) }}
-            />
-            <span>{note}</span>
-            <button
-              type="button"
-              aria-label={`Hapus ${note} dari ${LAYER_LABELS[activeTab]} notes`}
-              onClick={() => removeNote(activeTab, note)}
-              className="inline-flex min-h-6 min-w-6 items-center justify-center rounded text-[var(--muted)] hover:text-[var(--danger-text)] cursor-pointer text-sm leading-none focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
-            >
-              &times;
-            </button>
-          </span>
-        ))}
+      <div className="mt-1 flex flex-col gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
+        <span className="text-[11px] text-[var(--muted)]">Sudah dipilih di layer ini:</span>
+        {activeNotes.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {activeNotes.map((note) => (
+              <span
+                key={note}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--control-line)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--ink)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full shrink-0"
+                  style={{ backgroundColor: getIngredientColor(note, availableNotes) }}
+                />
+                <span>{note}</span>
+                <button
+                  type="button"
+                  aria-label={`Hapus ${note} dari ${LAYER_LABELS[activeTab]} notes`}
+                  onClick={() => removeNote(activeTab, note)}
+                  className="inline-flex min-h-6 min-w-6 items-center justify-center rounded text-[var(--muted)] hover:text-[var(--danger-text)] cursor-pointer text-sm leading-none focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
+                >
+                  &times;
+                </button>
+              </span>
+            ))}
+          </div>
+        ) : (
+          <span className="text-[11px] text-[var(--muted)]">Belum ada catatan di layer ini.</span>
+        )}
       </div>
 
       {/* Editorial story per note (ADR-0010) */}
