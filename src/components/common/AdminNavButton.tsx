@@ -4,12 +4,10 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 
 export interface AdminNavButtonProps {
-  isHeroActive?: boolean;
   isMobileDrawer?: boolean;
 }
 
 export function AdminNavButton({
-  isHeroActive = false,
   isMobileDrawer = false,
 }: AdminNavButtonProps) {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -83,11 +81,7 @@ export function AdminNavButton({
   return (
     <Link
       href="/admin"
-      className={`relative inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-all active:scale-95 ${
-        isHeroActive
-          ? 'border border-white/20 bg-white/10 text-white hover:border-white/40 hover:bg-white/20'
-          : 'border border-amber-500/30 bg-amber-500/10 text-amber-400 hover:border-amber-400 hover:bg-amber-500/20'
-      }`}
+      className="relative inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-400 transition-all hover:border-amber-400 hover:bg-amber-500/20 active:scale-95"
       title="Akses FRG Backoffice"
     >
       <span>Admin</span>

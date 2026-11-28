@@ -1,8 +1,8 @@
 # Dynamic Hero Navbar Translucent Blur Specification
 
 - **Date:** 2026-11-22
-- **Status:** Approved
-- **Refs:** ADR-0018, ADR-0002, ADR-0003, ADR-0007, ADR-0012, ADR-0015
+- **Status:** Superseded (2026-11-28 — Replaced by uniform `<Header isFixed />` theme-adaptive frosted navbar `bg-[var(--bg)]/85` / `text-[var(--ink)]` without `dynamicHero` dark override)
+- **Refs:** ADR-0018, ADR-0002, ADR-0003, ADR-0007, ADR-0012, ADR-0015, ADR-0034
 
 ---
 

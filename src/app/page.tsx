@@ -17,7 +17,7 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] storefront-aurora text-[var(--ink)] transition-colors">
-      <Header isFixed dynamicHero />
+      <Header isFixed />
 
       <main className="w-full pb-24">
         {/* Full-Bleed Video Scrollytelling Hero */}

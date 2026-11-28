@@ -8,6 +8,8 @@
 ---
 
 ## Completed This Session
+- [x] **Homepage Navbar Light Atelier Parity (`src/app/page.tsx`, `Header.tsx`, `AdminNavButton.tsx`, `ADR-0018`):**
+  - Menghapus `dynamicHero` dan logika dark-over-hero pada `Header.tsx` (`181` LOC) serta prop `isHeroActive` di `AdminNavButton.tsx` (`91` LOC) agar navbar fixed beranda selalu mengikuti tema aktif (`bg-[var(--bg)]/85 backdrop-blur-md text-[var(--ink)] border-b border-[var(--line)]`) bahkan saat berada di atas `VideoStoryHero`.
 - [x] **Bespoke Light Atelier WCAG Contrast & Control Legibility (ADR-0035, Spec, Plan, Handover):**
   - Menambahkan token `--control-line` dan `--panel-shadow` pada `:root` serta `[data-theme="dark"]` di `src/app/globals.css` tanpa mengubah `--line`.
   - Memperbarui `BespokeStepperHeader.tsx`, `BespokeCoordinator.tsx`, `VesselStep.tsx`, `PyramidStep.tsx`, `PyramidNoteCard.tsx`, `HarmonizationStep.tsx`, `ReviewStep.tsx`, dan `RecipientDetailsForm.tsx` (`atelier` & `bespoke`) agar seluruh teks/lencana `--gold-soft` (`--gold-strong`, `>= 6.08:1`), langkah terkunci (`>= 6.58:1`), rel slider, serta border & placeholder input (`>= 3.09:1` / `>= 6.58:1`) memenuhi WCAG AA.
@@ -469,13 +471,12 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. **Feature Complete & Verified — Bespoke Light Atelier WCAG Contrast & Control Legibility (ADR-0035):**
-   - Seluruh perubahan ADR-0035 (`globals.css`, `BespokeStepperHeader.tsx`, `BespokeCoordinator.tsx`, `VesselStep.tsx`, `PyramidStep.tsx`, `PyramidNoteCard.tsx`, `HarmonizationStep.tsx`, `ReviewStep.tsx`, `RecipientDetailsForm.tsx`, plus Spec, Plan, `CHANGELOG.md`, `SESSION_STATE.md`) telah diimplementasikan dan siap di-commit ke branch `vicky`.
-   - Catatan QA visual: cache `.next/dev` sudah dibersihkan; lakukan hard refresh (`Cmd+Shift+R`) bila server dev berjalan untuk konfirmasi visual akhir di `/bespoke`, `/cart`, dan `/products/[slug]`.
+1. **Ready to Commit — Homepage Navbar Theme Parity (`ADR-0018` Superseded in Part):**
+   - `dynamicHero` dan prop `isHeroActive` telah dihapus dari `src/app/page.tsx`, `src/components/common/Header.tsx` (`181` LOC), dan `src/components/common/AdminNavButton.tsx` (`91` LOC), beserta sinkronisasi penuh ADR-0018, ADR-0019, ADR-0034, Spec, Plan, `CHANGELOG.md`, dan `SESSION_STATE.md`.
 2. **Verification Gates Passing:**
    - `npm run drift:check` (`✅ No drift detected`), `npm test` (`85/85` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `41/41` rute sukses).
-3. **Prior Features Verified & Stable on `vicky` (`e74ed39`):**
-   - ADR-0034 Storefront Light Atelier Parity, ADR-0033 Brand Logo Radial Aurora + Perf Pass, ADR-0032 Normalized Note Categories & Tier-Scoped Filtering, dan Curated 10-Note Master Catalog Reseed telah selesai dan stabil.
+3. **Prior Features Verified & Stable on `vicky` (`f9833f7`):**
+   - ADR-0035 Bespoke WCAG Contrast, ADR-0034 Storefront Light Atelier Parity, ADR-0033 Brand Logo Radial Aurora + Perf Pass, ADR-0032 Normalized Note Categories & Tier-Scoped Filtering, dan Curated 10-Note Master Catalog Reseed telah selesai dan stabil.
 
 
 ---

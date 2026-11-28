@@ -1,7 +1,7 @@
 # Dynamic Hero Navbar Translucent Blur Implementation Plan
 
 - **Date:** 2026-11-22
-- **Status:** Approved
+- **Status:** Superseded (2026-11-28 — Removed `dynamicHero` / scroll listener so `<Header isFixed />` stays theme-adaptive on homepage)
 - **Spec:** `docs/superpowers/specs/2026-11-22-dynamic-hero-navbar-translucent-blur-design.md`
 - **ADR:** `docs/adr/0018-dynamic-hero-navbar-translucent-blur-architecture.md`
 

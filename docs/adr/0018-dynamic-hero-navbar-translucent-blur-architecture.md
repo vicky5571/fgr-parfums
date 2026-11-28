@@ -1,6 +1,6 @@
 # ADR 0018: Dynamic Hero Navbar Translucent Blur Architecture
 
-- **Status:** Accepted
+- **Status:** Superseded in part by Light Atelier Header Parity (2026-11-28) — `dynamicHero` removed so fixed homepage navbar follows active theme variables uniformly (`<Header isFixed />`)
 - **Date:** 2026-11-22
 - **Deciders:** User & Antigravity AI
 - **Refs:** ADR-0002, ADR-0003, ADR-0007, ADR-0012, ADR-0015
@@ -134,6 +134,14 @@ We adopt Option 1. The homepage navigation bar is enhanced with a dynamic dual-s
 
 ### 6.2 Accepted Trade-Offs
 - Adds a small passive scroll listener on the homepage (mitigated with rAF throttling and immediate unmount cleanup).
+
+---
+
+## Amendment (2026-11-28): Superseded in Favor of Uniform Theme-Adaptive Fixed Navbar
+
+- Following Light Atelier theme parity refinement (`ADR-0034`), forcing the fixed homepage navbar dark (`bg-black/60 text-white`) over `VideoStoryHero` conflicted visually with Light Atelier mode (`#FAF8F5` / `#141210`) when users already browse `/catalog` and post-hero sections with a warm frosted ivory bar (`bg-[var(--bg)]/85 backdrop-blur-md text-[var(--ink)] border-b border-[var(--line)]`).
+- Consequently, `dynamicHero`, `isOverHero`, `isHeroActive`, and the `useEffect` scroll listener were removed from [src/app/page.tsx](../../src/app/page.tsx), [src/components/common/Header.tsx](../../src/components/common/Header.tsx) (`181` LOC), and [src/components/common/AdminNavButton.tsx](../../src/components/common/AdminNavButton.tsx) (`91` LOC).
+- The homepage now renders `<Header isFixed />`, giving zero scroll listeners, zero hydration transitions, warm frosted ivory glass over the hero in Light Mode, and frosted obsidian glass (`bg-black/85`) over the hero in Dark Mode.
 
 
 

@@ -3,6 +3,10 @@
 All notable architectural and feature updates to FRG Parfume are documented here with Spec/Plan/ADR traceability.
 
 ## [2026-11-28]
+### Changed
+- **Homepage Navbar Theme Parity (`src/app/page.tsx`, `Header.tsx`, `AdminNavButton.tsx`):**
+  - Removed `dynamicHero` and the dark-over-hero scroll override (`bg-black/60 text-white`) so the fixed homepage header uses theme variables uniformly (`bg-[var(--bg)]/85 backdrop-blur-md text-[var(--ink)] border-b border-[var(--line)]`), displaying frosted warm ivory over `VideoStoryHero` in Light Atelier and frosted black in Dark Noir (`ADR-0018` superseded in part).
+
 ### Added
 - **Bespoke Light Atelier WCAG Contrast & Interactive Control Legibility (`/bespoke`, `/cart`, `/products/[slug]`):**
   - Added theme-scoped `--control-line` (`#8F877C` Light / `#63636B` Dark, WCAG 1.4.11 `>= 3.0:1`) and `--panel-shadow` in `src/app/globals.css` while preserving subtle `--line` editorial hairlines.

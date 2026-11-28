@@ -11,36 +11,12 @@ import { useCart } from '../../lib/cart-store.ts';
 interface HeaderProps {
   showBackLink?: boolean;
   isFixed?: boolean;
-  dynamicHero?: boolean;
 }
 
-export function Header({ showBackLink = false, isFixed = false, dynamicHero = false }: HeaderProps) {
+export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isOverHero, setIsOverHero] = useState(dynamicHero);
   const { totalCount, isHydrated } = useCart();
-  const isHeroActive = dynamicHero && isOverHero;
-
-  React.useEffect(() => {
-    if (!dynamicHero) return;
-    let rafId: number | null = null;
-    const updateScrollState = () => {
-      if (rafId !== null) return;
-      rafId = window.requestAnimationFrame(() => {
-        setIsOverHero(window.scrollY < window.innerHeight * 2.0);
-        rafId = null;
-      });
-    };
-
-    window.addEventListener('scroll', updateScrollState, { passive: true });
-    window.addEventListener('resize', updateScrollState, { passive: true });
-    updateScrollState();
-    return () => {
-      window.removeEventListener('scroll', updateScrollState);
-      window.removeEventListener('resize', updateScrollState);
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-    };
-  }, [dynamicHero]);
 
   const navLinks = [
     { label: 'Home', href: '/', active: pathname === '/' },
@@ -53,24 +29,16 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
     <header
       className={`${
         isFixed ? 'fixed left-0 right-0' : 'sticky'
-      } top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        isHeroActive
-          ? 'border-b border-white/10 bg-black/60 backdrop-blur-md text-white'
-          : 'border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md text-[var(--ink)]'
-      }`}
+      } top-0 z-30 border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md text-[var(--ink)] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]`}
     >
       <div className="page-container flex items-center justify-between py-4">
         <div className="flex items-center gap-6">
           <Link
             href="/"
-            className={`inline-flex items-center gap-2.5 sm:gap-3 whitespace-nowrap font-serif text-base sm:text-xl font-normal tracking-[0.2em] transition ${
-              isHeroActive ? 'text-white hover:text-white/80' : 'text-[var(--ink)] hover:opacity-80'
-            }`}
+            className="inline-flex items-center gap-2.5 sm:gap-3 whitespace-nowrap font-serif text-base sm:text-xl font-normal tracking-[0.2em] text-[var(--ink)] transition hover:opacity-80"
           >
             <span
-              className={`relative h-8 w-8 sm:h-9 sm:w-9 shrink-0 overflow-hidden rounded-md border transition-colors ${
-                isHeroActive ? 'border-white/20' : 'border-[var(--line)]'
-              }`}
+              className="relative h-8 w-8 sm:h-9 sm:w-9 shrink-0 overflow-hidden rounded-md border border-[var(--line)] transition-colors"
               aria-hidden="true"
             >
               <Image
@@ -84,11 +52,7 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
             </span>
             <span>FRG PARFUME</span>
           </Link>
-          <span
-            className={`hidden lg:inline-block font-mono text-[9px] uppercase tracking-[0.2em] border-l pl-6 ${
-              isHeroActive ? 'border-white/20 text-white/60' : 'border-[var(--line)] text-[var(--muted)]'
-            }`}
-          >
+          <span className="hidden lg:inline-block font-mono text-[9px] uppercase tracking-[0.2em] border-l border-[var(--line)] pl-6 text-[var(--muted)]">
             Haute Parfumerie
           </span>
         </div>
@@ -101,19 +65,13 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
               href={link.href}
               className={`group relative py-1 transition-colors ${
                 link.active
-                  ? isHeroActive
-                    ? 'text-amber-400 font-medium'
-                    : 'text-[var(--gold)] font-medium'
-                  : isHeroActive
-                  ? 'text-white/70 hover:text-white'
+                  ? 'text-[var(--gold)] font-medium'
                   : 'text-[var(--muted)] hover:text-[var(--ink)]'
               }`}
             >
               {link.label}
               <span
-                className={`absolute bottom-0 left-0 right-0 h-0.5 rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
-                  isHeroActive ? 'bg-amber-400' : 'bg-[var(--gold)]'
-                } ${
+                className={`absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[var(--gold)] origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
                   link.active
                     ? 'scale-x-100 opacity-100'
                     : 'scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-50'
@@ -136,16 +94,12 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
 
           <ThemeSwitcher />
 
-          <AdminNavButton isHeroActive={isHeroActive} />
+          <AdminNavButton />
 
           {/* Cart — primary commerce action */}
           <Link
             href="/cart"
-            className={`relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 ${
-              isHeroActive
-                ? 'border-white/20 bg-white/10 text-white hover:border-amber-400 hover:text-amber-400 focus-visible:outline-white'
-                : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-[var(--accent)]'
-            }`}
+            className="relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-all hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             aria-label={`Keranjang Belanja (${isHydrated ? totalCount : 0} item)`}
           >
             <svg
@@ -171,11 +125,7 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`md:hidden p-1.5 rounded-lg border cursor-pointer ${
-              isHeroActive
-                ? 'border-white/20 text-white hover:bg-white/10'
-                : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
-            }`}
+            className="md:hidden p-1.5 rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
             aria-label="Buka navigasi menu"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

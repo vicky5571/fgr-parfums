@@ -1,7 +1,7 @@
 # Implementation Plan: Storefront Navbar Admin Quick-Access Navigation Button
 
 - **Date:** 2026-11-22
-- **Status:** Complete (Implemented & Verified)
+- **Status:** Complete (Updated 2026-11-28: `isHeroActive` removed following `ADR-0018` supersession; `AdminNavButton.tsx` 91 LOC, `Header.tsx` 181 LOC)
 - **Spec:** docs/superpowers/specs/2026-11-22-storefront-navbar-admin-button-design.md
 - **Refs:** ADR-0019
 

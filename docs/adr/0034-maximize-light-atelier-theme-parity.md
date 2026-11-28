@@ -53,8 +53,9 @@ We adopt **Option 1: Storefront Light Atelier Parity + Warm Paper Calibration + 
    - Calibrate Light Atelier tokens to warm alabaster ivory (`--bg`, `--surface`, `--surface-hover`, `--line`, `--muted`) paired cleanly with `ADR-0033` coral/ember radial aurora washes, plus semantic dual-theme warm accent tokens (`--gold`, `--gold-strong`, `--gold-soft`, `--gold-border`, `--gold-glow`) replacing uncalibrated `amber-*` & OS-bound `dark:` utilities.
 2. **Unified Adaptive `/bespoke` (`ADR-0025` + `ADR-0033` alignment):**
    - Convert `bespoke/page.tsx`, `BespokeStepperHeader`, `BespokeCoordinator`, `VesselStep`, `PyramidStep`, `PyramidNoteCard`, `HarmonizationStep`, `ReviewStep`, and `LiveBottleMockup` caption/glow to CSS variables; switch `ReviewStep`'s `RecipientDetailsForm` to adaptive styling; upgrade `bespoke/page.tsx` root from `.storefront-aurora-noir` to `.storefront-aurora` so both themes work cleanly across the laboratory.
-3. **Theme-Adaptive `BrandManifesto.tsx` & Catalog Micro-Polishes:**
+3. **Theme-Adaptive `BrandManifesto.tsx`, Uniform Frosted Header & Catalog Micro-Polishes:**
    - Adapt `BrandManifesto` section, watermark, orbital rings, floating artifact cards, quote lines, and `shadow` glow cleanly to Light Ivory (`--bg`, `--surface`, `--ink`, `--gold`) / Dark Noir.
+   - Remove the `dynamicHero` dark-over-hero navbar override (`ADR-0018` superseded) so `<Header isFixed />` uses `bg-[var(--bg)]/85 backdrop-blur-md text-[var(--ink)]` uniformly across homepage hero and all inner routes, binding active nav links strictly to `--gold`.
    - Attenuate `.pcard-glow` on light surfaces and tune `ProductCard` empty spotlight fallback & `HighlightControls` pause state so no `dark:` mismatch or dark smudge appears in Light Mode.
 4. **Intentional Dark Boundaries Preserved:**
    - `VideoStoryHero`, `HighlightSlideStage` dark studio photography canvases, `DirectOrderModal` scrim (`bg-black/80` modal backdrop), and `/admin/*` backoffice remain untouched dark surfaces.

@@ -22,7 +22,7 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0015](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0015-full-bleed-video-scrollytelling-hero.md) | Full-Bleed Video Scrollytelling Hero Architecture | Accepted |
 | [0016](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0016-journal-articles-supabase-crud-architecture.md) | Journal Articles Supabase Schema, Server Actions CRUD & Storage Architecture | Accepted |
 | [0017](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0017-accessible-atelier-checkbox-component.md) | Accessible Atelier Checkbox Component | Accepted |
-| [0018](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0018-dynamic-hero-navbar-translucent-blur-architecture.md) | Dynamic Hero Navbar Translucent Blur Architecture | Accepted |
+| [0018](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0018-dynamic-hero-navbar-translucent-blur-architecture.md) | Dynamic Hero Navbar Translucent Blur Architecture | Superseded (Theme-Adaptive) |
 | [0019](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0019-storefront-navbar-admin-quick-access-button.md) | Storefront Navbar Admin Quick-Access Button Architecture | Accepted |
 | [0020](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0020-catalog-instant-search-and-multimodal-filtering.md) | Catalog Instant Search and Multi-Modal Filtering Architecture | Accepted |
 | [0021](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0021-dynamic-multicategory-and-fragrance-notes-crud-architecture.md) | Dynamic Multi-Category and Fragrance Notes CRUD Architecture | Accepted |

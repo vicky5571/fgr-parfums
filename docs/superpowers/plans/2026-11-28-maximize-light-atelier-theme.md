@@ -25,7 +25,7 @@
 | `src/components/common/RecipientDetailsForm.tsx` | Modify | 127 LOC | Update `VARIANT_STYLES.bespoke` from dark-only literals to theme-adaptive CSS vars with `--gold` focus |
 | `src/components/home/BrandManifesto.tsx` | Modify | 210 LOC | Convert backdrop, rings, watermark, artifact cards, marginalia, quote lines, and progress track to theme tokens while preserving ADR-0023 scroll logic |
 | `src/components/home/HighlightControls.tsx` | Modify | 132 LOC | Replace OS-bound `dark:text-amber-400` on pause button with `[data-theme]`-driven `var(--gold*)` tokens |
-| `src/components/common/Header.tsx` | Modify | 231 LOC | Switch post-hero active nav link & underline bar from hardcoded amber-500 to `var(--gold)` |
+| `src/components/common/Header.tsx` | Modify | 181 LOC | Bind active nav link & underline bar cleanly to `var(--gold)` and adopt uniform theme-adaptive frosted bar across hero & sub-pages (`dynamicHero` removed from `page.tsx`) |
 | `src/components/catalog/ProductCard.tsx` | Modify | 100 LOC | Replace near-black empty spotlight fallback with subtle theme-aware gradient over `--surface` |
 | `docs/SESSION_STATE.md` | Modify | — | Log execution completion and verification pass |
 | `CHANGELOG.md` | Modify | — | Record ADR-0034 Light Atelier implementation milestone |
@@ -55,7 +55,7 @@
   - Replace `bg-[#08080B]`, `bg-neutral-900/95`, `text-white`, `text-neutral-400`, and `amber-400/500` classes with semantic theme tokens (`--bg`, `--surface`, `--ink`, `--muted`, `--line`, `--gold*`), keeping all `useRef` targets and `IntersectionObserver` / `rAF` transforms untouched.
 - [x] **3.2 Polish Controls, Header Active Accent & Catalog Spotlight (`HighlightControls.tsx`, `Header.tsx`, `ProductCard.tsx`):**
   - Replace `dark:` pause state in `HighlightControls.tsx` with `var(--gold*)`.
-  - Bind post-hero active nav indicator in `Header.tsx` to `var(--gold)`.
+  - Bind active nav indicator and surface in `Header.tsx` cleanly to `--bg`/`--ink`/`--gold` uniformly (no `dynamicHero` dark hero override).
   - Soften empty `getMoodSpotlight` fallback in `ProductCard.tsx`.
 
 ### Phase 4: Full Automated Gates & Doc Sync

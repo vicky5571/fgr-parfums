@@ -26,7 +26,7 @@ A self-contained, client-side sub-component (`AdminNavButton.tsx`) mounted insid
   - If Supabase environment is configured, reads session via client Supabase `supabase.auth.getSession()`.
   - In development/fallback mode, checks cookie `frg_admin_session=authenticated` via document cookie parser or lightweight session route.
   - If authenticated, renders a sleek, minimalist atelier pill button (`Backoffice ↗`) in the desktop utility cluster and an editorial link in the mobile drawer.
-- **Visual Integration**: Conforms to `dynamicHero` states (ADR-0018) by adapting between translucent white glass on the homepage video hero and dark amber/neutral in standard storefront sections.
+- **Visual Integration**: Follows active storefront theme surfaces consistently alongside standard pill styling (`Admin ↗`), after `dynamicHero` / `isHeroActive` (`ADR-0018`) was superseded on 2026-11-28 so homepage fixed header shares the active theme cleanly.
 
 ### Option 2: Dynamic Server Component Cookie Inspection via Root Layout
 Read `cookies()` synchronously in `layout.tsx` or individual storefront pages and pass `isAdmin={boolean}` to `<Header />`.
@@ -61,15 +61,14 @@ We adopt Option 1. The admin quick-access button is implemented as an isolated c
 ### 4.1 Structural & Technical Contracts
 
 1. **Subcomponent Isolation (`src/components/common/AdminNavButton.tsx`)**:
-   - Keeps `Header.tsx` strictly under the 250 LOC architectural invariant.
-   - Accepts visual styling props: `isHeroActive?: boolean` and `isMobileDrawer?: boolean`.
+   - Keeps `Header.tsx` strictly under the 250 LOC architectural invariant (`181` LOC).
+   - Accepts visual styling props: `isMobileDrawer?: boolean` (`isHeroActive` removed on 2026-11-28 when `ADR-0018` `dynamicHero` was superseded).
    - Manages internal `isAdmin: boolean` state initialized to `false` (guaranteeing SSR HTML parity with static prerender).
    - Verifies session asynchronously on mount using `supabase.auth.getSession()` or `document.cookie.includes('frg_admin_session=authenticated')`.
 
 2. **Visual Contract (Haute Perfumery Atelier Aesthetic)**:
-   - **Zero Emojis Invariant**: No lock or gear emojis. Uses text `Backoffice` and clean typographic arrow `↗`.
-   - **Standard Storefront**: Small rounded pill (`rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[10px] font-mono font-medium uppercase tracking-wider text-amber-400 hover:bg-amber-500/20 hover:border-amber-400 transition-colors`).
-   - **Dynamic Hero Mode**: When `isHeroActive` is active, adopts translucent white glass (`border-white/20 bg-white/10 text-white/90 hover:bg-white/20 hover:text-white`).
+   - **Zero Emojis Invariant**: No lock or gear emojis. Uses text `Admin` and clean typographic arrow `↗`.
+   - **Standard Storefront**: Small rounded pill (`rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-400 hover:border-amber-400 hover:bg-amber-500/20 transition-all`).
    - **Mobile Drawer**: Formats as a distinct editorial link at the bottom of the navigation drawer with an accent border separator.
 
 3. **Session Lifecycle & Security**:

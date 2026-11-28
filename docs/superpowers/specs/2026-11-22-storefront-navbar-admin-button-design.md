@@ -1,7 +1,7 @@
 # Technical Specification: Storefront Navbar Admin Quick-Access Navigation Button
 
 - **Date:** 2026-11-22
-- **Status:** Draft
+- **Status:** Implemented (Updated 2026-11-28: removed `isHeroActive` prop after `ADR-0018` supersession)
 - **Refs:** ADR-0001, ADR-0003, ADR-0007, ADR-0016, ADR-0018, ADR-0019
 
 ---
@@ -49,16 +49,15 @@ This specification defines the engineering contracts, visual state machine, and 
 - **New Atomic Component**: `src/components/common/AdminNavButton.tsx` (~50 LOC).
   - Isolated from `Header.tsx` to preserve the `< 250 LOC` file invariant across navigation coordinators.
   - Exported as a self-contained, typed React client component.
-- **Consumer Component**: `src/components/common/Header.tsx` (remains ~230 LOC).
-  - Mounts `<AdminNavButton isHeroActive={isHeroActive} />` in the desktop right-hand utility bar.
-  - Mounts `<AdminNavButton isMobileDrawer isHeroActive={false} />` in the mobile drawer menu.
+- **Consumer Component**: `src/components/common/Header.tsx` (`181` LOC).
+  - Mounts `<AdminNavButton />` in the desktop right-hand utility bar.
+  - Mounts `<AdminNavButton isMobileDrawer />` in the mobile drawer menu.
 
 ### 2.2 Visual State Machine & Token Mapping
 
 | Context & Mode | Container Styling Tokens | Typography & Icon Tokens | Hover & Focus State |
 | :--- | :--- | :--- | :--- |
-| **Desktop: Standard Storefront** | `rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 shadow-sm` | `font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-400` | `hover:border-amber-400 hover:bg-amber-500/20 active:scale-95 transition-all` |
-| **Desktop: Dynamic Hero (ADR-0018)** | `rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3 py-1` | `font-mono text-[10px] font-semibold uppercase tracking-wider text-white/90` | `hover:border-white/40 hover:bg-white/20 hover:text-white active:scale-95 transition-all` |
+| **Desktop: Standard Storefront** | `rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1` | `font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-400` | `hover:border-amber-400 hover:bg-amber-500/20 active:scale-95 transition-all` |
 | **Mobile: Navigation Drawer** | `border-t border-[var(--line)] pt-3 flex items-center justify-between` | `font-mono text-xs uppercase tracking-wider text-amber-500 font-semibold` | `hover:text-amber-400 transition-colors` |
 
 ---
@@ -69,7 +68,6 @@ This specification defines the engineering contracts, visual state machine, and 
 
 ```typescript
 export interface AdminNavButtonProps {
-  isHeroActive?: boolean;
   isMobileDrawer?: boolean;
 }
 ```
@@ -99,15 +97,14 @@ export interface AdminNavButtonProps {
 
 ## 5. Acceptance Criteria
 
-- [ ] `AdminNavButton.tsx` is implemented under `src/components/common/` (< 70 LOC).
-- [ ] Displays `Admin ↗` pill button on desktop utility cluster when admin is logged in.
-- [ ] Displays `Admin ↗` item with accent divider inside the mobile drawer when admin is logged in.
-- [ ] Renders `null` when visitor is anonymous or non-admin with zero layout shift.
-- [ ] Seamlessly switches styling tokens when `dynamicHero` is active on `/` (`border-white/20 bg-white/10 text-white`).
-- [ ] `Header.tsx` remains strictly under 240 LOC (< 250 LOC invariant).
-- [ ] `npm run drift:check` passes with 0 drift.
-- [ ] `npm test` passes with 44/44 tests.
-- [ ] `npm run build:check` compiles with 0 errors and all public routes retain static (`○`) or PPR (`◐`) status.
+- [x] `AdminNavButton.tsx` is implemented under `src/components/common/` (`91` LOC).
+- [x] Displays `Admin ↗` pill button on desktop utility cluster when admin is logged in.
+- [x] Displays `Admin ↗` item with accent divider inside the mobile drawer when admin is logged in.
+- [x] Renders `null` when visitor is anonymous or non-admin with zero layout shift.
+- [x] `Header.tsx` remains strictly under 240 LOC (`181` LOC, `< 250 LOC` invariant).
+- [x] `npm run drift:check` passes with 0 drift.
+- [x] `npm test` passes cleanly (`85/85` tests).
+- [x] `npm run build:check` compiles with 0 errors and all public routes retain static (`○`) or PPR (`◐`) status.
 
 
 
