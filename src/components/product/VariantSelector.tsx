@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { ProductVariant } from '../../types/index.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface VariantSelectorProps {
   variants: ProductVariant[];
@@ -14,12 +15,13 @@ export function VariantSelector({
   selectedVariant,
   onSelectVariant,
 }: VariantSelectorProps) {
+  const { t } = useLanguage();
   if (variants.length <= 1) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-[var(--line)] pb-4">
       <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
-        Ukuran
+        {t.product.variant.sizeLabel}
       </span>
       {variants.map((v) => {
         const isSelected = selectedVariant.id === v.id;
@@ -41,12 +43,12 @@ export function VariantSelector({
             <span>{v.name}</span>
             {isPreOrder && (
               <span className="ml-1.5 font-mono text-[9px] uppercase tracking-wider text-[var(--accent)]">
-                PO
+                {t.product.variant.preOrderTag}
               </span>
             )}
             {isOutOfStock && (
               <span className="ml-1.5 font-mono text-[9px] uppercase tracking-wider text-rose-500">
-                Habis
+                {t.product.variant.outOfStockTag}
               </span>
             )}
             {isSelected && (

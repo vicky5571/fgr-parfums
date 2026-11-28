@@ -5,14 +5,12 @@ import { useRouter } from 'next/navigation';
 import type { NoteCategory } from '../../../types/index.ts';
 import { DEFAULT_NOTE_CATEGORIES } from '../../../types/index.ts';
 import type { FragranceNoteWithStats } from '../../../lib/notes-data.ts';
-import {
-  formatNoteCategoryLabel,
-  formatPyramidUsageSummary,
-} from '../../../lib/note-defaults.ts';
+import { formatPyramidUsageSummary } from '../../../lib/note-defaults.ts';
 import { getIngredientColor } from '../../../lib/bespoke-colors.ts';
 import { formatRupiah } from '../../../lib/formatters.ts';
 import { deleteNoteAction } from '../../../actions/notes.ts';
 import { FragranceNoteModal } from './FragranceNoteModal.tsx';
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 interface FragranceNoteTableProps {
   initialNotes: FragranceNoteWithStats[];
@@ -24,15 +22,18 @@ export function FragranceNoteTable({
   noteCategories = DEFAULT_NOTE_CATEGORIES,
 }: FragranceNoteTableProps) {
   const router = useRouter();
+  const { lang, t } = useLanguage();
+  const n = t.admin.ops.notes;
+  const nt = n.table;
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
-  const notes = initialNotes.filter((n) => !deletedIds.includes(n.id));
+  const notes = initialNotes.filter((item) => !deletedIds.includes(item.id));
   const [selectedNote, setSelectedNote] = useState<FragranceNoteWithStats | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Hapus master catatan aroma "${name}"?`)) return;
+    if (!confirm(n.deleteConfirm(name))) return;
 
     setDeletingId(id);
     setErrorBanner(null);
@@ -43,7 +44,7 @@ export function FragranceNoteTable({
       setDeletedIds((prev) => [...prev, id]);
       router.refresh();
     } else {
-      setErrorBanner(res.error || 'Gagal menghapus aroma note.');
+      setErrorBanner(res.error || n.deleteFailed);
     }
   };
 
@@ -51,7 +52,7 @@ export function FragranceNoteTable({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
-          Total: {notes.length} Catatan Aroma
+          {n.totalLabel(notes.length)}
         </p>
         <button
           type="button"
@@ -61,7 +62,7 @@ export function FragranceNoteTable({
           }}
           className="rounded-lg bg-[var(--gold)] px-4 py-2 font-mono text-xs font-medium text-[var(--gold-ink)] hover:bg-[var(--gold-strong)] cursor-pointer transition-colors"
         >
-          + Tambah Catatan Aroma
+          {n.addBtn}
         </button>
       </div>
 
@@ -74,7 +75,7 @@ export function FragranceNoteTable({
               onClick={() => setErrorBanner(null)}
               className="ml-4 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
             >
-              Tutup
+              {n.dismissBtn}
             </button>
           </div>
         </div>
@@ -84,18 +85,18 @@ export function FragranceNoteTable({
         <table className="w-full text-left font-sans text-xs text-[var(--ink)]/85">
           <thead className="border-b border-[var(--line)] bg-[var(--surface-hover)]/75 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
             <tr>
-              <th className="px-4 py-3">Nama Aroma</th>
-              <th className="px-4 py-3">Famili Olfaktori</th>
-              <th className="px-4 py-3">Deskripsi</th>
-              <th className="px-4 py-3 text-center">Penggunaan di Piramida</th>
-              <th className="px-4 py-3 text-right">Aksi</th>
+              <th className="px-4 py-3">{nt.colName}</th>
+              <th className="px-4 py-3">{nt.colFamily}</th>
+              <th className="px-4 py-3">{nt.colDescription}</th>
+              <th className="px-4 py-3 text-center">{nt.colUsage}</th>
+              <th className="px-4 py-3 text-right">{nt.colAction}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--line)]">
             {notes.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-8 text-center text-[var(--muted)]">
-                  Belum ada catatan aroma yang terdaftar.
+                  {nt.emptyState}
                 </td>
               </tr>
             ) : (
@@ -110,7 +111,15 @@ export function FragranceNoteTable({
                       />
                       <span>{item.name}</span>
                       <span className="rounded bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink)]/85 border border-[var(--line)]">
-                        {formatNoteCategoryLabel(item.noteCategory)}
+                        {item.noteCategory === 'ALL'
+                          ? t.admin.productForm.palette.allFamilies
+                          : item.noteCategory === 'TOP'
+                            ? t.admin.productForm.layerShort.top
+                            : item.noteCategory === 'HEART'
+                              ? t.admin.productForm.layerShort.middle
+                              : item.noteCategory === 'BASE'
+                                ? t.admin.productForm.layerShort.base
+                                : t.admin.productForm.palette.allFamilies}
                       </span>
                       {(item.bespokeSurcharge ?? 0) > 0 && (
                         <span className="rounded bg-[var(--gold-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--gold-strong)] border border-[var(--gold-border)]">
@@ -119,7 +128,7 @@ export function FragranceNoteTable({
                       )}
                       {item.isBespokeActive === false && (
                         <span className="rounded bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--muted)] border border-[var(--control-line)]">
-                          Nonaktif Bespoke
+                          {nt.inactiveBespoke}
                         </span>
                       )}
                     </div>
@@ -134,14 +143,14 @@ export function FragranceNoteTable({
                   </td>
                   <td className="px-4 py-3 text-center">
                     <div className="inline-flex items-center gap-1.5 font-mono text-[10px]">
-                      <span className="rounded border border-[var(--gold-border)] bg-[var(--gold-soft)] px-1.5 py-0.5 font-semibold text-[var(--gold-strong)]" title="Total Wewangian">
+                      <span className="rounded border border-[var(--gold-border)] bg-[var(--gold-soft)] px-1.5 py-0.5 font-semibold text-[var(--gold-strong)]" title={nt.totalUsageTitle}>
                         {item.totalUsage}x
                       </span>
                       <span
                         className="text-[var(--muted)] whitespace-nowrap"
-                        title={`Top: ${item.topCount} · Heart: ${item.middleCount} · Base: ${item.baseCount}`}
+                        title={nt.usageTooltip(item.topCount, item.middleCount, item.baseCount)}
                       >
-                        {formatPyramidUsageSummary(item)}
+                        {formatPyramidUsageSummary(item, lang)}
                       </span>
                     </div>
                   </td>
@@ -149,8 +158,8 @@ export function FragranceNoteTable({
                     <div className="inline-flex items-center justify-end gap-1">
                       <button
                         type="button"
-                        aria-label={`Edit ${item.name}`}
-                        title="Edit"
+                        aria-label={nt.editAria(item.name)}
+                        title={t.admin.catalog.editBtn}
                         onClick={() => {
                           setSelectedNote(item);
                           setIsModalOpen(true);
@@ -164,8 +173,8 @@ export function FragranceNoteTable({
                       </button>
                       <button
                         type="button"
-                        aria-label={`Hapus ${item.name}`}
-                        title={deletingId === item.id ? 'Menghapus...' : 'Hapus'}
+                        aria-label={nt.deleteAria(item.name)}
+                        title={deletingId === item.id ? nt.deletingTitle : t.admin.catalog.deleteBtn}
                         disabled={deletingId === item.id}
                         aria-busy={deletingId === item.id}
                         onClick={() => handleDelete(item.id, item.name)}

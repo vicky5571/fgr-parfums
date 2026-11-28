@@ -11,19 +11,31 @@ test('sanitizeRecipientInput: truncates text at maxLength while keeping multilin
   assert.equal(sanitizeRecipientInput('Aditya Pratama Putra', 14), 'Aditya Pratama');
 });
 
-test('validateRecipientDetails: rejects empty or too-short customerName and shippingAddress', () => {
-  const emptyResult = validateRecipientDetails({
+test('validateRecipientDetails: rejects empty or too-short customerName and shippingAddress in en and id', () => {
+  const emptyEn = validateRecipientDetails({
     customerName: '',
     shippingAddress: '',
     notes: '',
   });
-  assert.equal(emptyResult.valid, false);
+  assert.equal(emptyEn.valid, false);
+  assert.equal(emptyEn.errors.customerName, 'Orderer name is required (minimum 2 characters).');
   assert.equal(
-    emptyResult.errors.customerName,
-    'Nama pemesan wajib diisi (minimal 2 karakter).'
+    emptyEn.errors.shippingAddress,
+    'Complete shipping address is required (at least City, District & Street).'
   );
+
+  const emptyId = validateRecipientDetails(
+    {
+      customerName: '',
+      shippingAddress: '',
+      notes: '',
+    },
+    'id'
+  );
+  assert.equal(emptyId.valid, false);
+  assert.equal(emptyId.errors.customerName, 'Nama pemesan wajib diisi (minimal 2 karakter).');
   assert.equal(
-    emptyResult.errors.shippingAddress,
+    emptyId.errors.shippingAddress,
     'Alamat pengiriman lengkap wajib diisi (minimal Kota, Kecamatan & Jalan).'
   );
 

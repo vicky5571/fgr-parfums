@@ -1,5 +1,8 @@
+'use client';
+
 import React from 'react';
 import type { FragrancePyramid } from '../../types/index.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface FragrancePyramidVisualProps {
   notes?: FragrancePyramid;
@@ -32,16 +35,18 @@ export function FragrancePyramidVisual({
   longevity,
   sillage,
 }: FragrancePyramidVisualProps) {
+  const { t } = useLanguage();
+  const pyr = t.product.pyramid;
   if (!notes) return null;
 
   return (
     <div className="flex flex-col gap-6 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8 transition-colors">
       <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
         <h3 className="font-serif text-lg sm:text-xl font-normal text-[var(--ink)]">
-          Piramida Aroma (Fragrance Pyramid)
+          {pyr.title}
         </h3>
         <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)] font-medium">
-          Olfactive Structure
+          {pyr.eyebrow}
         </span>
       </div>
 
@@ -51,10 +56,10 @@ export function FragrancePyramidVisual({
           <div className="flex items-center gap-2 mb-1.5">
             <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: 'var(--l-top)' }} />
             <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--ink)]">
-              Top Notes
+              {pyr.topTitle}
             </h4>
           </div>
-          <span className="font-sans text-[11px] text-[var(--muted)] mb-3">5 - 15 Menit Pertama</span>
+          <span className="font-sans text-[11px] text-[var(--muted)] mb-3">{pyr.topWindow}</span>
           <div className="flex flex-wrap gap-1.5 mt-auto">
             {notes.top.map((note) => (
               <span
@@ -76,10 +81,10 @@ export function FragrancePyramidVisual({
           <div className="flex items-center gap-2 mb-1.5">
             <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: 'var(--l-heart)' }} />
             <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--ink)]">
-              Heart Notes
+              {pyr.heartTitle}
             </h4>
           </div>
-          <span className="font-sans text-[11px] text-[var(--muted)] mb-3">2 - 4 Jam Karakter Utama</span>
+          <span className="font-sans text-[11px] text-[var(--muted)] mb-3">{pyr.heartWindow}</span>
           <div className="flex flex-wrap gap-1.5 mt-auto">
             {notes.middle.map((note) => (
               <span
@@ -101,10 +106,10 @@ export function FragrancePyramidVisual({
           <div className="flex items-center gap-2 mb-1.5">
             <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: 'var(--l-base)' }} />
             <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--ink)]">
-              Base Notes
+              {pyr.baseTitle}
             </h4>
           </div>
-          <span className="font-sans text-[11px] text-[var(--muted)] mb-3">4 - 8+ Jam Jejak Aroma</span>
+          <span className="font-sans text-[11px] text-[var(--muted)] mb-3">{pyr.baseWindow}</span>
           <div className="flex flex-wrap gap-1.5 mt-auto">
             {notes.base.map((note) => (
               <span
@@ -126,13 +131,13 @@ export function FragrancePyramidVisual({
         <div className="mt-2 flex flex-wrap items-center gap-6 border-t border-[var(--line)] pt-4 text-xs">
           {longevity && (
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--muted)]">Longevity:</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--muted)]">{pyr.longevity}</span>
               <span className="font-sans text-[var(--ink)] font-medium">{longevity}</span>
             </div>
           )}
           {sillage && (
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--muted)]">Sillage:</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--muted)]">{pyr.sillage}</span>
               <span className="font-sans text-[var(--ink)] font-medium">{sillage}</span>
             </div>
           )}

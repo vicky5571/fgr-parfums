@@ -1,21 +1,20 @@
+'use client';
+
 import React from 'react';
-import type { NoteStory, NoteLayer } from '../../types/index.ts';
+import type { NoteStory } from '../../types/index.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface NoteStoryStageProps {
   story: NoteStory;
 }
 
-const LAYER_LABEL: Record<NoteLayer, string> = {
-  top: 'Top notes',
-  middle: 'Heart notes',
-  base: 'Base notes',
-};
-
 export function NoteStoryStage({ story }: NoteStoryStageProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="flex flex-col">
       <span className="font-mono text-[10px] uppercase tracking-[0.22em] opacity-65">
-        {LAYER_LABEL[story.layer]}
+        {t.product.scrollytelling.stageLayerLabel[story.layer]}
       </span>
       <h3 className="mt-3 font-serif text-5xl leading-none sm:text-6xl lg:text-7xl">
         {story.displayName?.trim() || story.note}

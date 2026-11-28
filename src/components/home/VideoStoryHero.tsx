@@ -4,12 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { InteractiveHoverButton } from '../ui/InteractiveHoverButton.tsx';
 import { HeroVideoCanvas } from './HeroVideoCanvas.tsx';
-
-const PYRAMID_NOTES = [
-  { level: 'Top', notes: 'Frosted Citrus, Bergamot' },
-  { level: 'Heart', notes: 'White Floral, Rose Petal' },
-  { level: 'Base', notes: 'Sandalwood, Tonka Bean, Musk' },
-];
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 const applyActStyle = (el: HTMLDivElement | null, opacity: number, translateY: number) => {
   if (!el) return;
@@ -21,6 +16,8 @@ const applyActStyle = (el: HTMLDivElement | null, opacity: number, translateY: n
 };
 
 export function VideoStoryHero() {
+  const { t } = useLanguage();
+  const hero = t.home.hero;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const act1Ref = useRef<HTMLDivElement | null>(null);
   const act2Ref = useRef<HTMLDivElement | null>(null);
@@ -145,14 +142,14 @@ export function VideoStoryHero() {
               className="col-start-1 row-start-1 flex flex-col items-start justify-center will-change-transform"
             >
               <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.05] tracking-tight">
-                Wangi yang menyimpan ingatan.
+                {hero.act1Title}
               </h1>
               <p className="mt-6 font-sans text-base sm:text-lg text-white/80 max-w-lg leading-relaxed font-light">
-                FRG Parfume meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi.
+                {hero.act1Body}
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-4">
                 <InteractiveHoverButton href="/catalog" variant="amber">
-                  Jelajahi Seluruh Koleksi
+                  {hero.exploreCollectionCta}
                 </InteractiveHoverButton>
               </div>
             </div>
@@ -165,20 +162,20 @@ export function VideoStoryHero() {
               aria-hidden="true"
             >
               <span className="font-mono text-xs uppercase tracking-[0.25em] text-white/60 mb-2">
-                Memory Line 01
+                {hero.act2Eyebrow}
               </span>
               <h2 className="font-serif text-6xl sm:text-8xl lg:text-9xl font-normal leading-[1.02] tracking-tight">
-                After Sunrise
+                {hero.act2Title}
               </h2>
               <span className="mt-2 font-mono text-xs uppercase tracking-widest text-white/70">
-                Eau de Parfum, 50 ml
+                {hero.act2Spec}
               </span>
               <p className="mt-6 font-sans text-base sm:text-lg text-white/80 max-w-md leading-relaxed font-light">
-                Satu pagi di blue hour, dari udara dingin sebelum matahari muncul sampai hangat yang menetap di kulit.
+                {hero.act2Body}
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-4">
                 <InteractiveHoverButton href="/catalog" variant="amber">
-                  Jelajahi Seluruh Koleksi
+                  {hero.exploreCollectionCta}
                 </InteractiveHoverButton>
               </div>
             </div>
@@ -191,10 +188,10 @@ export function VideoStoryHero() {
               aria-hidden="true"
             >
               <h2 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.08] tracking-tight max-w-[14ch]">
-                Dari citrus dingin sampai musk.
+                {hero.act3Title}
               </h2>
               <div className="mt-8 w-full max-w-sm flex flex-col font-mono text-xs tracking-wider">
-                {PYRAMID_NOTES.map((row) => (
+                {hero.pyramidNotes.map((row) => (
                   <div key={row.level} className="flex justify-between py-2 border-b border-white/15">
                     <span className="text-white/50 uppercase">{row.level}</span>
                     <span className="text-white/90">{row.notes}</span>
@@ -203,13 +200,13 @@ export function VideoStoryHero() {
               </div>
               <div className="mt-10 flex flex-wrap items-center gap-4">
                 <InteractiveHoverButton href="/catalog" variant="amber">
-                  Jelajahi Seluruh Koleksi
+                  {hero.exploreCollectionCta}
                 </InteractiveHoverButton>
                 <Link
                   href="/journal"
                   className="rounded-full border border-white/30 px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-white hover:border-white hover:bg-white/10 transition"
                 >
-                  Lihat Perjalanan Wanginya
+                  {hero.followJourneyCta}
                 </Link>
               </div>
             </div>
@@ -222,16 +219,16 @@ export function VideoStoryHero() {
               onClick={scrollToNext}
               className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-white/60 hover:text-white transition cursor-pointer"
             >
-              <span>Gulir untuk melanjutkan</span>
-              <span>↓</span>
+              <span>{hero.scrollToContinue}</span>
+              <span>&darr;</span>
             </button>
             <button
               type="button"
               onClick={togglePlayback}
               className="flex items-center gap-2 rounded-full border border-white/20 bg-black/40 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-white/80 hover:border-white/60 hover:text-white transition cursor-pointer"
-              aria-label={isPlaying ? 'Jeda video' : 'Putar video'}
+              aria-label={isPlaying ? hero.pauseVideo : hero.playVideo}
             >
-              <span>{isPlaying ? 'Jeda video' : 'Putar video'}</span>
+              <span>{isPlaying ? hero.pauseVideo : hero.playVideo}</span>
               <span className="text-xs">{isPlaying ? '||' : '▶'}</span>
             </button>
           </div>

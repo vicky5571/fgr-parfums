@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import type { CartItem } from '../../types/index.ts';
 import { formatRupiah } from '../../lib/formatters.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface CartItemListProps {
   items: CartItem[];
@@ -17,6 +18,9 @@ export function CartItemList({
   onUpdateQuantity,
   onRemoveItem,
 }: CartItemListProps) {
+  const { t } = useLanguage();
+  const c = t.journalCart.cart;
+
   return (
     <div className="flex flex-col divide-y divide-[var(--line)] rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
       {items.map((item) => {
@@ -60,13 +64,13 @@ export function CartItemList({
                   </span>
                   {item.isPreOrder && (
                     <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-amber-500">
-                      Pre-Order
+                      {c.preOrderBadge}
                     </span>
                   )}
                 </div>
 
                 <span className="mt-1 font-mono text-xs text-[var(--muted)]">
-                  {formatRupiah(item.unitPrice)} / botol
+                  {formatRupiah(item.unitPrice)} {c.perBottle}
                 </span>
               </div>
             </div>
@@ -79,7 +83,7 @@ export function CartItemList({
                   type="button"
                   onClick={() => onUpdateQuantity(item.variantId, item.quantity - 1)}
                   className="h-7 w-7 rounded-lg flex items-center justify-center font-mono text-sm text-[var(--ink)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
-                  aria-label="Kurangi kuantitas"
+                  aria-label={c.decreaseQtyAria}
                 >
                   −
                 </button>
@@ -90,7 +94,7 @@ export function CartItemList({
                   type="button"
                   onClick={() => onUpdateQuantity(item.variantId, item.quantity + 1)}
                   className="h-7 w-7 rounded-lg flex items-center justify-center font-mono text-sm text-[var(--ink)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
-                  aria-label="Tambah kuantitas"
+                  aria-label={c.increaseQtyAria}
                 >
                   +
                 </button>
@@ -108,8 +112,8 @@ export function CartItemList({
                 type="button"
                 onClick={() => onRemoveItem(item.variantId)}
                 className="text-[var(--muted)] hover:text-red-500 transition-colors p-1"
-                aria-label={`Hapus ${item.productName}`}
-                title="Hapus dari keranjang"
+                aria-label={c.removeAria(item.productName)}
+                title={c.removeTitle}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path

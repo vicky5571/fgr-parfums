@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import type { BespokeVesselConfig } from '../../../types/index.ts';
 import { MAX_VESSEL_SIZE_ML, MIN_VESSEL_SIZE_ML } from '../../../lib/bespoke-vessel-utils.ts';
 import { updateBespokeVesselAction } from '../../../actions/bespoke-vessels.ts';
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 interface VesselRenameModalProps {
   vessel: BespokeVesselConfig | null;
@@ -13,6 +14,8 @@ interface VesselRenameModalProps {
 }
 
 export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameModalProps) {
+  const { t } = useLanguage();
+  const m = t.admin.ops.vessels.modal;
   const [sizeMlInput, setSizeMlInput] = useState('');
   const [subtitle, setSubtitle] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -41,13 +44,13 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
     e.preventDefault();
     const parsedSize = sizeMlInput.trim() === '' ? Number.NaN : Number(sizeMlInput.trim());
     if (!Number.isInteger(parsedSize) || parsedSize < MIN_VESSEL_SIZE_ML || parsedSize > MAX_VESSEL_SIZE_ML) {
-      setError(`Ukuran botol harus bilangan bulat antara ${MIN_VESSEL_SIZE_ML} ml hingga ${MAX_VESSEL_SIZE_ML} ml.`);
+      setError(m.sizeInvalid(MIN_VESSEL_SIZE_ML, MAX_VESSEL_SIZE_ML));
       return;
     }
 
     const trimmedSubtitle = subtitle.trim();
     if (!trimmedSubtitle) {
-      setError('Nama / subjudul bejana wajib diisi.');
+      setError(m.subtitleRequired);
       return;
     }
 
@@ -66,7 +69,7 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
 
     setIsSaving(false);
     if (!res.success || !res.data) {
-      setError(res.error || 'Gagal memperbarui ukuran dan nama bejana.');
+      setError(res.error || m.updateFailed);
       return;
     }
 
@@ -91,10 +94,10 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
         <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
           <div>
             <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
-              Slot Flacon #{vessel.id} &bull; Saat Ini {vessel.sizeMl}ml
+              {m.slotPrefix(vessel.id, vessel.sizeMl)}
             </span>
             <h3 id="rename-vessel-title" className="font-serif text-lg font-medium text-[var(--gold)]">
-              Ubah Ukuran &amp; Nama Bejana
+              {m.title}
             </h3>
           </div>
           <button
@@ -102,7 +105,7 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
             onClick={onClose}
             disabled={isSaving}
             className="rounded p-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer disabled:opacity-50"
-            aria-label="Tutup modal"
+            aria-label={m.closeAria}
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -119,7 +122,7 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
             <label htmlFor="vessel-size-ml" className="block font-mono text-xs text-[var(--muted)] mb-1">
-              Ukuran Botol (ml) <span className="text-[var(--gold)]">*</span>
+              {m.sizeLabel} <span className="text-[var(--gold)]">*</span>
             </label>
             <input
               id="vessel-size-ml"
@@ -132,14 +135,14 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
               autoFocus
               value={sizeMlInput}
               onChange={(e) => setSizeMlInput(e.target.value)}
-              placeholder={`Contoh: ${vessel.id === 1 ? '35' : '50'}`}
+              placeholder={`${m.sizeExamplePrefix} ${vessel.id === 1 ? '35' : '50'}`}
               className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
             />
           </div>
 
           <div>
             <label htmlFor="vessel-subtitle" className="block font-mono text-xs text-[var(--muted)] mb-1">
-              Nama / Subjudul Bejana <span className="text-[var(--gold)]">*</span>
+              {m.subtitleLabel} <span className="text-[var(--gold)]">*</span>
             </label>
             <input
               id="vessel-subtitle"
@@ -148,14 +151,14 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
               required
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
-              placeholder={vessel.id === 1 ? 'Contoh: Travel Flacon' : 'Contoh: Standard Atelier'}
+              placeholder={vessel.id === 1 ? m.subtitlePlaceholderTravel : m.subtitlePlaceholderAtelier}
               className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
             />
           </div>
 
           <div className="rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-xs">
             <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)] block mb-0.5">
-              Pratinjau Tampilan
+              {m.previewLabel}
             </span>
             <span className="font-serif text-base font-semibold text-[var(--ink)]">
               {previewLabel} {subtitle.trim() || '...'}
@@ -169,14 +172,14 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
               disabled={isSaving}
               className="rounded-lg px-4 py-2 text-xs font-medium text-[var(--muted)] hover:bg-[var(--surface-hover)] cursor-pointer disabled:opacity-50"
             >
-              Batal
+              {m.cancelBtn}
             </button>
             <button
               type="submit"
               disabled={isSaving}
               className="rounded-lg bg-[var(--gold)] px-5 py-2 text-xs font-medium text-[var(--gold-ink)] hover:bg-[var(--gold-strong)] disabled:opacity-50 cursor-pointer"
             >
-              {isSaving ? 'Menyimpan...' : 'Simpan Perubahan'}
+              {isSaving ? m.savingBtn : m.saveBtn}
             </button>
           </div>
         </form>

@@ -1,15 +1,10 @@
-import type { NoteStory, NoteLayer, Product } from '../types/index.ts';
+import { DEFAULT_LANGUAGE, type AppLanguage, type NoteLayer, type NoteStory, type Product } from '../types/index.ts';
+import { NOTE_STORY_FALLBACK_PARAGRAPH } from './i18n/catalog.ts';
 
 const LAYER_LABEL: Record<NoteLayer, string> = {
   top: 'Top',
   middle: 'Heart',
   base: 'Base',
-};
-
-const FALLBACK_PARAGRAPH: Record<NoteLayer, string> = {
-  top: 'Kesan pertama yang menyapa sebelum aroma mulai berkembang — segar, singkat, dan mudah dikenali di kulit.',
-  middle: 'Karakter utama wewangian yang mengambil alih setelah pembukaan, membentuk jantung cerita aroma ini.',
-  base: 'Jejak hangat yang tinggal lama di kulit, perlahan mengendap setelah lapisan atas memudar.',
 };
 
 function findStoryEntry(
@@ -37,10 +32,15 @@ export function getDisplayedNoteName(
 }
 
 /**
- * Returns the curated note story for a product/layer pair, or a generic
- * Indonesian fallback when the story is missing or incomplete.
+ * Returns the curated note story for a product/layer pair, or a localized
+ * generic fallback when the story is missing or incomplete.
  */
-export function getNoteStory(product: Product, note: string, layer: NoteLayer): NoteStory {
+export function getNoteStory(
+  product: Product,
+  note: string,
+  layer: NoteLayer,
+  lang: AppLanguage = DEFAULT_LANGUAGE
+): NoteStory {
   const found = findStoryEntry(product, note, layer);
   const customDisplay = found?.displayName?.trim();
   const displayMeta = customDisplay ? { displayName: customDisplay } : {};
@@ -54,6 +54,6 @@ export function getNoteStory(product: Product, note: string, layer: NoteLayer): 
     layer,
     ...displayMeta,
     tagline: `${LAYER_LABEL[layer]} · ${customDisplay || note}`,
-    paragraph: FALLBACK_PARAGRAPH[layer],
+    paragraph: NOTE_STORY_FALLBACK_PARAGRAPH[lang][layer],
   };
 }

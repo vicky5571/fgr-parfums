@@ -1,8 +1,11 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 export function BrandManifesto() {
+  const { t } = useLanguage();
+  const m = t.home.manifesto;
   const sectionRef = useRef<HTMLElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const ringsRef = useRef<HTMLDivElement>(null);
@@ -97,7 +100,7 @@ export function BrandManifesto() {
     <section
       ref={sectionRef}
       className="manifesto-section relative isolate border-b border-[var(--line)] bg-[var(--bg)] transition-colors"
-      aria-label="Manifesto Butik"
+      aria-label={m.sectionAria}
     >
       <div
         ref={glowRef}
@@ -127,75 +130,75 @@ export function BrandManifesto() {
       <div ref={card1Ref} className="manifesto-card-down absolute left-6 sm:left-14 top-14 w-44 sm:w-52 p-3.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 shadow-2xl z-20 hidden md:block">
         <div className="h-28 rounded-xl bg-[var(--bg)] border border-[var(--line)] flex flex-col justify-between p-3 relative overflow-hidden">
           <div className="flex items-center justify-between font-mono text-[8px] text-[var(--gold)]">
-            <span>BOTANICAL ORIGIN</span>
+            <span>{m.card1Header}</span>
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)]" />
           </div>
           <div className="font-serif text-[var(--ink)] text-xs italic tracking-wider">Santalum Album</div>
-          <div className="font-mono text-[8px] text-[var(--muted)]">KAYU CENDANA TIMOR</div>
+          <div className="font-mono text-[8px] text-[var(--muted)]">{m.card1Origin}</div>
         </div>
         <div className="mt-2.5 flex items-center justify-between font-mono text-[9px] text-[var(--muted)]">
-          <span>KEMURNIAN</span>
-          <span className="text-[var(--gold)] font-semibold">DISTILASI MURNI</span>
+          <span>{m.card1Label}</span>
+          <span className="text-[var(--gold)] font-semibold">{m.card1Value}</span>
         </div>
       </div>
 
       <div ref={card2Ref} className="manifesto-card-up absolute right-6 sm:right-14 bottom-14 w-48 sm:w-56 p-3.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 shadow-2xl z-20 hidden md:block">
         <div className="h-26 rounded-xl bg-[var(--bg)] border border-[var(--line)] flex flex-col justify-between p-3 relative overflow-hidden">
           <div className="flex justify-between items-center font-mono text-[8px] text-[var(--muted)]">
-            <span>ALEMBIC APOTHECARY</span>
-            <span className="text-[var(--gold)] font-mono font-semibold">BATCH #01</span>
+            <span>{m.card2Header}</span>
+            <span className="text-[var(--gold)] font-mono font-semibold">{m.card2Batch}</span>
           </div>
-          <div className="font-mono text-xs text-[var(--ink)] tracking-widest uppercase">72-Hour Aging</div>
-          <div className="text-[9px] text-[var(--gold)] font-serif italic">Sensasi Hangat Kulit</div>
+          <div className="font-mono text-xs text-[var(--ink)] tracking-widest uppercase">{m.card2Title}</div>
+          <div className="text-[9px] text-[var(--gold)] font-serif italic">{m.card2Mood}</div>
         </div>
         <div className="mt-2 flex items-center justify-between font-mono text-[9px] text-[var(--muted)]">
-          <span>EDISI TERBATAS</span>
-          <span className="text-[var(--ink)] font-mono">50 BOTOL / BATCH</span>
+          <span>{m.card2Label}</span>
+          <span className="text-[var(--ink)] font-mono">{m.card2Value}</span>
         </div>
       </div>
 
       <div ref={metaLeftRef} className="manifesto-meta-up absolute left-6 sm:left-14 bottom-14 font-mono text-[9px] text-[var(--gold)] uppercase tracking-widest hidden lg:block z-10">
         <div className="p-2 border-l border-[var(--gold-border)] bg-[var(--bg)]/95 rounded-r">
-          <span className="block text-[var(--muted)] text-[8px]">FILOSOFI INTI</span>
-          SOLIVAGANT ATELIER
+          <span className="block text-[var(--muted)] text-[8px]">{m.metaLeftLabel}</span>
+          {m.metaLeftValue}
         </div>
       </div>
 
       <div ref={metaRightRef} className="manifesto-meta-down absolute right-6 sm:right-14 top-14 font-mono text-[9px] text-[var(--gold)] uppercase tracking-widest hidden lg:block z-10 text-right">
         <div className="p-2 border-r border-[var(--gold-border)] bg-[var(--bg)]/95 rounded-l">
-          <span className="block text-[var(--muted)] text-[8px]">METODE ATELIER</span>
-          HAND-CRAFTED PURITY
+          <span className="block text-[var(--muted)] text-[8px]">{m.metaRightLabel}</span>
+          {m.metaRightValue}
         </div>
       </div>
 
       <div className="page-container relative flex min-h-[85vh] flex-col items-center justify-center py-24 text-center z-10 pointer-events-none">
         <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-[var(--accent)] flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)]" />
-          Manifesto Butik
+          {m.eyebrow}
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)]" />
         </span>
 
         <blockquote className="mt-8 max-w-3xl font-serif text-2xl leading-relaxed italic sm:text-3xl lg:text-4xl space-y-2 text-[var(--ink)]">
           <span ref={line1Ref} className="manifesto-line-1 block">
-            &ldquo;Wewangian sejati tidak berteriak untuk mencari perhatian.
+            {m.quoteLine1}
           </span>
           <span ref={line2Ref} className="manifesto-line-2 block">
-            Ia berbicara pelan melalui kehangatan kulit,
+            {m.quoteLine2}
           </span>
           <span ref={line3Ref} className="manifesto-line-3 relative block text-[var(--muted)]">
-            meninggalkan jejak ingatan yang abadi.&rdquo;
+            {m.quoteLine3}
             <span
               ref={line3GoldRef}
               aria-hidden="true"
               className="manifesto-line-3-gold pointer-events-none absolute inset-0 text-[var(--gold)]"
             >
-              meninggalkan jejak ingatan yang abadi.&rdquo;
+              {m.quoteLine3}
             </span>
           </span>
         </blockquote>
 
         <p className="mt-8 max-w-xl font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)]">
-          Setiap formula FRG Parfume diracik tangan dari distilasi bahan alami Nusantara dan belahan dunia. Diproduksi dalam batch terbatas untuk menjaga kemurnian dan kedalaman emosional aroma.
+          {m.paragraph}
         </p>
 
         <div className="mt-14 h-px w-48 bg-[var(--line)]" aria-hidden="true">

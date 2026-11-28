@@ -3,9 +3,12 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 export function AdminHeaderTabs() {
   const pathname = usePathname();
+  const { t } = useLanguage();
+  const labels = t.admin.header.tabs;
 
   const isCatalog =
     pathname === '/admin' || pathname.startsWith('/admin/products');
@@ -14,10 +17,10 @@ export function AdminHeaderTabs() {
   const isJournal = pathname.startsWith('/admin/journal');
 
   const tabs = [
-    { href: '/admin', label: 'Katalog Wewangian', active: isCatalog },
-    { href: '/admin/notes', label: 'Catatan Aroma', active: isNotes },
-    { href: '/admin/vessels', label: 'Bejana Bespoke', active: isVessels },
-    { href: '/admin/journal', label: 'Jurnal & Esai', active: isJournal },
+    { href: '/admin', label: labels.catalog, active: isCatalog },
+    { href: '/admin/notes', label: labels.notes, active: isNotes },
+    { href: '/admin/vessels', label: labels.vessels, active: isVessels },
+    { href: '/admin/journal', label: labels.journal, active: isJournal },
   ];
 
   return (

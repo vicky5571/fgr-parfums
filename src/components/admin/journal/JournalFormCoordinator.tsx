@@ -10,6 +10,7 @@ import { JournalCoverImageField } from './JournalCoverImageField.tsx';
 import { JournalBasicInfoFields } from './JournalBasicInfoFields.tsx';
 import { JournalContentEditorFields } from './JournalContentEditorFields.tsx';
 import { Checkbox } from '../../ui/Checkbox.tsx';
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 interface JournalFormCoordinatorProps {
   initialArticle?: JournalArticle;
@@ -27,14 +28,16 @@ export function JournalFormCoordinator({
   isEditMode = false,
 }: JournalFormCoordinatorProps) {
   const router = useRouter();
+  const { t } = useLanguage();
+  const j = t.admin.ops.journal;
 
   const [title, setTitle] = useState(initialArticle?.title || '');
   const [slug, setSlug] = useState(initialArticle?.slug || '');
   const [isAutoSlug, setIsAutoSlug] = useState(!isEditMode);
   const [subtitle, setSubtitle] = useState(initialArticle?.subtitle || '');
   const [category, setCategory] = useState<JournalCategory>(initialArticle?.category || 'PROVENANCE');
-  const [author, setAuthor] = useState(initialArticle?.author || 'Dewan Kurator Aroma FRG');
-  const [readingTime, setReadingTime] = useState(initialArticle?.readingTime || '4 min baca');
+  const [author, setAuthor] = useState(initialArticle?.author || j.defaultAuthor);
+  const [readingTime, setReadingTime] = useState(initialArticle?.readingTime || j.defaultReadingTime);
   const [publishedAt, setPublishedAt] = useState(initialArticle?.publishedAt || '');
   const [isPublished, setIsPublished] = useState(initialArticle?.isPublished ?? true);
   const [coverImage, setCoverImage] = useState(initialArticle?.coverImage || '/images/products/sello-cendana-01.jpeg');
@@ -88,7 +91,7 @@ export function JournalFormCoordinator({
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      setErrorMessage('Ukuran file gambar maksimal 5MB.');
+      setErrorMessage(j.fileTooLargeError);
       return;
     }
 
@@ -126,8 +129,8 @@ export function JournalFormCoordinator({
         reader.readAsDataURL(file);
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Upload gagal';
-      setErrorMessage(`Gagal mengunggah gambar: ${msg}`);
+      const msg = err instanceof Error ? err.message : 'Upload failed';
+      setErrorMessage(j.uploadFailed(msg));
     } finally {
       setIsUploading(false);
     }
@@ -157,7 +160,7 @@ export function JournalFormCoordinator({
 
       const res = await saveArticleAction(articlePayload);
       if (!res.success) {
-        setErrorMessage(res.error || 'Terjadi kesalahan saat menyimpan artikel.');
+        setErrorMessage(res.error || j.saveFailedFallback);
         setIsSaving(false);
         return;
       }
@@ -210,7 +213,7 @@ export function JournalFormCoordinator({
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[var(--line)] pt-6">
         <Checkbox
-          label="Publikasikan langsung ke pembaca etalase (/journal)"
+          label={j.publishCheckbox}
           checked={isPublished}
           onChange={(e) => setIsPublished(e.target.checked)}
           accentColor="emerald"
@@ -221,14 +224,14 @@ export function JournalFormCoordinator({
             href="/admin/journal"
             className="rounded-xl border border-[var(--control-line)] bg-[var(--surface)] px-5 py-2.5 text-xs sm:text-sm text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition"
           >
-            Batal
+            {j.cancelBtn}
           </Link>
           <button
             type="submit"
             disabled={isSaving || isUploading}
             className="rounded-xl bg-[var(--gold)] px-6 py-2.5 text-xs sm:text-sm font-semibold text-[var(--gold-ink)] transition hover:opacity-90 disabled:opacity-50 shadow-sm cursor-pointer"
           >
-            {isSaving ? 'Menyimpan...' : isEditMode ? 'Simpan Perubahan' : 'Terbitkan Artikel'}
+            {isSaving ? j.savingBtn : isEditMode ? j.saveChangesBtn : j.publishBtn}
           </button>
         </div>
       </div>

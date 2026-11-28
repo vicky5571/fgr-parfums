@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 export interface AdminNavButtonProps {
   isMobileDrawer?: boolean;
@@ -11,6 +12,7 @@ export function AdminNavButton({
   isMobileDrawer = false,
 }: AdminNavButtonProps) {
   const [isAdmin, setIsAdmin] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     let isMounted = true;
@@ -70,9 +72,9 @@ export function AdminNavButton({
         href="/admin"
         className="font-mono text-xs uppercase tracking-wider py-2 flex items-center justify-between text-amber-500 hover:text-amber-400 border-t border-[var(--line)] pt-3 transition-colors"
       >
-        <span>FRG Backoffice</span>
+        <span>{t.common.adminBackoffice}</span>
         <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-400">
-          Admin ↗
+          {t.common.adminBadge} &nearr;
         </span>
       </Link>
     );
@@ -82,10 +84,10 @@ export function AdminNavButton({
     <Link
       href="/admin"
       className="relative inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-400 transition-all hover:border-amber-400 hover:bg-amber-500/20 active:scale-95"
-      title="Akses FRG Backoffice"
+      title={t.common.adminAccessTitle}
     >
-      <span>Admin</span>
-      <span aria-hidden="true">↗</span>
+      <span>{t.common.adminBadge}</span>
+      <span aria-hidden="true">&nearr;</span>
     </Link>
   );
 }

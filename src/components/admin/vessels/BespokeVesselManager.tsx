@@ -6,6 +6,7 @@ import type { BespokeVesselConfig, BespokeVesselId } from '../../../types/index.
 import { formatRupiah } from '../../../lib/formatters.ts';
 import { updateBespokeVesselAction } from '../../../actions/bespoke-vessels.ts';
 import { VesselRenameModal } from './VesselRenameModal.tsx';
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 interface BespokeVesselManagerProps {
   initialVessels: BespokeVesselConfig[];
@@ -24,6 +25,8 @@ function buildDraftPrices(list: BespokeVesselConfig[]): DraftPrices {
 
 export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerProps) {
   const router = useRouter();
+  const { t } = useLanguage();
+  const v = t.admin.ops.vessels;
   const [vessels, setVessels] = useState<BespokeVesselConfig[]>(initialVessels);
   const [draftPrices, setDraftPrices] = useState<DraftPrices>(() => buildDraftPrices(initialVessels));
   const [pendingId, setPendingId] = useState<BespokeVesselId | null>(null);
@@ -54,7 +57,7 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
 
     setPendingId(null);
     if (!res.success || !res.data) {
-      setErrorBanner(res.error || 'Gagal mengubah status kesiapan bejana.');
+      setErrorBanner(res.error || v.toggleFailed);
       return;
     }
 
@@ -77,7 +80,7 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
 
     setPendingId(null);
     if (!res.success || !res.data) {
-      setErrorBanner(res.error || 'Gagal menyimpan harga bejana.');
+      setErrorBanner(res.error || v.savePriceFailed);
       return;
     }
 
@@ -101,7 +104,7 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
             onClick={() => setErrorBanner(null)}
             className="ml-4 font-mono text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
           >
-            Tutup
+            {v.dismissBtn}
           </button>
         </div>
       )}
@@ -123,7 +126,7 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
               <div className="flex items-start justify-between gap-4 border-b border-[var(--line)] pb-4">
                 <div>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
-                    Kapasitas Flacon
+                    {v.capacityEyebrow}
                   </span>
                   <div className="mt-0.5 flex items-center gap-1.5">
                     <h2 className="font-serif text-xl font-bold text-[var(--ink)]">
@@ -133,8 +136,8 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
                       type="button"
                       disabled={isPending}
                       onClick={() => setRenamingVessel(vessel)}
-                      aria-label={`Ubah ukuran dan nama bejana ${vessel.label}`}
-                      title="Ubah ukuran & nama bejana"
+                      aria-label={v.renameAria(vessel.label)}
+                      title={v.renameTitle}
                       className="rounded-md p-1.5 text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--gold)] transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
                     >
                       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -159,15 +162,15 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
                       vessel.isAvailable ? 'bg-[var(--ok-dot)]' : 'bg-[var(--danger-dot)]'
                     }`}
                   />
-                  <span>{vessel.isAvailable ? 'Ready' : 'Sedang Habis'}</span>
+                  <span>{vessel.isAvailable ? v.readyBadge : v.outOfStockBadge}</span>
                 </button>
               </div>
 
               <div className="space-y-4">
                 {(
                   [
-                    { key: 'edp', label: 'Harga Dasar EDP 20% (Rp)', value: draft.edp, num: numEdp },
-                    { key: 'extrait', label: 'Harga Dasar Extrait 35% (Rp)', value: draft.extrait, num: numExtrait },
+                    { key: 'edp', label: v.edpLabel, value: draft.edp, num: numEdp },
+                    { key: 'extrait', label: v.extraitLabel, value: draft.extrait, num: numExtrait },
                   ] as const
                 ).map((field) => (
                   <div key={field.key}>
@@ -194,7 +197,7 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
                     />
                     {field.key === 'extrait' && belowEdp && (
                       <p className="mt-1.5 font-mono text-[10px] text-[var(--gold)]">
-                        Catatan: Harga Extrait umumnya &ge; harga EDP.
+                        {v.extraitHint}
                       </p>
                     )}
                   </div>
@@ -203,14 +206,14 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
 
               <div className="flex items-center justify-between border-t border-[var(--line)] pt-4">
                 <span className="font-mono text-[11px] text-[var(--ok-text)]">
-                  {savedId === vessel.id ? 'Tersimpan & disinkronkan ke /bespoke' : ''}
+                  {savedId === vessel.id ? v.savedSynced : ''}
                 </span>
                 <button
                   type="submit"
                   disabled={isPending}
                   className="rounded-lg bg-[var(--gold)] px-5 py-2 font-mono text-xs font-medium text-[var(--gold-ink)] hover:bg-[var(--gold-strong)] disabled:opacity-50 cursor-pointer transition-colors"
                 >
-                  {isPending ? 'Menyimpan...' : 'Simpan Harga'}
+                  {isPending ? v.savingBtn : v.savePriceBtn}
                 </button>
               </div>
             </form>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface FragranceNoteFilterProps {
   notes: string[];
@@ -19,6 +20,8 @@ export function FragranceNoteFilter({
   selectedNote,
   onSelectNote,
 }: FragranceNoteFilterProps) {
+  const { t } = useLanguage();
+  const nf = t.catalog.noteFilter;
   const [expanded, setExpanded] = useState(false);
 
   if (notes.length === 0) return null;
@@ -32,7 +35,7 @@ export function FragranceNoteFilter({
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--muted)]">
-          Telusuri Aroma
+          {nf.heading}
         </span>
         {selectedNote !== 'ALL' && (
           <button
@@ -40,14 +43,14 @@ export function FragranceNoteFilter({
             onClick={() => onSelectNote('ALL')}
             className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] hover:underline cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
-            Reset aroma
+            {nf.resetNote}
           </button>
         )}
       </div>
 
       <div className="flex flex-wrap gap-2">
         <NotePill
-          label="Semua Note"
+          label={nf.allNotes}
           isActive={selectedNote === 'ALL'}
           onClick={() => onSelectNote('ALL')}
         />
@@ -67,9 +70,7 @@ export function FragranceNoteFilter({
           onClick={() => setExpanded((prev) => !prev)}
           className="w-fit font-mono text-[10px] uppercase tracking-wider text-[var(--muted)] hover:text-[var(--ink)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
         >
-          {expanded
-            ? 'Tampilkan lebih sedikit ↑'
-            : `Tampilkan ${hiddenCount} aroma lainnya ↓`}
+          {expanded ? nf.showLess : nf.showMore(hiddenCount)}
         </button>
       )}
     </div>

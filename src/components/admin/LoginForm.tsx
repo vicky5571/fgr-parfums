@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { loginAdminAction } from '../../actions/auth.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface LoginFormProps {
   isSetupComplete: boolean;
@@ -11,6 +12,8 @@ interface LoginFormProps {
 
 export function LoginForm({ isSetupComplete }: LoginFormProps) {
   const router = useRouter();
+  const { t } = useLanguage();
+  const a = t.admin.auth;
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -23,7 +26,7 @@ export function LoginForm({ isSetupComplete }: LoginFormProps) {
     const result = await loginAdminAction(formData);
 
     if (!result.success) {
-      setError(result.error || 'Email atau password salah.');
+      setError(result.error || a.loginErrorFallback);
       setLoading(false);
     } else {
       router.push('/admin');
@@ -41,7 +44,7 @@ export function LoginForm({ isSetupComplete }: LoginFormProps) {
 
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-          Email Admin
+          {a.emailLabel}
         </label>
         <input
           type="email"
@@ -54,7 +57,7 @@ export function LoginForm({ isSetupComplete }: LoginFormProps) {
 
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-          Password
+          {a.passwordLabel}
         </label>
         <input
           type="password"
@@ -70,15 +73,15 @@ export function LoginForm({ isSetupComplete }: LoginFormProps) {
         disabled={loading}
         className="mt-2 w-full rounded-xl bg-[var(--gold)] py-3 text-sm font-semibold text-[var(--gold-ink)] transition hover:bg-[var(--gold-strong)] disabled:opacity-50 cursor-pointer"
       >
-        {loading ? 'Memverifikasi...' : 'Masuk ke Dashboard'}
+        {loading ? a.verifyingBtn : a.loginBtn}
       </button>
 
       {!isSetupComplete && (
         <div className="mt-4 pt-4 border-t border-[var(--line)] text-center">
           <p className="text-xs text-[var(--muted)]">
-            Belum memiliki akun admin?{' '}
+            {a.noAccountPrompt}{' '}
             <Link href="/admin/setup" className="text-[var(--gold)] hover:underline font-medium">
-              Setup Admin Perdana
+              {a.setupFirstLink}
             </Link>
           </p>
         </div>

@@ -28,6 +28,7 @@ import { VesselStep } from './VesselStep.tsx';
 import { PyramidStep } from './PyramidStep.tsx';
 import { HarmonizationStep } from './HarmonizationStep.tsx';
 import { ReviewStep } from './ReviewStep.tsx';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface BespokeCoordinatorProps {
   activeNotes: FragranceNote[];
@@ -38,6 +39,8 @@ export function BespokeCoordinator({
   activeNotes,
   vessels = DEFAULT_BESPOKE_VESSELS,
 }: BespokeCoordinatorProps) {
+  const { t } = useLanguage();
+  const c = t.bespoke.coordinator;
   const [state, dispatch] = useReducer(bespokeReducer, vessels, createInitialBespokeState);
   const [showMobilePreview, setShowMobilePreview] = useState(false);
   const { recipient, setField } = useRecipientDetails();
@@ -58,9 +61,9 @@ export function BespokeCoordinator({
       .map((v) => v.label)
       .join(' / ');
     return generateBespokeInquiryUrl(DEFAULT_STORE_CONFIG, {
-      occasion: `Tanya Estimasi Restok Botol Bespoke (${sizeList || '30ml / 50ml'})`,
+      occasion: c.restockOccasion(sizeList || '30ml / 50ml'),
     });
-  }, [vessels]);
+  }, [vessels, c]);
 
   const selectedVessel = useMemo(
     () =>
@@ -138,7 +141,7 @@ export function BespokeCoordinator({
             onClick={() => setShowMobilePreview(!showMobilePreview)}
             className="flex w-full items-center justify-between rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 py-3 font-mono text-xs uppercase tracking-wider text-[var(--gold)]"
           >
-            <span>{showMobilePreview ? 'Tutup Pratinjau Flacon' : 'Lihat Pratinjau Flacon Botol'}</span>
+            <span>{showMobilePreview ? c.closePreview : c.openPreview}</span>
             <span aria-hidden="true">{showMobilePreview ? '\u2191' : '\u2193'}</span>
           </button>
           {showMobilePreview && (
@@ -162,7 +165,7 @@ export function BespokeCoordinator({
             <div className="sticky top-28 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/85 p-8 [box-shadow:var(--panel-shadow)] transition-colors">
               <div className="mb-4 text-center">
                 <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[var(--muted)]">
-                  Visualisasi Flacon Langsung
+                  {c.previewLabel}
                 </span>
               </div>
               <LiveBottleMockup

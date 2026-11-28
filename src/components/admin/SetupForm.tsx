@@ -3,9 +3,12 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { setupFirstAdminAction } from '../../actions/auth.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 export function SetupForm() {
   const router = useRouter();
+  const { t } = useLanguage();
+  const a = t.admin.auth;
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -18,7 +21,7 @@ export function SetupForm() {
     const result = await setupFirstAdminAction(formData);
 
     if (!result.success) {
-      setError(result.error || 'Terjadi kesalahan saat pendaftaran.');
+      setError(result.error || a.setupErrorFallback);
       setLoading(false);
     } else {
       router.push('/admin');
@@ -36,7 +39,7 @@ export function SetupForm() {
 
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-          Email Admin
+          {a.emailLabel}
         </label>
         <input
           type="email"
@@ -49,7 +52,7 @@ export function SetupForm() {
 
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-          Password (Minimal 8 Karakter)
+          {a.passwordSetupLabel}
         </label>
         <input
           type="password"
@@ -63,7 +66,7 @@ export function SetupForm() {
 
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-          Nama Store
+          {a.storeNameLabel}
         </label>
         <input
           type="text"
@@ -75,7 +78,7 @@ export function SetupForm() {
 
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-          Nomor WhatsApp CS
+          {a.whatsappPhoneLabel}
         </label>
         <input
           type="text"
@@ -90,7 +93,7 @@ export function SetupForm() {
         disabled={loading}
         className="mt-2 w-full rounded-xl bg-[var(--gold)] py-3 text-sm font-semibold text-[var(--gold-ink)] transition hover:bg-[var(--gold-strong)] disabled:opacity-50 cursor-pointer"
       >
-        {loading ? 'Mendaftarkan Admin...' : 'Daftarkan Admin Perdana'}
+        {loading ? a.registeringBtn : a.registerBtn}
       </button>
     </form>
   );

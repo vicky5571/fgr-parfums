@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 export function ThemeSwitcher() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [mounted, setMounted] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     setMounted(true);
@@ -29,13 +31,15 @@ export function ThemeSwitcher() {
     );
   }
 
+  const switchLabel = t.common.switchThemeTo(theme === 'light' ? 'Dark Noir' : 'Light Atelier');
+
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={`Beralih ke mode ${theme === 'light' ? 'Dark Noir' : 'Light Atelier'}`}
+      aria-label={switchLabel}
       className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
-      title={`Beralih ke mode ${theme === 'light' ? 'Dark Noir' : 'Light Atelier'}`}
+      title={switchLabel}
     >
       {theme === 'light' ? (
         // Moon Icon for switching to dark

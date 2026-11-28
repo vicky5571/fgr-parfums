@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import type { FragranceNote } from '../../types/index.ts';
 import { filterNotesByTier } from '../../lib/note-defaults.ts';
 import { PyramidNoteCard } from './PyramidNoteCard.tsx';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface PyramidStepProps {
   activeNotes: FragranceNote[];
@@ -17,24 +18,6 @@ interface PyramidStepProps {
 
 type TierKey = 'top' | 'heart' | 'base';
 
-const TIER_CONFIG: Record<TierKey, { title: string; subtitle: string; desc: string }> = {
-  top: {
-    title: 'Top Notes',
-    subtitle: 'Aroma Pembuka',
-    desc: 'Kesan pertama saat disemprotkan (15-30 menit awal). Umumnya segar, tajam, dan bercahaya.',
-  },
-  heart: {
-    title: 'Heart Notes',
-    subtitle: 'Aroma Inti',
-    desc: 'Jantung dan karakter utama wewangian (2-4 jam). Memberikan harmoni emosional mendalam.',
-  },
-  base: {
-    title: 'Base Notes',
-    subtitle: 'Aroma Dasar',
-    desc: 'Fondasi wewangian yang melekat di kulit paling lama (6-12+ jam). Kaya kayu, damar, dan resin.',
-  },
-};
-
 export function PyramidStep({
   activeNotes,
   topNotes,
@@ -44,6 +27,8 @@ export function PyramidStep({
   onNext,
   onPrev,
 }: PyramidStepProps) {
+  const { t } = useLanguage();
+  const py = t.bespoke.pyramid;
   const [activeTab, setActiveTab] = useState<TierKey>('top');
 
   const selectedMap: Record<TierKey, string[]> = {
@@ -55,83 +40,67 @@ export function PyramidStep({
   const isTopValid = selectedMap.top.length >= 1;
   const isHeartValid = selectedMap.heart.length >= 1;
   const isBaseValid = selectedMap.base.length >= 1;
-  const isFormValid = isTopValid && isHeartValid && isBaseValid;
 
-  // Dynamic contextual next navigation
-  let nextButtonLabel = 'Lanjut ke Harmonisasi';
+  let nextButtonLabel = py.cta.nextHarmony;
   let nextButtonAction = onNext;
   let isNextDisabled = false;
 
   if (activeTab === 'top') {
     if (!isTopValid) {
-      nextButtonLabel = 'Pilih Min. 1 Top Note';
+      nextButtonLabel = py.cta.pickTop;
       isNextDisabled = true;
     } else if (!isHeartValid || !isBaseValid) {
-      nextButtonLabel = 'Lanjut ke Heart Notes';
+      nextButtonLabel = py.cta.nextHeart;
       nextButtonAction = () => setActiveTab('heart');
-    } else {
-      nextButtonLabel = 'Lanjut ke Harmonisasi';
-      nextButtonAction = onNext;
     }
   } else if (activeTab === 'heart') {
     if (!isHeartValid) {
-      nextButtonLabel = 'Pilih Min. 1 Heart Note';
+      nextButtonLabel = py.cta.pickHeart;
       isNextDisabled = true;
     } else if (!isBaseValid) {
-      nextButtonLabel = 'Lanjut ke Base Notes';
+      nextButtonLabel = py.cta.nextBase;
       nextButtonAction = () => setActiveTab('base');
     } else if (!isTopValid) {
-      nextButtonLabel = 'Lengkapi Top Notes';
+      nextButtonLabel = py.cta.completeTop;
       nextButtonAction = () => setActiveTab('top');
-    } else {
-      nextButtonLabel = 'Lanjut ke Harmonisasi';
-      nextButtonAction = onNext;
     }
   } else if (activeTab === 'base') {
     if (!isBaseValid) {
-      nextButtonLabel = 'Pilih Min. 1 Base Note';
+      nextButtonLabel = py.cta.pickBase;
       isNextDisabled = true;
     } else if (!isTopValid) {
-      nextButtonLabel = 'Lengkapi Top Notes';
+      nextButtonLabel = py.cta.completeTop;
       nextButtonAction = () => setActiveTab('top');
     } else if (!isHeartValid) {
-      nextButtonLabel = 'Lengkapi Heart Notes';
+      nextButtonLabel = py.cta.completeHeart;
       nextButtonAction = () => setActiveTab('heart');
-    } else {
-      nextButtonLabel = 'Lanjut ke Harmonisasi';
-      nextButtonAction = onNext;
     }
   }
 
-  // Dynamic contextual back navigation
   const handlePrev = () => {
-    if (activeTab === 'base') {
-      setActiveTab('heart');
-    } else if (activeTab === 'heart') {
-      setActiveTab('top');
-    } else {
-      onPrev();
-    }
+    if (activeTab === 'base') setActiveTab('heart');
+    else if (activeTab === 'heart') setActiveTab('top');
+    else onPrev();
   };
 
   const prevButtonLabel =
     activeTab === 'base'
-      ? 'Kembali ke Heart Notes'
+      ? py.cta.prevHeart
       : activeTab === 'heart'
-      ? 'Kembali ke Top Notes'
-      : 'Kembali ke Bejana';
+      ? py.cta.prevTop
+      : py.cta.prevVessel;
 
   return (
     <div className="space-y-6 animate-fadeIn">
       <div>
         <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[var(--gold)]">
-          Tahap 02 / 04 — Arsitektur Olfaktori
+          {py.stageTag}
         </span>
         <h2 className="mt-1 font-serif text-2xl font-normal text-[var(--ink)] sm:text-3xl">
-          Kurasi Piramida Aroma
+          {py.heading}
         </h2>
         <p className="mt-2 text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
-          Pilih minimal 1 bahan mentah untuk setiap tingkatan piramida sesuai karakter aroma Anda.
+          {py.intro}
         </p>
       </div>
 
@@ -151,7 +120,7 @@ export function PyramidStep({
                   : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)]'
               }`}
             >
-              <span>{TIER_CONFIG[tier].title}</span>
+              <span>{py.tiers[tier].title}</span>
               <span className={`ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] ${
                 count > 0 ? 'bg-[var(--gold-soft)] text-[var(--gold-strong)] font-semibold' : 'bg-[var(--bg)] border border-[var(--line)] text-[var(--muted)]'
               }`}>
@@ -166,16 +135,16 @@ export function PyramidStep({
       <div className="rounded-lg border border-[var(--line)] bg-[var(--bg)] p-3.5">
         <div className="flex items-center justify-between">
           <span className="font-serif text-sm text-[var(--ink)]/90">
-            {TIER_CONFIG[activeTab].subtitle}
+            {py.tiers[activeTab].subtitle}
           </span>
           <span className="font-mono text-[10px] text-[var(--muted)]">
             {selectedMap[activeTab].length === 0
-              ? 'Wajib memilih minimal 1 aroma'
-              : `${selectedMap[activeTab].length} aroma dipilih`}
+              ? py.mustSelectOne
+              : py.selectedCount(selectedMap[activeTab].length)}
           </span>
         </div>
         <p className="mt-1 text-xs text-[var(--muted)] leading-relaxed">
-          {TIER_CONFIG[activeTab].desc}
+          {py.tiers[activeTab].desc}
         </p>
       </div>
 
@@ -185,7 +154,7 @@ export function PyramidStep({
         if (eligibleNotes.length === 0) {
           return (
             <div className="rounded-lg border border-[var(--line)] bg-[var(--bg)] p-6 text-center text-xs text-[var(--muted)]">
-              Belum ada bahan aroma aktif untuk tingkatan {TIER_CONFIG[activeTab].title}.
+              {py.emptyTierNotice(py.tiers[activeTab].title)}
             </div>
           );
         }

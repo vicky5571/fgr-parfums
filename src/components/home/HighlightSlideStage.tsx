@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { ProductHighlightStory } from '../../types/index.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface HighlightSlideStageProps {
   story: ProductHighlightStory;
@@ -11,6 +12,9 @@ interface HighlightSlideStageProps {
 }
 
 export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStageProps) {
+  const { t } = useLanguage();
+  const hl = t.home.highlights;
+  const localized = hl.stories[story.id];
   const [chapterIndex, chapterTotal] = story.chapterNumber.split('/').map((part) => part.trim());
 
   return (
@@ -35,7 +39,7 @@ export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStag
               className="font-mono text-[10px] font-semibold uppercase tracking-[0.28em]"
               style={{ color: story.ambientAccent }}
             >
-              {story.chapterBadge}
+              {localized?.chapterBadge ?? story.chapterBadge}
             </span>
           </div>
 
@@ -44,11 +48,11 @@ export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStag
           </h3>
 
           <p className="mt-5 max-w-md font-serif text-xl font-normal leading-snug text-white/85 italic sm:text-2xl">
-            {story.tagline}
+            {localized?.tagline ?? story.tagline}
           </p>
 
           <p className="mt-6 max-w-[46ch] font-sans text-xs font-light leading-relaxed text-white/65 sm:text-sm">
-            {story.storyProse}
+            {localized?.storyProse ?? story.storyProse}
           </p>
 
           <span
@@ -69,7 +73,7 @@ export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStag
               onMouseLeave={() => onButtonHover?.(false)}
               className="inline-flex items-center justify-center rounded-full bg-white px-8 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-black transition-colors hover:bg-white/85"
             >
-              Lihat produk
+              {hl.viewProduct}
             </Link>
             {story.journalSlug && (
               <Link
@@ -78,8 +82,8 @@ export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStag
                 onMouseLeave={() => onButtonHover?.(false)}
                 className="inline-flex items-center gap-2 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-white/75 transition-colors hover:text-white"
               >
-                <span>Baca ceritanya</span>
-                <span aria-hidden="true" className="text-sm">↗</span>
+                <span>{hl.readStory}</span>
+                <span aria-hidden="true" className="text-sm">&nearr;</span>
               </Link>
             )}
           </div>

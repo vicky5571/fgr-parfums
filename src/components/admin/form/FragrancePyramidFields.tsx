@@ -13,6 +13,7 @@ import {
 } from '../../../lib/note-pyramid-helpers.ts';
 import { NoteStoryFields } from './NoteStoryFields.tsx';
 import { MasterNotePalette } from './MasterNotePalette.tsx';
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 interface FragrancePyramidFieldsProps {
   topNotes: string[];
@@ -25,13 +26,11 @@ interface FragrancePyramidFieldsProps {
   onRequestCreateNote?: (initialName: string, layer: NoteLayer) => void;
 }
 
-const LAYER_TABS: Array<{ key: NoteLayer; shortLabel: string; label: string; activeClass: string }> = [
-  { key: 'top', shortLabel: 'Top', label: 'Top Notes', activeClass: 'bg-[var(--info-bg)] text-[var(--info-text)] border border-[var(--info-border)]' },
-  { key: 'middle', shortLabel: 'Heart', label: 'Heart Notes', activeClass: 'bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)]' },
-  { key: 'base', shortLabel: 'Base', label: 'Base Notes', activeClass: 'bg-[var(--gold-soft)] text-[var(--gold-strong)] border border-[var(--gold-border)]' },
+const LAYER_TABS: Array<{ key: NoteLayer; activeClass: string }> = [
+  { key: 'top', activeClass: 'bg-[var(--info-bg)] text-[var(--info-text)] border border-[var(--info-border)]' },
+  { key: 'middle', activeClass: 'bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)]' },
+  { key: 'base', activeClass: 'bg-[var(--gold-soft)] text-[var(--gold-strong)] border border-[var(--gold-border)]' },
 ];
-
-const LAYER_LABELS: Record<NoteLayer, string> = { top: 'Top', middle: 'Heart', base: 'Base' };
 
 /**
  * Interactive Fragrance Pyramid editor combining Master Note selection with inline net-new note creation.
@@ -46,6 +45,9 @@ export function FragrancePyramidFields({
   onStoriesChange,
   onRequestCreateNote,
 }: FragrancePyramidFieldsProps) {
+  const { t } = useLanguage();
+  const pf = t.admin.productForm;
+  const p = pf.pyramid;
   const inputId = useId();
   const [activeTab, setActiveTab] = useState<NoteLayer>('top');
   const [inputVal, setInputVal] = useState('');
@@ -121,10 +123,8 @@ export function FragrancePyramidFields({
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] [box-shadow:var(--panel-shadow)] p-6 backdrop-blur-sm">
       <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
-        <h3 className="font-serif text-base font-bold text-[var(--ink)]">
-          2. Piramida Aroma (Fragrance Notes)
-        </h3>
-        <span className="text-xs text-[var(--muted)]">Top, Heart, dan Base</span>
+        <h3 className="font-serif text-base font-bold text-[var(--ink)]">{p.heading}</h3>
+        <span className="text-xs text-[var(--muted)]">{p.tierHint}</span>
       </div>
 
       <div className="flex items-center gap-2 border-b border-[var(--line)] pb-2" role="tablist">
@@ -142,7 +142,7 @@ export function FragrancePyramidFields({
                 activeTab === tab.key ? tab.activeClass : 'text-[var(--muted)] hover:text-[var(--ink)]'
               }`}
             >
-              {tab.label} ({count})
+              {pf.layerTabTitle[tab.key]} ({count})
             </button>
           );
         })}
@@ -150,7 +150,7 @@ export function FragrancePyramidFields({
 
       <div className="flex gap-2">
         <label htmlFor={inputId} className="sr-only">
-          Cari master aroma atau ketik catatan baru untuk {LAYER_LABELS[activeTab]} note
+          {p.searchSrLabel(pf.layerShort[activeTab])}
         </label>
         <input
           id={inputId}
@@ -164,7 +164,7 @@ export function FragrancePyramidFields({
               confirmMatchedInput();
             }
           }}
-          placeholder={`Cari master aroma atau ketik catatan baru untuk ${LAYER_LABELS[activeTab]} note...`}
+          placeholder={p.searchPlaceholder(pf.layerShort[activeTab])}
           className="flex-1 rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2 text-xs sm:text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
         />
         <button
@@ -173,7 +173,7 @@ export function FragrancePyramidFields({
           onClick={confirmMatchedInput}
           className="rounded-xl border border-[var(--control-line)] bg-[var(--surface-hover)] px-4 py-2 text-xs font-medium text-[var(--ink)] hover:opacity-85 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
-          + Pilih
+          {p.chooseBtn}
         </button>
       </div>
 
@@ -194,7 +194,7 @@ export function FragrancePyramidFields({
 
       {/* Active selected notes for current pyramid layer */}
       <div className="mt-1 flex flex-col gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
-        <span className="text-[11px] text-[var(--muted)]">Sudah dipilih di layer ini:</span>
+        <span className="text-[11px] text-[var(--muted)]">{p.selectedStripLabel}</span>
         {activeNotes.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {activeNotes.map((note) => (
@@ -210,7 +210,7 @@ export function FragrancePyramidFields({
                 <span>{note}</span>
                 <button
                   type="button"
-                  aria-label={`Hapus ${note} dari ${LAYER_LABELS[activeTab]} notes`}
+                  aria-label={p.removeAria(note, pf.layerShort[activeTab])}
                   onClick={() => removeNote(activeTab, note)}
                   className="inline-flex min-h-6 min-w-6 items-center justify-center rounded text-[var(--muted)] hover:text-[var(--danger-text)] cursor-pointer text-sm leading-none focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
                 >
@@ -220,7 +220,7 @@ export function FragrancePyramidFields({
             ))}
           </div>
         ) : (
-          <span className="text-[11px] text-[var(--muted)]">Belum ada catatan di layer ini.</span>
+          <span className="text-[11px] text-[var(--muted)]">{p.selectedEmpty}</span>
         )}
       </div>
 

@@ -12,6 +12,7 @@ import { inferOlfactoryFamily } from '../../../lib/note-defaults.ts';
 import { saveNoteAction } from '../../../actions/notes.ts';
 import { Select } from '../../ui/Select.tsx';
 import { NoteBespokeFields } from './NoteBespokeFields.tsx';
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 interface FragranceNoteModalProps {
   isOpen: boolean;
@@ -51,6 +52,8 @@ export function FragranceNoteModal({
   initialName = '',
   onSuccess,
 }: FragranceNoteModalProps) {
+  const { t } = useLanguage();
+  const n = t.admin.ops.notes;
   const [name, setName] = useState('');
   const [olfactoryFamily, setOlfactoryFamily] = useState('Woody');
   const [noteCategory, setNoteCategory] = useState<NoteCategoryCode>('ALL');
@@ -89,7 +92,7 @@ export function FragranceNoteModal({
     e.preventDefault();
     e.stopPropagation();
     if (!name.trim()) {
-      setError('Nama aroma note wajib diisi.');
+      setError(n.nameRequired);
       return;
     }
 
@@ -109,7 +112,7 @@ export function FragranceNoteModal({
 
     setIsSaving(false);
     if (!res.success) {
-      setError(res.error || 'Gagal menyimpan aroma note.');
+      setError(res.error || n.saveFailed);
       return;
     }
 
@@ -122,13 +125,13 @@ export function FragranceNoteModal({
       <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] [box-shadow:var(--panel-shadow)]">
         <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
           <h3 className="font-serif text-lg font-medium text-[var(--gold)]">
-            {note ? 'Edit Catatan Aroma' : 'Tambah Catatan Aroma Baru'}
+            {note ? n.modalTitleEdit : n.modalTitleAdd}
           </h3>
           <button
             type="button"
             onClick={onClose}
             className="rounded p-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
-            aria-label="Tutup modal"
+            aria-label={n.closeAria}
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -145,39 +148,42 @@ export function FragranceNoteModal({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
             <label className="block font-mono text-xs text-[var(--muted)] mb-1">
-              Nama Aroma <span className="text-[var(--gold)]">*</span>
+              {n.nameLabel} <span className="text-[var(--gold)]">*</span>
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Contoh: Calabrian Bergamot, Mysore Sandalwood"
+              placeholder={n.namePlaceholder}
               required
               className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
             />
           </div>
 
           <Select
-            label="Famili Olfaktori"
+            label={n.familyLabel}
             value={olfactoryFamily}
             onChange={(val) => setOlfactoryFamily(val)}
             options={COMMON_FAMILIES.map((fam) => ({ value: fam, label: fam }))}
           />
 
           <Select
-            label="Kategori Posisi Aroma"
+            label={n.categoryLabel}
             value={noteCategory}
             onChange={(val) => setNoteCategory(val as NoteCategoryCode)}
-            options={noteCategories.map((cat) => ({ value: cat.code, label: cat.label }))}
+            options={noteCategories.map((cat) => ({
+              value: cat.code,
+              label: n.noteCategories[cat.code] ?? cat.label,
+            }))}
           />
 
           <div>
-            <label className="block font-mono text-xs text-[var(--muted)] mb-1">Deskripsi &amp; Karakter</label>
+            <label className="block font-mono text-xs text-[var(--muted)] mb-1">{n.descriptionLabel}</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              placeholder="Karakteristik bahan baku olfaktori dan sumber bahan..."
+              placeholder={n.descriptionPlaceholder}
               className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
             />
           </div>
@@ -200,14 +206,14 @@ export function FragranceNoteModal({
               disabled={isSaving}
               className="rounded-lg px-4 py-2 text-xs font-medium text-[var(--muted)] hover:bg-[var(--surface-hover)] cursor-pointer"
             >
-              Batal
+              {n.cancelBtn}
             </button>
             <button
               type="submit"
               disabled={isSaving}
               className="rounded-lg bg-[var(--gold)] px-5 py-2 text-xs font-medium text-[var(--gold-ink)] hover:bg-[var(--gold-strong)] disabled:opacity-50 cursor-pointer"
             >
-              {isSaving ? 'Menyimpan...' : 'Simpan Catatan Aroma'}
+              {isSaving ? n.savingBtn : n.saveBtn}
             </button>
           </div>
         </form>

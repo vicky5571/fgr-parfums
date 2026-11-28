@@ -43,12 +43,16 @@ test('getNoteStory: matches note name case-insensitively', () => {
   assert.equal(result.tagline, 'Judul kustom');
 });
 
-test('getNoteStory: falls back when story is missing', () => {
-  const result = getNoteStory(productWithStories([]), 'Amber', 'base');
-  assert.equal(result.note, 'Amber');
-  assert.equal(result.layer, 'base');
-  assert.equal(result.tagline, 'Base · Amber');
-  assert.match(result.paragraph, /kulit/);
+test('getNoteStory: falls back cleanly in en (default) and id when story is missing', () => {
+  const resultEn = getNoteStory(productWithStories([]), 'Amber', 'base');
+  assert.equal(resultEn.note, 'Amber');
+  assert.equal(resultEn.layer, 'base');
+  assert.equal(resultEn.tagline, 'Base · Amber');
+  assert.match(resultEn.paragraph, /lingering trail/i);
+
+  const resultId = getNoteStory(productWithStories([]), 'Amber', 'base', 'id');
+  assert.equal(resultId.tagline, 'Base · Amber');
+  assert.match(resultId.paragraph, /kulit/);
 });
 
 test('getNoteStory: falls back when story is partial (only tagline)', () => {

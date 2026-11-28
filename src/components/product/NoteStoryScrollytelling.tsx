@@ -6,6 +6,7 @@ import { getDisplayedNoteName, getNoteStory } from '../../lib/note-story.ts';
 import { getSkyPalette } from '../../lib/story-sky-colors.ts';
 import { NoteStoryStage } from './NoteStoryStage.tsx';
 import { NoteStorySky } from './NoteStorySky.tsx';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface NoteStoryScrollytellingProps {
   product: Product;
@@ -25,13 +26,16 @@ const LAYER_LABEL: Record<NoteLayer, string> = {
 };
 
 export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProps) {
+  const { lang, t } = useLanguage();
+  const sc = t.product.scrollytelling;
+
   const steps = useMemo<StoryStep[]>(() => {
     if (!product.notes) return [];
     const result: StoryStep[] = [];
     for (const layer of ['top', 'middle', 'base'] as const) {
       for (const note of product.notes[layer]) {
         result.push({
-          story: getNoteStory(product, note, layer),
+          story: getNoteStory(product, note, layer, lang),
           layer,
           note,
           displayLabel: getDisplayedNoteName(product, note, layer),
@@ -39,7 +43,7 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
       }
     }
     return result;
-  }, [product]);
+  }, [product, lang]);
 
   const [active, setActive] = useState(0);
   const [sunProgress, setSunProgress] = useState(0);
@@ -117,10 +121,10 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
     return (
       <div className="flex flex-col justify-center px-8 py-10 sm:px-12 lg:col-span-4 lg:px-12">
         <h2 className="font-serif text-3xl leading-tight sm:text-4xl">
-          Dari awal sampai jejak akhir
+          {sc.title}
         </h2>
         <p className="mt-3 max-w-xs font-sans text-xs leading-relaxed opacity-70">
-          Urutan notes {product.name}, dari kepala penuh sampai hangat di kulit.
+          {sc.subtitle(product.name)}
         </p>
         <ul className="mt-8 flex flex-col gap-3">
           {steps.map((step, i) => (
@@ -166,7 +170,7 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
 
   if (staticMode) {
     return (
-      <section className="mt-20 flex flex-col gap-6" aria-label={`Perjalanan notes ${product.name}`}>
+      <section className="mt-20 flex flex-col gap-6" aria-label={sc.sectionAria(product.name)}>
         {steps.map((_, i) => (
           <div key={i}>
             {renderPanel(i, steps.length > 1 ? i / (steps.length - 1) : 0)}
@@ -177,7 +181,7 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
   }
 
   return (
-    <section className="relative mt-20" aria-label={`Perjalanan notes ${product.name}`}>
+    <section className="relative mt-20" aria-label={sc.sectionAria(product.name)}>
       <div
         ref={containerRef}
         className="relative lg:h-[calc(var(--story-steps)*100vh)]"

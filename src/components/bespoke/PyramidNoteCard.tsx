@@ -4,6 +4,7 @@ import React from 'react';
 import type { FragranceNote } from '../../types/index.ts';
 import { getIngredientColor } from '../../lib/bespoke-colors.ts';
 import { formatRupiah } from '../../lib/formatters.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface PyramidNoteCardProps {
   note: FragranceNote;
@@ -16,11 +17,12 @@ export const PyramidNoteCard = React.memo(function PyramidNoteCard({
   isSelected,
   onToggle,
 }: PyramidNoteCardProps) {
+  const { t } = useLanguage();
   const surcharge = note.bespokeSurcharge ?? 0;
   const liquidTint = getIngredientColor(note.name, [note]);
   const feeLabel =
     surcharge >= 1000 && surcharge % 1000 === 0
-      ? `+${surcharge / 1000}rb`
+      ? t.bespoke.noteCard.feeK(surcharge / 1000)
       : `+${formatRupiah(surcharge)}`;
 
   return (

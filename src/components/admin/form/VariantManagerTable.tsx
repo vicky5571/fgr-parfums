@@ -3,12 +3,7 @@
 import React from 'react';
 import type { AvailabilityStatus } from '../../../types/index.ts';
 import { Select } from '../../ui/Select.tsx';
-
-const STATUS_OPTIONS = [
-  { value: 'IN_STOCK', label: 'Ready Stock' },
-  { value: 'PRE_ORDER', label: 'Pre-Order' },
-  { value: 'OUT_OF_STOCK', label: 'Habis' },
-];
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 export interface FormVariantItem {
   id?: string;
@@ -29,6 +24,15 @@ export function VariantManagerTable({
   variants,
   onChange,
 }: VariantManagerTableProps) {
+  const { t } = useLanguage();
+  const vText = t.admin.productForm.variants;
+  const stockLabels = t.admin.catalog.stockFull;
+  const statusOptions = [
+    { value: 'IN_STOCK', label: stockLabels.IN_STOCK },
+    { value: 'PRE_ORDER', label: stockLabels.PRE_ORDER },
+    { value: 'OUT_OF_STOCK', label: stockLabels.OUT_OF_STOCK },
+  ];
+
   function handleAddVariant() {
     const nextOrder = variants.length + 1;
     const newVariant: FormVariantItem = {
@@ -44,7 +48,7 @@ export function VariantManagerTable({
 
   function handleRemoveVariant(idx: number) {
     if (variants.length <= 1) {
-      alert('Wewangian harus memiliki setidaknya satu varian.');
+      alert(vText.minOneAlert);
       return;
     }
     onChange(variants.filter((_, i) => i !== idx));
@@ -59,17 +63,15 @@ export function VariantManagerTable({
     <div className="flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] [box-shadow:var(--panel-shadow)] p-6 backdrop-blur-sm">
       <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
         <div>
-          <h3 className="font-serif text-base font-bold text-[var(--ink)]">
-            3. Varian Ukuran & Harga Botol
-          </h3>
-          <p className="text-xs text-[var(--muted)]">Atur ukuran 30ml, 50ml, harga, dan ketersediaan stok.</p>
+          <h3 className="font-serif text-base font-bold text-[var(--ink)]">{vText.heading}</h3>
+          <p className="text-xs text-[var(--muted)]">{vText.subheading}</p>
         </div>
         <button
           type="button"
           onClick={handleAddVariant}
           className="rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--gold-strong)] hover:opacity-90 cursor-pointer"
         >
-          + Tambah Varian
+          {vText.addBtn}
         </button>
       </div>
 
@@ -77,12 +79,12 @@ export function VariantManagerTable({
         <table className="w-full text-left text-xs text-[var(--ink)]">
           <thead className="border-b border-[var(--line)] bg-[var(--bg)] uppercase tracking-wider text-[10px] text-[var(--muted)]">
             <tr>
-              <th className="px-3 py-2.5">Nama Varian</th>
-              <th className="px-3 py-2.5">Ukuran (ml)</th>
-              <th className="px-3 py-2.5">Harga (IDR)</th>
-              <th className="px-3 py-2.5">Status Stok</th>
-              <th className="px-3 py-2.5">SKU (Opsional)</th>
-              <th className="px-3 py-2.5 text-right">Aksi</th>
+              <th className="px-3 py-2.5">{vText.colName}</th>
+              <th className="px-3 py-2.5">{vText.colSize}</th>
+              <th className="px-3 py-2.5">{vText.colPrice}</th>
+              <th className="px-3 py-2.5">{vText.colStatus}</th>
+              <th className="px-3 py-2.5">{vText.colSku}</th>
+              <th className="px-3 py-2.5 text-right">{vText.colAction}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--line)]">
@@ -94,7 +96,7 @@ export function VariantManagerTable({
                     required
                     value={v.name}
                     onChange={(e) => handleUpdateVariant(idx, { name: e.target.value })}
-                    placeholder="e.g. 30ml"
+                    placeholder={vText.namePlaceholder}
                     className="w-24 rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
                   />
                 </td>
@@ -129,7 +131,7 @@ export function VariantManagerTable({
                     onChange={(val) =>
                       handleUpdateVariant(idx, { status: val as AvailabilityStatus })
                     }
-                    options={STATUS_OPTIONS}
+                    options={statusOptions}
                     className="w-32"
                   />
                 </td>
@@ -138,7 +140,7 @@ export function VariantManagerTable({
                     type="text"
                     value={v.sku || ''}
                     onChange={(e) => handleUpdateVariant(idx, { sku: e.target.value })}
-                    placeholder="FRG-30"
+                    placeholder={vText.skuPlaceholder}
                     className="w-24 rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
                   />
                 </td>
@@ -148,7 +150,7 @@ export function VariantManagerTable({
                     onClick={() => handleRemoveVariant(idx)}
                     className="text-[var(--muted)] hover:text-[var(--danger-text)] transition cursor-pointer text-xs"
                   >
-                    Hapus
+                    {vText.removeBtn}
                   </button>
                 </td>
               </tr>

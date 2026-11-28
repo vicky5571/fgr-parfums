@@ -3,11 +3,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { useCart } from '../../lib/cart-store.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 import { CartEmptyState } from './CartEmptyState.tsx';
 import { CartItemList } from './CartItemList.tsx';
 import { CartSummaryCard } from './CartSummaryCard.tsx';
 
 export function CartView() {
+  const { t } = useLanguage();
+  const c = t.journalCart.cart;
   const {
     items,
     totalCount,
@@ -22,7 +25,7 @@ export function CartView() {
     return (
       <div className="flex min-h-[360px] items-center justify-center rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-12">
         <div className="font-mono text-xs uppercase tracking-widest text-[var(--muted)] animate-pulse">
-          Memuat Keranjang...
+          {c.loading}
         </div>
       </div>
     );
@@ -38,17 +41,17 @@ export function CartView() {
       <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between border-b border-[var(--line)] pb-6 gap-2">
         <div>
           <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[var(--muted)]">
-            Daftar Pesanan
+            {c.eyebrow}
           </span>
           <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[var(--ink)] tracking-tight">
-            Keranjang Belanja
+            {c.title}
           </h1>
         </div>
         <Link
           href="/catalog"
           className="font-mono text-xs uppercase tracking-wider text-[var(--muted)] hover:text-[var(--accent)] transition-colors"
         >
-          ← Tambah Wewangian Lain
+          ← {c.addMoreCta}
         </Link>
       </div>
 

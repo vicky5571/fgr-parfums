@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY, SUPPORTED_LANGUAGES } from '../src/types/index.ts';
+import { getDictionary, normalizeLanguage } from '../src/lib/i18n/index.ts';
+import { formatPyramidUsageSummary } from '../src/lib/note-defaults.ts';
+
+function assertDictionaryParity(enNode: unknown, idNode: unknown, path = 'root') {
+  assert.equal(typeof enNode, typeof idNode, `Type mismatch at ${path}`);
+
+  if (typeof enNode === 'string' && typeof idNode === 'string') {
+    assert.ok(enNode.trim().length > 0, `Empty EN string at ${path}`);
+    assert.ok(idNode.trim().length > 0, `Empty ID string at ${path}`);
+    return;
+  }
+
+  if (typeof enNode === 'function' || Array.isArray(enNode)) {
+    return;
+  }
+
+  if (enNode && typeof enNode === 'object' && idNode && typeof idNode === 'object') {
+    const enKeys = Object.keys(enNode as Record<string, unknown>).sort();
+    const idKeys = Object.keys(idNode as Record<string, unknown>).sort();
+    assert.deepEqual(enKeys, idKeys, `Key mismatch at ${path}`);
+
+    for (const key of enKeys) {
+      assertDictionaryParity(
+        (enNode as Record<string, unknown>)[key],
+        (idNode as Record<string, unknown>)[key],
+        `${path}.${key}`
+      );
+    }
+  }
+}
+
+test('i18n core: enforces en default and normalizes invalid values safely', () => {
+  assert.deepEqual(SUPPORTED_LANGUAGES, ['en', 'id']);
+  assert.equal(DEFAULT_LANGUAGE, 'en');
+  assert.equal(LANGUAGE_STORAGE_KEY, 'frg_lang');
+
+  assert.equal(normalizeLanguage(undefined), 'en');
+  assert.equal(normalizeLanguage(null), 'en');
+  assert.equal(normalizeLanguage('fr'), 'en');
+  assert.equal(normalizeLanguage('id'), 'id');
+  assert.equal(normalizeLanguage('en'), 'en');
+});
+
+test('i18n dictionary: enforces deep structural parity across all storefront and admin slices', () => {
+  const enDict = getDictionary('en');
+  const idDict = getDictionary('id');
+
+  assertDictionaryParity(enDict, idDict);
+
+  assert.equal(enDict.common.nav.catalog, 'Catalog');
+  assert.equal(idDict.common.nav.catalog, 'Katalog');
+  assert.equal(enDict.common.availabilityShort.IN_STOCK, 'In Stock');
+  assert.equal(idDict.common.availabilityShort.IN_STOCK, 'Ready');
+  assert.equal(enDict.journalCart.cart.bottleCountValue(1), '1 bottle');
+  assert.equal(enDict.journalCart.cart.bottleCountValue(3), '3 bottles');
+  assert.equal(idDict.journalCart.cart.bottleCountValue(3), '3 botol');
+  assert.equal(enDict.admin.header.signOut, 'Sign Out');
+  assert.equal(idDict.admin.header.signOut, 'Keluar');
+  assert.equal(enDict.admin.ops.vessels.modal.saveBtn, 'Save Changes');
+  assert.equal(idDict.admin.ops.vessels.modal.saveBtn, 'Simpan Perubahan');
+});
+
+test('i18n formatters: note usage summary formats in both en and id', () => {
+  const sample = { noteCategory: 'TOP' as const, topCount: 2, middleCount: 1, baseCount: 0 };
+  assert.equal(formatPyramidUsageSummary(sample, 'en'), '(T:2 · +1 other)');
+  assert.equal(formatPyramidUsageSummary(sample, 'id'), '(T:2 · +1 lain)');
+});

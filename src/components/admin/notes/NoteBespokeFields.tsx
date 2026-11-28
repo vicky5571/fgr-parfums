@@ -4,6 +4,7 @@ import React from 'react';
 import { getIngredientColor } from '../../../lib/bespoke-colors.ts';
 import { formatRupiah } from '../../../lib/formatters.ts';
 import { Checkbox } from '../../ui/Checkbox.tsx';
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 export interface NoteBespokeFieldsProps {
   noteName: string;
@@ -28,6 +29,8 @@ export function NoteBespokeFields({
   onChangeColor,
   onChangeBespokeActive,
 }: NoteBespokeFieldsProps) {
+  const { t } = useLanguage();
+  const b = t.admin.ops.notes.bespokeFields;
   const effectiveColor = getIngredientColor(noteName || 'preview', [
     { id: '', name: noteName || 'preview', olfactoryFamily, liquidColor },
   ]);
@@ -36,25 +39,25 @@ export function NoteBespokeFields({
     <div className="space-y-3.5 rounded-xl border border-[var(--line)] bg-[var(--bg)]/80 p-3.5">
       <div className="flex items-center justify-between border-b border-[var(--line)] pb-2">
         <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--gold)]">
-          Pengaturan Peracikan Bespoke
+          {b.sectionTitle}
         </span>
       </div>
 
       <Checkbox
         checked={isBespokeActive}
         onChange={(e) => onChangeBespokeActive(e.target.checked)}
-        label="Aktif di Peracikan Bespoke"
-        description="Tampilkan bahan ini sebagai opsi racikan di halaman /bespoke."
+        label={b.activeLabel}
+        description={b.activeDescription}
       />
 
       <div>
         <div className="flex items-center justify-between mb-1">
           <label className="font-mono text-xs text-[var(--muted)]">
-            Biaya Tambahan Bespoke (Rp)
+            {b.surchargeLabel}
           </label>
           {bespokeSurcharge > 0 && (
             <span className="font-mono text-[10px] text-[var(--gold)]">
-              +{formatRupiah(bespokeSurcharge)} / formula
+              +{formatRupiah(bespokeSurcharge)} {b.perFormulaSuffix}
             </span>
           )}
         </div>
@@ -75,7 +78,7 @@ export function NoteBespokeFields({
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <label className="font-mono text-xs text-[var(--muted)]">
-            Warna Cairan Botol (Hex)
+            {b.liquidColorLabel}
           </label>
           <button
             type="button"
@@ -83,7 +86,7 @@ export function NoteBespokeFields({
             onClick={() => onChangeColor(null)}
             className="font-mono text-[10px] text-[var(--muted)] hover:text-[var(--gold)] disabled:opacity-40 disabled:cursor-default cursor-pointer"
           >
-            Otomatis
+            {b.autoBtn}
           </button>
         </div>
 
@@ -92,7 +95,7 @@ export function NoteBespokeFields({
             type="color"
             value={effectiveColor}
             onChange={(e) => onChangeColor(e.target.value.toUpperCase())}
-            aria-label="Pilih warna cairan bespoke"
+            aria-label={b.colorInputAria}
             className="h-8 w-10 cursor-pointer rounded border border-[var(--control-line)] bg-[var(--surface)] p-0.5"
           />
 
@@ -102,7 +105,7 @@ export function NoteBespokeFields({
                 key={hex}
                 type="button"
                 onClick={() => onChangeColor(hex)}
-                aria-label={`Pilih warna ${hex}`}
+                aria-label={b.swatchAria(hex)}
                 className={`h-6 w-6 rounded-full border transition-transform hover:scale-110 cursor-pointer ${
                   liquidColor?.toUpperCase() === hex
                     ? 'border-[var(--gold)] ring-2 ring-[var(--gold-border)]'
@@ -114,7 +117,7 @@ export function NoteBespokeFields({
           </div>
 
           <span className="ml-auto font-mono text-[10px] text-[var(--muted)]">
-            {liquidColor ? `Kustom ${liquidColor}` : `Auto (${effectiveColor})`}
+            {liquidColor ? b.customHex(liquidColor) : b.autoHex(effectiveColor)}
           </span>
         </div>
       </div>

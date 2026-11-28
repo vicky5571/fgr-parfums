@@ -1,16 +1,18 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import type { JournalArticle } from '../../types/index.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface OlfactoryGuideSectionProps {
   articles: JournalArticle[];
 }
 
-function formatCategoryLabel(category: string): string {
-  return category.replace(/_/g, ' ');
-}
-
 export function OlfactoryGuideSection({ articles }: OlfactoryGuideSectionProps) {
+  const { t } = useLanguage();
+  const guide = t.home.guide;
+
   if (articles.length === 0) return null;
 
   return (
@@ -41,18 +43,18 @@ export function OlfactoryGuideSection({ articles }: OlfactoryGuideSectionProps) 
               </svg>
 
               <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent)]">
-                Panduan Olfaktori
+                {guide.eyebrow}
               </span>
 
               <h2
                 id="olfactory-guide-heading"
                 className="mt-3 font-serif text-3xl font-normal leading-[1.1] tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]"
               >
-                Baru mengenal dunia parfum?
+                {guide.heading}
               </h2>
 
               <p className="mt-4 font-sans text-xs font-light leading-relaxed text-[var(--muted)] sm:text-sm">
-                Pelajari perbedaan Eau de Parfum &amp; Extrait, struktur piramida aroma, serta seni memilih wangi yang paling menyatu dengan kulitmu.
+                {guide.body}
               </p>
 
               <div className="mt-7">
@@ -60,7 +62,7 @@ export function OlfactoryGuideSection({ articles }: OlfactoryGuideSectionProps) 
                   href="/journal"
                   className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3 font-sans text-xs font-semibold tracking-wide text-[var(--bg)] transition-transform hover:scale-[1.02] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                 >
-                  Buka Panduan Parfum
+                  {guide.cta}
                 </Link>
               </div>
             </div>
@@ -85,7 +87,7 @@ export function OlfactoryGuideSection({ articles }: OlfactoryGuideSectionProps) 
                               {article.title}
                             </span>
                             <span className="mt-1 block font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
-                              {formatCategoryLabel(article.category)}
+                              {guide.categories[article.category] ?? article.category.replace(/_/g, ' ')}
                             </span>
                           </div>
                         </div>

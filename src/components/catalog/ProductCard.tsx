@@ -1,8 +1,11 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Product, FragrancePyramid } from '../../types/index.ts';
 import { formatRupiah, getStartingPrice, getOverallProductStatus, getProductThemeColor } from '../../lib/formatters.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface ProductCardProps {
   product: Product;
@@ -27,11 +30,13 @@ function getMoodSpotlight(notes?: FragrancePyramid): string {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const { t } = useLanguage();
   const startingPrice = getStartingPrice(product.variants);
   const status = getOverallProductStatus(product.variants);
   const primaryImage = product.images?.find((img) => img.isPrimary) || product.images?.[0];
   const primaryVariant = product.variants?.[0];
   const hasMultipleVariants = (product.variants?.length || 0) > 1;
+  const genderKey = product.gender || product.category || 'UNISEX';
 
   const displaySize = primaryVariant?.sizeMl ? `${primaryVariant.sizeMl} ml` : primaryVariant?.name || '30 ml';
   const themeColor = getProductThemeColor(product);
@@ -73,9 +78,13 @@ export function ProductCard({ product }: ProductCardProps) {
       <div className="relative z-10 flex flex-col pt-3.5 pb-2 gap-1">
         {/* Line 1: Category & Gender (+ Status Flag) */}
         <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)] font-light">
-          Eau de Parfum · {product.gender || product.category}
-          {status === 'PRE_ORDER' && <span className="ml-1.5 text-amber-500 font-semibold">[PO]</span>}
-          {status === 'OUT_OF_STOCK' && <span className="ml-1.5 text-rose-500 font-semibold">[Habis]</span>}
+          Eau de Parfum &middot; {t.common.gender[genderKey] ?? genderKey}
+          {status === 'PRE_ORDER' && (
+            <span className="ml-1.5 text-amber-500 font-semibold">{t.catalog.card.preOrderFlag}</span>
+          )}
+          {status === 'OUT_OF_STOCK' && (
+            <span className="ml-1.5 text-rose-500 font-semibold">{t.catalog.card.outOfStockFlag}</span>
+          )}
         </p>
 
         {/* Line 2: Product Name Serif */}
@@ -85,13 +94,13 @@ export function ProductCard({ product }: ProductCardProps) {
 
         {/* Line 3: Format & Price Inline */}
         <p className="font-sans text-xs text-[var(--muted)] font-light">
-          Eau de Parfum {displaySize} · {hasMultipleVariants ? 'Mulai ' : ''}{formatRupiah(startingPrice)}
+          Eau de Parfum {displaySize} &middot; {hasMultipleVariants ? t.catalog.card.fromPrefix : ''}{formatRupiah(startingPrice)}
         </p>
 
         {/* Line 4: Signature Atelier Blue Link */}
         <div className="pt-0.5">
           <span className="inline-block font-sans text-xs font-medium text-[var(--accent)] group-hover:underline transition-all">
-            Lihat produk
+            {t.catalog.card.viewProduct}
           </span>
         </div>
       </div>

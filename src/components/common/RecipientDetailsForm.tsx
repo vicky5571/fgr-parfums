@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { RecipientDetails, RecipientValidationErrors } from '../../types/index.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 export interface RecipientDetailsFormProps {
   values: RecipientDetails;
@@ -43,6 +44,8 @@ export function RecipientDetailsForm({
   firstInputRef,
   addressInputRef,
 }: RecipientDetailsFormProps) {
+  const { t } = useLanguage();
+  const labels = t.common.recipient;
   const styles = VARIANT_STYLES[variant];
   const nameId = `${idPrefix}-customer-name`;
   const addressId = `${idPrefix}-shipping-address`;
@@ -54,7 +57,7 @@ export function RecipientDetailsForm({
     <div className="flex flex-col gap-3.5 text-xs">
       <div className="flex flex-col gap-1.5">
         <label htmlFor={nameId} className={styles.label}>
-          Nama Pemesan <span className={styles.required} aria-hidden="true">*</span>
+          {labels.customerNameLabel} <span className={styles.required} aria-hidden="true">*</span>
         </label>
         <input
           ref={firstInputRef}
@@ -68,7 +71,7 @@ export function RecipientDetailsForm({
           aria-describedby={errors?.customerName ? nameErrorId : undefined}
           value={values.customerName}
           onChange={(e) => onChange('customerName', e.target.value)}
-          placeholder="Contoh: Aditya Pratama"
+          placeholder={labels.customerNamePlaceholder}
           className={`${styles.baseInput} ${
             errors?.customerName ? styles.invalidBorder : styles.validBorder
           }`}
@@ -82,7 +85,7 @@ export function RecipientDetailsForm({
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={addressId} className={styles.label}>
-          Alamat Pengiriman <span className={styles.required} aria-hidden="true">*</span>
+          {labels.shippingAddressLabel} <span className={styles.required} aria-hidden="true">*</span>
         </label>
         <textarea
           ref={addressInputRef}
@@ -96,7 +99,7 @@ export function RecipientDetailsForm({
           aria-describedby={errors?.shippingAddress ? addressErrorId : undefined}
           value={values.shippingAddress}
           onChange={(e) => onChange('shippingAddress', e.target.value)}
-          placeholder="Kota / Kecamatan / Jalan & nomor rumah lengkap"
+          placeholder={labels.shippingAddressPlaceholder}
           className={`${styles.baseInput} resize-none ${
             errors?.shippingAddress ? styles.invalidBorder : styles.validBorder
           }`}
@@ -110,7 +113,7 @@ export function RecipientDetailsForm({
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={notesId} className={styles.label}>
-          Catatan Tambahan (Opsional)
+          {labels.notesLabel}
         </label>
         <input
           id={notesId}
@@ -118,7 +121,7 @@ export function RecipientDetailsForm({
           maxLength={200}
           value={values.notes || ''}
           onChange={(e) => onChange('notes', e.target.value)}
-          placeholder="Contoh: Titip di pos satpam atau kartu ucapan"
+          placeholder={labels.notesPlaceholder}
           className={`${styles.baseInput} ${styles.validBorder}`}
         />
       </div>

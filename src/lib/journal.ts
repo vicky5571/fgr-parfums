@@ -8,6 +8,7 @@ export {
   formatArticleContentToRaw,
   mapSupabaseRowToJournalArticle,
   formatArticleDate,
+  formatArticleReadingTime,
   selectGuideArticles,
 } from './journal-utils.ts';
 

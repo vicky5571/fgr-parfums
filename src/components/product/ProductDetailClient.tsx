@@ -6,12 +6,15 @@ import { formatRupiah } from '../../lib/formatters.ts';
 import { VariantSelector } from './VariantSelector.tsx';
 import { WhatsAppOrderButton } from './WhatsAppOrderButton.tsx';
 import { useCart } from '../../lib/cart-store.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface ProductDetailClientProps {
   product: Product;
 }
 
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
+  const { t } = useLanguage();
+  const det = t.product.detail;
   const variants = product.variants || [];
   const defaultVariant: ProductVariant = variants.find((v) => v.status === 'IN_STOCK') ||
     variants[0] || {
@@ -57,7 +60,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       {/* Price — editorial serif, not a card */}
       <div className="flex items-baseline justify-between border-b border-[var(--line)] pb-4">
         <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
-          Harga Formulasi
+          {det.priceLabel}
         </span>
         <span className="font-serif text-4xl font-normal text-[var(--ink)] sm:text-5xl">
           {formatRupiah(selectedVariant.price)}
@@ -73,7 +76,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       {/* Quantity Stepper */}
       <div className="flex items-center justify-between border-b border-[var(--line)] py-4">
         <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
-          Kuantitas
+          {det.quantityLabel}
         </span>
         <div className="flex items-center rounded-full border border-[var(--line)] bg-[var(--surface)] p-1">
           <button
@@ -81,9 +84,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             disabled={isOutOfStock || quantity <= 1}
             className="h-8 w-8 rounded-full flex items-center justify-center font-mono text-base text-[var(--ink)] hover:bg-[var(--surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-            aria-label="Kurangi kuantitas"
+            aria-label={det.decreaseQtyAria}
           >
-            −
+            &minus;
           </button>
           <span className="w-10 text-center font-mono text-sm font-semibold text-[var(--ink)]">
             {quantity}
@@ -93,7 +96,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             onClick={() => setQuantity((q) => q + 1)}
             disabled={isOutOfStock}
             className="h-8 w-8 rounded-full flex items-center justify-center font-mono text-base text-[var(--ink)] hover:bg-[var(--surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-            aria-label="Tambah kuantitas"
+            aria-label={det.increaseQtyAria}
           >
             +
           </button>
@@ -121,7 +124,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             <line x1="3" y1="6" x2="21" y2="6" />
             <path d="M16 10a4 4 0 0 1-8 0" />
           </svg>
-          <span>Tambah ke Keranjang</span>
+          <span>{det.addToBag}</span>
         </button>
 
         <WhatsAppOrderButton
@@ -132,7 +135,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       </div>
 
       <p className="mt-4 text-center text-[11px] text-[var(--muted)]">
-        Pemesanan diproses langsung oleh tim official FRG Parfume via WhatsApp.
+        {det.whatsappFootnote}
       </p>
 
       {/* Toast Notification */}
@@ -144,9 +147,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           <svg className="w-4 h-4 text-emerald-500 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
-          <span>
-            {quantity}x {product.name} dimasukkan ke keranjang
-          </span>
+          <span>{det.addedToast(quantity, product.name)}</span>
         </div>
       )}
     </div>

@@ -1,13 +1,21 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Completed — Numeric Bespoke Vessel Slot ID & Editable Integer `size_ml` (`ADR-0040`)
+- **Active Phase:** Implemented — Shared EN/ID Localization Dictionary, Client Context (`frg_lang`), and Pill Toggle (`ADR-0041`)
 - **Date:** 2026-11-29
-- **Status:** Implementasi penuh **ADR-0040** selesai: migrasi `supabase/migrations/20261129000001_add_bespoke_vessel_slot_id.sql` mempromosikan `id SMALLINT PRIMARY KEY CHECK (id IN (1, 2))` dan membuka edit integer unik `size_ml` (`5..500`); `VesselRenameModal.tsx` (`188` LOC) mengganti input teks `"Label Ukuran"` menjadi input angka `"Ukuran Botol (ml)"` dengan validasi rentang & duplikasi; seluruh UI `/admin/vessels` dan `/bespoke` (`LiveBottleMockup`, `VesselStep`, `ReviewStep`, `BespokeCoordinator`) tersinkronisasi penuh ke slot `id` (`1 | 2`) dan `sizeMl`/`label` aktif. Gerbang `drift:check`, `npm test` (`84/84`), dan `npm run build:check` (`40/40` rute) lulus 100%.
+- **Status:** Implementasi penuh **ADR-0041** telah selesai di seluruh Etalase Publik (`/`, `/catalog`, `/products/[slug]`, `/bespoke`, `/journal`, `/journal/[slug]`, `/cart`) maupun Backoffice (`/admin/*`, termasuk `/admin/login` dan `/admin/setup`), menjaga seluruh file `< 250` LOC, tanpa mengubah `src/lib/whatsapp.ts` maupun skema SQL (Scope A).
+- **Pickup Instructions:** Siap untuk verifikasi browser interaktif (EN default, pergantian pill `EN`/`ID` di navbar storefront & `/admin`, sinkronisasi `frg_lang` antar-tab) atau pengerjaan fitur berikutnya.
 
 ---
 
 ## Completed This Session
+- [x] **Shared EN/ID Localization Dictionary, Client Context (`frg_lang`) & Pill Toggle Implementation (ADR-0041, Spec, Plan):**
+  - Membangun SSOT bahasa (`src/types/i18n.ts` `5` LOC, re-export `src/types/index.ts` `239` LOC — **English `en` default**, `LANGUAGE_STORAGE_KEY = 'frg_lang'`), hook pure TS `language-context.ts` (`25` LOC), `LanguageProvider` (`context.tsx` `68` LOC) + sinkronisasi tab `storage`, skrip pre-paint `src/app/layout.tsx` (`51` LOC, `lang="en"`), dan kamus modular `< 250` LOC di `src/lib/i18n/*`.
+  - Memasang pill toggle sederhana `<LanguageSwitcher />` (`31` LOC, `EN`/`ID` tanpa `Rp` dan nol emoji) beserta pemisah vertikal `|` di samping `<ThemeSwitcher />` pada `Header.tsx` (`194` LOC) & `src/app/admin/layout.tsx` (`36` LOC via `AdminHeaderControls.tsx` `50` LOC & `AdminFooter.tsx` `13` LOC), serta mengekstrak `SiteFooter.tsx` (`22` LOC) dan `AdminPageHeader.tsx` (`95` LOC) guna menjaga Next.js 16 `cacheComponents: true` tetap murni.
+  - Memigrasikan penuh seluruh komponen Storefront (`/`, `/catalog`, `/products/[slug]`, `/bespoke`, `/journal`, `/journal/[slug]`, `/cart`), seluruh Backoffice (`/admin`, `/admin/login`, `/admin/setup`, `/admin/products/*`, `/admin/notes`, `/admin/vessels`, `/admin/journal/*`), serta helper murni (`note-story.ts`, `journal-utils.ts`, `note-defaults.ts`, `recipient-store.ts`), memperluas `tests/i18n.test.ts` (`88/88` pass), serta memverifikasi `drift:check` (`✅ No drift detected`) dan `npm run build:check`.
+- [x] **Shared EN/ID Localization & Navbar Toggle Pill Planning (ADR-0041, Spec, Plan, Handover):**
+  - Menyelesaikan Checkpoint 1–3 bersama user dengan **English (`EN`) sebagai bahasa default** (pilihan toggle `EN` / `ID` sederhana tanpa mata uang `Rp`, pemisah vertikal `|` di sebelah `<ThemeSwitcher />`, sinkron `frg_lang` lintas Etalase Publik & `/admin/*`, **Scope A** tanpa migrasi database, serta template checkout WhatsApp `whatsapp.ts` tetap dipertahankan).
+  - Merilis [ADR-0041](adr/0041-shared-en-id-i18n-dictionary-and-navbar-toggle.md) (Zero-Dependency Modular Dictionary under `src/lib/i18n/` + `LanguageProvider` + Next.js 16 `cacheComponents: true` compatibility), [Spec Desain](superpowers/specs/2026-11-29-shared-en-id-i18n-design.md), [Plan Implementasi 5-Fase](superpowers/plans/2026-11-29-shared-en-id-i18n.md), serta [Execution Handover](superpowers/handover-shared-en-id-i18n.md) sambil menjaga seluruh modul ketat `< 250 LOC`.
 - [x] **Numeric Bespoke Vessel Slot ID & Editable Integer `size_ml` (ADR-0040, Spec, Plan):**
   - Menambahkan migrasi idempoten `supabase/migrations/20261129000001_add_bespoke_vessel_slot_id.sql` (backfill `30 -> 1`, `50 -> 2`, PK numeric `id`, constraint unik `size_ml` `5..500`) dan memperbarui `supabase/seed.sql` (`ON CONFLICT (id)`).
   - Memperbarui SSOT (`src/types/index.ts` `237` LOC, `src/types/bespoke-vessels.ts` `22` LOC), validator (`bespoke-vessel-utils.ts` `119` LOC), dan persistensi (`bespoke-vessels.ts` `176` LOC) untuk key numerik `id: 1 | 2`, penjagaan duplikat `sizeMl` lintas slot, serta `onConflict: 'id'`.

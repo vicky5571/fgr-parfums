@@ -3,6 +3,7 @@
 import React, { useState, useTransition } from 'react';
 import type { AvailabilityStatus } from '../../types/index.ts';
 import { updateVariantStatusAction } from '../../actions/catalog.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface QuickStockToggleProps {
   variantId: string;
@@ -12,12 +13,11 @@ interface QuickStockToggleProps {
 
 const STATUS_OPTIONS: Array<{
   value: AvailabilityStatus;
-  label: string;
   colorClass: string;
 }> = [
-  { value: 'IN_STOCK', label: 'Ready', colorClass: 'text-[var(--ok-text)] bg-[var(--ok-bg)] border-[var(--ok-border)]' },
-  { value: 'PRE_ORDER', label: 'PO', colorClass: 'text-[var(--gold-strong)] bg-[var(--gold-soft)] border-[var(--gold-border)]' },
-  { value: 'OUT_OF_STOCK', label: 'Habis', colorClass: 'text-[var(--danger-text)] bg-[var(--danger-bg)] border-[var(--danger-border)]' },
+  { value: 'IN_STOCK', colorClass: 'text-[var(--ok-text)] bg-[var(--ok-bg)] border-[var(--ok-border)]' },
+  { value: 'PRE_ORDER', colorClass: 'text-[var(--gold-strong)] bg-[var(--gold-soft)] border-[var(--gold-border)]' },
+  { value: 'OUT_OF_STOCK', colorClass: 'text-[var(--danger-text)] bg-[var(--danger-bg)] border-[var(--danger-border)]' },
 ];
 
 export function QuickStockToggle({
@@ -25,6 +25,8 @@ export function QuickStockToggle({
   initialStatus,
   variantName,
 }: QuickStockToggleProps) {
+  const { t } = useLanguage();
+  const c = t.admin.catalog;
   const [status, setStatus] = useState<AvailabilityStatus>(initialStatus);
   const [isPending, startTransition] = useTransition();
 
@@ -37,7 +39,7 @@ export function QuickStockToggle({
       const res = await updateVariantStatusAction(variantId, newStatus);
       if (!res.success) {
         setStatus(previousStatus);
-        alert(res.error || 'Gagal memperbarui status.');
+        alert(res.error || c.stockUpdateFailed);
       }
     });
   }
@@ -60,7 +62,7 @@ export function QuickStockToggle({
                   : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)]'
               } ${isPending ? 'opacity-50' : ''}`}
             >
-              {opt.label}
+              {c.stockShort[opt.value]}
             </button>
           );
         })}

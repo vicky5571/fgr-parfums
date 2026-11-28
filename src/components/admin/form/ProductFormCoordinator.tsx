@@ -13,6 +13,7 @@ import { FragrancePyramidFields } from './FragrancePyramidFields.tsx';
 import { VariantManagerTable, type FormVariantItem } from './VariantManagerTable.tsx';
 import { ImageUploader, type FormImageItem } from './ImageUploader.tsx';
 import { FragranceNoteModal } from '../notes/FragranceNoteModal.tsx';
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 interface ProductFormCoordinatorProps {
   initialData?: Product;
@@ -24,6 +25,8 @@ export function ProductFormCoordinator({
   availableNotes = [],
 }: ProductFormCoordinatorProps) {
   const router = useRouter();
+  const { t } = useLanguage();
+  const f = t.admin.productForm.coordinator;
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -111,12 +114,12 @@ export function ProductFormCoordinator({
     setErrorMessage(null);
 
     if (!basicInfo.name || !basicInfo.description) {
-      setErrorMessage('Nama dan deskripsi wewangian wajib diisi.');
+      setErrorMessage(f.requiredError);
       return;
     }
 
     if (variants.length === 0) {
-      setErrorMessage('Wewangian harus memiliki setidaknya satu varian ukuran.');
+      setErrorMessage(f.minVariantError);
       return;
     }
 
@@ -133,7 +136,7 @@ export function ProductFormCoordinator({
 
       const res = await saveProductAction(payload);
       if (!res.success) {
-        setErrorMessage(res.error || 'Gagal menyimpan wewangian.');
+        setErrorMessage(res.error || f.saveErrorFallback);
         setIsSaving(false);
       } else {
         setIsSaving(false);
@@ -210,7 +213,7 @@ export function ProductFormCoordinator({
             href="/admin"
             className="text-xs font-semibold text-[var(--muted)] hover:text-[var(--ink)] transition"
           >
-            ← Batal & Kembali
+            {f.cancelBack}
           </Link>
 
           <button
@@ -218,7 +221,7 @@ export function ProductFormCoordinator({
             disabled={isSaving}
             className="rounded-xl bg-[var(--gold)] px-6 py-3 text-xs sm:text-sm font-semibold text-[var(--gold-ink)] transition hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-sm"
           >
-            {isSaving ? 'Menyimpan...' : initialData ? 'Perbarui Wewangian' : 'Simpan Wewangian Baru'}
+            {isSaving ? f.savingBtn : initialData ? f.updateBtn : f.createBtn}
           </button>
         </div>
       </form>

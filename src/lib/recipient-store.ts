@@ -1,11 +1,15 @@
 'use client';
 
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
-import type {
-  RecipientDetails,
-  RecipientValidationErrors,
-  RecipientValidationResult,
+import {
+  DEFAULT_LANGUAGE,
+  type AppLanguage,
+  type RecipientDetails,
+  type RecipientValidationErrors,
+  type RecipientValidationResult,
 } from '../types/index.ts';
+import { COMMON_DICTIONARY } from './i18n/common.ts';
+import { useLanguage } from './i18n/language-context.ts';
 
 export const RECIPIENT_STORAGE_KEY = 'frg_perfume_recipient_v1';
 const EMPTY_RECIPIENT: RecipientDetails = {
@@ -38,18 +42,19 @@ export function sanitizeRecipientInput(value: string, maxLength: number): string
  * Validates required recipient checkout fields before allowing WhatsApp handoff.
  */
 export function validateRecipientDetails(
-  details: RecipientDetails
+  details: RecipientDetails,
+  lang: AppLanguage = DEFAULT_LANGUAGE
 ): RecipientValidationResult {
   const errors: RecipientValidationErrors = {};
+  const messages = COMMON_DICTIONARY[lang].recipientErrors;
   const trimmedName = (details.customerName || '').trim();
   const trimmedAddress = (details.shippingAddress || '').trim();
 
   if (trimmedName.length < 2) {
-    errors.customerName = 'Nama pemesan wajib diisi (minimal 2 karakter).';
+    errors.customerName = messages.customerNameMin;
   }
   if (trimmedAddress.length < 10) {
-    errors.shippingAddress =
-      'Alamat pengiriman lengkap wajib diisi (minimal Kota, Kecamatan & Jalan).';
+    errors.shippingAddress = messages.shippingAddressMin;
   }
 
   return {
@@ -165,8 +170,9 @@ export function useRecipientValidation(recipient: RecipientDetails) {
   const [showErrors, setShowErrors] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const addressInputRef = useRef<HTMLTextAreaElement>(null);
+  const { lang } = useLanguage();
 
-  const validation = validateRecipientDetails(recipient);
+  const validation = validateRecipientDetails(recipient, lang);
   const displayedErrors = showErrors ? validation.errors : undefined;
 
   const guardOrderAction = (e: { preventDefault: () => void }): boolean => {

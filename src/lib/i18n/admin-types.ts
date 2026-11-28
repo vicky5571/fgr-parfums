@@ -1,0 +1,171 @@
+import type { AvailabilityStatus, Gender, NoteLayer } from '../../types/index.ts';
+import type { AdminOpsMessages } from './admin-ops-types.ts';
+
+export type { AdminOpsMessages } from './admin-ops-types.ts';
+
+export type AdminPageSection =
+  | 'dashboard'
+  | 'notes'
+  | 'vessels'
+  | 'journal'
+  | 'login'
+  | 'setup'
+  | 'newProduct'
+  | 'editProduct'
+  | 'newJournal'
+  | 'editJournal';
+
+export interface AdminPageHeadingSpec {
+  badge?: string;
+  breadcrumbParent?: string;
+  breadcrumbCurrent?: string;
+  title: string;
+  subtitle: string;
+  ctaLabel?: string;
+}
+
+export interface AdminCatalogMessages {
+  searchPlaceholder: string;
+  totalCount: (count: number) => string;
+  headers: {
+    fragrance: string;
+    gender: string;
+    variantStatus: string;
+    storefrontVisible: string;
+    actions: string;
+  };
+  activeBadge: string;
+  archivedBadge: string;
+  editBtn: string;
+  deleteBtn: string;
+  deleteConfirm: (name: string) => string;
+  stockShort: Record<AvailabilityStatus, string>;
+  stockFull: Record<AvailabilityStatus, string>;
+  stockUpdateFailed: string;
+}
+
+export interface AdminAuthMessages {
+  emailLabel: string;
+  passwordLabel: string;
+  passwordSetupLabel: string;
+  loginBtn: string;
+  verifyingBtn: string;
+  noAccountPrompt: string;
+  setupFirstLink: string;
+  loginErrorFallback: string;
+  storeNameLabel: string;
+  whatsappPhoneLabel: string;
+  registerBtn: string;
+  registeringBtn: string;
+  setupErrorFallback: string;
+}
+
+export interface AdminProductFormMessages {
+  genderOptions: Record<Gender, string>;
+  layerShort: Record<NoteLayer, string>;
+  layerTabTitle: Record<NoteLayer, string>;
+  basic: {
+    heading: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    slugLabel: string;
+    slugPlaceholder: string;
+    taglineLabel: string;
+    taglinePlaceholder: string;
+    descriptionLabel: string;
+    descriptionPlaceholder: string;
+    genderLabel: string;
+    longevityLabel: string;
+    longevityPlaceholder: string;
+    sillageLabel: string;
+    sillagePlaceholder: string;
+    featuredCheckbox: string;
+    activeCheckbox: string;
+  };
+  pyramid: {
+    heading: string;
+    tierHint: string;
+    searchSrLabel: (layer: string) => string;
+    searchPlaceholder: (layer: string) => string;
+    chooseBtn: string;
+    selectedStripLabel: string;
+    selectedEmpty: string;
+    removeAria: (note: string, layer: string) => string;
+    enterSrHint: string;
+    storyPrefix: string;
+    customDisplayLabel: string;
+    customDisplayPlaceholder: (note: string) => string;
+    storyTaglineLabel: string;
+    storyTaglinePlaceholder: string;
+    storyParagraphLabel: string;
+    storyParagraphPlaceholder: string;
+  };
+  palette: {
+    groupAria: string;
+    familyFilterLabel: string;
+    allFamilies: string;
+    emptyMaster: string;
+    fuzzySuggestion: string;
+    allMatchedSelected: string;
+    noMatches: string;
+    blockedByTier: (name: string, category: string) => string;
+    addInline: (query: string) => string;
+    addInlineHint: string;
+  };
+  variants: {
+    heading: string;
+    subheading: string;
+    addBtn: string;
+    minOneAlert: string;
+    colName: string;
+    colSize: string;
+    colPrice: string;
+    colStatus: string;
+    colSku: string;
+    colAction: string;
+    namePlaceholder: string;
+    skuPlaceholder: string;
+    removeBtn: string;
+  };
+  images: {
+    heading: string;
+    subheading: string;
+    maxSizeError: string;
+    invalidFormatError: string;
+    uploadFailed: string;
+    primaryBadge: string;
+    setPrimaryBtn: string;
+    uploadLabel: string;
+    uploadingLabel: string;
+    uploadHint: string;
+  };
+  coordinator: {
+    requiredError: string;
+    minVariantError: string;
+    saveErrorFallback: string;
+    cancelBack: string;
+    savingBtn: string;
+    updateBtn: string;
+    createBtn: string;
+  };
+}
+
+export interface AdminMessages {
+  header: {
+    badge: string;
+    viewPublicStore: string;
+    signOut: string;
+    footer: string;
+    tabs: {
+      catalog: string;
+      notes: string;
+      vessels: string;
+      journal: string;
+    };
+  };
+  pages: Record<AdminPageSection, AdminPageHeadingSpec>;
+  auth: AdminAuthMessages;
+  catalog: AdminCatalogMessages;
+  productForm: AdminProductFormMessages;
+  ops: AdminOpsMessages;
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface BespokeStepperHeaderProps {
   currentStep: number;
@@ -8,22 +9,24 @@ interface BespokeStepperHeaderProps {
   maxReachedStep?: number;
 }
 
-const STEPS = [
-  { id: 1, number: '01', title: 'Bejana' },
-  { id: 2, number: '02', title: 'Piramida' },
-  { id: 3, number: '03', title: 'Harmoni' },
-  { id: 4, number: '04', title: 'Penyerahan' },
-];
-
 export const BespokeStepperHeader = React.memo(function BespokeStepperHeader({
   currentStep,
   onSelectStep,
   maxReachedStep = 1,
 }: BespokeStepperHeaderProps) {
+  const { t } = useLanguage();
+  const titles = t.bespoke.stepper.titles;
+  const steps = [
+    { id: 1, number: '01', title: titles.vessel },
+    { id: 2, number: '02', title: titles.pyramid },
+    { id: 3, number: '03', title: titles.harmony },
+    { id: 4, number: '04', title: titles.review },
+  ];
+
   return (
-    <nav aria-label="Tahapan Racik Bespoke" className="w-full border-b border-[var(--line)] bg-[var(--bg)]/90 transition-colors">
+    <nav aria-label={t.bespoke.stepper.ariaLabel} className="w-full border-b border-[var(--line)] bg-[var(--bg)]/90 transition-colors">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
-        {STEPS.map((step, idx) => {
+        {steps.map((step, idx) => {
           const isActive = step.id === currentStep;
           const isCompleted = step.id < currentStep;
           const isClickable = step.id <= maxReachedStep && onSelectStep;
@@ -65,7 +68,7 @@ export const BespokeStepperHeader = React.memo(function BespokeStepperHeader({
                 <span className="hidden sm:inline">{step.title}</span>
               </button>
 
-              {idx < STEPS.length - 1 && (
+              {idx < steps.length - 1 && (
                 <div
                   className={`h-px flex-1 mx-2 sm:mx-3 transition-colors ${
                     isCompleted ? 'bg-[var(--gold-border)]' : 'bg-[var(--line)]'

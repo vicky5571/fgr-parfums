@@ -235,3 +235,5 @@ export type { RecipientDetails, RecipientValidationErrors, RecipientValidationRe
 export type { BespokeVesselConfig, BespokeVesselUpdateInput } from './bespoke-vessels.ts';
 export { NOTE_CATEGORY_CODES, DEFAULT_NOTE_CATEGORIES } from './note-categories.ts';
 export type { NoteCategoryCode, NoteCategory } from './note-categories.ts';
+export { SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY } from './i18n.ts';
+export type { AppLanguage } from './i18n.ts';

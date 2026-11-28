@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 interface JournalCoverImageFieldProps {
   coverImage: string;
@@ -16,9 +17,12 @@ export function JournalCoverImageField({
   onCoverImageChange,
   onImageUpload,
 }: JournalCoverImageFieldProps) {
+  const { t } = useLanguage();
+  const j = t.admin.ops.journal;
+
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] [box-shadow:var(--panel-shadow)] p-6 backdrop-blur-sm">
-      <h2 className="font-serif text-lg font-semibold text-[var(--ink)]">Cover Visual Artikel</h2>
+      <h2 className="font-serif text-lg font-semibold text-[var(--ink)]">{j.coverHeading}</h2>
       <div className="flex flex-col sm:flex-row items-start gap-6">
         <div className="relative h-36 w-full sm:w-56 shrink-0 overflow-hidden rounded-xl border border-[var(--control-line)] bg-[var(--bg)]">
           <Image src={coverImage} alt="Preview" fill sizes="224px" className="object-cover" />
@@ -26,7 +30,7 @@ export function JournalCoverImageField({
         <div className="flex flex-col gap-3 flex-1 w-full">
           <div className="flex flex-col gap-1">
             <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
-              Unggah File Gambar (Maks 5MB)
+              {j.uploadFileLabel}
             </label>
             <input
               type="file"
@@ -38,7 +42,7 @@ export function JournalCoverImageField({
           </div>
           <div className="flex flex-col gap-1">
             <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
-              Atau Masukkan URL Gambar
+              {j.urlFallbackLabel}
             </label>
             <input
               type="text"

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 export interface FormImageItem {
   id?: string;
@@ -17,6 +18,8 @@ interface ImageUploaderProps {
 }
 
 export function ImageUploader({ images, onChange }: ImageUploaderProps) {
+  const { t } = useLanguage();
+  const m = t.admin.productForm.images;
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -26,16 +29,14 @@ export function ImageUploader({ images, onChange }: ImageUploaderProps) {
 
     setUploadError(null);
 
-    // 1. Validasi ukuran (maks 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      setUploadError('Ukuran file maksimal 5MB.');
+      setUploadError(m.maxSizeError);
       return;
     }
 
-    // 2. Validasi tipe file
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
     if (!allowedTypes.includes(file.type)) {
-      setUploadError('Format file harus JPEG, PNG, WebP, atau SVG.');
+      setUploadError(m.invalidFormatError);
       return;
     }
 
@@ -88,7 +89,7 @@ export function ImageUploader({ images, onChange }: ImageUploaderProps) {
 
       onChange([...images, newImageItem]);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Gagal mengunggah foto.';
+      const msg = err instanceof Error ? err.message : m.uploadFailed;
       setUploadError(msg);
     } finally {
       setUploading(false);
@@ -117,10 +118,8 @@ export function ImageUploader({ images, onChange }: ImageUploaderProps) {
     <div className="flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] [box-shadow:var(--panel-shadow)] p-6 backdrop-blur-sm">
       <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
         <div>
-          <h3 className="font-serif text-base font-bold text-[var(--ink)]">
-            4. Foto & Kemasan Produk
-          </h3>
-          <p className="text-xs text-[var(--muted)]">Unggah foto botol wewangian ke Supabase Storage.</p>
+          <h3 className="font-serif text-base font-bold text-[var(--ink)]">{m.heading}</h3>
+          <p className="text-xs text-[var(--muted)]">{m.subheading}</p>
         </div>
       </div>
 
@@ -157,7 +156,7 @@ export function ImageUploader({ images, onChange }: ImageUploaderProps) {
                     : 'bg-[var(--surface)]/90 text-[var(--muted)] hover:text-[var(--gold-strong)]'
                 }`}
               >
-                {img.isPrimary ? 'Utama' : 'Set Utama'}
+                {img.isPrimary ? m.primaryBadge : m.setPrimaryBtn}
               </button>
             </div>
 
@@ -189,9 +188,9 @@ export function ImageUploader({ images, onChange }: ImageUploaderProps) {
             <span className="text-2xl text-[var(--muted)] mb-1">+</span>
           )}
           <span className="text-xs font-semibold text-[var(--ink)]">
-            {uploading ? 'Mengunggah...' : 'Upload Foto'}
+            {uploading ? m.uploadingLabel : m.uploadLabel}
           </span>
-          <span className="mt-1 text-[10px] text-[var(--muted)]">Maks. 5MB (JPG, PNG, WebP)</span>
+          <span className="mt-1 text-[10px] text-[var(--muted)]">{m.uploadHint}</span>
         </label>
       </div>
     </div>

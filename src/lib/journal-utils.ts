@@ -1,4 +1,5 @@
-import type { JournalArticle, JournalCategory } from '../types/index.ts';
+import { DEFAULT_LANGUAGE, type AppLanguage, type JournalArticle, type JournalCategory } from '../types/index.ts';
+import { JOURNAL_MONTHS, formatReadingTime } from './i18n/journal-cart.ts';
 
 /**
  * Pure helper: parse raw multiline text into an array of paragraphs.
@@ -41,18 +42,17 @@ export function mapSupabaseRowToJournalArticle(row: Record<string, unknown>): Jo
   };
 }
 
-const MONTHS = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-];
-
 /**
- * Formats an ISO date as editorial Indonesian copy, UTC-stable for SSR.
+ * Formats an ISO date in localized editorial format, UTC-stable for SSR.
  */
-export function formatArticleDate(iso: string): string {
+export function formatArticleDate(iso: string, lang: AppLanguage = DEFAULT_LANGUAGE): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  return `${date.getUTCDate()} ${JOURNAL_MONTHS[lang][date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
+export function formatArticleReadingTime(raw: string, lang: AppLanguage = DEFAULT_LANGUAGE): string {
+  return formatReadingTime(raw, lang);
 }
 
 const GUIDE_CATEGORY_PRIORITY: Record<JournalCategory, number> = {

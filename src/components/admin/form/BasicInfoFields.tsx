@@ -4,12 +4,7 @@ import React from 'react';
 import type { Gender, GenderCategory } from '../../../types/index.ts';
 import { Checkbox } from '../../ui/Checkbox.tsx';
 import { Select } from '../../ui/Select.tsx';
-
-const GENDER_OPTIONS = [
-  { value: 'UNISEX', label: 'Unisex' },
-  { value: 'MEN', label: 'Pria (Men)' },
-  { value: 'WOMEN', label: 'Wanita (Women)' },
-];
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 interface BasicInfoFieldsProps {
   name: string;
@@ -49,6 +44,14 @@ export function BasicInfoFields({
   isActive,
   onChange,
 }: BasicInfoFieldsProps) {
+  const { t } = useLanguage();
+  const b = t.admin.productForm.basic;
+  const gOpts = t.admin.productForm.genderOptions;
+  const genderOptions = [
+    { value: 'UNISEX', label: gOpts.UNISEX },
+    { value: 'MEN', label: gOpts.MEN },
+    { value: 'WOMEN', label: gOpts.WOMEN },
+  ];
   const currentGender = (gender || category || 'UNISEX') as Gender;
   function handleNameChange(newName: string) {
     const autoSlug = newName
@@ -62,34 +65,34 @@ export function BasicInfoFields({
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 [box-shadow:var(--panel-shadow)]">
       <h3 className="font-serif text-base font-bold text-[var(--ink)] border-b border-[var(--line)] pb-3">
-        1. Informasi Dasar Wewangian
+        {b.heading}
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-            Nama Parfum *
+            {b.nameLabel}
           </label>
           <input
             type="text"
             required
             value={name}
             onChange={(e) => handleNameChange(e.target.value)}
-            placeholder="e.g. Santal Royal"
+            placeholder={b.namePlaceholder}
             className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
 
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-            Slug URL *
+            {b.slugLabel}
           </label>
           <input
             type="text"
             required
             value={slug}
             onChange={(e) => onChange({ slug: e.target.value })}
-            placeholder="e.g. santal-royal"
+            placeholder={b.slugPlaceholder}
             className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] font-mono text-xs focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
@@ -97,61 +100,61 @@ export function BasicInfoFields({
 
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-          Tagline Singkat
+          {b.taglineLabel}
         </label>
         <input
           type="text"
           value={tagline}
           onChange={(e) => onChange({ tagline: e.target.value })}
-          placeholder="e.g. Kehangatan kayu cendana yang memikat dan elegan"
+          placeholder={b.taglinePlaceholder}
           className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
         />
       </div>
 
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-          Deskripsi Lengkap *
+          {b.descriptionLabel}
         </label>
         <textarea
           required
           rows={3}
           value={description}
           onChange={(e) => onChange({ description: e.target.value })}
-          placeholder="Ceritakan kisah aroma, nuansa emosional, dan karakter wewangian..."
+          placeholder={b.descriptionPlaceholder}
           className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] p-4 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
         />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Select
-          label="Gender *"
+          label={b.genderLabel}
           value={currentGender}
           onChange={(val) => onChange({ gender: val as Gender, category: val as Gender })}
-          options={GENDER_OPTIONS}
+          options={genderOptions}
         />
 
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-            Longevity (Ketahanan)
+            {b.longevityLabel}
           </label>
           <input
             type="text"
             value={longevity}
             onChange={(e) => onChange({ longevity: e.target.value })}
-            placeholder="e.g. 8-12 Jam"
+            placeholder={b.longevityPlaceholder}
             className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
 
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-            Sillage (Jejak Aroma)
+            {b.sillageLabel}
           </label>
           <input
             type="text"
             value={sillage}
             onChange={(e) => onChange({ sillage: e.target.value })}
-            placeholder="e.g. Moderate to Strong"
+            placeholder={b.sillagePlaceholder}
             className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
@@ -159,14 +162,14 @@ export function BasicInfoFields({
 
       <div className="flex flex-wrap items-center gap-6 pt-2">
         <Checkbox
-          label="Jadikan Koleksi Unggulan (Featured)"
+          label={b.featuredCheckbox}
           checked={isFeatured}
           onChange={(e) => onChange({ isFeatured: e.target.checked })}
           accentColor="amber"
         />
 
         <Checkbox
-          label="Tampilkan di Etalase Publik (Aktif)"
+          label={b.activeCheckbox}
           checked={isActive}
           onChange={(e) => onChange({ isActive: e.target.checked })}
           accentColor="emerald"

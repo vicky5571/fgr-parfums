@@ -1,7 +1,10 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import type { FragrancePyramid, NoteStory } from '../../types/index.ts';
 import { getDisplayedNoteName } from '../../lib/note-story.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface ProductNotesTableProps {
   notes?: FragrancePyramid;
@@ -11,6 +14,7 @@ interface ProductNotesTableProps {
 }
 
 export function ProductNotesTable({ notes, noteStories, longevity, sillage }: ProductNotesTableProps) {
+  const { t } = useLanguage();
   if (!notes) return null;
 
   const rows = [
@@ -45,7 +49,7 @@ export function ProductNotesTable({ notes, noteStories, longevity, sillage }: Pr
             href="/journal/arsitektur-piramida-wewangian"
             className="mt-5 w-fit border-b border-[var(--muted)]/50 pb-0.5 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
-            Apa itu top, heart, dan base?
+            {t.product.notesTable.whatIsPyramid}
           </Link>
         </>
       )}
@@ -55,7 +59,7 @@ export function ProductNotesTable({ notes, noteStories, longevity, sillage }: Pr
           {longevity && (
             <div className="flex items-baseline gap-2">
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--muted)]">
-                Longevity
+                {t.product.notesTable.longevity}
               </span>
               <span className="font-sans text-xs text-[var(--ink)]">{longevity}</span>
             </div>
@@ -63,7 +67,7 @@ export function ProductNotesTable({ notes, noteStories, longevity, sillage }: Pr
           {sillage && (
             <div className="flex items-baseline gap-2">
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--muted)]">
-                Sillage
+                {t.product.notesTable.sillage}
               </span>
               <span className="font-sans text-xs text-[var(--ink)]">{sillage}</span>
             </div>

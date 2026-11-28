@@ -3,8 +3,8 @@
 import React, { useMemo } from 'react';
 import type { NoteLayer } from '../../../types/index.ts';
 import type { FragranceNoteWithStats } from '../../../lib/notes-data.ts';
-import { formatNoteCategoryLabel } from '../../../lib/note-defaults.ts';
 import { getIngredientColor } from '../../../lib/bespoke-colors.ts';
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 import {
   extractOlfactoryFamilies,
   filterAndSortMasterNotes,
@@ -47,6 +47,9 @@ export function MasterNotePalette({
   onToggleNote,
   onCreateNote,
 }: MasterNotePaletteProps) {
+  const { t } = useLanguage();
+  const pal = t.admin.productForm.palette;
+  const noteCatLabels = t.admin.ops.notes.noteCategories;
   const pyramid = { top: topNotes, middle: middleNotes, base: baseNotes };
   const activeLayerNotes = pyramid[activeTab];
   const trimmedQuery = searchQuery.trim();
@@ -100,8 +103,8 @@ export function MasterNotePalette({
   return (
     <div className="flex flex-col gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
       {availableNotes.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter Famili Olfaktori">
-          <span className="text-[11px] text-[var(--muted)] mr-1">Famili Olfaktori:</span>
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={pal.groupAria}>
+          <span className="text-[11px] text-[var(--muted)] mr-1">{pal.familyFilterLabel}</span>
           <button
             type="button"
             aria-pressed={selectedFamily === 'ALL'}
@@ -112,7 +115,7 @@ export function MasterNotePalette({
                 : 'border-[var(--control-line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)]'
             }`}
           >
-            Semua
+            {pal.allFamilies}
           </button>
           {families.map((family) => {
             const active = selectedFamily === family;
@@ -134,9 +137,7 @@ export function MasterNotePalette({
           })}
         </div>
       ) : (
-        <p className="text-[11px] text-[var(--muted)]">
-          Master catatan aroma kosong — gunakan pencarian/tombol tambah catatan baru di bawah.
-        </p>
+        <p className="text-[11px] text-[var(--muted)]">{pal.emptyMaster}</p>
       )}
 
       {unselectedVisible.length > 0 && (
@@ -147,7 +148,7 @@ export function MasterNotePalette({
 
       {fuzzyNotes.length > 0 && (
         <div className="flex flex-col gap-1.5 pt-0.5">
-          <span className="text-[11px] text-[var(--gold-strong)]">Mungkin Anda maksud:</span>
+          <span className="text-[11px] text-[var(--gold-strong)]">{pal.fuzzySuggestion}</span>
           <div className="flex flex-wrap gap-1.5">
             {fuzzyNotes.map((item) => renderChip(item, false))}
           </div>
@@ -156,15 +157,13 @@ export function MasterNotePalette({
 
       {availableNotes.length > 0 && unselectedVisible.length === 0 && fuzzyNotes.length === 0 && (
         <span className="text-[11px] text-[var(--muted)] py-0.5">
-          {selectedVisible.length > 0
-            ? 'Semua catatan yang cocok sudah dipilih di layer ini.'
-            : 'Tidak ada catatan master yang cocok dengan pencarian/filter.'}
+          {selectedVisible.length > 0 ? pal.allMatchedSelected : pal.noMatches}
         </span>
       )}
 
       {blockedByTier && exactAnyTier && (
         <p className="rounded-lg border border-[var(--gold-border)] bg-[var(--gold-soft)] px-3 py-2 text-[11px] text-[var(--gold-strong)]">
-          Catatan &quot;{exactAnyTier.name}&quot; hanya tersedia pada kategori {formatNoteCategoryLabel(exactAnyTier.noteCategory)} — ubah di Master Catatan Aroma bila ingin dipakai di layer ini.
+          {pal.blockedByTier(exactAnyTier.name, noteCatLabels[exactAnyTier.noteCategory ?? 'ALL'])}
         </p>
       )}
 
@@ -174,8 +173,8 @@ export function MasterNotePalette({
           onClick={() => onCreateNote(trimmedQuery)}
           className={`flex items-center justify-between min-h-8 rounded-lg border border-dashed border-[var(--gold-border)] bg-[var(--gold-soft)] px-3 py-1.5 text-left text-xs font-medium text-[var(--gold-strong)] hover:opacity-90 cursor-pointer ${MASTER_CHIP_FOCUS_RING}`}
         >
-          <span>+ Tambah &quot;{trimmedQuery}&quot; sebagai catatan baru</span>
-          <span className="text-[10px] text-[var(--gold-strong)]/80">Buka form catatan master</span>
+          <span>{pal.addInline(trimmedQuery)}</span>
+          <span className="text-[10px] text-[var(--gold-strong)]/80">{pal.addInlineHint}</span>
         </button>
       )}
     </div>

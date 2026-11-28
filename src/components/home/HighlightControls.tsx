@@ -3,6 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import type { ProductHighlightStory } from '../../types/index.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface HighlightControlsProps {
   stories: ProductHighlightStory[];
@@ -25,6 +26,9 @@ export function HighlightControls({
   onPrev,
   onNext,
 }: HighlightControlsProps) {
+  const { t } = useLanguage();
+  const hl = t.home.highlights;
+
   return (
     <div className="mt-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6">
       {/* Flat memory-line tabs */}
@@ -41,7 +45,7 @@ export function HighlightControls({
               className={`group flex flex-col gap-3 pb-3 text-left transition-opacity cursor-pointer ${
                 isActive ? 'opacity-100' : 'opacity-55 hover:opacity-100'
               }`}
-              aria-label={`Pilih babak ${story.chapterNumber}: ${story.name}`}
+              aria-label={hl.chooseChapterAria(story.chapterNumber, story.name)}
               aria-current={isActive ? 'true' : undefined}
             >
               <div className="flex items-center gap-3">
@@ -56,7 +60,7 @@ export function HighlightControls({
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--muted)]">
-                    Babak 0{index + 1}
+                    {hl.chapterPrefix} 0{index + 1}
                   </span>
                   <span className="font-serif text-sm font-medium text-[var(--ink)] truncate">
                     {story.name}
@@ -89,8 +93,8 @@ export function HighlightControls({
               ? 'border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold)] shadow-sm'
               : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)]'
           }`}
-          aria-label={isPaused ? 'Lanjutkan rotasi otomatis' : 'Jeda rotasi otomatis'}
-          title={isPaused ? 'Play' : 'Pause'}
+          aria-label={isPaused ? hl.playAutoAria : hl.pauseAutoAria}
+          title={isPaused ? hl.playTitle : hl.pauseTitle}
         >
           {isPaused ? (
             <svg className="w-3.5 h-3.5 fill-current ml-0.5" viewBox="0 0 24 24">
@@ -107,8 +111,8 @@ export function HighlightControls({
           type="button"
           onClick={onPrev}
           className="h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
-          aria-label="Babak sebelumnya"
-          title="Sebelumnya"
+          aria-label={hl.prevAria}
+          title={hl.prevTitle}
         >
           <svg className="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -119,8 +123,8 @@ export function HighlightControls({
           type="button"
           onClick={onNext}
           className="h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
-          aria-label="Babak selanjutnya"
-          title="Selanjutnya"
+          aria-label={hl.nextAria}
+          title={hl.nextTitle}
         >
           <svg className="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />

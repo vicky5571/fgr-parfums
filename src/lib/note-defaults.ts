@@ -1,5 +1,7 @@
 import {
+  DEFAULT_LANGUAGE,
   NOTE_CATEGORY_CODES,
+  type AppLanguage,
   type FragranceNote,
   type NoteCategoryCode,
 } from '../types/index.ts';
@@ -108,12 +110,15 @@ const PYRAMID_STAT_CONFIG: Record<
 /**
  * Formats pyramid usage stats conditioned on noteCategory: shows T, H, B for ALL and a single tier otherwise.
  */
-export function formatPyramidUsageSummary(input: {
-  noteCategory?: NoteCategoryCode | null;
-  topCount: number;
-  middleCount: number;
-  baseCount: number;
-}): string {
+export function formatPyramidUsageSummary(
+  input: {
+    noteCategory?: NoteCategoryCode | null;
+    topCount: number;
+    middleCount: number;
+    baseCount: number;
+  },
+  lang: AppLanguage = DEFAULT_LANGUAGE
+): string {
   const code = input.noteCategory ?? 'ALL';
   if (code === 'ALL') {
     return `(T:${input.topCount} · H:${input.middleCount} · B:${input.baseCount})`;
@@ -122,7 +127,7 @@ export function formatPyramidUsageSummary(input: {
   const primaryCount = input[key];
   const offTierCount = input.topCount + input.middleCount + input.baseCount - primaryCount;
   if (offTierCount > 0) {
-    return `(${short}:${primaryCount} · +${offTierCount} lain)`;
+    return `(${short}:${primaryCount} · +${offTierCount} ${lang === 'id' ? 'lain' : 'other'})`;
   }
   return `(${short}:${primaryCount})`;
 }

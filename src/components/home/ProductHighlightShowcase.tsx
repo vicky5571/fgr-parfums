@@ -5,6 +5,7 @@ import { HIGHLIGHT_STORIES } from '../../lib/highlight-data.ts';
 import type { ProductHighlightStory } from '../../types/index.ts';
 import { HighlightSlideStage } from './HighlightSlideStage.tsx';
 import { HighlightControls } from './HighlightControls.tsx';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 const SLIDE_DURATION = 6000;
 const TICK_INTERVAL = 60;
@@ -16,6 +17,7 @@ interface ProductHighlightShowcaseProps {
 export function ProductHighlightShowcase({
   stories: propStories,
 }: ProductHighlightShowcaseProps = {}) {
+  const { t } = useLanguage();
   const stories = propStories && propStories.length > 0 ? propStories : HIGHLIGHT_STORIES;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -68,7 +70,7 @@ export function ProductHighlightShowcase({
     <section
       id="highlight-showcase"
       className="border-b border-[var(--line)] py-10 sm:py-16"
-      aria-label="Highlight Produk — Babak Ingatan"
+      aria-label={t.home.highlights.sectionAria}
     >
       <div className="page-container">
         {/* Stage and Controls Track */}

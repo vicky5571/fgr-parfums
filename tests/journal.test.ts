@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  formatArticleDate,
+  formatArticleReadingTime,
   getAllArticles,
   getArticleBySlug,
   parseArticleContent,
@@ -138,4 +140,11 @@ test('selectGuideArticles: prioritizes OLFACTIVE_GUIDE and RITUAL, excludes draf
 
   assert.deepEqual(selectGuideArticles([], 3), []);
   assert.deepEqual(selectGuideArticles(mixed, 0), []);
+});
+
+test('formatArticleDate & formatArticleReadingTime: formats dates and reading duration across en and id', () => {
+  assert.equal(formatArticleDate('2026-03-14'), '14 March 2026');
+  assert.equal(formatArticleDate('2026-03-14', 'id'), '14 Maret 2026');
+  assert.equal(formatArticleReadingTime('4 min baca', 'en'), '4 min read');
+  assert.equal(formatArticleReadingTime('4 min read', 'id'), '4 min baca');
 });

@@ -4,6 +4,7 @@ import React from 'react';
 import type { JournalCategory } from '../../../types/index.ts';
 import { Checkbox } from '../../ui/Checkbox.tsx';
 import { Select } from '../../ui/Select.tsx';
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 interface JournalBasicInfoFieldsProps {
   title: string;
@@ -18,13 +19,6 @@ interface JournalBasicInfoFieldsProps {
   onAutoSlugToggle: (enabled: boolean) => void;
 }
 
-const CATEGORIES: { value: JournalCategory; label: string }[] = [
-  { value: 'PROVENANCE', label: 'Provenance (Asal-Usul Bahan Mentah)' },
-  { value: 'OLFACTIVE_GUIDE', label: 'Olfactive Guide (Panduan Aroma)' },
-  { value: 'RITUAL', label: 'Ritual (Seni Pemakaian)' },
-  { value: 'CRAFT', label: 'Craft (Teknik Peracikan)' },
-];
-
 export function JournalBasicInfoFields({
   title,
   slug,
@@ -37,21 +31,30 @@ export function JournalBasicInfoFields({
   onFieldChange,
   onAutoSlugToggle,
 }: JournalBasicInfoFieldsProps) {
+  const { t } = useLanguage();
+  const j = t.admin.ops.journal;
+  const categories: { value: JournalCategory; label: string }[] = [
+    { value: 'PROVENANCE', label: j.categories.PROVENANCE },
+    { value: 'OLFACTIVE_GUIDE', label: j.categories.OLFACTIVE_GUIDE },
+    { value: 'RITUAL', label: j.categories.RITUAL },
+    { value: 'CRAFT', label: j.categories.CRAFT },
+  ];
+
   return (
     <div className="flex flex-col gap-5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] [box-shadow:var(--panel-shadow)] p-6 backdrop-blur-sm">
-      <h2 className="font-serif text-lg font-semibold text-[var(--ink)]">Informasi Pokok Artikel</h2>
+      <h2 className="font-serif text-lg font-semibold text-[var(--ink)]">{j.basicHeading}</h2>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="md:col-span-2 flex flex-col gap-1.5">
           <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
-            Judul Artikel <span className="text-[var(--gold-strong)]">*</span>
+            {j.titleLabel} <span className="text-[var(--gold-strong)]">*</span>
           </label>
           <input
             type="text"
             required
             value={title}
             onChange={(e) => onFieldChange('title', e.target.value)}
-            placeholder="mis. Menyelami Kemurnian Akar Wangi Garut"
+            placeholder={j.titlePlaceholder}
             className="rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
@@ -59,10 +62,10 @@ export function JournalBasicInfoFields({
         <div className="md:col-span-2 flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
             <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
-              Slug URL <span className="text-[var(--gold-strong)]">*</span>
+              {j.slugLabel} <span className="text-[var(--gold-strong)]">*</span>
             </label>
             <Checkbox
-              label={<span className="font-mono text-[10px] text-[var(--muted)]">Auto-generate</span>}
+              label={<span className="font-mono text-[10px] text-[var(--muted)]">{j.autoSlugLabel}</span>}
               checked={isAutoSlug}
               onChange={(e) => onAutoSlugToggle(e.target.checked)}
               accentColor="amber"
@@ -83,27 +86,27 @@ export function JournalBasicInfoFields({
 
         <div className="md:col-span-2 flex flex-col gap-1.5">
           <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
-            Subjudul / Narasi Pendamping
+            {j.subtitleLabel}
           </label>
           <input
             type="text"
             value={subtitle}
             onChange={(e) => onFieldChange('subtitle', e.target.value)}
-            placeholder="mis. Dari dataran tinggi Priangan hingga distilasi uap modern"
+            placeholder={j.subtitlePlaceholder}
             className="rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
 
         <Select
-          label="Kategori Editorial *"
+          label={j.categoryLabel}
           value={category}
           onChange={(val) => onFieldChange('category', val as JournalCategory)}
-          options={CATEGORIES}
+          options={categories}
         />
 
         <div className="flex flex-col gap-1.5">
           <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
-            Penulis / Kurator
+            {j.authorLabel}
           </label>
           <input
             type="text"
@@ -115,20 +118,20 @@ export function JournalBasicInfoFields({
 
         <div className="flex flex-col gap-1.5">
           <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
-            Estimasi Waktu Baca
+            {j.readingTimeLabel}
           </label>
           <input
             type="text"
             value={readingTime}
             onChange={(e) => onFieldChange('readingTime', e.target.value)}
-            placeholder="4 min baca"
+            placeholder={j.readingTimePlaceholder}
             className="rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
           <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
-            Tanggal Publikasi
+            {j.publishedAtLabel}
           </label>
           <input
             type="date"

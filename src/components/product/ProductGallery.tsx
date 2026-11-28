@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import type { ProductImage } from '../../types/index.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface ProductGalleryProps {
   images?: ProductImage[];
@@ -10,6 +11,7 @@ interface ProductGalleryProps {
 }
 
 export function ProductGallery({ images, productName }: ProductGalleryProps) {
+  const { t } = useLanguage();
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const displayImages = images && images.length > 0
@@ -53,7 +55,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                   ? 'border-[var(--accent)]'
                   : 'border-transparent opacity-70 hover:opacity-100'
               }`}
-              aria-label={`Lihat gambar ${idx + 1} ${productName}`}
+              aria-label={t.product.gallery.viewImageAria(idx + 1, productName)}
               aria-pressed={selectedIndex === idx}
             >
               <Image

@@ -4,9 +4,11 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { LanguageSwitcher } from './LanguageSwitcher.tsx';
 import { ThemeSwitcher } from './ThemeSwitcher.tsx';
 import { AdminNavButton } from './AdminNavButton.tsx';
 import { useCart } from '../../lib/cart-store.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface HeaderProps {
   showBackLink?: boolean;
@@ -17,12 +19,13 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { totalCount, isHydrated } = useCart();
+  const { t } = useLanguage();
 
   const navLinks = [
-    { label: 'Home', href: '/', active: pathname === '/' },
-    { label: 'Katalog', href: '/catalog', active: pathname.startsWith('/catalog') },
-    { label: 'Jurnal', href: '/journal', active: pathname.startsWith('/journal') },
-    { label: 'Bespoke', href: '/bespoke', active: pathname.startsWith('/bespoke') },
+    { label: t.common.nav.home, href: '/', active: pathname === '/' },
+    { label: t.common.nav.catalog, href: '/catalog', active: pathname.startsWith('/catalog') },
+    { label: t.common.nav.journal, href: '/journal', active: pathname.startsWith('/journal') },
+    { label: t.common.nav.bespoke, href: '/bespoke', active: pathname.startsWith('/bespoke') },
   ];
 
   return (
@@ -53,7 +56,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
             <span>FRG PARFUME</span>
           </Link>
           <span className="hidden lg:inline-block font-mono text-[9px] uppercase tracking-[0.2em] border-l border-[var(--line)] pl-6 text-[var(--muted)]">
-            Haute Parfumerie
+            {t.common.nav.brandTagline}
           </span>
         </div>
 
@@ -82,17 +85,21 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-3">
           {showBackLink && (
             <Link
               href="/catalog"
               className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors font-medium text-xs hidden sm:inline-block"
             >
-              ← Katalog
+              &larr; {t.common.nav.backToCatalogShort}
             </Link>
           )}
 
-          <ThemeSwitcher />
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <LanguageSwitcher />
+            <span aria-hidden="true" className="h-4 w-px bg-[var(--line)] select-none" />
+            <ThemeSwitcher />
+          </div>
 
           <AdminNavButton />
 
@@ -100,7 +107,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
           <Link
             href="/cart"
             className="relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-all hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-            aria-label={`Keranjang Belanja (${isHydrated ? totalCount : 0} item)`}
+            aria-label={t.common.cartAria(isHydrated ? totalCount : 0)}
           >
             <svg
               className="h-[18px] w-[18px] stroke-current"
@@ -126,7 +133,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="md:hidden p-1.5 rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
-            aria-label="Buka navigasi menu"
+            aria-label={t.common.nav.openMenuAria}
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               {mobileMenuOpen ? (
@@ -154,15 +161,21 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
               {link.label}
             </Link>
           ))}
+          <div className="flex items-center justify-between border-t border-[var(--line)] pt-3">
+            <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+              {t.common.languageLabel}
+            </span>
+            <LanguageSwitcher />
+          </div>
           <AdminNavButton isMobileDrawer />
           <Link
             href="/cart"
             onClick={() => setMobileMenuOpen(false)}
             className="font-mono text-xs uppercase tracking-wider py-2 flex items-center justify-between text-[var(--ink)] border-t border-[var(--line)] pt-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
-            <span>Keranjang Belanja</span>
+            <span>{t.common.cartLabel}</span>
             <span className="rounded-full bg-[var(--accent)]/15 px-2 py-0.5 text-[10px] font-bold text-[var(--accent)]">
-              {isHydrated ? totalCount : 0} item
+              {t.common.itemsCount(isHydrated ? totalCount : 0)}
             </span>
           </Link>
           {showBackLink && (
@@ -171,7 +184,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
               onClick={() => setMobileMenuOpen(false)}
               className="font-mono text-xs uppercase tracking-wider py-2 text-[var(--muted)] border-t border-[var(--line)] pt-3"
             >
-              ← Kembali ke Katalog
+              &larr; {t.common.nav.backToCatalog}
             </Link>
           )}
         </div>

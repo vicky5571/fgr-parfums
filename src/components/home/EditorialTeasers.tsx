@@ -1,7 +1,10 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { JournalArticle } from '../../types/index.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface EditorialTeasersProps {
   latestArticle?: JournalArticle;
@@ -14,6 +17,9 @@ const EYEBROW_CLASS =
   'block font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--accent)]';
 
 export function EditorialTeasers({ latestArticle }: EditorialTeasersProps) {
+  const { t } = useLanguage();
+  const teasers = t.home.teasers;
+
   return (
     <section className="py-20">
       <div className="page-container">
@@ -21,7 +27,7 @@ export function EditorialTeasers({ latestArticle }: EditorialTeasersProps) {
           {/* Journal */}
           <div className="flex flex-col justify-between gap-10 py-10 lg:py-14 lg:pr-12">
             <div>
-              <span className={EYEBROW_CLASS}>Jurnal Olfaktori</span>
+              <span className={EYEBROW_CLASS}>{teasers.journalEyebrow}</span>
               <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
                 {latestArticle && (
                   <div className="relative aspect-4/3 w-full shrink-0 overflow-hidden sm:w-40">
@@ -36,20 +42,16 @@ export function EditorialTeasers({ latestArticle }: EditorialTeasersProps) {
                 )}
                 <div>
                   <h3 className="font-serif text-2xl leading-snug sm:text-3xl">
-                    {latestArticle
-                      ? latestArticle.title
-                      : 'Narasi Bahan Mentah Nusantara'}
+                    {latestArticle ? latestArticle.title : teasers.journalFallbackTitle}
                   </h3>
                   <p className="mt-3 font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)] line-clamp-3">
-                    {latestArticle
-                      ? latestArticle.excerpt
-                      : 'Eksplorasi mendalam mengenai asal-usul kayu cendana, maserasi minyak nilam, dan panduan piramida wewangian.'}
+                    {latestArticle ? latestArticle.excerpt : teasers.journalFallbackExcerpt}
                   </p>
                 </div>
               </div>
             </div>
             <Link href="/journal" className={LINK_CLASS}>
-              Buka arsip jurnal <span aria-hidden="true">↗</span>
+              {teasers.journalCta} <span aria-hidden="true">&nearr;</span>
             </Link>
           </div>
 
@@ -62,16 +64,16 @@ export function EditorialTeasers({ latestArticle }: EditorialTeasersProps) {
             }}
           >
             <div>
-              <span className={EYEBROW_CLASS}>Layanan Privat</span>
+              <span className={EYEBROW_CLASS}>{teasers.bespokeEyebrow}</span>
               <h3 className="mt-6 font-serif text-2xl leading-snug sm:text-3xl">
-                Bespoke Perfumery
+                {teasers.bespokeTitle}
               </h3>
               <p className="mt-3 max-w-md font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)]">
-                Konsultasi eksklusif bersama master perfumer kami untuk merancang formula aroma pribadi yang diciptakan khusus hanya untuk Anda.
+                {teasers.bespokeBody}
               </p>
             </div>
             <Link href="/bespoke" className={LINK_CLASS}>
-              Pelajari layanan bespoke <span aria-hidden="true">↗</span>
+              {teasers.bespokeCta} <span aria-hidden="true">&nearr;</span>
             </Link>
           </div>
         </div>

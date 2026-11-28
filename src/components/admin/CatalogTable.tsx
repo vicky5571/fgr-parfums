@@ -3,28 +3,26 @@
 import React, { useState, useTransition } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import type { Product } from '../../types/index.ts';
+import type { Gender, Product } from '../../types/index.ts';
 import { QuickStockToggle } from './QuickStockToggle.tsx';
 import { toggleProductActiveAction, deleteProductAction } from '../../actions/catalog.ts';
-
-const GENDER_LABELS: Record<string, string> = {
-  UNISEX: 'Unisex',
-  MEN: 'Pria',
-  WOMEN: 'Wanita',
-};
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface CatalogTableProps {
   products: Product[];
 }
 
 export function CatalogTable({ products }: CatalogTableProps) {
+  const { t } = useLanguage();
+  const c = t.admin.catalog;
+  const genders = t.common.gender;
   const [searchTerm, setSearchTerm] = useState('');
   const [isPending, startTransition] = useTransition();
 
   const filteredProducts = products.filter((p) => {
     const term = searchTerm.toLowerCase();
-    const productGender = (p.gender || p.category || 'UNISEX').toUpperCase();
-    const genderLabel = GENDER_LABELS[productGender] || productGender;
+    const productGender = (p.gender || p.category || 'UNISEX').toUpperCase() as Gender;
+    const genderLabel = genders[productGender] || productGender;
     return (
       p.name.toLowerCase().includes(term) ||
       productGender.toLowerCase().includes(term) ||
@@ -39,7 +37,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
   }
 
   function handleDelete(productId: string, productName: string) {
-    if (!confirm(`Yakin ingin menghapus parfum "${productName}"? Tindakan ini tidak dapat dibatalkan.`)) {
+    if (!confirm(c.deleteConfirm(productName))) {
       return;
     }
     startTransition(async () => {
@@ -52,13 +50,13 @@ export function CatalogTable({ products }: CatalogTableProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <input
           type="text"
-          placeholder="Cari parfum atau gender..."
+          placeholder={c.searchPlaceholder}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="w-full sm:w-72 rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2 text-xs sm:text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
         />
         <span className="text-xs text-[var(--muted)]">
-          Total: <strong className="text-[var(--ink)]">{filteredProducts.length}</strong> wewangian
+          Total: <strong className="text-[var(--ink)]">{c.totalCount(filteredProducts.length)}</strong>
         </span>
       </div>
 
@@ -66,11 +64,11 @@ export function CatalogTable({ products }: CatalogTableProps) {
         <table className="w-full text-left text-xs sm:text-sm text-[var(--ink)]/85">
           <thead className="border-b border-[var(--line)] bg-[var(--surface-hover)]/75 text-[11px] uppercase tracking-wider text-[var(--muted)]">
             <tr>
-              <th className="px-5 py-4">Wewangian</th>
-              <th className="px-5 py-4">Gender</th>
-              <th className="px-5 py-4">Status Stok Varian</th>
-              <th className="px-5 py-4 text-center">Tampil di Etalase</th>
-              <th className="px-5 py-4 text-right">Aksi</th>
+              <th className="px-5 py-4">{c.headers.fragrance}</th>
+              <th className="px-5 py-4">{c.headers.gender}</th>
+              <th className="px-5 py-4">{c.headers.variantStatus}</th>
+              <th className="px-5 py-4 text-center">{c.headers.storefrontVisible}</th>
+              <th className="px-5 py-4 text-right">{c.headers.actions}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--line)]">
@@ -106,7 +104,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
 
                   <td className="px-5 py-4">
                     <span className="rounded-full bg-[var(--bg)] border border-[var(--line)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--ink)]/85">
-                      {GENDER_LABELS[(p.gender || p.category || 'UNISEX').toUpperCase()] || p.gender || 'Unisex'}
+                      {genders[(p.gender || p.category || 'UNISEX').toUpperCase() as Gender] || p.gender || genders.UNISEX}
                     </span>
                   </td>
 
@@ -134,7 +132,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
                           : 'border-[var(--control-line)] bg-[var(--bg)] text-[var(--muted)]'
                       }`}
                     >
-                      {p.isActive ? 'Aktif' : 'Arsip'}
+                      {p.isActive ? c.activeBadge : c.archivedBadge}
                     </button>
                   </td>
 
@@ -144,7 +142,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
                         href={`/admin/products/${p.id}/edit`}
                         className="rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-1.5 text-xs font-medium text-[var(--ink)]/85 transition hover:border-[var(--gold)] hover:text-[var(--gold)]"
                       >
-                        Edit
+                        {c.editBtn}
                       </Link>
                       <button
                         type="button"
@@ -152,7 +150,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
                         onClick={() => handleDelete(p.id, p.name)}
                         className="rounded-lg border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-medium text-[var(--muted)] transition hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)] cursor-pointer"
                       >
-                        Hapus
+                        {c.deleteBtn}
                       </button>
                     </div>
                   </td>

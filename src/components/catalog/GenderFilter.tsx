@@ -2,18 +2,14 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import type { Gender } from '../../types/index.ts';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface GenderFilterProps {
   selectedGender: string;
   onSelectGender: (gender: string) => void;
 }
 
-const GENDER_TABS: ReadonlyArray<{ key: 'ALL' | Gender; label: string }> = [
-  { key: 'ALL', label: 'Semua Gender' },
-  { key: 'UNISEX', label: 'Unisex' },
-  { key: 'MEN', label: 'Pria' },
-  { key: 'WOMEN', label: 'Wanita' },
-];
+const GENDER_KEYS: ReadonlyArray<'ALL' | Gender> = ['ALL', 'UNISEX', 'MEN', 'WOMEN'];
 
 /**
  * Editorial gender tab filter with a shared gliding active indicator.
@@ -21,6 +17,7 @@ const GENDER_TABS: ReadonlyArray<{ key: 'ALL' | Gender; label: string }> = [
  * using CSS transform transitions with zero external dependencies.
  */
 export function GenderFilter({ selectedGender, onSelectGender }: GenderFilterProps) {
+  const { t } = useLanguage();
   const [isMounted, setIsMounted] = useState(false);
   const [indicatorStyle, setIndicatorStyle] = useState({
     x: 0,
@@ -55,22 +52,22 @@ export function GenderFilter({ selectedGender, onSelectGender }: GenderFilterPro
 
   return (
     <div className="relative flex flex-wrap items-center gap-x-9 gap-y-3 border-b border-[var(--line)] pb-3">
-      {GENDER_TABS.map((tab) => {
-        const isActive = selectedGender === tab.key;
+      {GENDER_KEYS.map((key) => {
+        const isActive = selectedGender === key;
         return (
           <button
-            key={tab.key}
+            key={key}
             ref={(el) => {
-              tabRefs.current[tab.key] = el;
+              tabRefs.current[key] = el;
             }}
             type="button"
-            onClick={() => onSelectGender(tab.key)}
+            onClick={() => onSelectGender(key)}
             className={`relative pb-3 font-mono text-[10px] uppercase tracking-[0.18em] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
               isActive ? 'text-[var(--ink)]' : 'text-[var(--muted)] hover:text-[var(--ink)]'
             }`}
             aria-pressed={isActive}
           >
-            {tab.label}
+            {t.common.gender[key]}
             {!isMounted && isActive && (
               <span className="absolute bottom-0 left-0 right-0 h-px bg-[var(--accent)]" />
             )}

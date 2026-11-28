@@ -312,6 +312,13 @@ test('formatPyramidUsageSummary: displays T, H, B for ALL and single tier for TO
   );
   assert.equal(
     formatPyramidUsageSummary({ noteCategory: 'BASE', topCount: 1, middleCount: 0, baseCount: 2 }),
+    '(B:2 · +1 other)'
+  );
+  assert.equal(
+    formatPyramidUsageSummary(
+      { noteCategory: 'BASE', topCount: 1, middleCount: 0, baseCount: 2 },
+      'id'
+    ),
     '(B:2 · +1 lain)'
   );
 });

@@ -8,6 +8,7 @@ import { CatalogSearchBar } from './CatalogSearchBar.tsx';
 import { GenderFilter } from './GenderFilter.tsx';
 import { FragranceNoteFilter } from './FragranceNoteFilter.tsx';
 import { ProductCard } from './ProductCard.tsx';
+import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface CatalogViewerProps {
   initialProducts: Product[];
@@ -15,6 +16,8 @@ interface CatalogViewerProps {
 }
 
 export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
+  const { t } = useLanguage();
+  const viewer = t.catalog.viewer;
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
@@ -74,14 +77,14 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="block font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--muted)]">
-              Etalase
+              {viewer.sectionEyebrow}
             </span>
             <h2 className="mt-2 font-serif text-3xl font-normal text-[var(--ink)] sm:text-4xl">
-              Katalog Wewangian
+              {viewer.sectionTitle}
             </h2>
           </div>
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
-            {filteredProducts.length} wewangian ditemukan
+            {viewer.foundCount(filteredProducts.length)}
           </p>
         </div>
 
@@ -112,7 +115,7 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
       ) : (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--line)] bg-[var(--surface)]/40 py-16 text-center">
           <p className="text-base text-[var(--muted)]">
-            Tidak ada wewangian yang cocok dengan kata kunci atau filter yang dipilih.
+            {viewer.emptyState}
           </p>
           <button
             type="button"
@@ -123,7 +126,7 @@ export function CatalogViewer({ initialProducts, notes }: CatalogViewerProps) {
             }}
             className="mt-4 text-sm font-medium text-[var(--accent)] hover:underline cursor-pointer"
           >
-            Reset pencarian dan filter
+            {viewer.resetAll}
           </button>
         </div>
       )}

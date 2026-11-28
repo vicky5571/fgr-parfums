@@ -5,13 +5,18 @@ import Link from 'next/link';
 import Image from 'next/image';
 import type { JournalArticle } from '../../../types/index.ts';
 import { formatArticleDate } from '../../../lib/journal-utils.ts';
+import { formatReadingTime } from '../../../lib/i18n/journal-cart.ts';
 import { toggleArticlePublishedAction, deleteArticleAction } from '../../../actions/journal.ts';
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 interface JournalTableProps {
   articles: JournalArticle[];
 }
 
 export function JournalTable({ articles }: JournalTableProps) {
+  const { lang, t } = useLanguage();
+  const j = t.admin.ops.journal;
+  const catLabels = t.journalCart.journal.categories;
   const [searchTerm, setSearchTerm] = useState('');
   const [isPending, startTransition] = useTransition();
 
@@ -29,7 +34,7 @@ export function JournalTable({ articles }: JournalTableProps) {
   }
 
   function handleDelete(articleId: string, title: string) {
-    if (!confirm(`Yakin ingin menghapus artikel "${title}"? Tindakan ini tidak dapat dibatalkan.`)) {
+    if (!confirm(j.deleteConfirm(title))) {
       return;
     }
     startTransition(async () => {
@@ -42,13 +47,13 @@ export function JournalTable({ articles }: JournalTableProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <input
           type="text"
-          placeholder="Cari judul artikel atau kategori..."
+          placeholder={j.searchPlaceholder}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="w-full sm:w-80 rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2 text-xs sm:text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
         />
         <span className="text-xs text-[var(--muted)]">
-          Total: <strong className="text-[var(--ink)]">{filteredArticles.length}</strong> artikel
+          Total: <strong className="text-[var(--ink)]">{j.totalCount(filteredArticles.length)}</strong>
         </span>
       </div>
 
@@ -56,18 +61,18 @@ export function JournalTable({ articles }: JournalTableProps) {
         <table className="w-full text-left text-xs sm:text-sm text-[var(--ink)]/85">
           <thead className="border-b border-[var(--line)] bg-[var(--surface-hover)]/75 text-[11px] uppercase tracking-wider text-[var(--muted)]">
             <tr>
-              <th className="px-5 py-4">Artikel</th>
-              <th className="px-5 py-4">Kategori</th>
-              <th className="px-5 py-4">Publikasi</th>
-              <th className="px-5 py-4 text-center">Status</th>
-              <th className="px-5 py-4 text-right">Aksi</th>
+              <th className="px-5 py-4">{j.colArticle}</th>
+              <th className="px-5 py-4">{j.colCategory}</th>
+              <th className="px-5 py-4">{j.colPublished}</th>
+              <th className="px-5 py-4 text-center">{j.colStatus}</th>
+              <th className="px-5 py-4 text-right">{j.colAction}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--line)]">
             {filteredArticles.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-5 py-10 text-center text-xs text-[var(--muted)]">
-                  Tidak ada artikel jurnal yang ditemukan.
+                  {j.emptyState}
                 </td>
               </tr>
             ) : (
@@ -104,15 +109,17 @@ export function JournalTable({ articles }: JournalTableProps) {
 
                     <td className="px-5 py-4 whitespace-nowrap">
                       <span className="rounded-md border border-[var(--gold-border)] bg-[var(--gold-soft)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider font-semibold text-[var(--gold-strong)]">
-                        {article.category.replace(/_/g, ' ')}
+                        {catLabels[article.category] ?? article.category.replace(/_/g, ' ')}
                       </span>
                     </td>
 
                     <td className="px-5 py-4 whitespace-nowrap">
                       <div className="font-mono text-xs text-[var(--ink)]/85">
-                        {formatArticleDate(article.publishedAt)}
+                        {formatArticleDate(article.publishedAt, lang)}
                       </div>
-                      <div className="text-[11px] text-[var(--muted)]">{article.readingTime}</div>
+                      <div className="text-[11px] text-[var(--muted)]">
+                        {formatReadingTime(article.readingTime, lang)}
+                      </div>
                     </td>
 
                     <td className="px-5 py-4 text-center whitespace-nowrap">
@@ -131,7 +138,7 @@ export function JournalTable({ articles }: JournalTableProps) {
                             isPub ? 'bg-[var(--ok-dot)]' : 'bg-[var(--muted)]'
                           }`}
                         />
-                        {isPub ? 'PUBLISHED' : 'DRAFT'}
+                        {isPub ? j.publishedBadge : j.draftBadge}
                       </button>
                     </td>
 
@@ -141,7 +148,7 @@ export function JournalTable({ articles }: JournalTableProps) {
                           href={`/admin/journal/${article.id}/edit`}
                           className="rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-2.5 py-1 text-xs text-[var(--ink)]/85 transition hover:border-[var(--gold)] hover:text-[var(--gold)]"
                         >
-                          Edit
+                          {j.editBtn}
                         </Link>
                         <button
                           type="button"
@@ -149,7 +156,7 @@ export function JournalTable({ articles }: JournalTableProps) {
                           onClick={() => handleDelete(article.id, article.title)}
                           className="rounded-lg border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1 text-xs text-[var(--muted)] transition hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)] cursor-pointer"
                         >
-                          Hapus
+                          {j.deleteBtn}
                         </button>
                       </div>
                     </td>

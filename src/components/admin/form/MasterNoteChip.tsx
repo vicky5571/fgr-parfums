@@ -3,12 +3,7 @@
 import React from 'react';
 import type { NoteLayer } from '../../../types/index.ts';
 import type { FragranceNoteWithStats } from '../../../lib/notes-data.ts';
-
-const LAYER_SHORT_LABELS: Record<NoteLayer, string> = {
-  top: 'Top',
-  middle: 'Heart',
-  base: 'Base',
-};
+import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 export const MASTER_CHIP_FOCUS_RING =
   'focus-visible:outline-2 focus-visible:outline-[var(--gold)] focus-visible:outline-offset-2';
@@ -51,6 +46,9 @@ export function MasterNoteChip({
   color,
   onSelect,
 }: MasterNoteChipProps) {
+  const { t } = useLanguage();
+  const layerLabels = t.admin.productForm.layerShort;
+  const enterSrHint = t.admin.productForm.pyramid.enterSrHint;
   const toneClass = isSelected
     ? 'border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold-strong)] font-semibold shadow-sm'
     : isEnterTarget
@@ -76,7 +74,7 @@ export function MasterNoteChip({
       )}
       {otherLayers.length > 0 && (
         <span className="rounded bg-[var(--surface-hover)] px-1 text-[9px] text-[var(--muted)]">
-          {otherLayers.map((l) => LAYER_SHORT_LABELS[l]).join('/')}
+          {otherLayers.map((l) => layerLabels[l]).join('/')}
         </span>
       )}
       {isEnterTarget && (
@@ -87,7 +85,7 @@ export function MasterNoteChip({
           >
             <EnterKeyIcon />
           </span>
-          <span className="sr-only">(tekan Enter untuk memilih)</span>
+          <span className="sr-only">{enterSrHint}</span>
         </>
       )}
     </button>

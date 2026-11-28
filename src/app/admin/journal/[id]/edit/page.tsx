@@ -1,8 +1,8 @@
 import React from 'react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getAllProducts } from '../../../../../lib/catalog.ts';
-import { getAllArticles, getArticleBySlug } from '../../../../../lib/journal.ts';
+import { getAllArticles } from '../../../../../lib/journal.ts';
+import { AdminPageHeader } from '../../../../../components/admin/AdminPageHeader.tsx';
 import { JournalFormCoordinator } from '../../../../../components/admin/journal/JournalFormCoordinator.tsx';
 import type { JournalArticle } from '../../../../../types/index.ts';
 
@@ -45,22 +45,12 @@ export default async function EditJournalArticlePage({ params }: EditJournalPage
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-2 text-xs font-mono text-[var(--muted)]">
-        <Link href="/admin/journal" className="hover:text-[var(--gold)] transition-colors">
-          Jurnal &amp; Esai
-        </Link>
-        <span>/</span>
-        <span className="text-[var(--ink)]">Edit Artikel</span>
-      </div>
-
-      <div className="border-b border-[var(--line)] pb-4">
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--ink)]">
-          Edit Narasi Editorial
-        </h1>
-        <p className="mt-1 text-xs sm:text-sm text-[var(--muted)]">
-          Perbarui konten narasi, kutipan, atau wewangian terkait untuk artikel &quot;{article.title}&quot;.
-        </p>
-      </div>
+      <AdminPageHeader
+        section="editJournal"
+        variant="form"
+        breadcrumbParentHref="/admin/journal"
+        entityLabel={article.title}
+      />
 
       <JournalFormCoordinator initialArticle={article} products={products} isEditMode />
     </div>
