@@ -7,7 +7,7 @@ All notable architectural and feature updates to FRG Parfume are documented here
 - **Brand Logo Radial Aurora Storefront Background Architecture (`/`, `/catalog`, `/products/[slug]`, `/journal`, `/journal/[slug]`, `/cart`, `/bespoke`):**
   - Defined pure-CSS multi-stop radial brand tokens (`--brand-vermilion: #F02400`, `--brand-ember: #F76031`, `--brand-coral: #FF9C5A`) and theme-adaptive `--aura-alpha-1..3` in `src/app/globals.css`, plus `.storefront-aurora`, `.storefront-aurora-noir`, and `@media (forced-colors: active)` fallback.
   - Applied `.storefront-aurora` across the 6 theme-adaptive public storefront routes and `.storefront-aurora-noir` on fixed-dark `/bespoke`.
-  - Harmonized localized glow halos in `BrandManifesto.tsx`, `src/app/bespoke/page.tsx`, and `EditorialTeasers.tsx` with the warm vermilion/ember/coral brand gradient.
+  - Harmonized localized glow halos in `src/app/bespoke/page.tsx` and `EditorialTeasers.tsx` with the warm vermilion/ember/coral brand gradient (preserving `BrandManifesto.tsx` original `--accent` glow), parameterized per-page aurora coordinates, and moved the backdrop onto a GPU-composited fixed `::before` layer alongside `VideoStoryHero` scroll ref optimization.
   - Spec: `docs/superpowers/specs/2026-11-28-brand-logo-radial-aurora-design.md`, Plan: `docs/superpowers/plans/2026-11-28-brand-logo-radial-aurora.md`, Refs: `ADR-0033`.
 
 ### Changed

@@ -103,8 +103,7 @@ export function BrandManifesto() {
         ref={glowRef}
         className="manifesto-glow pointer-events-none absolute -inset-x-1/4 -top-1/4 h-[150%]"
         style={{
-          background:
-            'radial-gradient(ellipse 55% 55% at 50% 45%, color-mix(in oklab, var(--brand-vermilion) 16%, transparent) 0%, color-mix(in oklab, var(--brand-ember) 8%, transparent) 42%, transparent 70%)',
+          background: 'radial-gradient(ellipse 55% 55% at 50% 45%, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 70%)',
         }}
         aria-hidden="true"
       />

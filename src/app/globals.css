@@ -148,9 +148,11 @@ html, body {
   transform: scale(1.08);
 }
 
-/* Brand Manifesto: Compositor-only Scroll-Driven Animations */
+/* Brand Manifesto: Offscreen containment & compositor-only Scroll-Driven Animations */
 .manifesto-section {
   overflow: clip;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 85vh;
 }
 
 @media (prefers-reduced-motion: no-preference) {

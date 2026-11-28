@@ -3,7 +3,7 @@
 ## Current Status
 - **Active Phase:** Implementation Complete — Brand Logo Radial Aurora Storefront Background (ADR-0033, Spec, Plan, Handover)
 - **Date:** 2026-11-28
-- **Status:** Implementasi latar radial aurora bermerek (`--brand-vermilion`, `--brand-ember`, `--brand-coral`, `.storefront-aurora`, `.storefront-aurora-noir`, `@media (forced-colors: active)`) di `src/app/globals.css`, integrasi 7 rute storefront publik (`/`, `/catalog`, `/products/[slug]`, `/journal`, `/journal/[slug]`, `/cart`, `/bespoke`), serta harmonisasi halo lokal (`BrandManifesto.tsx`, `bespoke/page.tsx`, `EditorialTeasers.tsx`) selesai 100%. Seluruh gerbang verifikasi lolos (`npm run drift:check` ✅, `npm test` `85/85` pass `fail 0`, `npm run build:check` `41/41` halaman sukses).
+- **Status:** Implementasi latar radial aurora bermerek (`--brand-vermilion`, `--brand-ember`, `--brand-coral`, `.storefront-aurora`, `.storefront-aurora-noir`, `@media (forced-colors: active)`) via layer fixed terkomposit GPU di `src/app/globals.css`, preset koordinat/ukuran per halaman untuk 7 rute storefront publik (`/`, `/catalog`, `/products/[slug]`, `/journal`, `/journal/[slug]`, `/cart`, `/bespoke`), harmonisasi halo lokal (`bespoke/page.tsx`, `EditorialTeasers.tsx`) dengan mempertahankan halo `--accent` asli di `BrandManifesto.tsx`, serta optimasi scroll `VideoStoryHero.tsx` selesai 100%. Seluruh gerbang verifikasi lolos (`npm run drift:check` ✅, `npm test` `85/85` pass `fail 0`, `npm run build:check` `41/41` halaman sukses).
 
 ---
 
@@ -11,7 +11,7 @@
 - [x] **Brand Logo Radial Aurora Storefront Background (ADR-0033, Spec, Plan, Handover):**
   - Menambahkan token CSS murni (`--brand-vermilion: #F02400`, `--brand-ember: #F76031`, `--brand-coral: #FF9C5A`) dan `--aura-alpha-1..3` (Light & `[data-theme="dark"]`), `.storefront-aurora`, `.storefront-aurora-noir`, dan `@media (forced-colors: active)` di `src/app/globals.css`.
   - Menerapkan `.storefront-aurora` pada 6 rute storefront adaptif tema (`/`, `/catalog`, `/products/[slug]`, `/journal`, `/journal/[slug]`, `/cart`) dan `.storefront-aurora-noir` pada `/bespoke`.
-  - Mengharmonisasikan halo lokal pada `src/components/home/BrandManifesto.tsx`, `src/app/bespoke/page.tsx`, dan `src/components/home/EditorialTeasers.tsx`.
+  - Mengharmonisasikan halo lokal pada `src/app/bespoke/page.tsx` dan `src/components/home/EditorialTeasers.tsx` serta mempertahankan `src/components/home/BrandManifesto.tsx` & `.manifesto-section` sesuai desain `--accent` aslinya.
   - Memastikan seluruh file `< 250 LOC` dan lulus `npm run drift:check` (`✅ No drift detected`), `npm test` (`85/85` pass, `0` fail), dan `npm run build:check` (`41/41` rute sukses).
 - [x] **Brand Logo Radial Aurora Planning (ADR-0033, Spec, Plan, Handover):**
   - Menyetujui arsitektur Opsi 1 (pure CSS multi-stop `radial-gradient()` + `color-mix(in oklab, ...)` dengan token `#F02400` / `#F76031` / `#FF9C5A`, bebas `filter: blur()` demi performa Safari/mobile sesuai ADR-0023).
