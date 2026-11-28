@@ -15,13 +15,13 @@ const STEPS = [
   { id: 4, number: '04', title: 'Penyerahan' },
 ];
 
-export function BespokeStepperHeader({
+export const BespokeStepperHeader = React.memo(function BespokeStepperHeader({
   currentStep,
   onSelectStep,
   maxReachedStep = 1,
 }: BespokeStepperHeaderProps) {
   return (
-    <nav aria-label="Tahapan Racik Bespoke" className="w-full border-b border-neutral-800 bg-neutral-950/60 backdrop-blur-md">
+    <nav aria-label="Tahapan Racik Bespoke" className="w-full border-b border-neutral-800 bg-neutral-950/90">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
         {STEPS.map((step, idx) => {
           const isActive = step.id === currentStep;
@@ -79,4 +79,4 @@ export function BespokeStepperHeader({
       </div>
     </nav>
   );
-}
+});

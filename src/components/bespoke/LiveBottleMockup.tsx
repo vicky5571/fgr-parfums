@@ -11,35 +11,38 @@ interface LiveBottleMockupProps {
   className?: string;
 }
 
-export function LiveBottleMockup({ formula, notesCatalog, className = '' }: LiveBottleMockupProps) {
+export const LiveBottleMockup = React.memo(function LiveBottleMockup({
+  formula,
+  notesCatalog,
+  className = '',
+}: LiveBottleMockupProps) {
   const { glowColor } = deriveFluidChromaticTheme(formula, notesCatalog);
   const is50ml = formula.vesselSize === 50;
   const b = getBottleGeometry(is50ml);
   const liquid = deriveAnimatedLiquidSlots(formula, notesCatalog, b);
   const hasLiquid = liquid.hasLiquid;
+  const activeGlow = hasLiquid ? glowColor : '#404040';
 
   return (
     <div className={`relative flex flex-col items-center justify-center ${className}`}>
-      {/* Ambient background glow */}
+      {/* Ambient background glow (zero filter:blur) */}
       <div
-        className={`pointer-events-none absolute h-72 w-72 rounded-full blur-3xl transition-all duration-700 ${
-          hasLiquid ? 'opacity-35' : 'opacity-10'
+        className={`pointer-events-none absolute h-80 w-80 rounded-full transition-opacity duration-500 ${
+          hasLiquid ? 'opacity-100' : 'opacity-40'
         }`}
-        style={{ backgroundColor: hasLiquid ? glowColor : '#404040' }}
+        style={{
+          background: `radial-gradient(closest-side, color-mix(in srgb, ${activeGlow} 32%, transparent) 0%, color-mix(in srgb, ${activeGlow} 12%, transparent) 52%, transparent 74%)`,
+        }}
         aria-hidden="true"
       />
 
       {/* SVG Flacon Vessel */}
       <svg
         viewBox="0 0 320 460"
-        className="relative z-10 w-full max-w-[280px] sm:max-w-[320px] drop-shadow-2xl"
+        className="relative z-10 w-full max-w-[280px] sm:max-w-[320px]"
         aria-label={`Visual botol bespoke ${formula.vesselSize}ml`}
       >
         <defs>
-          <filter id="waxSealShadow" x="-15%" y="-15%" width="130%" height="135%">
-            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#000000" floodOpacity="0.6" />
-          </filter>
-
           <clipPath id="bottleLiquidClip">
             <rect
               x={b.liquidX}
@@ -47,7 +50,7 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
               width={b.liquidW}
               height={b.liquidH}
               rx={b.liquidRx}
-              className="transition-all duration-500"
+              className="transition-[x,y,width,height,rx] duration-300"
             />
           </clipPath>
 
@@ -76,10 +79,10 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
           fill="url(#capMetal)"
           stroke="#171717"
           strokeWidth="1"
-          className="transition-all duration-500"
+          className="transition-[x,y,width,height] duration-300"
         />
-        <rect x={b.capX + 4} y={b.capY + 8} width={b.capW - 8} height="3" fill="#171717" opacity="0.4" className="transition-all duration-500" />
-        <rect x={b.capX + 4} y={b.capY + 16} width={b.capW - 8} height="3" fill="#171717" opacity="0.4" className="transition-all duration-500" />
+        <rect x={b.capX + 4} y={b.capY + 8} width={b.capW - 8} height="3" fill="#171717" opacity="0.4" className="transition-[x,y,width] duration-300" />
+        <rect x={b.capX + 4} y={b.capY + 16} width={b.capW - 8} height="3" fill="#171717" opacity="0.4" className="transition-[x,y,width] duration-300" />
 
         {/* Collar Ring */}
         <rect
@@ -91,7 +94,7 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
           fill="url(#capMetal)"
           stroke="#171717"
           strokeWidth="1"
-          className="transition-all duration-500"
+          className="transition-[x,y,width,height] duration-300"
         />
         {/* Collar Subtle Metallic Inset Groove */}
         <rect
@@ -102,7 +105,7 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
           rx={1}
           fill="#171717"
           opacity="0.6"
-          className="transition-all duration-500"
+          className="transition-[x,y,width] duration-300"
         />
 
         {/* Glass Shoulder & Body Outline */}
@@ -115,7 +118,7 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
           fill="#0C0D11"
           stroke="#262626"
           strokeWidth="2"
-          className="transition-all duration-500"
+          className="transition-[x,y,width,height,rx] duration-300"
         />
 
         {/* Empty Flacon Interior Cavity */}
@@ -127,7 +130,7 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
           rx={b.liquidRx}
           fill="#0A0B0E"
           opacity="0.75"
-          className="transition-all duration-500"
+          className="transition-[x,y,width,height,rx] duration-300"
         />
 
         {/* Stratified Compounding Liquid Layers */}
@@ -141,7 +144,7 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
               height={slot.height}
               fill={slot.color}
               opacity={slot.opacity}
-              className="transition-all duration-500 ease-out pointer-events-none"
+              className="transition-[height,y,opacity,fill] duration-300 ease-out pointer-events-none"
             />
           ))}
 
@@ -153,7 +156,7 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
             height="2"
             fill="#FFFFFF"
             opacity={liquid.meniscusOpacity}
-            className="transition-all duration-500 ease-out pointer-events-none"
+            className="transition-[y,opacity,width] duration-300 ease-out pointer-events-none"
           />
         </g>
 
@@ -166,7 +169,7 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
           rx={b.glassRx}
           fill="url(#glassReflection)"
           pointerEvents="none"
-          className="transition-all duration-500"
+          className="transition-[x,y,width,height,rx] duration-300"
         />
 
         {/* Cutout Real Wax Seal Emblem */}
@@ -174,7 +177,7 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
           style={{
             transform: `translate3d(${b.sealX}px, ${b.sealY}px, 0) scale(${b.sealScale})`,
             transformOrigin: '0 0',
-            transition: 'transform 500ms cubic-bezier(0.4, 0, 0.2, 1)',
+            transition: 'transform 300ms cubic-bezier(0.4, 0, 0.2, 1)',
           }}
         >
           <image
@@ -184,7 +187,6 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
             width="124"
             height="135"
             preserveAspectRatio="xMidYMid meet"
-            filter="url(#waxSealShadow)"
           />
         </g>
       </svg>
@@ -198,4 +200,4 @@ export function LiveBottleMockup({ formula, notesCatalog, className = '' }: Live
       </div>
     </div>
   );
-}
+});

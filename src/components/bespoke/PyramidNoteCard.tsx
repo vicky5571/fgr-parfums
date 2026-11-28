@@ -11,7 +11,7 @@ interface PyramidNoteCardProps {
   onToggle: () => void;
 }
 
-export function PyramidNoteCard({
+export const PyramidNoteCard = React.memo(function PyramidNoteCard({
   note,
   isSelected,
   onToggle,
@@ -27,7 +27,7 @@ export function PyramidNoteCard({
     <button
       type="button"
       onClick={onToggle}
-      className={`group flex items-center justify-between rounded-lg border p-3 text-left transition-all cursor-pointer ${
+      className={`group flex items-center justify-between rounded-lg border p-3 text-left transition-colors cursor-pointer ${
         isSelected
           ? 'border-amber-400/80 bg-amber-400/10 shadow-[0_0_12px_rgba(251,191,36,0.1)]'
           : 'border-neutral-800 bg-neutral-950/60 hover:border-neutral-700'
@@ -77,4 +77,4 @@ export function PyramidNoteCard({
       </div>
     </button>
   );
-}
+});

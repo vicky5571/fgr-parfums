@@ -1,7 +1,13 @@
 'use client';
 
-import React, { useReducer, useState } from 'react';
-import type { BespokeVesselConfig, FragranceNote } from '../../types/index.ts';
+import React, { useCallback, useMemo, useReducer, useState } from 'react';
+import type {
+  BespokeAccordProfile,
+  BespokeConcentration,
+  BespokePackaging,
+  BespokeVesselConfig,
+  FragranceNote,
+} from '../../types/index.ts';
 import { calculateBespokePrice } from '../../lib/bespoke.ts';
 import { DEFAULT_BESPOKE_VESSELS } from '../../lib/bespoke-vessel-utils.ts';
 import { DEFAULT_STORE_CONFIG } from '../../lib/mock-data.ts';
@@ -34,24 +40,68 @@ export function BespokeCoordinator({
   const [showMobilePreview, setShowMobilePreview] = useState(false);
   const { recipient, setField } = useRecipientDetails();
 
-  const pricing = calculateBespokePrice(state.formula, activeNotes, vessels);
-  const whatsAppOrderUrl = generateBespokeOrderUrl(
-    state.formula,
-    pricing,
-    DEFAULT_STORE_CONFIG,
-    recipient
+  const pricing = useMemo(
+    () => calculateBespokePrice(state.formula, activeNotes, vessels),
+    [state.formula, activeNotes, vessels]
   );
-  const whatsAppInquiryUrl = generateBespokeInquiryUrl(DEFAULT_STORE_CONFIG);
-  const whatsAppRestockUrl = generateBespokeInquiryUrl(DEFAULT_STORE_CONFIG, {
-    occasion: 'Tanya Estimasi Restok Botol Bespoke (30ml / 50ml)',
-  });
+
+  const whatsAppInquiryUrl = useMemo(
+    () => generateBespokeInquiryUrl(DEFAULT_STORE_CONFIG),
+    []
+  );
+
+  const whatsAppRestockUrl = useMemo(
+    () =>
+      generateBespokeInquiryUrl(DEFAULT_STORE_CONFIG, {
+        occasion: 'Tanya Estimasi Restok Botol Bespoke (30ml / 50ml)',
+      }),
+    []
+  );
+
+  const whatsAppOrderUrl = useMemo(
+    () =>
+      state.step === 4
+        ? generateBespokeOrderUrl(state.formula, pricing, DEFAULT_STORE_CONFIG, recipient)
+        : '',
+    [state.step, state.formula, pricing, recipient]
+  );
+
+  const handleSelectStep = useCallback((step: number) => dispatch({ type: 'SET_STEP', step }), []);
+  const handleSelectVessel = useCallback(
+    (size: BespokeVesselConfig['sizeMl']) => dispatch({ type: 'SET_VESSEL', size }),
+    []
+  );
+  const handleSelectConcentration = useCallback(
+    (concentration: BespokeConcentration) => dispatch({ type: 'SET_CONCENTRATION', concentration }),
+    []
+  );
+  const handleToggleNote = useCallback(
+    (tier: 'top' | 'heart' | 'base', noteName: string) =>
+      dispatch({ type: 'TOGGLE_NOTE', tier, noteName }),
+    []
+  );
+  const handleSelectProfile = useCallback(
+    (profile: BespokeAccordProfile) => dispatch({ type: 'SET_ACCORD_PROFILE', profile }),
+    []
+  );
+  const handleChangeRatio = useCallback(
+    (tier: 'top' | 'heart' | 'base', value: number) =>
+      dispatch({ type: 'ADJUST_RATIO', tier, value }),
+    []
+  );
+  const handleSelectPackaging = useCallback(
+    (packaging: BespokePackaging) => dispatch({ type: 'SET_PACKAGING', packaging }),
+    []
+  );
+  const handleNextStep = useCallback(() => dispatch({ type: 'NEXT_STEP' }), []);
+  const handlePrevStep = useCallback(() => dispatch({ type: 'PREV_STEP' }), []);
 
   return (
     <div className="w-full">
       <BespokeStepperHeader
         currentStep={state.step}
         maxReachedStep={state.maxReachedStep}
-        onSelectStep={(step) => dispatch({ type: 'SET_STEP', step })}
+        onSelectStep={handleSelectStep}
       />
 
       <div className="page-container py-8 sm:py-12">
@@ -78,7 +128,7 @@ export function BespokeCoordinator({
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Left Column: Visual Flacon Mockup */}
           <div className="hidden lg:col-span-5 lg:block">
-            <div className="sticky top-28 rounded-2xl border border-neutral-800/80 bg-neutral-950/60 p-8 shadow-2xl backdrop-blur-md">
+            <div className="sticky top-28 rounded-2xl border border-neutral-800/80 bg-neutral-950/88 p-8 shadow-2xl">
               <div className="mb-4 text-center">
                 <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-neutral-500">
                   Visualisasi Flacon Langsung
@@ -90,17 +140,15 @@ export function BespokeCoordinator({
 
           {/* Right Column: Active Step Module */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-neutral-800/80 bg-neutral-950/80 p-6 sm:p-8 backdrop-blur-md shadow-xl">
+            <div className="rounded-2xl border border-neutral-800/80 bg-neutral-950/90 p-6 sm:p-8 shadow-xl">
               {state.step === 1 && (
                 <VesselStep
                   vessels={vessels}
                   vesselSize={state.formula.vesselSize}
                   concentration={state.formula.concentration}
-                  onSelectVessel={(size) => dispatch({ type: 'SET_VESSEL', size })}
-                  onSelectConcentration={(concentration) =>
-                    dispatch({ type: 'SET_CONCENTRATION', concentration })
-                  }
-                  onNext={() => dispatch({ type: 'NEXT_STEP' })}
+                  onSelectVessel={handleSelectVessel}
+                  onSelectConcentration={handleSelectConcentration}
+                  onNext={handleNextStep}
                   whatsAppRestockUrl={whatsAppRestockUrl}
                 />
               )}
@@ -111,11 +159,9 @@ export function BespokeCoordinator({
                   topNotes={state.formula.topNotes}
                   heartNotes={state.formula.heartNotes}
                   baseNotes={state.formula.baseNotes}
-                  onToggleNote={(tier, noteName) =>
-                    dispatch({ type: 'TOGGLE_NOTE', tier, noteName })
-                  }
-                  onNext={() => dispatch({ type: 'NEXT_STEP' })}
-                  onPrev={() => dispatch({ type: 'PREV_STEP' })}
+                  onToggleNote={handleToggleNote}
+                  onNext={handleNextStep}
+                  onPrev={handlePrevStep}
                 />
               )}
 
@@ -123,14 +169,10 @@ export function BespokeCoordinator({
                 <HarmonizationStep
                   accordProfile={state.formula.accordProfile}
                   ratios={state.formula.ratios}
-                  onSelectProfile={(profile) =>
-                    dispatch({ type: 'SET_ACCORD_PROFILE', profile })
-                  }
-                  onChangeRatio={(tier, value) =>
-                    dispatch({ type: 'ADJUST_RATIO', tier, value })
-                  }
-                  onNext={() => dispatch({ type: 'NEXT_STEP' })}
-                  onPrev={() => dispatch({ type: 'PREV_STEP' })}
+                  onSelectProfile={handleSelectProfile}
+                  onChangeRatio={handleChangeRatio}
+                  onNext={handleNextStep}
+                  onPrev={handlePrevStep}
                 />
               )}
 
@@ -138,10 +180,8 @@ export function BespokeCoordinator({
                 <ReviewStep
                   formula={state.formula}
                   pricing={pricing}
-                  onSelectPackaging={(packaging) =>
-                    dispatch({ type: 'SET_PACKAGING', packaging })
-                  }
-                  onPrev={() => dispatch({ type: 'PREV_STEP' })}
+                  onSelectPackaging={handleSelectPackaging}
+                  onPrev={handlePrevStep}
                   whatsAppOrderUrl={whatsAppOrderUrl}
                   whatsAppInquiryUrl={whatsAppInquiryUrl}
                   recipient={recipient}

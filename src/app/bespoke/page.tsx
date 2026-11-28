@@ -26,7 +26,7 @@ export default async function BespokePage() {
 
       <main className="w-full pb-20">
         {/* Atelier Atmospheric Hero Header */}
-        <section className="relative overflow-hidden border-b border-neutral-800/80 bg-neutral-950 py-12 sm:py-16">
+        <section className="relative overflow-hidden border-b border-neutral-800/80 py-12 sm:py-16">
           <div
             className="pointer-events-none absolute inset-0 opacity-50"
             style={{
