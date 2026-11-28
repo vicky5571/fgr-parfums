@@ -18,16 +18,16 @@ const LAYER_LABEL: Record<NoteLayer, string> = {
 
 export function NoteStoryFields({ note, layer, value, onChange }: NoteStoryFieldsProps) {
   return (
-    <div className="rounded-xl border border-neutral-800 bg-neutral-950/50 p-4">
-      <p className="mb-3 font-serif text-sm text-neutral-200">
-        Cerita aroma · <span className="text-amber-300">{note}</span>
-        <span className="ml-2 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
+      <p className="mb-3 font-serif text-sm text-[var(--ink)]">
+        Cerita aroma · <span className="text-[var(--gold-strong)]">{note}</span>
+        <span className="ml-2 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
           {LAYER_LABEL[layer]}
         </span>
       </p>
       <div className="flex flex-col gap-3">
         <label className="flex flex-col gap-1">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
             Tagline
           </span>
           <input
@@ -35,11 +35,11 @@ export function NoteStoryFields({ note, layer, value, onChange }: NoteStoryField
             value={value?.tagline ?? ''}
             onChange={(e) => onChange({ note, layer, tagline: e.target.value, paragraph: value?.paragraph ?? '' })}
             placeholder="Contoh: Kepala penuh di tengah macet"
-            className="rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-xs text-neutral-100 placeholder-neutral-600 focus:border-amber-400 focus:outline-none"
+            className="rounded-lg border border-[var(--control-line)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
             Paragraf
           </span>
           <textarea
@@ -47,7 +47,7 @@ export function NoteStoryFields({ note, layer, value, onChange }: NoteStoryField
             onChange={(e) => onChange({ note, layer, tagline: value?.tagline ?? '', paragraph: e.target.value })}
             rows={3}
             placeholder="Narasi 2-3 kalimat tentang karakter aroma ini..."
-            className="resize-y rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-xs leading-relaxed text-neutral-100 placeholder-neutral-600 focus:border-amber-400 focus:outline-none"
+            className="resize-y rounded-lg border border-[var(--control-line)] bg-[var(--surface)] px-3 py-2 text-xs leading-relaxed text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
           />
         </label>
       </div>

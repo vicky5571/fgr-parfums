@@ -98,18 +98,18 @@ export function MasterNotePalette({
   }
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-xl border border-neutral-800/80 bg-neutral-950/60 p-3">
+    <div className="flex flex-col gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
       {availableNotes.length > 0 ? (
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter Famili Olfaktori">
-          <span className="text-[11px] text-neutral-500 mr-1">Famili Olfaktori:</span>
+          <span className="text-[11px] text-[var(--muted)] mr-1">Famili Olfaktori:</span>
           <button
             type="button"
             aria-pressed={selectedFamily === 'ALL'}
             onClick={() => onSelectFamily('ALL')}
             className={`min-h-6 rounded-md border px-2.5 py-0.5 text-[11px] transition cursor-pointer ${MASTER_CHIP_FOCUS_RING} ${
               selectedFamily === 'ALL'
-                ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                : 'border-neutral-800 bg-neutral-900 text-neutral-400 hover:text-neutral-200'
+                ? 'border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold-strong)]'
+                : 'border-[var(--control-line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)]'
             }`}
           >
             Semua
@@ -124,8 +124,8 @@ export function MasterNotePalette({
                 onClick={() => onSelectFamily(active ? 'ALL' : family)}
                 className={`min-h-6 rounded-md border px-2.5 py-0.5 text-[11px] transition cursor-pointer ${MASTER_CHIP_FOCUS_RING} ${
                   active
-                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                    : 'border-neutral-800 bg-neutral-900 text-neutral-400 hover:text-neutral-200'
+                    ? 'border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold-strong)]'
+                    : 'border-[var(--control-line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)]'
                 }`}
               >
                 {family}
@@ -134,7 +134,7 @@ export function MasterNotePalette({
           })}
         </div>
       ) : (
-        <p className="text-[11px] text-neutral-500">
+        <p className="text-[11px] text-[var(--muted)]">
           Master catatan aroma kosong — gunakan pencarian/tombol tambah catatan baru di bawah.
         </p>
       )}
@@ -147,7 +147,7 @@ export function MasterNotePalette({
 
       {fuzzyNotes.length > 0 && (
         <div className="flex flex-col gap-1.5 pt-0.5">
-          <span className="text-[11px] text-amber-300/80">Mungkin Anda maksud:</span>
+          <span className="text-[11px] text-[var(--gold-strong)]">Mungkin Anda maksud:</span>
           <div className="flex flex-wrap gap-1.5">
             {fuzzyNotes.map((item) => renderChip(item, false))}
           </div>
@@ -158,14 +158,14 @@ export function MasterNotePalette({
         unselectedVisible.length === 0 &&
         fuzzyNotes.length === 0 &&
         selectedVisible.length === 0 && (
-          <span className="text-[11px] text-neutral-500 py-0.5">
+          <span className="text-[11px] text-[var(--muted)] py-0.5">
             Tidak ada catatan master yang cocok dengan pencarian/filter.
           </span>
         )}
 
       {selectedVisible.length > 0 && (
-        <div className="flex flex-col gap-1.5 border-t border-neutral-800/70 pt-2">
-          <span className="text-[11px] text-neutral-500">Sudah dipilih di layer ini:</span>
+        <div className="flex flex-col gap-1.5 border-t border-[var(--line)] pt-2">
+          <span className="text-[11px] text-[var(--muted)]">Sudah dipilih di layer ini:</span>
           <div className="flex flex-wrap gap-1.5">
             {selectedVisible.map((item) => renderChip(item, true))}
           </div>
@@ -173,7 +173,7 @@ export function MasterNotePalette({
       )}
 
       {blockedByTier && exactAnyTier && (
-        <p className="rounded-lg border border-neutral-800 bg-neutral-900/80 px-3 py-2 text-[11px] text-amber-300/90">
+        <p className="rounded-lg border border-[var(--gold-border)] bg-[var(--gold-soft)] px-3 py-2 text-[11px] text-[var(--gold-strong)]">
           Catatan &quot;{exactAnyTier.name}&quot; hanya tersedia pada kategori {formatNoteCategoryLabel(exactAnyTier.noteCategory)} — ubah di Master Catatan Aroma bila ingin dipakai di layer ini.
         </p>
       )}
@@ -182,10 +182,10 @@ export function MasterNotePalette({
         <button
           type="button"
           onClick={() => onCreateNote(trimmedQuery)}
-          className={`flex items-center justify-between min-h-8 rounded-lg border border-dashed border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-left text-xs text-amber-200 hover:bg-amber-500/15 cursor-pointer ${MASTER_CHIP_FOCUS_RING}`}
+          className={`flex items-center justify-between min-h-8 rounded-lg border border-dashed border-[var(--gold-border)] bg-[var(--gold-soft)] px-3 py-1.5 text-left text-xs font-medium text-[var(--gold-strong)] hover:opacity-90 cursor-pointer ${MASTER_CHIP_FOCUS_RING}`}
         >
           <span>+ Tambah &quot;{trimmedQuery}&quot; sebagai catatan baru</span>
-          <span className="text-[10px] text-amber-400/80">Buka form catatan master</span>
+          <span className="text-[10px] text-[var(--gold-strong)]/80">Buka form catatan master</span>
         </button>
       )}
     </div>

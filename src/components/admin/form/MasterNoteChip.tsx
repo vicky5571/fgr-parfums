@@ -11,7 +11,7 @@ const LAYER_SHORT_LABELS: Record<NoteLayer, string> = {
 };
 
 export const MASTER_CHIP_FOCUS_RING =
-  'focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2';
+  'focus-visible:outline-2 focus-visible:outline-[var(--gold)] focus-visible:outline-offset-2';
 
 function EnterKeyIcon() {
   return (
@@ -52,10 +52,10 @@ export function MasterNoteChip({
   onSelect,
 }: MasterNoteChipProps) {
   const toneClass = isSelected
-    ? 'border-amber-400/80 bg-amber-500/25 text-amber-100 font-semibold shadow-sm shadow-amber-500/15'
+    ? 'border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold-strong)] font-semibold shadow-sm'
     : isEnterTarget
-      ? 'border-amber-400/25 bg-amber-500/[0.06] text-neutral-100 hover:border-amber-400/40 hover:bg-amber-500/10'
-      : 'border-neutral-800/90 bg-neutral-900/90 text-neutral-300 hover:border-neutral-700 hover:text-neutral-100';
+      ? 'border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--ink)] hover:border-[var(--gold)]'
+      : 'border-[var(--control-line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)]/50 hover:bg-[var(--surface-hover)]';
 
   return (
     <button
@@ -72,10 +72,10 @@ export function MasterNoteChip({
       />
       <span>{item.name}</span>
       {(item.totalUsage ?? 0) > 0 && (
-        <span className="text-[10px] text-neutral-400">· {item.totalUsage}</span>
+        <span className="text-[10px] text-[var(--muted)]">· {item.totalUsage}</span>
       )}
       {otherLayers.length > 0 && (
-        <span className="rounded bg-neutral-800 px-1 text-[9px] text-neutral-400">
+        <span className="rounded bg-[var(--surface-hover)] px-1 text-[9px] text-[var(--muted)]">
           {otherLayers.map((l) => LAYER_SHORT_LABELS[l]).join('/')}
         </span>
       )}
@@ -83,7 +83,7 @@ export function MasterNoteChip({
         <>
           <span
             aria-hidden="true"
-            className="inline-flex items-center justify-center rounded border border-amber-400/30 bg-amber-500/10 px-1 py-0.5 text-amber-200/90"
+            className="inline-flex items-center justify-center rounded border border-[var(--gold-border)] bg-[var(--gold-soft)] px-1 py-0.5 text-[var(--gold-strong)]"
           >
             <EnterKeyIcon />
           </span>

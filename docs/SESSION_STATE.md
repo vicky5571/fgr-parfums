@@ -1,13 +1,20 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Bespoke Light Atelier WCAG Contrast & Interactive Control Legibility (ADR-0035, Spec, Plan, Handover)
+- **Active Phase:** Completed — Shared Admin Light/Dark Theme Toggle & Semantic Status Tokens (ADR-0036)
 - **Date:** 2026-11-28
-- **Status:** Implementasi penuh peningkat kontras WCAG 2.1 AA `/bespoke` & form checkout bersama (`ADR-0035`) selesai 100%: token `--control-line` (`#8F877C` Light / `#63636B` Dark) & `--panel-shadow` di `globals.css` (mempertahankan `--line` editorial), penghapusan fade `/55` di `BespokeStepperHeader.tsx`, `[box-shadow:var(--panel-shadow)]` di `BespokeCoordinator.tsx`, penggantian `opacity-55` stok habis di `VesselStep.tsx`, penggunaan `text-[var(--gold-strong)]` pada seluruh pill `--gold-soft` & harga/rasio terpilih (`VesselStep.tsx`, `PyramidStep.tsx`, `PyramidNoteCard.tsx`, `HarmonizationStep.tsx`, `ReviewStep.tsx`), rel slider `bg-[var(--control-line)]`, serta `border-[var(--control-line)]` & `placeholder:text-[var(--muted)]` di kedua varian `RecipientDetailsForm.tsx`. Cache `.next/dev` dibersihkan dan seluruh gerbang verifikasi lulus (`npm run drift:check` ✅, `npm test` `85/85` pass `fail 0`, `npm run build:check` `41/41` rute sukses).
+- **Status:** Implementasi penuh **ADR-0036** selesai: `<ThemeSwitcher />` bersama terpasang di `src/app/admin/layout.tsx` (`57` LOC), token status semantik (`--ok-*`, `--danger-*`, `--info-*`) ditambahkan ke `src/app/globals.css` (`438` LOC), dan seluruh `36` berkas admin + primitif `Checkbox.tsx` (`79` LOC) & `Select.tsx` (`193` LOC) bermigrasi ke token tema tanpa kebocoran kelas gelap (`bg-black/75` hanya pada backdrop modal). Gerbang `drift:check`, `npm test` (`85/85`), dan `npm run build:check` (`41/41` rute) lulus 100%.
 
 ---
 
 ## Completed This Session
+- [x] **Shared Admin Light/Dark Theme & Semantic Status Tokens Implementation (ADR-0036):**
+  - Menambahkan token status semantik (`--ok-*`, `--danger-*`, `--info-*`) untuk mode Light Atelier dan Dark Noir di `src/app/globals.css` serta mengonversi `Checkbox.tsx` (`79` LOC) dan `Select.tsx` (`193` LOC) agar adaptif di kedua tema.
+  - Memasang `<ThemeSwitcher />` di `src/app/admin/layout.tsx` (`57` LOC) dan memigrasikan `AdminHeaderTabs.tsx`, halaman login/setup, `LoginForm.tsx`, `SetupForm.tsx`, 9 rute halaman `/admin/**`, seluruh tabel/modal/quick-stock manager, serta seluruh 12 komponen form produk & jurnal (`ProductFormCoordinator.tsx` `242` LOC, `JournalFormCoordinator.tsx` `237` LOC, `FragrancePyramidFields.tsx` `236` LOC).
+  - Membersihkan `.next/dev` dan memverifikasi audit `rg` kelas gelap (hanya tersisa 2 scrim modal `bg-black/75` yang disengaja), `npm run drift:check` (`✅ No drift detected`), `npm test` (`85/85` pass, `0` fail), dan `npm run build:check` (`41/41` rute sukses).
+- [x] **Shared Admin Light/Dark Theme & Semantic Status Tokens Planning (ADR-0036, Spec, Plan, Handover):**
+  - Mengaudit seluruh `36` berkas `src/app/admin/**` + `src/components/admin/**` serta `Checkbox.tsx` & `Select.tsx` (`4,498` baris, termasuk menjaga batas ketat `< 250 LOC` pada `ProductFormCoordinator` `242`, `JournalFormCoordinator` `237`, dan `FragrancePyramidFields` `236`).
+  - Menyelesaikan Checkpoint 1–3 bersama user dan menghasilkan `docs/adr/0036-shared-admin-light-dark-theme-and-semantic-status-tokens.md`, `docs/superpowers/specs/2026-11-28-admin-light-dark-theme-design.md`, `docs/superpowers/plans/2026-11-28-admin-light-dark-theme.md`, dan `docs/superpowers/handover-admin-light-dark-theme.md`.
 - [x] **Homepage Navbar Light Atelier Parity (`src/app/page.tsx`, `Header.tsx`, `AdminNavButton.tsx`, `ADR-0018`):**
   - Menghapus `dynamicHero` dan logika dark-over-hero pada `Header.tsx` (`181` LOC) serta prop `isHeroActive` di `AdminNavButton.tsx` (`91` LOC) agar navbar fixed beranda selalu mengikuti tema aktif (`bg-[var(--bg)]/85 backdrop-blur-md text-[var(--ink)] border-b border-[var(--line)]`) bahkan saat berada di atas `VideoStoryHero`.
 - [x] **Bespoke Light Atelier WCAG Contrast & Control Legibility (ADR-0035, Spec, Plan, Handover):**
@@ -471,12 +478,12 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. **Ready to Commit — Homepage Navbar Theme Parity (`ADR-0018` Superseded in Part):**
-   - `dynamicHero` dan prop `isHeroActive` telah dihapus dari `src/app/page.tsx`, `src/components/common/Header.tsx` (`181` LOC), dan `src/components/common/AdminNavButton.tsx` (`91` LOC), beserta sinkronisasi penuh ADR-0018, ADR-0019, ADR-0034, Spec, Plan, `CHANGELOG.md`, dan `SESSION_STATE.md`.
+1. **Ready to Commit — Shared Admin Light/Dark Theme & Semantic Status Tokens (`ADR-0036`):**
+   - `<ThemeSwitcher />` terpasang di `src/app/admin/layout.tsx`, token `--ok-*`, `--danger-*`, `--info-*` aktif pada `:root` & `[data-theme="dark"]` di `src/app/globals.css`, dan seluruh 36 berkas `/admin` + `Checkbox.tsx` + `Select.tsx` telah bermigrasi ke token semantik (`< 250 LOC` per berkas TSX).
 2. **Verification Gates Passing:**
-   - `npm run drift:check` (`✅ No drift detected`), `npm test` (`85/85` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `41/41` rute sukses).
-3. **Prior Features Verified & Stable on `vicky` (`f9833f7`):**
-   - ADR-0035 Bespoke WCAG Contrast, ADR-0034 Storefront Light Atelier Parity, ADR-0033 Brand Logo Radial Aurora + Perf Pass, ADR-0032 Normalized Note Categories & Tier-Scoped Filtering, dan Curated 10-Note Master Catalog Reseed telah selesai dan stabil.
+   - `rg` dark-literal audit bersih (hanya scrim modal `bg-black/75` di `CategoryModal.tsx` & `FragranceNoteModal.tsx`), `npm run drift:check` (`✅ No drift detected`), `npm test` (`85/85` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `41/41` rute sukses).
+3. **Prior Features Verified & Stable on `vicky` (`6628583`):**
+   - Homepage Navbar Theme Parity (`ADR-0018`), Bespoke WCAG Contrast (`ADR-0035`), Storefront Light Atelier Parity (`ADR-0034`), Brand Logo Radial Aurora (`ADR-0033`), Normalized Note Categories (`ADR-0032`), dan Curated 10-Note Master Catalog Reseed stabil.
 
 
 ---

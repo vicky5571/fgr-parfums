@@ -26,9 +26,9 @@ interface FragrancePyramidFieldsProps {
 }
 
 const LAYER_TABS: Array<{ key: NoteLayer; shortLabel: string; label: string; activeClass: string }> = [
-  { key: 'top', shortLabel: 'Top', label: 'Top Notes', activeClass: 'bg-sky-500/10 text-sky-400 border border-sky-500/30' },
-  { key: 'middle', shortLabel: 'Heart', label: 'Heart Notes', activeClass: 'bg-rose-500/10 text-rose-400 border border-rose-500/30' },
-  { key: 'base', shortLabel: 'Base', label: 'Base Notes', activeClass: 'bg-amber-500/10 text-amber-400 border border-amber-500/30' },
+  { key: 'top', shortLabel: 'Top', label: 'Top Notes', activeClass: 'bg-[var(--info-bg)] text-[var(--info-text)] border border-[var(--info-border)]' },
+  { key: 'middle', shortLabel: 'Heart', label: 'Heart Notes', activeClass: 'bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)]' },
+  { key: 'base', shortLabel: 'Base', label: 'Base Notes', activeClass: 'bg-[var(--gold-soft)] text-[var(--gold-strong)] border border-[var(--gold-border)]' },
 ];
 
 const LAYER_LABELS: Record<NoteLayer, string> = { top: 'Top', middle: 'Heart', base: 'Base' };
@@ -119,15 +119,15 @@ export function FragrancePyramidFields({
   };
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6 backdrop-blur-sm">
-      <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
-        <h3 className="font-serif text-base font-bold text-neutral-100">
+    <div className="flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] [box-shadow:var(--panel-shadow)] p-6 backdrop-blur-sm">
+      <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
+        <h3 className="font-serif text-base font-bold text-[var(--ink)]">
           2. Piramida Aroma (Fragrance Notes)
         </h3>
-        <span className="text-xs text-neutral-400">Top, Heart, dan Base</span>
+        <span className="text-xs text-[var(--muted)]">Top, Heart, dan Base</span>
       </div>
 
-      <div className="flex items-center gap-2 border-b border-neutral-800/80 pb-2" role="tablist">
+      <div className="flex items-center gap-2 border-b border-[var(--line)] pb-2" role="tablist">
         {LAYER_TABS.map((tab) => {
           const count =
             tab.key === 'top' ? topNotes.length : tab.key === 'middle' ? middleNotes.length : baseNotes.length;
@@ -139,7 +139,7 @@ export function FragrancePyramidFields({
               aria-selected={activeTab === tab.key}
               onClick={() => setActiveTab(tab.key)}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                activeTab === tab.key ? tab.activeClass : 'text-neutral-500 hover:text-neutral-300'
+                activeTab === tab.key ? tab.activeClass : 'text-[var(--muted)] hover:text-[var(--ink)]'
               }`}
             >
               {tab.label} ({count})
@@ -165,13 +165,13 @@ export function FragrancePyramidFields({
             }
           }}
           placeholder={`Cari master aroma atau ketik catatan baru untuk ${LAYER_LABELS[activeTab]} note...`}
-          className="flex-1 rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2 text-xs sm:text-sm text-neutral-100 placeholder-neutral-500 focus:border-amber-400 focus:outline-none"
+          className="flex-1 rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2 text-xs sm:text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
         />
         <button
           type="button"
           disabled={!enterTarget}
           onClick={confirmMatchedInput}
-          className="rounded-xl bg-neutral-800 px-4 py-2 text-xs font-medium text-neutral-200 hover:bg-neutral-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="rounded-xl border border-[var(--control-line)] bg-[var(--surface-hover)] px-4 py-2 text-xs font-medium text-[var(--ink)] hover:opacity-85 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           + Pilih
         </button>
@@ -193,11 +193,11 @@ export function FragrancePyramidFields({
       />
 
       {/* Active selected notes for current pyramid layer */}
-      <div className="mt-1 flex flex-wrap gap-2 min-h-10 p-3 rounded-xl border border-neutral-800/60 bg-neutral-950/60">
+      <div className="mt-1 flex flex-wrap gap-2 min-h-10 p-3 rounded-xl border border-[var(--line)] bg-[var(--bg)]">
         {activeNotes.map((note) => (
           <span
             key={note}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-200"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--control-line)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--ink)]"
           >
             <span
               aria-hidden="true"
@@ -209,7 +209,7 @@ export function FragrancePyramidFields({
               type="button"
               aria-label={`Hapus ${note} dari ${LAYER_LABELS[activeTab]} notes`}
               onClick={() => removeNote(activeTab, note)}
-              className="inline-flex min-h-6 min-w-6 items-center justify-center rounded text-neutral-500 hover:text-rose-400 cursor-pointer text-sm leading-none focus-visible:outline-2 focus-visible:outline-amber-400"
+              className="inline-flex min-h-6 min-w-6 items-center justify-center rounded text-[var(--muted)] hover:text-[var(--danger-text)] cursor-pointer text-sm leading-none focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
             >
               &times;
             </button>

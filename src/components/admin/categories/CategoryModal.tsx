@@ -69,16 +69,16 @@ export function CategoryModal({ isOpen, onClose, category, onSuccess }: Category
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-neutral-800 bg-neutral-900 p-6 text-neutral-100 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
-          <h3 className="font-serif text-lg font-medium text-amber-400">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] [box-shadow:var(--panel-shadow)]">
+        <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
+          <h3 className="font-serif text-lg font-medium text-[var(--gold)]">
             {category ? 'Edit Kategori' : 'Tambah Kategori Baru'}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-neutral-400 hover:text-white"
+            className="rounded p-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
             aria-label="Tutup modal"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -88,15 +88,15 @@ export function CategoryModal({ isOpen, onClose, category, onSuccess }: Category
         </div>
 
         {error && (
-          <div className="mt-4 rounded-lg border border-red-500/30 bg-red-950/40 p-3 text-xs text-red-300">
+          <div className="mt-4 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] p-3 text-xs text-[var(--danger-text)]">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
-            <label className="block font-mono text-xs text-neutral-400 mb-1">
-              Nama Kategori <span className="text-amber-500">*</span>
+            <label className="block font-mono text-xs text-[var(--muted)] mb-1">
+              Nama Kategori <span className="text-[var(--gold)]">*</span>
             </label>
             <input
               type="text"
@@ -104,12 +104,12 @@ export function CategoryModal({ isOpen, onClose, category, onSuccess }: Category
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Discovery Set, Artisanal Ouds"
               required
-              className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500/60 focus:outline-none"
+              className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-xs text-neutral-400 mb-1">
+            <label className="block font-mono text-xs text-[var(--muted)] mb-1">
               Slug URL (opsional)
             </label>
             <input
@@ -117,29 +117,29 @@ export function CategoryModal({ isOpen, onClose, category, onSuccess }: Category
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               placeholder="otomatis dari nama jika kosong"
-              className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500/60 focus:outline-none"
+              className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-xs text-neutral-400 mb-1">Deskripsi</label>
+            <label className="block font-mono text-xs text-[var(--muted)] mb-1">Deskripsi</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
               placeholder="Deskripsi singkat kurasi koleksi wewangian ini..."
-              className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500/60 focus:outline-none"
+              className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block font-mono text-xs text-neutral-400 mb-1">Urutan Tampilan</label>
+              <label className="block font-mono text-xs text-[var(--muted)] mb-1">Urutan Tampilan</label>
               <input
                 type="number"
                 value={displayOrder}
                 onChange={(e) => setDisplayOrder(parseInt(e.target.value, 10) || 0)}
-                className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500/60 focus:outline-none"
+                className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
               />
             </div>
             <div className="flex flex-col justify-end">
@@ -148,26 +148,26 @@ export function CategoryModal({ isOpen, onClose, category, onSuccess }: Category
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="rounded border-neutral-800 bg-neutral-950 text-amber-500 focus:ring-amber-500/20"
+                  className="rounded border-[var(--control-line)] bg-[var(--bg)] accent-[var(--gold)]"
                 />
-                <span className="text-xs text-neutral-300">Status Aktif</span>
+                <span className="text-xs text-[var(--ink)]/90">Status Aktif</span>
               </label>
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-neutral-800">
+          <div className="flex justify-end gap-3 pt-3 border-t border-[var(--line)]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSaving}
-              className="rounded-lg px-4 py-2 text-xs font-medium text-neutral-400 hover:bg-neutral-800"
+              className="rounded-lg px-4 py-2 text-xs font-medium text-[var(--muted)] hover:bg-[var(--surface-hover)] cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-lg bg-amber-500 px-5 py-2 text-xs font-medium text-black hover:bg-amber-400 disabled:opacity-50"
+              className="rounded-lg bg-[var(--gold)] px-5 py-2 text-xs font-medium text-[var(--gold-ink)] hover:bg-[var(--gold-strong)] disabled:opacity-50 cursor-pointer"
             >
               {isSaving ? 'Menyimpan...' : 'Simpan Kategori'}
             </button>

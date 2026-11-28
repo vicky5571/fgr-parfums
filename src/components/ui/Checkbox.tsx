@@ -23,8 +23,8 @@ export function Checkbox({
 
   const accentStyles =
     accentColor === 'emerald'
-      ? 'peer-checked:bg-emerald-500 peer-checked:border-emerald-500 text-neutral-950'
-      : 'peer-checked:bg-amber-500 peer-checked:border-amber-500 text-neutral-950';
+      ? 'peer-checked:bg-[var(--ok-solid)] peer-checked:border-[var(--ok-solid)] text-[var(--gold-ink)]'
+      : 'peer-checked:bg-[var(--gold)] peer-checked:border-[var(--gold)] text-[var(--gold-ink)]';
 
   return (
     <label
@@ -43,7 +43,7 @@ export function Checkbox({
           {...props}
         />
         <span
-          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border border-neutral-700 bg-neutral-900 transition-all duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-neutral-950 peer-checked:[&>svg]:opacity-100 ${accentStyles} ${className}`}
+          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border border-[var(--control-line)] bg-[var(--bg)] transition-all duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--gold)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--bg)] peer-checked:[&>svg]:opacity-100 ${accentStyles} ${className}`}
         >
           <svg
             className={`h-3 w-3 transition-opacity duration-150 ${checked ? 'opacity-100' : 'opacity-0'}`}
@@ -63,12 +63,12 @@ export function Checkbox({
       {(label || description) && (
         <div className="flex flex-col">
           {label && (
-            <span className="text-xs sm:text-sm text-neutral-300 font-sans group-hover:text-neutral-100 transition-colors">
+            <span className="text-xs sm:text-sm text-[var(--ink)]/85 font-sans group-hover:text-[var(--ink)] transition-colors">
               {label}
             </span>
           )}
           {description && (
-            <span className="font-mono text-[10px] text-neutral-500 mt-0.5">
+            <span className="font-mono text-[10px] text-[var(--muted)] mt-0.5">
               {description}
             </span>
           )}

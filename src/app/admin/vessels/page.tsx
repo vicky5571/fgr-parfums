@@ -16,11 +16,11 @@ export default async function AdminVesselsPage() {
     <div className="flex flex-col gap-6">
       <AdminHeaderTabs />
 
-      <div className="border-b border-neutral-900 pb-6">
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-neutral-100">
+      <div className="border-b border-[var(--line)] pb-6">
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--ink)]">
           Manajemen Bejana Bespoke
         </h1>
-        <p className="mt-1 text-xs sm:text-sm text-neutral-400">
+        <p className="mt-1 text-xs sm:text-sm text-[var(--muted)]">
           Atur ketersediaan flacon kaca 30ml / 50ml dan harga dasar atelier (EDP &amp; Extrait) yang tampil langsung di halaman peracikan /bespoke.
         </p>
       </div>

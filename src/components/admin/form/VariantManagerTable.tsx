@@ -56,26 +56,26 @@ export function VariantManagerTable({
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6 backdrop-blur-sm">
-      <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
+    <div className="flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] [box-shadow:var(--panel-shadow)] p-6 backdrop-blur-sm">
+      <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
         <div>
-          <h3 className="font-serif text-base font-bold text-neutral-100">
+          <h3 className="font-serif text-base font-bold text-[var(--ink)]">
             3. Varian Ukuran & Harga Botol
           </h3>
-          <p className="text-xs text-neutral-400">Atur ukuran 30ml, 50ml, harga, dan ketersediaan stok.</p>
+          <p className="text-xs text-[var(--muted)]">Atur ukuran 30ml, 50ml, harga, dan ketersediaan stok.</p>
         </div>
         <button
           type="button"
           onClick={handleAddVariant}
-          className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 text-xs font-semibold text-amber-400 hover:bg-amber-500/20 cursor-pointer"
+          className="rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--gold-strong)] hover:opacity-90 cursor-pointer"
         >
           + Tambah Varian
         </button>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs text-neutral-300">
-          <thead className="border-b border-neutral-800 bg-neutral-950/60 uppercase tracking-wider text-[10px] text-neutral-400">
+        <table className="w-full text-left text-xs text-[var(--ink)]">
+          <thead className="border-b border-[var(--line)] bg-[var(--bg)] uppercase tracking-wider text-[10px] text-[var(--muted)]">
             <tr>
               <th className="px-3 py-2.5">Nama Varian</th>
               <th className="px-3 py-2.5">Ukuran (ml)</th>
@@ -85,7 +85,7 @@ export function VariantManagerTable({
               <th className="px-3 py-2.5 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-800/40">
+          <tbody className="divide-y divide-[var(--line)]">
             {variants.map((v, idx) => (
               <tr key={idx}>
                 <td className="px-3 py-2">
@@ -95,7 +95,7 @@ export function VariantManagerTable({
                     value={v.name}
                     onChange={(e) => handleUpdateVariant(idx, { name: e.target.value })}
                     placeholder="e.g. 30ml"
-                    className="w-24 rounded-lg border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100 focus:border-amber-400 focus:outline-none"
+                    className="w-24 rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
                   />
                 </td>
                 <td className="px-3 py-2">
@@ -106,7 +106,7 @@ export function VariantManagerTable({
                       handleUpdateVariant(idx, { sizeMl: Number(e.target.value) || undefined })
                     }
                     placeholder="30"
-                    className="w-16 rounded-lg border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100 focus:border-amber-400 focus:outline-none"
+                    className="w-16 rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
                   />
                 </td>
                 <td className="px-3 py-2">
@@ -119,7 +119,7 @@ export function VariantManagerTable({
                     onChange={(e) =>
                       handleUpdateVariant(idx, { price: Number(e.target.value) || 0 })
                     }
-                    className="w-28 rounded-lg border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs font-mono text-amber-300 focus:border-amber-400 focus:outline-none"
+                    className="w-28 rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-mono text-[var(--gold-strong)] focus:border-[var(--gold)] focus:outline-none"
                   />
                 </td>
                 <td className="px-3 py-2">
@@ -139,14 +139,14 @@ export function VariantManagerTable({
                     value={v.sku || ''}
                     onChange={(e) => handleUpdateVariant(idx, { sku: e.target.value })}
                     placeholder="FRG-30"
-                    className="w-24 rounded-lg border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-400 focus:border-amber-400 focus:outline-none"
+                    className="w-24 rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
                   />
                 </td>
                 <td className="px-3 py-2 text-right">
                   <button
                     type="button"
                     onClick={() => handleRemoveVariant(idx)}
-                    className="text-neutral-500 hover:text-rose-400 transition cursor-pointer text-xs"
+                    className="text-[var(--muted)] hover:text-[var(--danger-text)] transition cursor-pointer text-xs"
                   >
                     Hapus
                   </button>

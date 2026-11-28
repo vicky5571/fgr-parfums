@@ -11,19 +11,19 @@ export default async function AdminJournalPage() {
     <div className="flex flex-col gap-6">
       <AdminHeaderTabs />
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-900 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--line)] pb-6">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-neutral-100">
-            Jurnal & Esai Olfaktori
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--ink)]">
+            Jurnal &amp; Esai Olfaktori
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-neutral-400">
+          <p className="mt-1 text-xs sm:text-sm text-[var(--muted)]">
             Kelola narasi editorial, panduan bahan baku Nusantara, dan ritual wewangian.
           </p>
         </div>
 
         <Link
           href="/admin/journal/new"
-          className="inline-flex items-center justify-center rounded-xl bg-amber-500 px-5 py-2.5 text-xs sm:text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 shadow-lg shadow-amber-500/10"
+          className="inline-flex items-center justify-center rounded-xl bg-[var(--gold)] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[var(--gold-ink)] transition hover:bg-[var(--gold-strong)]"
         >
           + Tulis Artikel Baru
         </Link>

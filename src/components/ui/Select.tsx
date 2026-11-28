@@ -112,7 +112,7 @@ export function Select({
         <label
           id={`${selectId}-label`}
           htmlFor={selectId}
-          className="block font-mono text-xs uppercase tracking-wider text-neutral-400 mb-1.5"
+          className="block font-mono text-xs uppercase tracking-wider text-[var(--muted)] mb-1.5"
         >
           {label}
         </label>
@@ -129,14 +129,14 @@ export function Select({
         disabled={disabled}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
         onKeyDown={handleKeyDown}
-        className={`w-full flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-100 transition-colors focus:border-amber-400 focus:outline-none cursor-pointer ${
+        className={`w-full flex items-center justify-between rounded-xl border border-[var(--control-line)] bg-[var(--surface)] text-[var(--ink)] transition-colors focus:border-[var(--gold)] focus:outline-none cursor-pointer ${
           isSm ? 'px-2.5 py-1.5 text-xs' : 'px-4 py-2.5 text-sm'
-        } ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-neutral-700'}`}
+        } ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-[var(--ink)]/60'}`}
       >
         <span className="truncate">{selectedOption ? selectedOption.label : placeholder}</span>
         <svg
-          className={`w-4 h-4 text-neutral-400 shrink-0 ml-2 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-amber-400' : ''
+          className={`w-4 h-4 text-[var(--muted)] shrink-0 ml-2 transition-transform duration-200 ${
+            isOpen ? 'rotate-180 text-[var(--gold)]' : ''
           }`}
           fill="none"
           viewBox="0 0 24 24"
@@ -152,7 +152,7 @@ export function Select({
           id={listboxId}
           role="listbox"
           tabIndex={-1}
-          className={`absolute left-0 right-0 z-50 rounded-xl border border-neutral-800 bg-neutral-900/95 backdrop-blur-md py-1.5 shadow-2xl max-h-60 overflow-y-auto focus:outline-none ${
+          className={`absolute left-0 right-0 z-50 rounded-xl border border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-md py-1.5 [box-shadow:var(--panel-shadow)] max-h-60 overflow-y-auto focus:outline-none ${
             align === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
           }`}
         >
@@ -171,15 +171,15 @@ export function Select({
                   isSm ? 'text-xs' : 'text-sm'
                 } ${
                   isSelected
-                    ? 'bg-amber-500/10 text-amber-400 font-medium'
+                    ? 'bg-[var(--gold-soft)] text-[var(--gold-strong)] font-medium'
                     : isFocused
-                      ? 'bg-neutral-800/80 text-white'
-                      : 'text-neutral-200'
+                      ? 'bg-[var(--surface-hover)] text-[var(--ink)]'
+                      : 'text-[var(--ink)]/90'
                 } ${option.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
               >
                 <span className="truncate">{option.label}</span>
                 {isSelected && (
-                  <svg className="w-3.5 h-3.5 text-amber-400 shrink-0 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-3.5 h-3.5 text-[var(--gold-strong)] shrink-0 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                   </svg>
                 )}

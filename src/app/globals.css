@@ -23,6 +23,18 @@
   --gold-border: rgba(154, 91, 19, 0.40);
   --control-line: #8F877C;
   --panel-shadow: 0 12px 32px -12px rgba(20, 18, 16, 0.08);
+  --ok-bg: rgba(5, 150, 105, 0.11);
+  --ok-text: #065F46;
+  --ok-border: rgba(5, 150, 105, 0.35);
+  --ok-solid: #047857;
+  --ok-dot: #059669;
+  --danger-bg: rgba(179, 38, 30, 0.10);
+  --danger-text: #9F1239;
+  --danger-border: rgba(179, 38, 30, 0.32);
+  --danger-dot: #B3261E;
+  --info-bg: rgba(2, 132, 199, 0.10);
+  --info-text: #075985;
+  --info-border: rgba(2, 132, 199, 0.32);
   --pcard-glow-opacity: 0.42;
 
   --f-citrus: #E0B232;
@@ -63,6 +75,18 @@
   --gold-border: rgba(251, 191, 36, 0.45);
   --control-line: #63636B;
   --panel-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.65);
+  --ok-bg: rgba(2, 44, 34, 0.75);
+  --ok-text: #34D399;
+  --ok-border: rgba(16, 185, 129, 0.30);
+  --ok-solid: #10B981;
+  --ok-dot: #34D399;
+  --danger-bg: rgba(76, 5, 25, 0.65);
+  --danger-text: #FDA4AF;
+  --danger-border: rgba(244, 63, 94, 0.32);
+  --danger-dot: #F87171;
+  --info-bg: rgba(56, 189, 248, 0.12);
+  --info-text: #38BDF8;
+  --info-border: rgba(56, 189, 248, 0.30);
   --pcard-glow-opacity: 0.95;
 
   --aura-alpha-1: 24%;

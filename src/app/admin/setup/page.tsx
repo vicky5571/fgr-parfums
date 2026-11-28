@@ -11,16 +11,16 @@ export default async function AdminSetupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-950 flex flex-col items-center justify-center px-6 py-12 text-neutral-100">
-      <div className="w-full max-w-md rounded-3xl border border-neutral-800 bg-neutral-900/60 p-8 backdrop-blur-md shadow-2xl">
+    <div className="min-h-screen bg-[var(--bg)] flex flex-col items-center justify-center px-6 py-12 text-[var(--ink)] transition-colors">
+      <div className="w-full max-w-md rounded-3xl border border-[var(--line)] bg-[var(--surface)]/90 p-8 backdrop-blur-md [box-shadow:var(--panel-shadow)]">
         <div className="text-center mb-8">
-          <span className="inline-block rounded-full bg-amber-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-amber-400 border border-amber-500/20 mb-3">
+          <span className="inline-block rounded-full bg-[var(--gold-soft)] px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-[var(--gold-strong)] border border-[var(--gold-border)] mb-3">
             In-App Setup
           </span>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-neutral-100">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--ink)]">
             Setup Admin Perdana
           </h1>
-          <p className="mt-2 text-xs sm:text-sm text-neutral-400">
+          <p className="mt-2 text-xs sm:text-sm text-[var(--muted)]">
             Buat akun admin pertama untuk mengelola katalog wewangian dan pesanan WhatsApp.
           </p>
         </div>

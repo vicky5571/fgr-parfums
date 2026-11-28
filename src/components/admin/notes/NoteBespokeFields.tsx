@@ -33,9 +33,9 @@ export function NoteBespokeFields({
   ]);
 
   return (
-    <div className="space-y-3.5 rounded-xl border border-neutral-800 bg-neutral-950/60 p-3.5">
-      <div className="flex items-center justify-between border-b border-neutral-800/80 pb-2">
-        <span className="font-mono text-[10px] uppercase tracking-wider text-amber-400">
+    <div className="space-y-3.5 rounded-xl border border-[var(--line)] bg-[var(--bg)]/80 p-3.5">
+      <div className="flex items-center justify-between border-b border-[var(--line)] pb-2">
+        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--gold)]">
           Pengaturan Peracikan Bespoke
         </span>
       </div>
@@ -49,11 +49,11 @@ export function NoteBespokeFields({
 
       <div>
         <div className="flex items-center justify-between mb-1">
-          <label className="font-mono text-xs text-neutral-400">
+          <label className="font-mono text-xs text-[var(--muted)]">
             Biaya Tambahan Bespoke (Rp)
           </label>
           {bespokeSurcharge > 0 && (
-            <span className="font-mono text-[10px] text-amber-400">
+            <span className="font-mono text-[10px] text-[var(--gold)]">
               +{formatRupiah(bespokeSurcharge)} / formula
             </span>
           )}
@@ -68,20 +68,20 @@ export function NoteBespokeFields({
             onChangeSurcharge(Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed) : 0);
           }}
           placeholder="0"
-          className="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 focus:border-amber-500/60 focus:outline-none"
+          className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
         />
       </div>
 
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label className="font-mono text-xs text-neutral-400">
+          <label className="font-mono text-xs text-[var(--muted)]">
             Warna Cairan Botol (Hex)
           </label>
           <button
             type="button"
             disabled={liquidColor === null}
             onClick={() => onChangeColor(null)}
-            className="font-mono text-[10px] text-neutral-400 hover:text-amber-400 disabled:opacity-40 disabled:cursor-default cursor-pointer"
+            className="font-mono text-[10px] text-[var(--muted)] hover:text-[var(--gold)] disabled:opacity-40 disabled:cursor-default cursor-pointer"
           >
             Otomatis
           </button>
@@ -93,7 +93,7 @@ export function NoteBespokeFields({
             value={effectiveColor}
             onChange={(e) => onChangeColor(e.target.value.toUpperCase())}
             aria-label="Pilih warna cairan bespoke"
-            className="h-8 w-10 cursor-pointer rounded border border-neutral-700 bg-neutral-900 p-0.5"
+            className="h-8 w-10 cursor-pointer rounded border border-[var(--control-line)] bg-[var(--surface)] p-0.5"
           />
 
           <div className="flex items-center gap-1.5">
@@ -105,15 +105,15 @@ export function NoteBespokeFields({
                 aria-label={`Pilih warna ${hex}`}
                 className={`h-6 w-6 rounded-full border transition-transform hover:scale-110 cursor-pointer ${
                   liquidColor?.toUpperCase() === hex
-                    ? 'border-amber-400 ring-2 ring-amber-400/30'
-                    : 'border-white/20'
+                    ? 'border-[var(--gold)] ring-2 ring-[var(--gold-border)]'
+                    : 'border-[var(--ink)]/20'
                 }`}
                 style={{ backgroundColor: hex }}
               />
             ))}
           </div>
 
-          <span className="ml-auto font-mono text-[10px] text-neutral-400">
+          <span className="ml-auto font-mono text-[10px] text-[var(--muted)]">
             {liquidColor ? `Kustom ${liquidColor}` : `Auto (${effectiveColor})`}
           </span>
         </div>

@@ -50,7 +50,7 @@ export function CategoryTable({ initialCategories }: CategoryTableProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="font-mono text-xs uppercase tracking-wider text-neutral-400">
+        <p className="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
           Total: {categories.length} Kategori
         </p>
         <button
@@ -59,20 +59,20 @@ export function CategoryTable({ initialCategories }: CategoryTableProps) {
             setSelectedCategory(null);
             setIsModalOpen(true);
           }}
-          className="rounded-lg bg-amber-500 px-4 py-2 font-mono text-xs font-medium text-black hover:bg-amber-400"
+          className="rounded-lg bg-[var(--gold)] px-4 py-2 font-mono text-xs font-medium text-[var(--gold-ink)] hover:bg-[var(--gold-strong)] cursor-pointer transition-colors"
         >
           + Tambah Kategori
         </button>
       </div>
 
       {errorBanner && (
-        <div className="rounded-xl border border-red-500/30 bg-red-950/40 p-4 text-xs text-red-200">
+        <div className="rounded-xl border border-[var(--danger-border)] bg-[var(--danger-bg)] p-4 text-xs text-[var(--danger-text)]">
           <div className="flex items-center justify-between">
             <span>{errorBanner}</span>
             <button
               type="button"
               onClick={() => setErrorBanner(null)}
-              className="ml-4 text-neutral-400 hover:text-white"
+              className="ml-4 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
             >
               Tutup
             </button>
@@ -80,44 +80,44 @@ export function CategoryTable({ initialCategories }: CategoryTableProps) {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-neutral-800 bg-neutral-900/60">
-        <table className="w-full text-left font-sans text-xs text-neutral-300">
-          <thead className="border-b border-neutral-800 bg-neutral-950/80 font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+      <div className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--surface)]/85">
+        <table className="w-full text-left font-sans text-xs text-[var(--ink)]/85">
+          <thead className="border-b border-[var(--line)] bg-[var(--surface-hover)]/75 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
             <tr>
               <th className="px-4 py-3 text-center">Urutan</th>
-              <th className="px-4 py-3">Nama & Deskripsi</th>
+              <th className="px-4 py-3">Nama &amp; Deskripsi</th>
               <th className="px-4 py-3">Slug</th>
               <th className="px-4 py-3 text-center">Produk Terkait</th>
               <th className="px-4 py-3 text-center">Status</th>
               <th className="px-4 py-3 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-800/60">
+          <tbody className="divide-y divide-[var(--line)]">
             {categories.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-neutral-500">
+                <td colSpan={6} className="py-8 text-center text-[var(--muted)]">
                   Belum ada kategori yang terdaftar.
                 </td>
               </tr>
             ) : (
               categories.map((cat) => (
-                <tr key={cat.id} className="hover:bg-neutral-800/40">
-                  <td className="px-4 py-3 text-center font-mono text-neutral-400">
+                <tr key={cat.id} className="hover:bg-[var(--surface-hover)]/45">
+                  <td className="px-4 py-3 text-center font-mono text-[var(--muted)]">
                     {cat.displayOrder}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="font-medium text-neutral-100">{cat.name}</span>
+                    <span className="font-medium text-[var(--ink)]">{cat.name}</span>
                     {cat.description && (
-                      <p className="mt-0.5 text-[11px] text-neutral-400 max-w-sm truncate">
+                      <p className="mt-0.5 text-[11px] text-[var(--muted)] max-w-sm truncate">
                         {cat.description}
                       </p>
                     )}
                   </td>
-                  <td className="px-4 py-3 font-mono text-neutral-400">
+                  <td className="px-4 py-3 font-mono text-[var(--muted)]">
                     {cat.slug}
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <span className="rounded-full bg-neutral-800 px-2.5 py-0.5 font-mono text-[10px] text-amber-400">
+                    <span className="rounded-full border border-[var(--gold-border)] bg-[var(--gold-soft)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--gold-strong)]">
                       {cat.productCount ?? 0}
                     </span>
                   </td>
@@ -125,10 +125,10 @@ export function CategoryTable({ initialCategories }: CategoryTableProps) {
                     <button
                       type="button"
                       onClick={() => handleToggleActive(cat.id, cat.isActive)}
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider cursor-pointer ${
                         cat.isActive
-                          ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/40'
-                          : 'bg-neutral-800 text-neutral-400 border border-neutral-700'
+                          ? 'bg-[var(--ok-bg)] text-[var(--ok-text)] border border-[var(--ok-border)]'
+                          : 'bg-[var(--bg)] text-[var(--muted)] border border-[var(--control-line)]'
                       }`}
                     >
                       {cat.isActive ? 'Aktif' : 'Nonaktif'}
@@ -141,7 +141,7 @@ export function CategoryTable({ initialCategories }: CategoryTableProps) {
                         setSelectedCategory(cat);
                         setIsModalOpen(true);
                       }}
-                      className="text-neutral-400 hover:text-amber-400 font-mono text-[11px]"
+                      className="text-[var(--muted)] hover:text-[var(--gold)] font-mono text-[11px] cursor-pointer"
                     >
                       Edit
                     </button>
@@ -149,7 +149,7 @@ export function CategoryTable({ initialCategories }: CategoryTableProps) {
                       type="button"
                       disabled={deletingId === cat.id}
                       onClick={() => handleDelete(cat.id, cat.name)}
-                      className="text-neutral-500 hover:text-red-400 font-mono text-[11px] disabled:opacity-40"
+                      className="text-[var(--muted)] hover:text-[var(--danger-text)] font-mono text-[11px] disabled:opacity-40 cursor-pointer"
                     >
                       {deletingId === cat.id ? 'Menghapus...' : 'Hapus'}
                     </button>

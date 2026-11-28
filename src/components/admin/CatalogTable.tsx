@@ -48,16 +48,16 @@ export function CatalogTable({ products }: CatalogTableProps) {
           placeholder="Cari parfum atau kategori..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full sm:w-72 rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2 text-xs sm:text-sm text-neutral-100 placeholder-neutral-500 focus:border-amber-400 focus:outline-none"
+          className="w-full sm:w-72 rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2 text-xs sm:text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
         />
-        <span className="text-xs text-neutral-500">
-          Total: <strong className="text-neutral-300">{filteredProducts.length}</strong> wewangian
+        <span className="text-xs text-[var(--muted)]">
+          Total: <strong className="text-[var(--ink)]">{filteredProducts.length}</strong> wewangian
         </span>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-neutral-800 bg-neutral-900/60 shadow-xl backdrop-blur-sm">
-        <table className="w-full text-left text-xs sm:text-sm text-neutral-300">
-          <thead className="border-b border-neutral-800 bg-neutral-950/80 text-[11px] uppercase tracking-wider text-neutral-400">
+      <div className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)]/85 [box-shadow:var(--panel-shadow)] backdrop-blur-sm">
+        <table className="w-full text-left text-xs sm:text-sm text-[var(--ink)]/85">
+          <thead className="border-b border-[var(--line)] bg-[var(--surface-hover)]/75 text-[11px] uppercase tracking-wider text-[var(--muted)]">
             <tr>
               <th className="px-5 py-4">Wewangian</th>
               <th className="px-5 py-4">Kategori</th>
@@ -66,14 +66,14 @@ export function CatalogTable({ products }: CatalogTableProps) {
               <th className="px-5 py-4 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-800/60">
+          <tbody className="divide-y divide-[var(--line)]">
             {filteredProducts.map((p) => {
               const primaryImg = p.images?.find((img) => img.isPrimary) || p.images?.[0];
               return (
-                <tr key={p.id} className="transition hover:bg-neutral-800/20">
+                <tr key={p.id} className="transition hover:bg-[var(--surface-hover)]/45">
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 p-1 flex items-center justify-center">
+                      <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--bg)] p-1 flex items-center justify-center">
                         {primaryImg ? (
                           <Image
                             src={primaryImg.imageUrl}
@@ -83,13 +83,13 @@ export function CatalogTable({ products }: CatalogTableProps) {
                             className="h-full w-full object-contain"
                           />
                         ) : (
-                          <span className="text-[10px] text-neutral-600">FRG</span>
+                          <span className="text-[10px] text-[var(--muted)]">FRG</span>
                         )}
                       </div>
                       <div>
-                        <div className="font-serif font-bold text-neutral-100">{p.name}</div>
+                        <div className="font-serif font-bold text-[var(--ink)]">{p.name}</div>
                         {p.tagline && (
-                          <div className="line-clamp-1 text-[11px] text-neutral-500 font-light">
+                          <div className="line-clamp-1 text-[11px] text-[var(--muted)] font-light">
                             {p.tagline}
                           </div>
                         )}
@@ -98,7 +98,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
                   </td>
 
                   <td className="px-5 py-4">
-                    <span className="rounded-full bg-neutral-900 border border-neutral-800 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-neutral-300">
+                    <span className="rounded-full bg-[var(--bg)] border border-[var(--line)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--ink)]/85">
                       {p.categories && p.categories.length > 0
                         ? p.categories.map((c) => c.name).join(', ')
                         : p.gender || p.category || 'UNISEX'}
@@ -125,8 +125,8 @@ export function CatalogTable({ products }: CatalogTableProps) {
                       onClick={() => handleToggleActive(p.id, p.isActive)}
                       className={`rounded-full px-3 py-1 text-xs font-semibold border transition cursor-pointer ${
                         p.isActive
-                          ? 'border-emerald-500/30 bg-emerald-950/80 text-emerald-400'
-                          : 'border-neutral-700 bg-neutral-900 text-neutral-500'
+                          ? 'border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok-text)]'
+                          : 'border-[var(--control-line)] bg-[var(--bg)] text-[var(--muted)]'
                       }`}
                     >
                       {p.isActive ? 'Aktif' : 'Arsip'}
@@ -137,7 +137,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
                     <div className="flex items-center justify-end gap-2">
                       <Link
                         href={`/admin/products/${p.id}/edit`}
-                        className="rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-amber-400 hover:text-amber-400"
+                        className="rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-1.5 text-xs font-medium text-[var(--ink)]/85 transition hover:border-[var(--gold)] hover:text-[var(--gold)]"
                       >
                         Edit
                       </Link>
@@ -145,7 +145,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
                         type="button"
                         disabled={isPending}
                         onClick={() => handleDelete(p.id, p.name)}
-                        className="rounded-lg border border-neutral-800 bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-500 transition hover:border-rose-500/40 hover:bg-rose-950/50 hover:text-rose-400 cursor-pointer"
+                        className="rounded-lg border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-medium text-[var(--muted)] transition hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)] cursor-pointer"
                       >
                         Hapus
                       </button>

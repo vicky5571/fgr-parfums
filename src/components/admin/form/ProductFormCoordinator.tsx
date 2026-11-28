@@ -181,7 +181,7 @@ export function ProductFormCoordinator({
     <>
       <form onSubmit={handleSubmit} className="flex flex-col gap-8 pb-16">
         {errorMessage && (
-          <div className="rounded-2xl border border-rose-500/30 bg-rose-950/60 p-4 text-xs sm:text-sm text-rose-300">
+          <div className="rounded-2xl border border-[var(--danger-border)] bg-[var(--danger-bg)] p-4 text-xs sm:text-sm text-[var(--danger-text)]">
             {errorMessage}
           </div>
         )}
@@ -213,10 +213,10 @@ export function ProductFormCoordinator({
           onChange={setImages}
         />
 
-        <div className="sticky bottom-6 z-20 flex items-center justify-between rounded-2xl border border-neutral-800 bg-neutral-950/90 p-4 backdrop-blur-md shadow-2xl">
+        <div className="sticky bottom-6 z-20 flex items-center justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-4 backdrop-blur-md [box-shadow:var(--panel-shadow)]">
           <Link
             href="/admin"
-            className="text-xs font-semibold text-neutral-400 hover:text-neutral-200 transition"
+            className="text-xs font-semibold text-[var(--muted)] hover:text-[var(--ink)] transition"
           >
             ← Batal & Kembali
           </Link>
@@ -224,7 +224,7 @@ export function ProductFormCoordinator({
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-xl bg-amber-500 px-6 py-3 text-xs sm:text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 disabled:opacity-50 cursor-pointer shadow-lg shadow-amber-500/20"
+            className="rounded-xl bg-[var(--gold)] px-6 py-3 text-xs sm:text-sm font-semibold text-[var(--gold-ink)] transition hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-sm"
           >
             {isSaving ? 'Menyimpan...' : initialData ? 'Perbarui Wewangian' : 'Simpan Wewangian Baru'}
           </button>

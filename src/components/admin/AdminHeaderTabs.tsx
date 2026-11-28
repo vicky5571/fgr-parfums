@@ -23,15 +23,15 @@ export function AdminHeaderTabs() {
   ];
 
   return (
-    <nav className="flex flex-wrap items-center gap-2 border-b border-neutral-800 pb-3 font-mono text-xs uppercase tracking-wider">
+    <nav className="flex flex-wrap items-center gap-2 border-b border-[var(--line)] pb-3 font-mono text-xs uppercase tracking-wider">
       {tabs.map((tab) => (
         <Link
           key={tab.href}
           href={tab.href}
           className={`rounded-lg px-4 py-2 transition-colors ${
             tab.active
-              ? 'bg-neutral-800 text-amber-400 font-semibold'
-              : 'text-neutral-400 hover:bg-neutral-900 hover:text-neutral-200'
+              ? 'bg-[var(--surface-hover)] text-[var(--gold-strong)] font-semibold border border-[var(--line)]'
+              : 'text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)]'
           }`}
         >
           {tab.label}

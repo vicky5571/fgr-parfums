@@ -175,7 +175,7 @@ export function JournalFormCoordinator({
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-4xl mx-auto flex flex-col gap-8 pb-16">
       {errorMessage && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 p-4 text-xs text-rose-300">
+        <div className="rounded-xl border border-[var(--danger-border)] bg-[var(--danger-bg)] p-4 text-xs text-[var(--danger-text)]">
           {errorMessage}
         </div>
       )}
@@ -208,7 +208,7 @@ export function JournalFormCoordinator({
         onFieldChange={handleContentFieldChange}
       />
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-neutral-800 pt-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[var(--line)] pt-6">
         <Checkbox
           label="Publikasikan langsung ke pembaca etalase (/journal)"
           checked={isPublished}
@@ -219,14 +219,14 @@ export function JournalFormCoordinator({
         <div className="flex items-center gap-3">
           <Link
             href="/admin/journal"
-            className="rounded-xl border border-neutral-800 bg-neutral-900 px-5 py-2.5 text-xs sm:text-sm text-neutral-400 hover:text-neutral-200 transition"
+            className="rounded-xl border border-[var(--control-line)] bg-[var(--surface)] px-5 py-2.5 text-xs sm:text-sm text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition"
           >
             Batal
           </Link>
           <button
             type="submit"
             disabled={isSaving || isUploading}
-            className="rounded-xl bg-amber-500 px-6 py-2.5 text-xs sm:text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 disabled:opacity-50 shadow-lg shadow-amber-500/10 cursor-pointer"
+            className="rounded-xl bg-[var(--gold)] px-6 py-2.5 text-xs sm:text-sm font-semibold text-[var(--gold-ink)] transition hover:opacity-90 disabled:opacity-50 shadow-sm cursor-pointer"
           >
             {isSaving ? 'Menyimpan...' : isEditMode ? 'Simpan Perubahan' : 'Terbitkan Artikel'}
           </button>

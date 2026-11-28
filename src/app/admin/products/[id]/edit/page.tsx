@@ -67,19 +67,19 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-3 text-xs text-neutral-500">
-        <Link href="/admin" className="hover:text-neutral-300">
+      <div className="flex items-center gap-3 text-xs text-[var(--muted)]">
+        <Link href="/admin" className="hover:text-[var(--ink)]">
           Katalog
         </Link>
         <span>/</span>
-        <span className="text-amber-400 font-medium">Edit: {product.name}</span>
+        <span className="text-[var(--gold)] font-medium">Edit: {product.name}</span>
       </div>
 
       <div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-neutral-100">
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--ink)]">
           Edit Wewangian: {product.name}
         </h1>
-        <p className="mt-1 text-xs sm:text-sm text-neutral-400">
+        <p className="mt-1 text-xs sm:text-sm text-[var(--muted)]">
           Perbarui data formula, varian botol, harga, atau piramida aroma.
         </p>
       </div>

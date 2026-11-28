@@ -65,14 +65,14 @@ export function BasicInfoFields({
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6 backdrop-blur-sm">
-      <h3 className="font-serif text-base font-bold text-neutral-100 border-b border-neutral-800 pb-3">
+    <div className="flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 [box-shadow:var(--panel-shadow)]">
+      <h3 className="font-serif text-base font-bold text-[var(--ink)] border-b border-[var(--line)] pb-3">
         1. Informasi Dasar Wewangian
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
             Nama Parfum *
           </label>
           <input
@@ -81,12 +81,12 @@ export function BasicInfoFields({
             value={name}
             onChange={(e) => handleNameChange(e.target.value)}
             placeholder="e.g. Santal Royal"
-            className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm text-neutral-100 focus:border-amber-400 focus:outline-none"
+            className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
             Slug URL *
           </label>
           <input
@@ -95,13 +95,13 @@ export function BasicInfoFields({
             value={slug}
             onChange={(e) => onChange({ slug: e.target.value })}
             placeholder="e.g. santal-royal"
-            className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm text-neutral-100 font-mono text-xs focus:border-amber-400 focus:outline-none"
+            className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] font-mono text-xs focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
           Tagline Singkat
         </label>
         <input
@@ -109,12 +109,12 @@ export function BasicInfoFields({
           value={tagline}
           onChange={(e) => onChange({ tagline: e.target.value })}
           placeholder="e.g. Kehangatan kayu cendana yang memikat dan elegan"
-          className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm text-neutral-100 focus:border-amber-400 focus:outline-none"
+          className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
         />
       </div>
 
       <div>
-        <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
           Deskripsi Lengkap *
         </label>
         <textarea
@@ -123,13 +123,13 @@ export function BasicInfoFields({
           value={description}
           onChange={(e) => onChange({ description: e.target.value })}
           placeholder="Ceritakan kisah aroma, nuansa emosional, dan karakter wewangian..."
-          className="w-full rounded-xl border border-neutral-800 bg-neutral-900 p-4 text-sm text-neutral-100 focus:border-amber-400 focus:outline-none"
+          className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] p-4 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
         />
       </div>
 
       {availableCategories && availableCategories.length > 0 && (
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-2">
             Kategori Koleksi (Bisa Pilih Lebih Dari Satu)
           </label>
           <div className="flex flex-wrap gap-2">
@@ -155,8 +155,8 @@ export function BasicInfoFields({
                   }}
                   className={`rounded-full px-3.5 py-1.5 font-mono text-xs transition cursor-pointer ${
                     isSelected
-                      ? 'bg-amber-400 text-black font-semibold'
-                      : 'bg-neutral-800 text-neutral-400 hover:text-white'
+                      ? 'bg-[var(--gold)] text-[var(--gold-ink)] font-semibold'
+                      : 'bg-[var(--surface-hover)] text-[var(--muted)] hover:text-[var(--ink)]'
                   }`}
                 >
                   {cat.name}
@@ -176,7 +176,7 @@ export function BasicInfoFields({
         />
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
             Longevity (Ketahanan)
           </label>
           <input
@@ -184,12 +184,12 @@ export function BasicInfoFields({
             value={longevity}
             onChange={(e) => onChange({ longevity: e.target.value })}
             placeholder="e.g. 8-12 Jam"
-            className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm text-neutral-100 focus:border-amber-400 focus:outline-none"
+            className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5">
             Sillage (Jejak Aroma)
           </label>
           <input
@@ -197,7 +197,7 @@ export function BasicInfoFields({
             value={sillage}
             onChange={(e) => onChange({ sillage: e.target.value })}
             placeholder="e.g. Moderate to Strong"
-            className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm text-neutral-100 focus:border-amber-400 focus:outline-none"
+            className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
       </div>

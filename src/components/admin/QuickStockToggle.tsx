@@ -15,9 +15,9 @@ const STATUS_OPTIONS: Array<{
   label: string;
   colorClass: string;
 }> = [
-  { value: 'IN_STOCK', label: 'Ready', colorClass: 'text-emerald-400 bg-emerald-950/80 border-emerald-500/30' },
-  { value: 'PRE_ORDER', label: 'PO', colorClass: 'text-amber-400 bg-amber-950/80 border-amber-500/30' },
-  { value: 'OUT_OF_STOCK', label: 'Habis', colorClass: 'text-rose-400 bg-rose-950/80 border-rose-500/30' },
+  { value: 'IN_STOCK', label: 'Ready', colorClass: 'text-[var(--ok-text)] bg-[var(--ok-bg)] border-[var(--ok-border)]' },
+  { value: 'PRE_ORDER', label: 'PO', colorClass: 'text-[var(--gold-strong)] bg-[var(--gold-soft)] border-[var(--gold-border)]' },
+  { value: 'OUT_OF_STOCK', label: 'Habis', colorClass: 'text-[var(--danger-text)] bg-[var(--danger-bg)] border-[var(--danger-border)]' },
 ];
 
 export function QuickStockToggle({
@@ -43,8 +43,8 @@ export function QuickStockToggle({
   }
 
   return (
-    <div className="flex items-center gap-1.5 bg-neutral-950/80 rounded-xl p-1 border border-neutral-800">
-      <span className="text-[11px] font-mono text-neutral-400 px-1.5">{variantName}</span>
+    <div className="flex items-center gap-1.5 bg-[var(--bg)]/90 rounded-xl p-1 border border-[var(--line)]">
+      <span className="text-[11px] font-mono text-[var(--muted)] px-1.5">{variantName}</span>
       <div className="flex items-center gap-1">
         {STATUS_OPTIONS.map((opt) => {
           const isSelected = status === opt.value;
@@ -57,7 +57,7 @@ export function QuickStockToggle({
               className={`rounded-lg px-2 py-0.5 text-[10px] font-semibold transition cursor-pointer border ${
                 isSelected
                   ? opt.colorClass
-                  : 'border-transparent text-neutral-500 hover:text-neutral-300 hover:bg-neutral-900'
+                  : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)]'
               } ${isPending ? 'opacity-50' : ''}`}
             >
               {opt.label}

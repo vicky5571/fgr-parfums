@@ -50,7 +50,7 @@ export function FragranceNoteTable({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="font-mono text-xs uppercase tracking-wider text-neutral-400">
+        <p className="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
           Total: {notes.length} Catatan Aroma
         </p>
         <button
@@ -59,20 +59,20 @@ export function FragranceNoteTable({
             setSelectedNote(null);
             setIsModalOpen(true);
           }}
-          className="rounded-lg bg-amber-500 px-4 py-2 font-mono text-xs font-medium text-black hover:bg-amber-400"
+          className="rounded-lg bg-[var(--gold)] px-4 py-2 font-mono text-xs font-medium text-[var(--gold-ink)] hover:bg-[var(--gold-strong)] cursor-pointer transition-colors"
         >
           + Tambah Catatan Aroma
         </button>
       </div>
 
       {errorBanner && (
-        <div className="rounded-xl border border-red-500/30 bg-red-950/40 p-4 text-xs text-red-200">
+        <div className="rounded-xl border border-[var(--danger-border)] bg-[var(--danger-bg)] p-4 text-xs text-[var(--danger-text)]">
           <div className="flex items-center justify-between">
             <span>{errorBanner}</span>
             <button
               type="button"
               onClick={() => setErrorBanner(null)}
-              className="ml-4 text-neutral-400 hover:text-white"
+              className="ml-4 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
             >
               Tutup
             </button>
@@ -80,9 +80,9 @@ export function FragranceNoteTable({
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-neutral-800 bg-neutral-900/60">
-        <table className="w-full text-left font-sans text-xs text-neutral-300">
-          <thead className="border-b border-neutral-800 bg-neutral-950/80 font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+      <div className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--surface)]/85">
+        <table className="w-full text-left font-sans text-xs text-[var(--ink)]/85">
+          <thead className="border-b border-[var(--line)] bg-[var(--surface-hover)]/75 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
             <tr>
               <th className="px-4 py-3">Nama Aroma</th>
               <th className="px-4 py-3">Famili Olfaktori</th>
@@ -91,54 +91,54 @@ export function FragranceNoteTable({
               <th className="px-4 py-3 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-800/60">
+          <tbody className="divide-y divide-[var(--line)]">
             {notes.length === 0 ? (
               <tr>
-                <td colSpan={5} className="py-8 text-center text-neutral-500">
+                <td colSpan={5} className="py-8 text-center text-[var(--muted)]">
                   Belum ada catatan aroma yang terdaftar.
                 </td>
               </tr>
             ) : (
               notes.map((item) => (
-                <tr key={item.id} className="hover:bg-neutral-800/40">
-                  <td className="px-4 py-3 font-medium text-neutral-100">
+                <tr key={item.id} className="hover:bg-[var(--surface-hover)]/45">
+                  <td className="px-4 py-3 font-medium text-[var(--ink)]">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full border border-white/20"
+                        className="h-2.5 w-2.5 shrink-0 rounded-full border border-[var(--ink)]/20"
                         style={{ backgroundColor: getIngredientColor(item.name, [item]) }}
                         aria-hidden="true"
                       />
                       <span>{item.name}</span>
-                      <span className="rounded bg-neutral-800/90 px-1.5 py-0.5 font-mono text-[10px] text-neutral-300 border border-neutral-700">
+                      <span className="rounded bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink)]/85 border border-[var(--line)]">
                         {formatNoteCategoryLabel(item.noteCategory)}
                       </span>
                       {(item.bespokeSurcharge ?? 0) > 0 && (
-                        <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] text-amber-300 border border-amber-500/25">
+                        <span className="rounded bg-[var(--gold-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--gold-strong)] border border-[var(--gold-border)]">
                           +{formatRupiah(item.bespokeSurcharge!)}
                         </span>
                       )}
                       {item.isBespokeActive === false && (
-                        <span className="rounded bg-neutral-800 px-1.5 py-0.5 font-mono text-[10px] text-neutral-500 border border-neutral-700">
+                        <span className="rounded bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--muted)] border border-[var(--control-line)]">
                           Nonaktif Bespoke
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-mono text-neutral-400">
-                    <span className="rounded-full bg-neutral-800 px-2.5 py-0.5 text-[10px] text-neutral-300 border border-neutral-700/60">
+                  <td className="px-4 py-3 font-mono text-[var(--muted)]">
+                    <span className="rounded-full bg-[var(--bg)] px-2.5 py-0.5 text-[10px] text-[var(--ink)]/85 border border-[var(--line)]">
                       {item.olfactoryFamily || 'Aromatic'}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-neutral-400 max-w-xs truncate">
+                  <td className="px-4 py-3 text-[var(--muted)] max-w-xs truncate">
                     {item.description || '-'}
                   </td>
                   <td className="px-4 py-3 text-center">
                     <div className="inline-flex items-center gap-1.5 font-mono text-[10px]">
-                      <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-amber-400" title="Total Wewangian">
+                      <span className="rounded border border-[var(--gold-border)] bg-[var(--gold-soft)] px-1.5 py-0.5 font-semibold text-[var(--gold-strong)]" title="Total Wewangian">
                         {item.totalUsage}x
                       </span>
                       <span
-                        className="text-neutral-400 whitespace-nowrap"
+                        className="text-[var(--muted)] whitespace-nowrap"
                         title={`Top: ${item.topCount} · Heart: ${item.middleCount} · Base: ${item.baseCount}`}
                       >
                         {formatPyramidUsageSummary(item)}
@@ -155,7 +155,7 @@ export function FragranceNoteTable({
                           setSelectedNote(item);
                           setIsModalOpen(true);
                         }}
-                        className="inline-flex min-h-7 min-w-7 items-center justify-center rounded-md p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-amber-400 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2"
+                        className="inline-flex min-h-7 min-w-7 items-center justify-center rounded-md p-1.5 text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--gold)] transition cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--gold)] focus-visible:outline-offset-2"
                       >
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
                           <path d="M12 20h9" />
@@ -169,8 +169,8 @@ export function FragranceNoteTable({
                         disabled={deletingId === item.id}
                         aria-busy={deletingId === item.id}
                         onClick={() => handleDelete(item.id, item.name)}
-                        className={`inline-flex min-h-7 min-w-7 items-center justify-center rounded-md p-1.5 text-neutral-500 hover:bg-neutral-800 hover:text-red-400 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2 ${
-                          deletingId === item.id ? 'animate-pulse text-red-400' : ''
+                        className={`inline-flex min-h-7 min-w-7 items-center justify-center rounded-md p-1.5 text-[var(--muted)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)] transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[var(--gold)] focus-visible:outline-offset-2 ${
+                          deletingId === item.id ? 'animate-pulse text-[var(--danger-text)]' : ''
                         }`}
                       >
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
