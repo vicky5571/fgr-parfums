@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { BespokeVesselConfig, BespokeVesselSize } from '../../../types/index.ts';
 import { formatRupiah } from '../../../lib/formatters.ts';
 import { updateBespokeVesselAction } from '../../../actions/bespoke-vessels.ts';
+import { VesselRenameModal } from './VesselRenameModal.tsx';
 
 interface BespokeVesselManagerProps {
   initialVessels: BespokeVesselConfig[];
@@ -28,6 +29,16 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
   const [pendingSize, setPendingSize] = useState<BespokeVesselSize | null>(null);
   const [savedSize, setSavedSize] = useState<BespokeVesselSize | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [renamingVessel, setRenamingVessel] = useState<BespokeVesselConfig | null>(null);
+
+  const parseDraftPrice = (raw: string) => (raw.trim() === '' ? Number.NaN : Number(raw));
+
+  const applyVesselUpdate = (updated: BespokeVesselConfig) => {
+    setVessels((prev) => prev.map((v) => (v.sizeMl === updated.sizeMl ? updated : v)));
+    setErrorBanner(null);
+    setSavedSize(updated.sizeMl);
+    router.refresh();
+  };
 
   const handleToggleAvailability = async (vessel: BespokeVesselConfig) => {
     setPendingSize(vessel.sizeMl);
@@ -47,17 +58,12 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
       return;
     }
 
-    setVessels((prev) => prev.map((v) => (v.sizeMl === res.data!.sizeMl ? res.data! : v)));
-    setSavedSize(vessel.sizeMl);
-    router.refresh();
+    applyVesselUpdate(res.data);
   };
 
   const handleSavePrices = async (e: React.FormEvent, vessel: BespokeVesselConfig) => {
     e.preventDefault();
     const draft = draftPrices[vessel.sizeMl];
-    const parsedEdp = draft.edp.trim() === '' ? Number.NaN : Number(draft.edp);
-    const parsedExtrait = draft.extrait.trim() === '' ? Number.NaN : Number(draft.extrait);
-
     setPendingSize(vessel.sizeMl);
     setErrorBanner(null);
     setSavedSize(null);
@@ -65,8 +71,8 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
     const res = await updateBespokeVesselAction({
       sizeMl: vessel.sizeMl,
       isAvailable: vessel.isAvailable,
-      priceEdp: parsedEdp,
-      priceExtrait: parsedExtrait,
+      priceEdp: parseDraftPrice(draft.edp),
+      priceExtrait: parseDraftPrice(draft.extrait),
     });
 
     setPendingSize(null);
@@ -76,13 +82,11 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
     }
 
     const updated = res.data;
-    setVessels((prev) => prev.map((v) => (v.sizeMl === updated.sizeMl ? updated : v)));
     setDraftPrices((prev) => ({
       ...prev,
       [updated.sizeMl]: { edp: String(updated.priceEdp), extrait: String(updated.priceExtrait) },
     }));
-    setSavedSize(updated.sizeMl);
-    router.refresh();
+    applyVesselUpdate(updated);
   };
 
   const sortedVessels = [...vessels].sort((a, b) => a.sizeMl - b.sizeMl);
@@ -106,8 +110,8 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
         {sortedVessels.map((vessel) => {
           const isPending = pendingSize === vessel.sizeMl;
           const draft = draftPrices[vessel.sizeMl];
-          const numEdp = draft.edp.trim() === '' ? Number.NaN : Number(draft.edp);
-          const numExtrait = draft.extrait.trim() === '' ? Number.NaN : Number(draft.extrait);
+          const numEdp = parseDraftPrice(draft.edp);
+          const numExtrait = parseDraftPrice(draft.extrait);
           const belowEdp = Number.isFinite(numEdp) && Number.isFinite(numExtrait) && numExtrait < numEdp;
 
           return (
@@ -121,9 +125,23 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
                   <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
                     Kapasitas Flacon
                   </span>
-                  <h2 className="font-serif text-xl font-bold text-[var(--ink)]">
-                    {vessel.label} {vessel.subtitle}
-                  </h2>
+                  <div className="mt-0.5 flex items-center gap-1.5">
+                    <h2 className="font-serif text-xl font-bold text-[var(--ink)]">
+                      {vessel.label} {vessel.subtitle}
+                    </h2>
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => setRenamingVessel(vessel)}
+                      aria-label={`Ubah nama bejana ${vessel.sizeMl}ml`}
+                      title="Ubah nama bejana"
+                      className="rounded-md p-1.5 text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--gold)] transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
+                    >
+                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
 
                 <button
@@ -146,62 +164,41 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
               </div>
 
               <div className="space-y-4">
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="font-mono text-xs text-[var(--muted)]">
-                      Harga Dasar EDP 20% (Rp)
-                    </label>
-                    {Number.isFinite(numEdp) && numEdp >= 0 && (
-                      <span className="font-mono text-[11px] text-[var(--gold)]">
-                        {formatRupiah(Math.round(numEdp))}
-                      </span>
+                {(
+                  [
+                    { key: 'edp', label: 'Harga Dasar EDP 20% (Rp)', value: draft.edp, num: numEdp },
+                    { key: 'extrait', label: 'Harga Dasar Extrait 35% (Rp)', value: draft.extrait, num: numExtrait },
+                  ] as const
+                ).map((field) => (
+                  <div key={field.key}>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="font-mono text-xs text-[var(--muted)]">{field.label}</label>
+                      {Number.isFinite(field.num) && field.num >= 0 && (
+                        <span className="font-mono text-[11px] text-[var(--gold)]">
+                          {formatRupiah(Math.round(field.num))}
+                        </span>
+                      )}
+                    </div>
+                    <input
+                      type="number"
+                      min={0}
+                      step={5000}
+                      value={field.value}
+                      onChange={(e) =>
+                        setDraftPrices((prev) => ({
+                          ...prev,
+                          [vessel.sizeMl]: { ...prev[vessel.sizeMl], [field.key]: e.target.value },
+                        }))
+                      }
+                      className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
+                    />
+                    {field.key === 'extrait' && belowEdp && (
+                      <p className="mt-1.5 font-mono text-[10px] text-[var(--gold)]">
+                        Catatan: Harga Extrait umumnya &ge; harga EDP.
+                      </p>
                     )}
                   </div>
-                  <input
-                    type="number"
-                    min={0}
-                    step={5000}
-                    value={draft.edp}
-                    onChange={(e) =>
-                      setDraftPrices((prev) => ({
-                        ...prev,
-                        [vessel.sizeMl]: { ...prev[vessel.sizeMl], edp: e.target.value },
-                      }))
-                    }
-                    className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="font-mono text-xs text-[var(--muted)]">
-                      Harga Dasar Extrait 35% (Rp)
-                    </label>
-                    {Number.isFinite(numExtrait) && numExtrait >= 0 && (
-                      <span className="font-mono text-[11px] text-[var(--gold)]">
-                        {formatRupiah(Math.round(numExtrait))}
-                      </span>
-                    )}
-                  </div>
-                  <input
-                    type="number"
-                    min={0}
-                    step={5000}
-                    value={draft.extrait}
-                    onChange={(e) =>
-                      setDraftPrices((prev) => ({
-                        ...prev,
-                        [vessel.sizeMl]: { ...prev[vessel.sizeMl], extrait: e.target.value },
-                      }))
-                    }
-                    className="w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] focus:border-[var(--gold)] focus:outline-none"
-                  />
-                  {belowEdp && (
-                    <p className="mt-1.5 font-mono text-[10px] text-[var(--gold)]">
-                      Catatan: Harga Extrait umumnya &ge; harga EDP.
-                    </p>
-                  )}
-                </div>
+                ))}
               </div>
 
               <div className="flex items-center justify-between border-t border-[var(--line)] pt-4">
@@ -220,6 +217,12 @@ export function BespokeVesselManager({ initialVessels }: BespokeVesselManagerPro
           );
         })}
       </div>
+
+      <VesselRenameModal
+        vessel={renamingVessel}
+        onClose={() => setRenamingVessel(null)}
+        onSuccess={applyVesselUpdate}
+      />
     </div>
   );
 }

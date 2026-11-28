@@ -126,8 +126,10 @@ export function generateBespokeOrderText(
   formula: BespokeFormula,
   pricing: BespokePriceBreakdown,
   storeName: string = 'FRG Parfume',
-  recipient?: RecipientDetails
+  recipient?: RecipientDetails,
+  vesselDisplayName?: string
 ): string {
+  const formatLabel = vesselDisplayName?.trim() || `${formula.vesselSize}ml`;
   const preciousText = pricing.preciousNotesSurcharges.length > 0
     ? `\n• Bahan Langka: ${pricing.preciousNotesSurcharges.map((p) => `${p.noteName} (+${formatRupiah(p.surcharge)})`).join(', ')}`
     : '';
@@ -143,7 +145,7 @@ export function generateBespokeOrderText(
   return `Halo ${storeName} Atelier, saya ingin memesan wewangian racikan kustom:
 
 *Detail Formula Bespoke:*
-• Format: ${formula.vesselSize}ml ${formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait de Parfum (35%)' : 'Eau de Parfum (20%)'}
+• Format: ${formatLabel} ${formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait de Parfum (35%)' : 'Eau de Parfum (20%)'}
 • Kemasan: ${formula.boxPackaging === 'MAHOGANY_WOOD' ? 'Mahogany Wood Box' : 'Atelier Rigid Coffret Box'}
 
 *Piramida Olfaktori:*
@@ -152,7 +154,7 @@ export function generateBespokeOrderText(
 • Base Notes (${formula.ratios.base}%): ${formula.baseNotes.join(', ') || '-'}
 
 *Estimasi Biaya:*
-• Format ${formula.vesselSize}ml: ${formatRupiah(pricing.basePrice + pricing.concentrationSurcharge)}${preciousText}
+• Format ${formatLabel}: ${formatRupiah(pricing.basePrice + pricing.concentrationSurcharge)}${preciousText}
 • Kartu Resep Formula: Gratis (Atelier Privilege)
 • Total Biaya: ${formatRupiah(pricing.totalPrice)}${buyerBlock}
 
@@ -167,9 +169,10 @@ export function generateBespokeOrderUrl(
   formula: BespokeFormula,
   pricing: BespokePriceBreakdown,
   config: WhatsAppConfig,
-  recipient?: RecipientDetails
+  recipient?: RecipientDetails,
+  vesselDisplayName?: string
 ): string {
-  const text = generateBespokeOrderText(formula, pricing, config.storeName, recipient);
+  const text = generateBespokeOrderText(formula, pricing, config.storeName, recipient, vesselDisplayName);
   const cleanPhone = config.phoneNumber.replace(/[^0-9]/g, '');
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
 }

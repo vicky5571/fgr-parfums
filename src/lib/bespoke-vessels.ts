@@ -6,6 +6,7 @@ import type {
 import {
   DEFAULT_BESPOKE_VESSELS,
   cloneDefaultVessels,
+  formatVesselDisplayName,
   hasAvailableVessel,
   normalizeVesselInput,
   resolveInitialVesselSize,
@@ -13,6 +14,7 @@ import {
 
 export {
   DEFAULT_BESPOKE_VESSELS,
+  formatVesselDisplayName,
   hasAvailableVessel,
   normalizeVesselInput,
   resolveInitialVesselSize,
@@ -78,6 +80,8 @@ export async function updateBespokeVesselInDatabase(
 
   const defaults = DEFAULT_BESPOKE_VESSELS.find((d) => d.sizeMl === normalized.sizeMl)!;
   const existing = memoryVesselStore.find((v) => v.sizeMl === normalized.sizeMl) ?? defaults;
+  const nextLabel = normalized.label ?? existing.label;
+  const nextSubtitle = normalized.subtitle ?? existing.subtitle;
 
   const isSupabaseConfigured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -88,8 +92,8 @@ export async function updateBespokeVesselInDatabase(
       const supabase = await createServerSupabaseClient();
       const payload = {
         size_ml: normalized.sizeMl,
-        label: existing.label,
-        subtitle: existing.subtitle,
+        label: nextLabel,
+        subtitle: nextSubtitle,
         is_available: normalized.isAvailable,
         price_edp: normalized.priceEdp,
         price_extrait: normalized.priceExtrait,
@@ -113,6 +117,8 @@ export async function updateBespokeVesselInDatabase(
 
   const updated: BespokeVesselConfig = {
     ...existing,
+    label: nextLabel,
+    subtitle: nextSubtitle,
     isAvailable: normalized.isAvailable,
     priceEdp: normalized.priceEdp,
     priceExtrait: normalized.priceExtrait,

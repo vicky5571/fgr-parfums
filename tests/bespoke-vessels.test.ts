@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_BESPOKE_VESSELS,
+  formatVesselDisplayName,
   getAllBespokeVessels,
   hasAvailableVessel,
   normalizeVesselInput,
@@ -107,4 +108,63 @@ test('updateBespokeVesselInDatabase: updates offline memory store and resets cle
   const reset = await getAllBespokeVessels();
   assert.equal(reset[1].isAvailable, true);
   assert.equal(reset[1].priceEdp, 319000);
+});
+
+test('normalizeVesselInput & updateBespokeVesselInDatabase: validates and persists label and subtitle', async () => {
+  assert.equal(formatVesselDisplayName({ label: ' 30ml ', subtitle: ' Travel Pocket ' }), '30ml Travel Pocket');
+
+  const emptyLabel = normalizeVesselInput({
+    sizeMl: 30,
+    isAvailable: true,
+    priceEdp: 219000,
+    priceExtrait: 249000,
+    label: '   ',
+    subtitle: 'Pocket Flacon',
+  });
+  assert.equal(emptyLabel.valid, false);
+
+  const emptySub = normalizeVesselInput({
+    sizeMl: 30,
+    isAvailable: true,
+    priceEdp: 219000,
+    priceExtrait: 249000,
+    label: '30ml',
+    subtitle: '   ',
+  });
+  assert.equal(emptySub.valid, false);
+
+  const longLabel = normalizeVesselInput({
+    sizeMl: 30,
+    isAvailable: true,
+    priceEdp: 219000,
+    priceExtrait: 249000,
+    label: 'x'.repeat(31),
+    subtitle: 'Valid',
+  });
+  assert.equal(longLabel.valid, false);
+
+  resetMemoryVessels();
+  const renamed = await updateBespokeVesselInDatabase({
+    sizeMl: 30,
+    isAvailable: true,
+    priceEdp: 219000,
+    priceExtrait: 249000,
+    label: '  30 ml  ',
+    subtitle: '  Pocket Signature  ',
+  });
+  assert.equal(renamed.success, true);
+  assert.equal(renamed.data?.label, '30 ml');
+  assert.equal(renamed.data?.subtitle, 'Pocket Signature');
+
+  // Subsequent price-only update preserves renamed label & subtitle cleanly
+  const priced = await updateBespokeVesselInDatabase({
+    sizeMl: 30,
+    isAvailable: false,
+    priceEdp: 229000,
+    priceExtrait: 259000,
+  });
+  assert.equal(priced.data?.label, '30 ml');
+  assert.equal(priced.data?.subtitle, 'Pocket Signature');
+
+  resetMemoryVessels();
 });

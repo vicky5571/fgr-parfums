@@ -148,6 +148,16 @@ test('generateBespokeOrderText & Url: produces valid, structured, url-safe Whats
   assert.ok(url.includes(encodeURIComponent('Oud Kalimantan')));
   assert.ok(!text.includes('*Data Pembeli:*'));
 
+  const customVesselText = generateBespokeOrderText(
+    formula,
+    pricing,
+    'FRG Parfume',
+    undefined,
+    '50ml Atelier Signature'
+  );
+  assert.ok(customVesselText.includes('Format: 50ml Atelier Signature Extrait de Parfum (35%)'));
+  assert.ok(customVesselText.includes('Format 50ml Atelier Signature:'));
+
   const textWithBuyer = generateBespokeOrderText(formula, pricing, 'FRG Parfume', {
     customerName: '  Aditya Pratama ',
     shippingAddress: 'Jl. Senopati No. 12, Jakarta Selatan',

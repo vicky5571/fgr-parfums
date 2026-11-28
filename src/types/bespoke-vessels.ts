@@ -15,4 +15,6 @@ export interface BespokeVesselUpdateInput {
   isAvailable: boolean;
   priceEdp: number;
   priceExtrait: number;
+  label?: string;
+  subtitle?: string;
 }

@@ -20,6 +20,7 @@ interface ReviewStepProps {
   whatsAppInquiryUrl: string;
   recipient: RecipientDetails;
   onChangeRecipient: (field: keyof RecipientDetails, value: string) => void;
+  vesselDisplayName?: string;
 }
 
 export function ReviewStep({
@@ -31,6 +32,7 @@ export function ReviewStep({
   whatsAppInquiryUrl,
   recipient,
   onChangeRecipient,
+  vesselDisplayName,
 }: ReviewStepProps) {
   const { displayedErrors, nameInputRef, addressInputRef, guardOrderAction } =
     useRecipientValidation(recipient);
@@ -132,7 +134,7 @@ export function ReviewStep({
         </span>
 
         <div className="flex justify-between text-xs text-[var(--ink)]/80">
-          <span>Bejana {formula.vesselSize}ml Standard</span>
+          <span>{vesselDisplayName?.trim() || `Bejana ${formula.vesselSize}ml Standard`}</span>
           <span className="font-mono">{formatRupiah(pricing.basePrice)}</span>
         </div>
 

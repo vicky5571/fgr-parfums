@@ -9,7 +9,7 @@ import type {
   FragranceNote,
 } from '../../types/index.ts';
 import { calculateBespokePrice } from '../../lib/bespoke.ts';
-import { DEFAULT_BESPOKE_VESSELS } from '../../lib/bespoke-vessel-utils.ts';
+import { DEFAULT_BESPOKE_VESSELS, formatVesselDisplayName } from '../../lib/bespoke-vessel-utils.ts';
 import { DEFAULT_STORE_CONFIG } from '../../lib/mock-data.ts';
 import {
   generateBespokeInquiryUrl,
@@ -58,12 +58,23 @@ export function BespokeCoordinator({
     []
   );
 
+  const selectedVesselDisplayName = useMemo(() => {
+    const match = vessels.find((v) => v.sizeMl === state.formula.vesselSize);
+    return match ? formatVesselDisplayName(match) : `${state.formula.vesselSize}ml`;
+  }, [vessels, state.formula.vesselSize]);
+
   const whatsAppOrderUrl = useMemo(
     () =>
       state.step === 4
-        ? generateBespokeOrderUrl(state.formula, pricing, DEFAULT_STORE_CONFIG, recipient)
+        ? generateBespokeOrderUrl(
+            state.formula,
+            pricing,
+            DEFAULT_STORE_CONFIG,
+            recipient,
+            selectedVesselDisplayName
+          )
         : '',
-    [state.step, state.formula, pricing, recipient]
+    [state.step, state.formula, pricing, recipient, selectedVesselDisplayName]
   );
 
   const handleSelectStep = useCallback((step: number) => dispatch({ type: 'SET_STEP', step }), []);
@@ -186,6 +197,7 @@ export function BespokeCoordinator({
                   whatsAppInquiryUrl={whatsAppInquiryUrl}
                   recipient={recipient}
                   onChangeRecipient={setField}
+                  vesselDisplayName={selectedVesselDisplayName}
                 />
               )}
             </div>

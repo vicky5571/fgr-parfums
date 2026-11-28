@@ -16,5 +16,6 @@ Format penamaan: `YYYY-MM-DD-<feature>-design.md`.
 - [2026-11-28: Bespoke Light Atelier WCAG Contrast & Interactive Control Legibility](2026-11-28-bespoke-light-atelier-wcag-contrast-design.md)
 - [2026-11-28: Shared Admin Light/Dark Theme Toggle & Semantic Status Tokens](2026-11-28-admin-light-dark-theme-design.md)
 - [2026-11-28: Per-Product Fragrance Note Display Name Alias](2026-11-28-per-product-note-display-name-design.md)
+- [2026-11-28: Bespoke Vessel Separate Label & Subtitle Editing via Rename Modal](2026-11-28-bespoke-vessel-rename-modal-design.md)
 - [2026-11-28: Gender-Only Catalog Taxonomy & Full Removal of Product Categories](2026-11-28-gender-only-taxonomy-and-category-purge-design.md)
 

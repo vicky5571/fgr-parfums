@@ -1,13 +1,17 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Completed — Per-Product Fragrance Note Display Name Alias (`ADR-0038`)
+- **Active Phase:** Completed — Bespoke Vessel Separate Label & Subtitle Editing via Rename Modal (`ADR-0039`)
 - **Date:** 2026-11-28
-- **Status:** Implementasi penuh **ADR-0038** (*Per-Product Fragrance Note Display Name Alias on `product_notes`*) selesai: kolom `display_name` ditambahkan di `supabase/migrations/20261128000003_add_product_note_display_name.sql`, SSOT `NoteStory.displayName?`, helper resolusi/pencarian (`note-story.ts`, `note-pyramid-helpers.ts`, `formatters.ts`), persistensi (`note-persistence.ts`), `catalog-mapper.ts` (`147` LOC) + `catalog.ts` (`124` LOC), form admin `NoteStoryFields.tsx` (`87` LOC), serta tampilan PDP/Katalog (`/products/[slug]`, `/catalog`). Gerbang `drift:check`, `npm test` (`84/84`), dan `npm run build:check` (`40/40` rute) lulus 100%.
+- **Status:** Implementasi penuh **ADR-0039** (*Bespoke Vessel Separate Label & Subtitle Editing via Rename Modal*) selesai: ikon pensil ditambahkan di samping judul tiap bejana pada `BespokeVesselManager.tsx` (`228` LOC) yang membuka dialog modal `VesselRenameModal.tsx` (`179` LOC) dengan dua input terpisah (`label` 1–30 karakter, `subtitle` 1–60 karakter), pratinjau langsung, validasi, serta sinkronisasi ke Stage 4 `ReviewStep.tsx` (`233` LOC) dan teks WhatsApp (`whatsapp.ts` `178` LOC). Seluruh gerbang `drift:check`, `npm test` (`85/85`), dan `npm run build:check` (`40/40` rute) lulus 100%.
 
 ---
 
 ## Completed This Session
+- [x] **Bespoke Vessel Separate Label & Subtitle Editing via Rename Modal (ADR-0039, Spec, Plan):**
+  - Menambahkan field opsional `label?: string` dan `subtitle?: string` pada `BespokeVesselUpdateInput` (`src/types/bespoke-vessels.ts` `20` LOC), helper `formatVesselDisplayName()` + validasi `normalizeVesselInput()` (`src/lib/bespoke-vessel-utils.ts` `93` LOC), serta persistensi di `updateBespokeVesselInDatabase()` (`src/lib/bespoke-vessels.ts` `129` LOC) agar pembaruan harga/status menjaga nama kustom tetap utuh.
+  - Membuat `src/components/admin/vessels/VesselRenameModal.tsx` (`179` LOC) terportal ke `document.body` (mendukung Light/Dark tokens, `Escape`/backdrop close, live preview) dan memasang tombol ikon pensil SVG di `src/components/admin/vessels/BespokeVesselManager.tsx` (`228` LOC) dengan ekstraksi helper `applyVesselUpdate`/`parseDraftPrice` untuk mematuhi batas `< 250 LOC`.
+  - Menyinkronkan nama bejana kustom ke Stage 4 `ReviewStep.tsx` (`233` LOC), `BespokeCoordinator.tsx` (`209` LOC), serta `generateBespokeOrderText()` / `generateBespokeOrderUrl()` (`src/lib/whatsapp.ts` `178` LOC), dengan cakupan uji unit di `tests/bespoke-vessels.test.ts` & `tests/bespoke.test.ts` (`npm test` `85/85` pass, `drift:check` & `build:check` `40/40` rute bersih).
 - [x] **Per-Product Fragrance Note Display Name Alias Implementation (ADR-0038):**
   - Menambahkan migrasi `supabase/migrations/20261128000003_add_product_note_display_name.sql` (`display_name TEXT`) dan `displayName?: string` di `NoteStory` (`src/types/index.ts` `235` LOC) dengan `Product.notes` tetap kanonis.
   - Mengimplementasikan `getDisplayedNoteName()`, resolusi `displayName` meski tanpa narasi (`note-story.ts` `59` LOC), trim bersih (`note-pyramid-helpers.ts` `242` LOC), pencarian ganda (`formatters.ts` `98` LOC), persistensi DB (`note-persistence.ts` `100` LOC), dan mengekstrak `src/lib/catalog-mapper.ts` (`147` LOC) agar `src/lib/catalog.ts` (`124` LOC) tetap `< 250` LOC bersama `fetchLiveProductBySlug` & `getFragranceNotesFromProducts`.
@@ -491,12 +495,13 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. **Ready to Commit — Per-Product Fragrance Note Display Name Alias (`ADR-0038`):**
-   - Seluruh implementasi **ADR-0038** siap di-commit pada `vicky`; jalankan migrasi `supabase/migrations/20261128000003_add_product_note_display_name.sql` terhadap Supabase database sebelum uji browser langsung pada SKUs alias (contoh: `"Dark Tuberose"`).
+1. **Ready to Commit & Visual QA — Bespoke Vessel Rename Modal (`ADR-0039`):**
+   - Seluruh implementasi **ADR-0039** siap diuji secara visual di browser pada `/admin/vessels` (klik ikon pensil di sebelah `"30ml Travel Flacon"` / `"50ml Standard Atelier"` -> uji modal Light/Dark theme, pratinjau langsung, simpan, lalu verifikasi `/bespoke` Stage 1 & Stage 4) dan di-commit pada `vicky`.
+   - Tidak ada migrasi SQL baru untuk ADR-0039 (kolom `label` dan `subtitle` pada `public.bespoke_vessels` sudah tersedia). *(Catatan sesi sebelumnya: pastikan migrasi `20261128000003_add_product_note_display_name.sql` sudah diterapkan di Supabase remote untuk `ADR-0038`.)*
 2. **Verification Gates Passing:**
-   - `npm run drift:check` (`✅ No drift detected`, semua file `< 250` LOC termasuk `catalog.ts` `124` LOC dan `catalog-mapper.ts` `147` LOC), `npm test` (`84/84` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `40/40` rute sukses).
-3. **Prior Features Verified & Stable on `vicky` (`2e71a0a`):**
-   - Pyramid Selected-Note Deduplication (`ADR-0031`), Gender-Only Catalog Taxonomy (`ADR-0037`), Shared Admin Light/Dark Theme (`ADR-0036`), Homepage Navbar Theme Parity (`ADR-0018`), Bespoke WCAG Contrast (`ADR-0035`), dan Storefront Light Atelier Parity (`ADR-0034`).
+   - `npm run drift:check` (`✅ No drift detected`, semua file `< 250` LOC termasuk `BespokeVesselManager.tsx` `228` LOC & `VesselRenameModal.tsx` `179` LOC), `npm test` (`85/85` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `40/40` rute sukses).
+3. **Prior Features Verified & Stable on `vicky` (`adb7e9b`):**
+   - Per-Product Fragrance Note Display Name Alias (`ADR-0038`), Pyramid Selected-Note Deduplication (`ADR-0031`), Gender-Only Catalog Taxonomy (`ADR-0037`), Shared Admin Light/Dark Theme (`ADR-0036`), Homepage Navbar Theme Parity (`ADR-0018`), Bespoke WCAG Contrast (`ADR-0035`), dan Storefront Light Atelier Parity (`ADR-0034`).
 
 
 ---
