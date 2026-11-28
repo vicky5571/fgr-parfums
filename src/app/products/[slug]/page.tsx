@@ -2,7 +2,7 @@ import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getAllProducts, getProductBySlug } from '../../../lib/catalog.ts';
+import { fetchLiveProducts, fetchLiveProductBySlug } from '../../../lib/catalog.ts';
 import { ProductGallery } from '../../../components/product/ProductGallery.tsx';
 import { ProductNotesTable } from '../../../components/product/ProductNotesTable.tsx';
 import { NoteStoryScrollytelling } from '../../../components/product/NoteStoryScrollytelling.tsx';
@@ -15,7 +15,7 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await fetchLiveProductBySlug(slug);
 
   if (!product) {
     return {
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export async function generateStaticParams() {
-  const products = getAllProducts();
+  const products = await fetchLiveProducts();
   return products.map((p) => ({ slug: p.slug }));
 }
 
@@ -56,7 +56,7 @@ function ProductDetailSkeleton() {
 
 async function ProductDetailContent({ params }: PageProps) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await fetchLiveProductBySlug(slug);
 
   if (!product) {
     notFound();
@@ -124,6 +124,7 @@ async function ProductDetailContent({ params }: PageProps) {
           <div className="mt-10">
             <ProductNotesTable
               notes={product.notes}
+              noteStories={product.noteStories}
               longevity={product.longevity}
               sillage={product.sillage}
             />

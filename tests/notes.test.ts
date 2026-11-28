@@ -212,7 +212,7 @@ test('persistProductNotes: reuses existing master notes case-insensitively befor
     fakeSupabase as never,
     'prod-1',
     { top: ['bergamot', 'BERGAMOT'], middle: ['Yuzu'], base: [] },
-    [{ note: 'BERGAMOT', layer: 'top', tagline: 'Bright Zest', paragraph: 'Sparkling opening.' }]
+    [{ note: 'BERGAMOT', layer: 'top', displayName: '  Bright Bergamot  ', tagline: 'Bright Zest', paragraph: 'Sparkling opening.' }]
   );
 
   assert.equal(deletedProductId, 'prod-1');
@@ -223,6 +223,7 @@ test('persistProductNotes: reuses existing master notes case-insensitively befor
       product_id: 'prod-1',
       note_id: 'db-bergamot',
       note_type: 'TOP',
+      display_name: 'Bright Bergamot',
       story_tagline: 'Bright Zest',
       story_paragraph: 'Sparkling opening.',
     },
@@ -230,6 +231,7 @@ test('persistProductNotes: reuses existing master notes case-insensitively befor
       product_id: 'prod-1',
       note_id: 'db-yuzu',
       note_type: 'MIDDLE',
+      display_name: null,
       story_tagline: null,
       story_paragraph: null,
     },

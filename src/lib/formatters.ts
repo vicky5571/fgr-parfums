@@ -1,4 +1,4 @@
-import type { ProductVariant, AvailabilityStatus, FragrancePyramid } from '../types/index.ts';
+import type { ProductVariant, AvailabilityStatus, FragrancePyramid, NoteStory } from '../types/index.ts';
 
 /**
  * Memformat nominal angka ke format mata uang Rupiah Indonesia (contoh: Rp 189.000)
@@ -75,6 +75,7 @@ export function matchesProductSearch(
     tagline?: string | null;
     description: string;
     notes?: FragrancePyramid | null;
+    noteStories?: NoteStory[] | null;
   },
   rawQuery: string
 ): boolean {
@@ -87,6 +88,10 @@ export function matchesProductSearch(
   if (product.notes) {
     const allNotes = [...product.notes.top, ...product.notes.middle, ...product.notes.base];
     if (allNotes.some((n) => n.toLowerCase().includes(q))) return true;
+  }
+
+  if (product.noteStories?.some((s) => Boolean(s.displayName?.trim()) && s.displayName!.toLowerCase().includes(q))) {
+    return true;
   }
 
   return false;

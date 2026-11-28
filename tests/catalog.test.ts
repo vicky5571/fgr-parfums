@@ -4,6 +4,7 @@ import {
   getAllProducts,
   getProductBySlug,
   getAllFragranceNotes,
+  getFragranceNotesFromProducts,
   filterProducts,
   mapSupabaseRowToProduct,
   getHighlightStories,
@@ -182,6 +183,51 @@ test('mapSupabaseRowToProduct: maps note stories in pyramid order with null fall
   );
   assert.equal(domain.noteStories?.[1].tagline, '');
   assert.equal(domain.noteStories?.[2].paragraph, 'Base paragraph.');
+});
+
+test('mapSupabaseRowToProduct & getFragranceNotesFromProducts: maps display_name without polluting canonical pyramid notes', () => {
+  const row: SupabaseProductRow = {
+    id: 'row-alias',
+    slug: 'imperial-wedding-solo',
+    name: 'Imperial Wedding Solo',
+    tagline: null,
+    description: 'Signature wedding blend.',
+    gender: 'UNISEX',
+    longevity: null,
+    sillage: null,
+    is_featured: false,
+    is_active: true,
+    created_at: '2026-11-28T00:00:00Z',
+    updated_at: '2026-11-28T00:00:00Z',
+    product_notes: [
+      {
+        note_type: 'MIDDLE',
+        display_name: '  Dark Tuberose  ',
+        fragrance_notes: { id: 'n1', name: 'Tuberose' },
+        story_tagline: null,
+        story_paragraph: null,
+      },
+      {
+        note_type: 'BASE',
+        display_name: '   ',
+        fragrance_notes: { id: 'n2', name: 'Animalik' },
+        story_tagline: null,
+        story_paragraph: null,
+      },
+    ],
+  };
+
+  const domain = mapSupabaseRowToProduct(row);
+  assert.deepEqual(domain.notes?.middle, ['Tuberose']);
+  assert.deepEqual(domain.notes?.base, ['Animalik']);
+  assert.equal(domain.noteStories?.[0].displayName, 'Dark Tuberose');
+  assert.equal('displayName' in (domain.noteStories?.[1] ?? {}), false);
+
+  const notesList = getFragranceNotesFromProducts([
+    domain,
+    { ...domain, id: 'inactive', isActive: false, notes: { top: ['HiddenNote'], middle: [], base: [] } },
+  ]);
+  assert.deepEqual(notesList, ['Animalik', 'Tuberose']);
 });
 
 test('getHighlightStories: returns 4 curated chapters with narrative copy and styling', () => {

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { NoteLayer, NoteStory, Product } from '../../types/index.ts';
-import { getNoteStory } from '../../lib/note-story.ts';
+import { getDisplayedNoteName, getNoteStory } from '../../lib/note-story.ts';
 import { getSkyPalette } from '../../lib/story-sky-colors.ts';
 import { NoteStoryStage } from './NoteStoryStage.tsx';
 import { NoteStorySky } from './NoteStorySky.tsx';
@@ -15,6 +15,7 @@ interface StoryStep {
   story: NoteStory;
   layer: NoteLayer;
   note: string;
+  displayLabel: string;
 }
 
 const LAYER_LABEL: Record<NoteLayer, string> = {
@@ -33,6 +34,7 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
           story: getNoteStory(product, note, layer),
           layer,
           note,
+          displayLabel: getDisplayedNoteName(product, note, layer),
         });
       }
     }
@@ -133,7 +135,7 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
                     : 'opacity-55'
                 }`}
               >
-                {step.note}
+                {step.displayLabel}
               </span>
             </li>
           ))}

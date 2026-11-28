@@ -41,6 +41,7 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
           images:product_images(*),
           product_notes(
             note_type,
+            display_name,
             story_tagline,
             story_paragraph,
             fragrance_notes(id, name)

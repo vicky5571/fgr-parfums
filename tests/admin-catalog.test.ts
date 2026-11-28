@@ -106,7 +106,7 @@ test('saveProductToDatabase: canonicalizes existing notes and adds unseen notes 
       base: [],
     },
     noteStories: [
-      { note: 'bergamont', layer: 'top', tagline: 'Fresh Peel', paragraph: 'Citrus lift.' },
+      { note: 'bergamont', layer: 'top', displayName: '  Royal Bergamont  ', tagline: 'Fresh Peel', paragraph: 'Citrus lift.' },
     ],
     variants: [{ name: '50ml', price: 299000, status: 'IN_STOCK', displayOrder: 1 }],
     images: [{ imageUrl: '/images/products/noir-elixir.svg', displayOrder: 1, isPrimary: true }],
@@ -117,6 +117,15 @@ test('saveProductToDatabase: canonicalizes existing notes and adds unseen notes 
   assert.ok(saved);
   assert.deepEqual(saved?.notes?.top, ['Bergamont', 'Yuzu']);
   assert.equal(saved?.noteStories?.[0].note, 'Bergamont');
+  assert.equal(saved?.noteStories?.[0].displayName, 'Royal Bergamont');
+
+  await saveProductToDatabase(
+    { ...input, noteStories: [{ note: 'bergamont', layer: 'top', displayName: '   ', tagline: 'Fresh Peel', paragraph: 'Citrus lift.' }] },
+    'yuzu-accord',
+    testId
+  );
+  const cleared = MOCK_PRODUCTS.find((p) => p.id === testId);
+  assert.equal('displayName' in (cleared?.noteStories?.[0] ?? {}), false);
 
   const allNotes = await getAllNotesWithUsage();
   assert.ok(allNotes.some((n) => n.name === 'Yuzu'));

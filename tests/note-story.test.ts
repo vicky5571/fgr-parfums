@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { Product } from '../src/types/index.ts';
-import { getNoteStory } from '../src/lib/note-story.ts';
+import { getDisplayedNoteName, getNoteStory } from '../src/lib/note-story.ts';
 import { getSkyPalette } from '../src/lib/story-sky-colors.ts';
 
 function productWithStories(noteStories: Product['noteStories']): Product {
@@ -59,6 +59,28 @@ test('getNoteStory: falls back when story is partial (only tagline)', () => {
   );
   assert.notEqual(result.tagline, 'Hanya judul');
   assert.equal(result.tagline, 'Heart · Iris');
+});
+
+test('getDisplayedNoteName & getNoteStory: resolve per-layer displayName aliases even without prose', () => {
+  const product = productWithStories([
+    { note: 'Amber', layer: 'top', displayName: '  Bright Amber  ', tagline: '', paragraph: '' },
+    { note: 'Amber', layer: 'base', displayName: 'Dark Resinous Amber', tagline: 'Trail', paragraph: 'Deep woods.' },
+    { note: 'Iris', layer: 'middle', displayName: '   ', tagline: '', paragraph: '' },
+  ]);
+
+  assert.equal(getDisplayedNoteName(product, 'amber', 'top'), 'Bright Amber');
+  assert.equal(getDisplayedNoteName(product, 'Amber', 'base'), 'Dark Resinous Amber');
+  assert.equal(getDisplayedNoteName(product, 'Iris', 'middle'), 'Iris');
+  assert.equal(getDisplayedNoteName(product, 'Oud', 'base'), 'Oud');
+
+  const topStory = getNoteStory(product, 'Amber', 'top');
+  assert.equal(topStory.note, 'Amber');
+  assert.equal(topStory.displayName, 'Bright Amber');
+  assert.equal(topStory.tagline, 'Top · Bright Amber');
+
+  const baseStory = getNoteStory(product, 'Amber', 'base');
+  assert.equal(baseStory.displayName, 'Dark Resinous Amber');
+  assert.equal(baseStory.tagline, 'Trail');
 });
 
 function luminance(hex: string): number {

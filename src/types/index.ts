@@ -50,6 +50,8 @@ export type NoteLayer = 'top' | 'middle' | 'base';
 export interface NoteStory {
   note: string;
   layer: NoteLayer;
+  /** Optional product-specific label shown in UI (e.g. "Dark Tuberose"); omitted/empty falls back to `note`. */
+  displayName?: string;
   tagline: string;
   paragraph: string;
 }

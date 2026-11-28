@@ -18,7 +18,7 @@ export function NoteStoryStage({ story }: NoteStoryStageProps) {
         {LAYER_LABEL[story.layer]}
       </span>
       <h3 className="mt-3 font-serif text-5xl leading-none sm:text-6xl lg:text-7xl">
-        {story.note}
+        {story.displayName?.trim() || story.note}
       </h3>
       <p className="mt-4 font-serif text-lg italic opacity-80 sm:text-xl">
         {story.tagline}

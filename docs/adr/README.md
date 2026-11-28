@@ -42,5 +42,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0035](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0035-bespoke-light-atelier-wcag-contrast-and-control-legibility.md) | Bespoke Light Atelier WCAG Contrast & Interactive Control Legibility | Accepted |
 | [0036](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0036-shared-admin-light-dark-theme-and-semantic-status-tokens.md) | Shared Admin Light/Dark Theme Toggle & Semantic Status Tokens | Accepted |
 | [0037](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0037-gender-only-taxonomy-and-category-purge.md) | Gender-Only Catalog Taxonomy & Full Removal of Product Categories | Accepted |
+| [0038](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0038-per-product-note-display-name-alias.md) | Per-Product Fragrance Note Display Name Alias on `product_notes` | Accepted |
 
 

@@ -1,13 +1,21 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Completed — Gender-Only Catalog Taxonomy & Full Removal of Product Categories (ADR-0037)
+- **Active Phase:** Completed — Per-Product Fragrance Note Display Name Alias (`ADR-0038`)
 - **Date:** 2026-11-28
-- **Status:** Implementasi penuh **ADR-0037** selesai: `Kategori Koleksi` (`public.categories`, `public.product_categories`, `/admin/categories`, `CategoryTable/Modal`, `actions/categories`, `lib/categories`, `tests/categories.test.ts`) telah dihapus menyeluruh dan digantikan oleh klasifikasi tunggal `Gender` (`UNISEX | MEN | WOMEN`) di form admin (`ProductFormCoordinator.tsx` `234` LOC, `BasicInfoFields.tsx` `177` LOC), `CatalogTable.tsx` (`167` LOC), serta filter etalase `/catalog` (`GenderFilter.tsx` `94` LOC). Gerbang `drift:check`, `npm test` (`81/81`), dan `npm run build:check` (`40/40` rute) lulus 100%.
+- **Status:** Implementasi penuh **ADR-0038** (*Per-Product Fragrance Note Display Name Alias on `product_notes`*) selesai: kolom `display_name` ditambahkan di `supabase/migrations/20261128000003_add_product_note_display_name.sql`, SSOT `NoteStory.displayName?`, helper resolusi/pencarian (`note-story.ts`, `note-pyramid-helpers.ts`, `formatters.ts`), persistensi (`note-persistence.ts`), `catalog-mapper.ts` (`147` LOC) + `catalog.ts` (`124` LOC), form admin `NoteStoryFields.tsx` (`87` LOC), serta tampilan PDP/Katalog (`/products/[slug]`, `/catalog`). Gerbang `drift:check`, `npm test` (`84/84`), dan `npm run build:check` (`40/40` rute) lulus 100%.
 
 ---
 
 ## Completed This Session
+- [x] **Per-Product Fragrance Note Display Name Alias Implementation (ADR-0038):**
+  - Menambahkan migrasi `supabase/migrations/20261128000003_add_product_note_display_name.sql` (`display_name TEXT`) dan `displayName?: string` di `NoteStory` (`src/types/index.ts` `235` LOC) dengan `Product.notes` tetap kanonis.
+  - Mengimplementasikan `getDisplayedNoteName()`, resolusi `displayName` meski tanpa narasi (`note-story.ts` `59` LOC), trim bersih (`note-pyramid-helpers.ts` `242` LOC), pencarian ganda (`formatters.ts` `98` LOC), persistensi DB (`note-persistence.ts` `100` LOC), dan mengekstrak `src/lib/catalog-mapper.ts` (`147` LOC) agar `src/lib/catalog.ts` (`124` LOC) tetap `< 250` LOC bersama `fetchLiveProductBySlug` & `getFragranceNotesFromProducts`.
+  - Memasang field `"Nama Tampilan Khusus (Opsional)"` di `NoteStoryFields.tsx` (`87` LOC), `display_name` pada query `/admin/products/[id]/edit`, rendering alias di `ProductNotesTable.tsx`, `NoteStoryScrollytelling.tsx`, & `NoteStoryStage.tsx`, serta live fetchers `<Suspense>` di `/products/[slug]` & `/catalog`.
+  - Menambahkan unit tests pada `tests/note-story.test.ts`, `tests/note-pyramid-helpers.test.ts`, `tests/formatters.test.ts`, `tests/catalog.test.ts`, `tests/notes.test.ts`, dan `tests/admin-catalog.test.ts` serta memverifikasi `npm run drift:check`, `npm test` (`84/84`), dan `npm run build:check` (`40/40` rute).
+- [x] **Per-Product Fragrance Note Display Name Alias Planning (ADR-0038, Spec, Plan, Handover):**
+  - Menyelesaikan Checkpoint 1–3 bersama user (memilih Opsi 1: kolom nullable `display_name TEXT` pada pivot `public.product_notes` serta `NoteStory.displayName?`, menjaga `Product.notes` tetap kanonis agar filter chip `/catalog`, `/bespoke`, dan statistik `/admin/notes` tidak terpecah).
+  - Mengatasi bentrok nomor `ADR-0037` (yang sudah dipakai Gender-Only Taxonomy) dengan merilis [ADR-0038](adr/0038-per-product-note-display-name-alias.md), [Spec Desain](superpowers/specs/2026-11-28-per-product-note-display-name-design.md), [Plan Implementasi 4-Fase](superpowers/plans/2026-11-28-per-product-note-display-name.md), serta [Execution Handover](superpowers/handover-per-product-note-display-name.md) yang mencakup seluruh snippet kode `HEAD` (`2e71a0a`), wiring `fetchLiveProducts()` / `fetchLiveProductBySlug()` ke `/catalog` & `/products/[slug]`, dan batasan ketat `< 250 LOC` (`catalog.ts` `224` LOC, `note-pyramid-helpers.ts` `236` LOC).
 - [x] **Gender-Only Catalog Taxonomy & Product Category Purge (ADR-0037, Spec, Plan):**
   - Menambahkan migrasi SQL `supabase/migrations/20261128000002_drop_legacy_product_categories.sql` (`DROP TABLE IF EXISTS public.product_categories, public.categories CASCADE`).
   - Menghapus interface `Category` dan `Product.categories` dari `src/types/index.ts` (`233` LOC), membersihkan `src/lib/catalog.ts` (`filterProducts(gender?, note?)`) serta `src/lib/catalog-mutations.ts` (`225` LOC), dan menghapus route `/admin/categories`, `CategoryTable/Modal`, `src/actions/categories.ts`, `src/lib/categories.ts`, serta `tests/categories.test.ts`.
@@ -483,12 +491,12 @@
 ---
 
 ## Pickup Instructions for Next Session
-1. **Ready to Commit — Gender-Only Catalog Taxonomy & Product Category Purge (`ADR-0037`):**
-   - `Kategori Koleksi` dan seluruh CRUD `/admin/categories` + migrasi SQL `supabase/migrations/20261128000002_drop_legacy_product_categories.sql` telah disinkronkan; form admin dan etalase `/catalog` (`GenderFilter.tsx`) kini murni berbasis `Gender` (`UNISEX | MEN | WOMEN`).
+1. **Ready to Commit — Per-Product Fragrance Note Display Name Alias (`ADR-0038`):**
+   - Seluruh implementasi **ADR-0038** siap di-commit pada `vicky`; jalankan migrasi `supabase/migrations/20261128000003_add_product_note_display_name.sql` terhadap Supabase database sebelum uji browser langsung pada SKUs alias (contoh: `"Dark Tuberose"`).
 2. **Verification Gates Passing:**
-   - Zero referensi yatim (`rg`), `npm run drift:check` (`✅ No drift detected`), `npm test` (`81/81` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `40/40` rute sukses).
-3. **Prior Features Verified & Stable on `vicky` (`3785ec7`):**
-   - Shared Admin Light/Dark Theme Toggle (`ADR-0036`), Homepage Navbar Theme Parity (`ADR-0018`), Bespoke WCAG Contrast (`ADR-0035`), Storefront Light Atelier Parity (`ADR-0034`), Brand Logo Radial Aurora (`ADR-0033`), dan Normalized Note Categories (`ADR-0032`).
+   - `npm run drift:check` (`✅ No drift detected`, semua file `< 250` LOC termasuk `catalog.ts` `124` LOC dan `catalog-mapper.ts` `147` LOC), `npm test` (`84/84` pass, `fail 0`), dan `npm run build:check` (`tsc --noEmit` + `next build` `40/40` rute sukses).
+3. **Prior Features Verified & Stable on `vicky` (`2e71a0a`):**
+   - Pyramid Selected-Note Deduplication (`ADR-0031`), Gender-Only Catalog Taxonomy (`ADR-0037`), Shared Admin Light/Dark Theme (`ADR-0036`), Homepage Navbar Theme Parity (`ADR-0018`), Bespoke WCAG Contrast (`ADR-0035`), dan Storefront Light Atelier Parity (`ADR-0034`).
 
 
 ---

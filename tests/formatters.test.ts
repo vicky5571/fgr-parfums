@@ -150,3 +150,21 @@ test('matchesProductSearch: matches queries across name, slug, tagline, descript
   // Non-matching query returns false
   assert.equal(matchesProductSearch(mockProduct, 'vanilla-oud-nonexistent'), false);
 });
+
+test('matchesProductSearch: matches custom note displayName aliases alongside canonical notes', () => {
+  const customProduct = {
+    name: 'Imperial Wedding Solo',
+    slug: 'imperial-wedding-solo',
+    description: 'Floral gelap dan kayu sakral.',
+    notes: { top: ['Bergamont'], middle: ['Tuberose'], base: ['Animalik'] },
+    noteStories: [
+      { note: 'Tuberose', layer: 'middle' as const, displayName: 'Dark Tuberose', tagline: '', paragraph: '' },
+      { note: 'Animalik', layer: 'base' as const, displayName: 'Woody Animalik', tagline: '', paragraph: '' },
+    ],
+  };
+
+  assert.equal(matchesProductSearch(customProduct, 'dark tuberose'), true);
+  assert.equal(matchesProductSearch(customProduct, 'woody animalik'), true);
+  assert.equal(matchesProductSearch(customProduct, 'tuberose'), true);
+  assert.equal(matchesProductSearch(customProduct, 'citrus'), false);
+});

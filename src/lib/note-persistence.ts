@@ -86,6 +86,7 @@ export async function persistProductNotes(
         product_id: productId,
         note_id: idByLower.get(key),
         note_type: n.layer,
+        display_name: story?.displayName?.trim() || null,
         story_tagline: story?.tagline?.trim() || null,
         story_paragraph: story?.paragraph?.trim() || null,
       };

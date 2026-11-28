@@ -1,20 +1,22 @@
 import React from 'react';
 import Link from 'next/link';
-import type { FragrancePyramid } from '../../types/index.ts';
+import type { FragrancePyramid, NoteStory } from '../../types/index.ts';
+import { getDisplayedNoteName } from '../../lib/note-story.ts';
 
 interface ProductNotesTableProps {
   notes?: FragrancePyramid;
+  noteStories?: NoteStory[];
   longevity?: string;
   sillage?: string;
 }
 
-export function ProductNotesTable({ notes, longevity, sillage }: ProductNotesTableProps) {
+export function ProductNotesTable({ notes, noteStories, longevity, sillage }: ProductNotesTableProps) {
   if (!notes) return null;
 
   const rows = [
-    { label: 'Top', values: notes.top },
-    { label: 'Heart', values: notes.middle },
-    { label: 'Base', values: notes.base },
+    { label: 'Top', layer: 'top' as const, values: notes.top },
+    { label: 'Heart', layer: 'middle' as const, values: notes.middle },
+    { label: 'Base', layer: 'base' as const, values: notes.base },
   ].filter((row) => Array.isArray(row.values) && row.values.length > 0);
 
   if (rows.length === 0 && !longevity && !sillage) return null;
@@ -33,7 +35,7 @@ export function ProductNotesTable({ notes, longevity, sillage }: ProductNotesTab
                   {row.label}
                 </span>
                 <span className="text-right font-serif text-lg font-normal text-[var(--ink)] sm:text-xl">
-                  {row.values.join(', ')}
+                  {row.values.map((note) => getDisplayedNoteName({ noteStories }, note, row.layer)).join(', ')}
                 </span>
               </div>
             ))}

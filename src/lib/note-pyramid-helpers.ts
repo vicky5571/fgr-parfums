@@ -128,7 +128,13 @@ export function canonicalizePyramidPayload(
     if (!noteKey) continue;
     const key = `${noteKey}|${story.layer}`;
     if (!storyByKey.has(key)) {
-      storyByKey.set(key, { ...story, note: canonical });
+      const { displayName, ...rest } = story;
+      const trimmedDisplay = displayName?.trim();
+      storyByKey.set(key, {
+        ...rest,
+        note: canonical,
+        ...(trimmedDisplay ? { displayName: trimmedDisplay } : {}),
+      });
     }
   }
 

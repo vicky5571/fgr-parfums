@@ -168,8 +168,8 @@ test('resolveEnterMasterMatch: picks exact, direct, or fuzzy master note and ski
 
 test('canonicalizePyramidPayload: deduplicates layers case-insensitively and preserves layer stories', () => {
   const stories: NoteStory[] = [
-    { note: 'bergamot', layer: 'top', tagline: 'Bright Zest', paragraph: 'Top story.' },
-    { note: 'BERGAMOT', layer: 'base', tagline: 'Dry Trail', paragraph: 'Base story.' },
+    { note: 'bergamot', layer: 'top', displayName: '  Green Bergamot  ', tagline: 'Bright Zest', paragraph: 'Top story.' },
+    { note: 'BERGAMOT', layer: 'base', displayName: '   ', tagline: 'Dry Trail', paragraph: 'Base story.' },
     { note: '   ', layer: 'middle', tagline: 'Ignored', paragraph: '' },
   ];
 
@@ -190,6 +190,7 @@ test('canonicalizePyramidPayload: deduplicates layers case-insensitively and pre
   assert.deepEqual(result.noteStories[0], {
     note: 'Bergamot',
     layer: 'top',
+    displayName: 'Green Bergamot',
     tagline: 'Bright Zest',
     paragraph: 'Top story.',
   });
@@ -199,4 +200,5 @@ test('canonicalizePyramidPayload: deduplicates layers case-insensitively and pre
     tagline: 'Dry Trail',
     paragraph: 'Base story.',
   });
+  assert.equal('displayName' in result.noteStories[1], false);
 });
