@@ -61,9 +61,10 @@ export async function getAllNotesWithUsage(options?: {
   useAuthClient?: boolean;
 }): Promise<FragranceNoteWithStats[]> {
   if (isSupabaseConfigured()) {
+    const serverMod = options?.useAuthClient ? await import('./supabase/server.ts') : null;
     try {
-      const supabase = options?.useAuthClient
-        ? await (await import('./supabase/server.ts')).createServerSupabaseClient()
+      const supabase = serverMod
+        ? await serverMod.createServerSupabaseClient()
         : createPublicSupabaseClient();
       const { data, error } = await supabase
         .from('fragrance_notes')
@@ -83,7 +84,8 @@ export async function getAllNotesWithUsage(options?: {
           };
         });
       }
-    } catch {
+    } catch (err) {
+      serverMod?.rethrowNextError(err);
       // Fall through to memory
     }
   }

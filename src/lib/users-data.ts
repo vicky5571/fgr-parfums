@@ -81,8 +81,8 @@ export function isLiveUserBackend(): boolean {
 export async function resolveBackofficeActor(): Promise<BackofficeActor | null> {
   if (isSupabaseConfigured()) {
     if (!isSupabaseAdminConfigured()) return null;
+    const { createServerSupabaseClient, rethrowNextError } = await import('./supabase/server.ts');
     try {
-      const { createServerSupabaseClient } = await import('./supabase/server.ts');
       const supabase = await createServerSupabaseClient();
       const { data, error } = await supabase.auth.getUser();
       if (error || !data.user || !isAdminAuthUser(data.user)) return null;
@@ -103,7 +103,8 @@ export async function resolveBackofficeActor(): Promise<BackofficeActor | null> 
         email: String(profile.email || data.user.email || ''),
         role: profile.role as 'superadmin' | 'admin',
       };
-    } catch {
+    } catch (err) {
+      rethrowNextError(err);
       return null;
     }
   }

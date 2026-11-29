@@ -63,9 +63,10 @@ export async function fetchLiveArticles(options?: {
     return getAllArticles(options);
   }
 
+  const serverMod = options?.includeDrafts ? await import('./supabase/server.ts') : null;
   try {
-    const supabase = options?.includeDrafts
-      ? await (await import('./supabase/server.ts')).createServerSupabaseClient()
+    const supabase = serverMod
+      ? await serverMod.createServerSupabaseClient()
       : createPublicSupabaseClient();
     let query = supabase
       .from('journal_articles')
@@ -84,6 +85,7 @@ export async function fetchLiveArticles(options?: {
 
     return (data as Record<string, unknown>[]).map(mapSupabaseRowToJournalArticle);
   } catch (err) {
+    serverMod?.rethrowNextError(err);
     console.warn('Supabase connection error:', err);
     return options?.includeDrafts ? [] : getAllArticles(options);
   }
@@ -104,9 +106,10 @@ export async function fetchLiveArticleBySlugOrId(
     });
   }
 
+  const serverMod = options?.includeDrafts ? await import('./supabase/server.ts') : null;
   try {
-    const supabase = options?.includeDrafts
-      ? await (await import('./supabase/server.ts')).createServerSupabaseClient()
+    const supabase = serverMod
+      ? await serverMod.createServerSupabaseClient()
       : createPublicSupabaseClient();
     let query = supabase.from('journal_articles').select('*');
     query = isValidUuid(identifier)
@@ -124,7 +127,8 @@ export async function fetchLiveArticleBySlugOrId(
     if (!data) return undefined;
 
     return mapSupabaseRowToJournalArticle(data as Record<string, unknown>);
-  } catch {
+  } catch (err) {
+    serverMod?.rethrowNextError(err);
     return options?.includeDrafts ? undefined : getArticleBySlug(identifier, options);
   }
 }

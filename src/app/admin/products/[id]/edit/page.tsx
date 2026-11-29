@@ -27,8 +27,8 @@ async function EditProductContent({ params }: EditProductPageProps) {
   let product: Product | undefined;
 
   if (supabaseReady) {
+    const { createServerSupabaseClient, rethrowNextError } = await import('../../../../../lib/supabase/server.ts');
     try {
-      const { createServerSupabaseClient } = await import('../../../../../lib/supabase/server.ts');
       const supabase = await createServerSupabaseClient();
       const baseQuery = supabase.from('products').select(PRODUCT_SELECT_FIELDS);
       const { data, error } = isValidUuid(id)
@@ -38,7 +38,8 @@ async function EditProductContent({ params }: EditProductPageProps) {
       if (!error && data) {
         product = mapSupabaseRowToProduct(data as unknown as SupabaseProductRow);
       }
-    } catch {
+    } catch (err) {
+      rethrowNextError(err);
       // Transport error fallback only when connection fails
     }
   } else {

@@ -11,8 +11,8 @@ async function AdminCatalogContent() {
   let products: Product[] = MOCK_PRODUCTS;
 
   if (isSupabaseConfigured()) {
+    const { createServerSupabaseClient, rethrowNextError } = await import('../../lib/supabase/server.ts');
     try {
-      const { createServerSupabaseClient } = await import('../../lib/supabase/server.ts');
       const supabase = await createServerSupabaseClient();
       const { data, error } = await supabase
         .from('products')
@@ -22,7 +22,8 @@ async function AdminCatalogContent() {
       if (!error && data) {
         products = (data as unknown as SupabaseProductRow[]).map(mapSupabaseRowToProduct);
       }
-    } catch {
+    } catch (err) {
+      rethrowNextError(err);
       // Fallback to MOCK_PRODUCTS on transport failure
     }
   }
