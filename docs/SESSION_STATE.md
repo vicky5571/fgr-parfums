@@ -1,14 +1,17 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — WebP Static Asset Optimization & Client-Side Admin Upload Compression (`ADR-0044`)
+- **Active Phase:** Planning Complete — Unified Single Login (`/login`) & Self-Service Change Password Across All Roles (`ADR-0045`, ready for implementation)
 - **Date:** 2026-11-29
-- **Status:** Implementasi penuh **ADR-0044** selesai di codebase lokal (konversi 20 aset `public/images/` ke `.webp`, penghapusan master `.jpeg`/`.png`/`.jpg`, pembaruan referensi `src/` & SQL seed/bootstrap, migrasi idempoten `20261129000004_migrate_seeded_images_to_webp.sql`, helper kompresi klien `src/lib/image-compression.ts` + `src/lib/admin-image-upload.ts`, pembaruan uploader Produk & Jurnal, serta kamus EN/ID).
-- **Pickup Instructions:** Jalankan `supabase/migrations/20261129000004_migrate_seeded_images_to_webp.sql` pada Supabase SQL Editor bersamaan dengan deploy commit `.webp` ke Vercel agar row lama `product_images` dan `journal_articles` sinkron tanpa 404.
+- **Status:** Perencanaan lengkap **ADR-0045 (Option 1)** selesai melalui Checkpoint 1–3 tanpa mengubah source code aplikasi: satu formulir login (`/login`, redirect dari `/admin/login`), portal akun pelanggan (`/account`), tombol header klien (`AccountNavButton`), serta modal/aksi **Change Password** lintas `'superadmin' | 'admin' | 'customer'` yang memverifikasi password lama dan membersihkan `must_change_password = false`. *(Implementasi WebP `ADR-0044` sudah ter-commit di `aa72fdf`.)*
+- **Pickup Instructions:** (1) Jika belum dijalankan pada Supabase produksi, jalankan `supabase/migrations/20261129000004_migrate_seeded_images_to_webp.sql` di Supabase SQL Editor bersamaan dengan deploy `aa72fdf` ke Vercel; (2) Untuk mengerjakan `ADR-0045`, eksekusi berurutan Phase 1–4 sesuai [Implementation Plan](superpowers/plans/2026-11-29-unified-login-and-change-password.md) (`0` perubahan SQL).
 
 ---
 
 ## Completed This Session
+- [x] **Unified Login (`/login`) & Self-Service Change Password Planning (`ADR-0045`, Spec, Plan):**
+  - Menyelesaikan Checkpoint 1–3 bersama user (memilih **Option 1**: satu rute `/login` untuk semua role dengan redirect aman berbasis role, `/admin/login` redirect ke `/login`, `/account` untuk pelanggan, modal header `/admin` + banner lunak saat `must_change_password = true`, serta `AccountNavButton` client-side pada `Header.tsx` menjaga `ADR-0019` static/PPR).
+  - Merilis [ADR-0045](adr/0045-unified-login-and-self-service-change-password.md), [Spec Desain](superpowers/specs/2026-11-29-unified-login-and-change-password-design.md), dan [Implementation Plan 4-Fase](superpowers/plans/2026-11-29-unified-login-and-change-password.md).
 - [x] **WebP Static Asset Optimization & Client Upload Compression Implementation (`ADR-0044`, Spec, Plan, Handover):**
   - Mengonversi seluruh 20 aset gambar `public/images/` (`17` foto produk `<= 1600px` `q=0.82` dengan EXIF-baked upright pada `akar-bumi-03.webp` `900x1600`, `frg-logo.webp` `181x256` `q=0.85`, `wax-seal.webp` `553x601` RGBA alpha utuh, `hero-poster.webp` `1280x720` `q=0.82`) menggunakan `sharp` lokal tanpa mengubah `package.json`, serta menghapus 20 file master `.jpeg`/`.png`/`.jpg` lama (video hero `.mp4` tetap utuh).
   - Membuat [`src/lib/image-compression.ts`](../src/lib/image-compression.ts) (`141` LOC), [`src/lib/admin-image-upload.ts`](../src/lib/admin-image-upload.ts) (`63` LOC), dan [`tests/image-compression.test.ts`](../tests/image-compression.test.ts) untuk klasifikasi `.jpg`/`.jpeg`/`.png`/`.webp`/`.svg`, batas `15 MB` input mentah, resize proporsional `<= 1600px`, encode WebP `<canvas>` berorientasi EXIF, pass-through SVG, batas upload `<= 5 MB`, serta pemetaan pesan error EN/ID.

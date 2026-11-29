@@ -23,4 +23,5 @@ Format penamaan: `YYYY-MM-DD-<feature>-design.md`.
 - [2026-11-29: Production Supabase Integration, Dual-Client Split, and Hardened Admin RLS](2026-11-29-production-supabase-integration-design.md)
 - [2026-11-29: Multi-Role RBAC (`superadmin` / `admin` / `customer`), `public.profiles` Sync & User Management](2026-11-29-multi-role-rbac-user-management-design.md)
 - [2026-11-29: WebP Static Asset Optimization & Client-Side Admin Upload Compression](2026-11-29-webp-optimization-and-upload-compression-design.md)
+- [2026-11-29: Unified Single Login (`/login`) and Self-Service Change Password Across All User Levels](2026-11-29-unified-login-and-change-password-design.md)
 

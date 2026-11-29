@@ -49,5 +49,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0042](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0042-production-supabase-integration-and-hardened-rls.md) | Production Supabase Integration, Dual-Client Caching Split, and Hardened `app_metadata` Admin RLS | Accepted |
 | [0043](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0043-multi-role-rbac-profiles-and-user-management.md) | Multi-Role RBAC (`superadmin` / `admin` / `customer`), `public.profiles` Sync, and User Management (`/admin/users`) | Accepted |
 | [0044](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0044-webp-asset-optimization-and-client-upload-compression.md) | WebP Static Asset Optimization and Client-Side Admin Upload Compression | Accepted |
+| [0045](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0045-unified-login-and-self-service-change-password.md) | Unified Single Login (`/login`) and Self-Service Change Password Across All User Levels | Accepted |
 
 
