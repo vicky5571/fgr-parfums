@@ -20,7 +20,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
         {
           id: 'placeholder',
           productId: 'default',
-          imageUrl: '/images/products/sello-cendana-01.jpeg',
+          imageUrl: '/images/products/sello-cendana-01.webp',
           altText: productName,
           displayOrder: 1,
           isPrimary: true,

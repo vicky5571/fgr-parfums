@@ -138,25 +138,25 @@ WHERE NOT EXISTS (
   SELECT 1 FROM public.product_variants pv WHERE pv.product_id = p.id
 );
 
--- 5. Idempotent Product Images (inserted only if target product has zero images; uses valid public/images/products/*.jpeg paths)
+-- 5. Idempotent Product Images (inserted only if target product has zero images; uses valid public/images/products/*.webp paths)
 INSERT INTO public.product_images (product_id, image_url, alt_text, display_order, is_primary)
 SELECT p.id, img.image_url, img.alt_text, img.display_order, img.is_primary
 FROM public.products p
 JOIN (
   VALUES
-    ('sello-cendana', '/images/products/sello-cendana-01.jpeg', 'Sello Cendana Botol Utama', 1, true),
-    ('sello-cendana', '/images/products/sello-cendana-02.jpeg', 'Sello Cendana Sudut Dekat', 2, false),
-    ('sello-cendana', '/images/products/sello-cendana-03.jpeg', 'Sello Cendana Di Lemari Kayu', 3, false),
-    ('noir-mystique', '/images/products/noir-mystique-01.jpeg', 'Noir Mystique Botol Utama', 1, true),
-    ('noir-mystique', '/images/products/noir-mystique-02.jpeg', 'Noir Mystique Sudut Artistik', 2, false),
-    ('priyayi-heritage', '/images/products/priyayi-heritage-01.jpeg', 'Priyayi Heritage Botol Utama', 1, true),
-    ('priyayi-heritage', '/images/products/priyayi-heritage-02.jpeg', 'Priyayi Heritage Pada Kayu Alami', 2, false),
-    ('akar-bumi', '/images/products/akar-bumi-01.jpeg', 'Akar Bumi Botol Utama', 1, true),
-    ('akar-bumi', '/images/products/akar-bumi-02.jpeg', 'Akar Bumi Flat Lay', 2, false),
-    ('crimson-amber', '/images/products/crimson-amber-01.jpeg', 'Crimson Amber Botol Utama', 1, true),
-    ('crimson-amber', '/images/products/crimson-amber-02.jpeg', 'Crimson Amber Pada Latar Merah', 2, false),
-    ('dharma-surya', '/images/products/dharma-surya-01.jpeg', 'Dharma Surya Botol Utama', 1, true),
-    ('dharma-surya', '/images/products/dharma-surya-02.jpeg', 'Dharma Surya Sudut Cerah', 2, false)
+    ('sello-cendana', '/images/products/sello-cendana-01.webp', 'Sello Cendana Botol Utama', 1, true),
+    ('sello-cendana', '/images/products/sello-cendana-02.webp', 'Sello Cendana Sudut Dekat', 2, false),
+    ('sello-cendana', '/images/products/sello-cendana-03.webp', 'Sello Cendana Di Lemari Kayu', 3, false),
+    ('noir-mystique', '/images/products/noir-mystique-01.webp', 'Noir Mystique Botol Utama', 1, true),
+    ('noir-mystique', '/images/products/noir-mystique-02.webp', 'Noir Mystique Sudut Artistik', 2, false),
+    ('priyayi-heritage', '/images/products/priyayi-heritage-01.webp', 'Priyayi Heritage Botol Utama', 1, true),
+    ('priyayi-heritage', '/images/products/priyayi-heritage-02.webp', 'Priyayi Heritage Pada Kayu Alami', 2, false),
+    ('akar-bumi', '/images/products/akar-bumi-01.webp', 'Akar Bumi Botol Utama', 1, true),
+    ('akar-bumi', '/images/products/akar-bumi-02.webp', 'Akar Bumi Flat Lay', 2, false),
+    ('crimson-amber', '/images/products/crimson-amber-01.webp', 'Crimson Amber Botol Utama', 1, true),
+    ('crimson-amber', '/images/products/crimson-amber-02.webp', 'Crimson Amber Pada Latar Merah', 2, false),
+    ('dharma-surya', '/images/products/dharma-surya-01.webp', 'Dharma Surya Botol Utama', 1, true),
+    ('dharma-surya', '/images/products/dharma-surya-02.webp', 'Dharma Surya Sudut Cerah', 2, false)
 ) AS img(slug, image_url, alt_text, display_order, is_primary)
   ON img.slug = p.slug
 WHERE NOT EXISTS (
@@ -181,7 +181,7 @@ VALUES
     'Dari hutan tropis Timor hingga distilasi aromatik berkelas dunia',
     'Eksplorasi mendalam kayu cendana (Santalum album) sebagai jantung formulasi wewangian hangat dan meditatif yang menjadi identitas kemewahan oriental.',
     E'Kayu cendana bukan sekadar bahan baku wewangian; ia adalah simbol keabadian dan ketenangan spiritual yang telah mengakar dalam peradaban Nusantara selama ribuan tahun. Di kepulauan Nusa Tenggara, pohon cendana tumbuh di tanah kapur yang kering, menyerap mineral alami perlahan selama berpuluh-puluh tahun sebelum inti kayunya menghasilkan minyak atsiri bernilai emas.\n\nDalam seni haute parfumerie, distilasi uap dari inti kayu cendana menghasilkan aroma kayu yang lembut, kaya susu, dengan sentuhan hangat rempah yang tidak dapat direplikasi oleh senyawa sintetis mana pun. Ia berfungsi sebagai pengikat memori yang menetap berjam-jam di kulit, meluluhkan batas antara aroma tubuh dan aroma alamiah semesta.\n\nPada karya Santal Royal dan Sello Cendana, kami menggabungkan minyak cendana Nusantara ini dengan kapulaga Jawa dan damar amber putih, menciptakan siluet aroma yang anggun, intim, dan bersahaja.',
-    '/images/products/sello-cendana-01.jpeg',
+    '/images/products/sello-cendana-01.webp',
     'PROVENANCE',
     'Dewan Kurator Aroma FRG',
     '4 min baca',
@@ -195,7 +195,7 @@ VALUES
     'Panduan memahami transisi Top, Heart, dan Base notes pada kulit Anda',
     'Mengapa sebuah parfum dapat berubah aroma setelah 30 menit pemakaian? Pelajari mekanisme volatilitas molekul aromatik dan evolusi piramida olfaktori.',
     E'Satu semprotan parfum bukanlah sensasi statis, melainkan sebuah simfoni tiga babak yang berevolusi seiring waktu dan panas tubuh Anda. Struktur ini dikenal sebagai piramida wewangian (olfactive pyramid), sebuah kerangka arsitektural yang dirancang oleh perfumer berdasarkan tingkat penguapan molekul minyak esensial.\n\nBabak pertama adalah Top Notes — nada pembuka yang meledak segar seperti sitrus, bergamot, atau herbal ringan. Molekulnya kecil dan menguap dalam 15 hingga 30 menit pertama untuk memberi sambutan yang memikat. Di baliknya tersembunyi Heart Notes, jiwa sejati dari wewangian yang merekah dari bunga, rempah, atau daun aromatik, bertahan selama 2 hingga 4 jam berikutnya.\n\nPuncaknya berlabuh pada Base Notes — fondasi damar, oud, kayu, dan amber yang molekulnya berat dan lambat terlepas. Inilah impresi abadi yang tertinggal pada syal, kemeja, dan ingatan orang-orang yang Anda temui sepanjang hari.',
-    '/images/products/noir-mystique-01.jpeg',
+    '/images/products/noir-mystique-01.webp',
     'OLFACTIVE_GUIDE',
     'Master Perfumer FRG',
     '5 min baca',
@@ -209,7 +209,7 @@ VALUES
     'Teknik aplikasi titik nadi, hidrasi kulit, dan manajemen sillage',
     'Menghidupkan aroma bukan hanya soal seberapa banyak Anda menyemprotkannya. Temukan ritual harian para penikmat parfum untuk proyeksi sillage yang elegan.',
     E'Kemewahan wewangian haute parfumerie ditentukan bukan oleh kerasnya suara aroma yang dipancarkan, melainkan oleh kehalusan jejak sillage yang ditinggalkan di udara saat Anda melangkah. Keahlian mengenakan parfum adalah seni menciptakan aura pribadi yang hanya terungkap dalam jarak intim.\n\nKunci utama ketahanan wewangian bertumpu pada kelembapan kulit. Minyak esensial membutuhkan lipid alami untuk mengikat molekul wewangian; kulit yang kering akan menyerap dan menguapkan aroma lebih cepat. Mengaplikasikan pelembap tanpa aroma sebelum menyemprotkan parfum pada titik nadi — pergelangan tangan, lekuk leher, dan belakang telinga — akan memperpanjang umur wewangian hingga dua kali lipat.\n\nHindari menggosok kedua pergelangan tangan setelah menyemprot. Gesekan menghasilkan panas berlebih yang memecah molekul halus top notes, mengacaukan transisi alami formula yang telah diracik dengan presisi oleh sang perfumer.',
-    '/images/products/crimson-amber-01.jpeg',
+    '/images/products/crimson-amber-01.webp',
     'RITUAL',
     'Atelier Fragrance Specialist',
     '3 min baca',
@@ -223,7 +223,7 @@ VALUES
     'Panduan memilih kepadatan minyak esensial sesuai ritme keseharian Anda',
     'Memahami perbedaan struktur Eau de Parfum (20%) dan Extrait de Parfum (35%) dalam proyeksi udara, daya tahan di kulit, dan karakter keintiman wewangian.',
     E'Saat memilih botol parfum pertama atau merancang formula privat di atelier FRG Parfume, istilah Eau de Parfum dan Extrait de Parfum sering menjadi pertanyaan paling awal. Perbedaan keduanya bukan semata soal harga atau intensitas semprotan, melainkan proporsi konsentrasi minyak esensial murni yang dilarutkan dalam pelarut berkelas tinggi.\n\nEau de Parfum dengan kepadatan sekitar 20% menawarkan proyeksi udara yang lapang dan segar. Karakter volatilitasnya terasa seimbang untuk penggunaan sepanjang hari kerja maupun aktivitas di ruang terbuka, bertahan anggun sekitar 6 hingga 8 jam pada kulit lembap.\n\nSementara itu, Extrait de Parfum berada pada puncak keahlian haute parfumerie dengan konsentrasi 35%. Kandungan minyak aromatik yang lebih pekat membuat aroma menempel lebih intim di kulit, bertransisi lebih perlahan dari top notes ke base notes, dan meninggalkan jejak keharuman melebihi 12 jam.',
-    '/images/products/dharma-surya-01.jpeg',
+    '/images/products/dharma-surya-01.webp',
     'OLFACTIVE_GUIDE',
     'Dewan Kurator Aroma FRG',
     '4 min baca',

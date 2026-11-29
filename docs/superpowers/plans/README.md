@@ -22,4 +22,5 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [2026-11-29: Shared EN/ID Localization Dictionary, Client Context (`frg_lang`), and Pill Toggle](2026-11-29-shared-en-id-i18n.md)
 - [2026-11-29: Production Supabase Integration, Dual-Client Split, and Hardened Admin RLS](2026-11-29-production-supabase-integration.md)
 - [2026-11-29: Multi-Role RBAC (`superadmin` / `admin` / `customer`), `public.profiles` Sync & User Management](2026-11-29-multi-role-rbac-user-management.md)
+- [2026-11-29: WebP Static Asset Optimization & Client-Side Admin Upload Compression](2026-11-29-webp-optimization-and-upload-compression.md)
 

@@ -45,7 +45,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
               aria-hidden="true"
             >
               <Image
-                src="/images/brand/frg-logo.jpeg"
+                src="/images/brand/frg-logo.webp"
                 alt=""
                 fill
                 sizes="36px"

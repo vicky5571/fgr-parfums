@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { useLanguage } from '../../../lib/i18n/language-context.ts';
-import { isSupabaseConfigured } from '../../../lib/supabase/env.ts';
+import { uploadAdminImageFile, resolveImageUploadError } from '../../../lib/admin-image-upload.ts';
 
 export interface FormImageItem {
   id?: string;
@@ -29,66 +29,30 @@ export function ImageUploader({ images, onChange }: ImageUploaderProps) {
     if (!file) return;
 
     setUploadError(null);
-
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError(m.maxSizeError);
-      return;
-    }
-
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
-    if (!allowedTypes.includes(file.type)) {
-      setUploadError(m.invalidFormatError);
-      return;
-    }
-
     setUploading(true);
 
     try {
-      let finalUrl = '';
-
-      if (isSupabaseConfigured()) {
-        const { createClient } = await import('../../../lib/supabase/client.ts');
-        const supabase = createClient();
-        const ext = file.name.split('.').pop() || 'png';
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
-        const filePath = `products/${fileName}`;
-
-        const { error: uploadErr } = await supabase.storage
-          .from('product-images')
-          .upload(filePath, file, { cacheControl: '3600', upsert: false });
-
-        if (uploadErr) {
-          throw new Error(uploadErr.message);
-        }
-
-        const { data: publicData } = supabase.storage
-          .from('product-images')
-          .getPublicUrl(filePath);
-
-        finalUrl = publicData.publicUrl;
-      } else {
-        // Fallback: Data URL reader untuk dev/mock
-        finalUrl = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.readAsDataURL(file);
-        });
-      }
-
+      const finalUrl = await uploadAdminImageFile(file, 'products');
       const nextOrder = images.length + 1;
       const isFirst = images.length === 0;
 
-      const newImageItem: FormImageItem = {
-        imageUrl: finalUrl,
-        altText: file.name,
-        displayOrder: nextOrder,
-        isPrimary: isFirst,
-      };
-
-      onChange([...images, newImageItem]);
+      onChange([
+        ...images,
+        {
+          imageUrl: finalUrl,
+          altText: file.name,
+          displayOrder: nextOrder,
+          isPrimary: isFirst,
+        },
+      ]);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : m.uploadFailed;
-      setUploadError(msg);
+      setUploadError(
+        resolveImageUploadError(err, {
+          tooLarge: m.maxSizeError,
+          invalidFormat: m.invalidFormatError,
+          formatFallback: (msg) => msg || m.uploadFailed,
+        })
+      );
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -172,7 +136,7 @@ export function ImageUploader({ images, onChange }: ImageUploaderProps) {
         <label className="flex aspect-4/5 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--control-line)] bg-[var(--bg)] p-4 text-center cursor-pointer transition hover:border-[var(--gold)] hover:bg-[var(--surface-hover)]">
           <input
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/svg+xml"
+            accept="image/jpeg,image/png,image/webp,image/svg+xml,.jpg,.jpeg"
             onChange={handleFileSelect}
             disabled={uploading}
             className="hidden"

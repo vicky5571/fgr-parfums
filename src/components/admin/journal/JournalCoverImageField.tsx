@@ -34,7 +34,7 @@ export function JournalCoverImageField({
             </label>
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp,image/svg+xml,.jpg,.jpeg"
               onChange={onImageUpload}
               disabled={isUploading}
               className="text-xs text-[var(--muted)] file:mr-3 file:rounded-lg file:border file:border-[var(--control-line)] file:bg-[var(--surface-hover)] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[var(--ink)] hover:file:opacity-85 cursor-pointer"
@@ -48,7 +48,7 @@ export function JournalCoverImageField({
               type="text"
               value={coverImage}
               onChange={(e) => onCoverImageChange(e.target.value)}
-              placeholder="/images/products/sello-cendana-01.jpeg"
+              placeholder="/images/products/sello-cendana-01.webp"
               className="rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2 text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
             />
           </div>

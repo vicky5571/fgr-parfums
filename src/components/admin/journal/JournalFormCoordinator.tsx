@@ -11,7 +11,7 @@ import { JournalBasicInfoFields } from './JournalBasicInfoFields.tsx';
 import { JournalContentEditorFields } from './JournalContentEditorFields.tsx';
 import { Checkbox } from '../../ui/Checkbox.tsx';
 import { useLanguage } from '../../../lib/i18n/language-context.ts';
-import { isSupabaseConfigured } from '../../../lib/supabase/env.ts';
+import { uploadAdminImageFile, resolveImageUploadError } from '../../../lib/admin-image-upload.ts';
 
 interface JournalFormCoordinatorProps {
   initialArticle?: JournalArticle;
@@ -41,7 +41,7 @@ export function JournalFormCoordinator({
   const [readingTime, setReadingTime] = useState(initialArticle?.readingTime || j.defaultReadingTime);
   const [publishedAt, setPublishedAt] = useState(initialArticle?.publishedAt || '');
   const [isPublished, setIsPublished] = useState(initialArticle?.isPublished ?? true);
-  const [coverImage, setCoverImage] = useState(initialArticle?.coverImage || '/images/products/sello-cendana-01.jpeg');
+  const [coverImage, setCoverImage] = useState(initialArticle?.coverImage || '/images/products/sello-cendana-01.webp');
   const [excerpt, setExcerpt] = useState(initialArticle?.excerpt || '');
   const [contentRaw, setContentRaw] = useState(initialArticle?.content ? formatArticleContentToRaw(initialArticle.content) : '');
   const [relatedProductSlugs, setRelatedProductSlugs] = useState<string[]>(initialArticle?.relatedProductSlugs || []);
@@ -91,45 +91,23 @@ export function JournalFormCoordinator({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMessage(j.fileTooLargeError);
-      return;
-    }
-
     setIsUploading(true);
     setErrorMessage(null);
 
     try {
-      if (isSupabaseConfigured()) {
-        const { createClient } = await import('../../../lib/supabase/client.ts');
-        const supabase = createClient();
-        const ext = file.name.split('.').pop() || 'jpeg';
-        const fileName = `journal-${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${ext}`;
-        const filePath = `journal/${fileName}`;
-
-        const { error: uploadErr } = await supabase.storage
-          .from('product-images')
-          .upload(filePath, file, { cacheControl: '3600', upsert: false });
-
-        if (uploadErr) throw new Error(uploadErr.message);
-
-        const { data: pubData } = supabase.storage
-          .from('product-images')
-          .getPublicUrl(filePath);
-
-        setCoverImage(pubData.publicUrl);
-      } else {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          if (reader.result) setCoverImage(reader.result as string);
-        };
-        reader.readAsDataURL(file);
-      }
+      const url = await uploadAdminImageFile(file, 'journal', 'journal-');
+      setCoverImage(url);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Upload failed';
-      setErrorMessage(j.uploadFailed(msg));
+      setErrorMessage(
+        resolveImageUploadError(err, {
+          tooLarge: j.fileTooLargeError,
+          invalidFormat: j.invalidFormatError,
+          formatFallback: (msg) => j.uploadFailed(msg || 'Upload failed'),
+        })
+      );
     } finally {
       setIsUploading(false);
+      e.target.value = '';
     }
   }
 

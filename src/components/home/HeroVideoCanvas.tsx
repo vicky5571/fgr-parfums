@@ -121,7 +121,7 @@ export const HeroVideoCanvas = React.memo(function HeroVideoCanvas({ isPlaying, 
             muted
             playsInline
             preload={idx === 0 || preloadSecond ? 'auto' : 'metadata'}
-            poster={idx === 0 ? '/images/hero/hero-poster.jpg' : undefined}
+            poster={idx === 0 ? '/images/hero/hero-poster.webp' : undefined}
             onPlaying={() => {
               if (idx === 0 && !preloadSecond) {
                 setPreloadSecond(true);

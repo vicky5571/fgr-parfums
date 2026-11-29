@@ -1,22 +1,25 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implemented — Multi-Role RBAC (`superadmin` / `admin` / `customer`), `public.profiles` Sync & `/admin/users` User Management (`ADR-0043`)
+- **Active Phase:** Implementation Complete — WebP Static Asset Optimization & Client-Side Admin Upload Compression (`ADR-0044`)
 - **Date:** 2026-11-29
-- **Status:** Implementasi penuh **ADR-0043 (Option 1)** telah selesai: `/admin/setup` dihapus (`D2`), RBAC tiga-peran (`superadmin` > `admin` > `customer`) + sinkronisasi `public.profiles` + halaman `/admin/users` beserta modal password sekali-tampil (CSPRNG 16 karakter) telah aktif dan terverifikasi penuh.
-- **Post-Deploy / Supabase Dashboard Checklist:**
-  1. Jalankan [`supabase/migrations/20261129000003_multi_role_rbac_and_profiles.sql`](../supabase/migrations/20261129000003_multi_role_rbac_and_profiles.sql) di **Supabase Dashboard -> SQL Editor** agar tabel `public.profiles`, trigger sinkronisasi `auth.users`, backfill, serta kebijakan RLS `IN ('admin', 'superadmin')` aktif di Postgres live.
-  2. Promosikan akun pemilik awal menjadi `superadmin` satu kali via SQL Editor:
-     ```sql
-     UPDATE auth.users
-     SET raw_app_meta_data = COALESCE(raw_app_meta_data, '{}'::jsonb) || '{"role":"superadmin"}'::jsonb
-     WHERE email = '<your-superadmin-email>';
-     ```
-- **Pickup Instructions:** Siap untuk verifikasi browser `/admin/login` & `/admin/users` (setelah menjalankan checklist SQL di atas pada Supabase live) atau pengerjaan fitur storefront customer (`/register` & `/login`) berikutnya.
+- **Status:** Implementasi penuh **ADR-0044** selesai di codebase lokal (konversi 20 aset `public/images/` ke `.webp`, penghapusan master `.jpeg`/`.png`/`.jpg`, pembaruan referensi `src/` & SQL seed/bootstrap, migrasi idempoten `20261129000004_migrate_seeded_images_to_webp.sql`, helper kompresi klien `src/lib/image-compression.ts` + `src/lib/admin-image-upload.ts`, pembaruan uploader Produk & Jurnal, serta kamus EN/ID).
+- **Pickup Instructions:** Jalankan `supabase/migrations/20261129000004_migrate_seeded_images_to_webp.sql` pada Supabase SQL Editor bersamaan dengan deploy commit `.webp` ke Vercel agar row lama `product_images` dan `journal_articles` sinkron tanpa 404.
 
 ---
 
 ## Completed This Session
+- [x] **WebP Static Asset Optimization & Client Upload Compression Implementation (`ADR-0044`, Spec, Plan, Handover):**
+  - Mengonversi seluruh 20 aset gambar `public/images/` (`17` foto produk `<= 1600px` `q=0.82` dengan EXIF-baked upright pada `akar-bumi-03.webp` `900x1600`, `frg-logo.webp` `181x256` `q=0.85`, `wax-seal.webp` `553x601` RGBA alpha utuh, `hero-poster.webp` `1280x720` `q=0.82`) menggunakan `sharp` lokal tanpa mengubah `package.json`, serta menghapus 20 file master `.jpeg`/`.png`/`.jpg` lama (video hero `.mp4` tetap utuh).
+  - Membuat [`src/lib/image-compression.ts`](../src/lib/image-compression.ts) (`141` LOC), [`src/lib/admin-image-upload.ts`](../src/lib/admin-image-upload.ts) (`63` LOC), dan [`tests/image-compression.test.ts`](../tests/image-compression.test.ts) untuk klasifikasi `.jpg`/`.jpeg`/`.png`/`.webp`/`.svg`, batas `15 MB` input mentah, resize proporsional `<= 1600px`, encode WebP `<canvas>` berorientasi EXIF, pass-through SVG, batas upload `<= 5 MB`, serta pemetaan pesan error EN/ID.
+  - Memperbarui [`ImageUploader.tsx`](../src/components/admin/form/ImageUploader.tsx) (`160` LOC), [`JournalCoverImageField.tsx`](../src/components/admin/journal/JournalCoverImageField.tsx) (`59` LOC), [`JournalFormCoordinator.tsx`](../src/components/admin/journal/JournalFormCoordinator.tsx) (`215` LOC), serta kamus EN/ID (`admin-ops-types.ts`, `admin-forms.ts`, `admin-journal.ts`).
+  - Memperbarui seluruh referensi `/images/...` di `src/` (`Header.tsx`, `LiveBottleMockup.tsx`, `HeroVideoCanvas.tsx`, `ProductGallery.tsx`, `ProductFormCoordinator.tsx`, `JournalTable.tsx`, `journal-mutations.ts`, `mock-data.ts`, `mock-journal.ts`, `highlight-data.ts`), menyelaraskan [`supabase/seed.sql`](../supabase/seed.sql) & [`supabase/dashboard-bootstrap.sql`](../supabase/dashboard-bootstrap.sql), dan membuat migrasi idempoten [`supabase/migrations/20261129000004_migrate_seeded_images_to_webp.sql`](../supabase/migrations/20261129000004_migrate_seeded_images_to_webp.sql).
+- [x] **WebP Static Asset Optimization & Client Upload Compression Planning (`ADR-0044`, Spec, Plan, Handover):**
+  - Mengaudit 20 aset gambar `public/images/` (`17` produk `.jpeg` hingga `1.4 MB`, `akar-bumi-03.jpeg` `Exif orientation=lower-left`, `wax-seal.png` `553x601 RGBA`, `frg-logo.jpeg`, `hero-poster.jpg`), URL DB live (`13` `product_images`, `4` `journal_articles`), serta batas `< 250 LOC` (`JournalFormCoordinator.tsx` `237` LOC, `ImageUploader.tsx` `196` LOC).
+  - Menyelesaikan Checkpoint 1–3 bersama user: konversi penuh ke `.webp` (EXIF-baked, RGBA aman, video hero `.mp4` tetap utuh), ekstraksi helper zero-dep `src/lib/image-compression.ts` (`<= 15 MB` raw input incl. `.jpg`/`.jpeg` → resize `<= 1600px` WebP `<= 5 MB`), serta migrasi SQL idempoten `20261129000004`.
+  - Merilis [ADR-0044](adr/0044-webp-asset-optimization-and-client-upload-compression.md), [Spec Desain](superpowers/specs/2026-11-29-webp-optimization-and-upload-compression-design.md), [Implementation Plan](superpowers/plans/2026-11-29-webp-optimization-and-upload-compression.md), dan [Execution Handover](superpowers/handover-webp-optimization-and-upload-compression.md) (`planning-only`, belum ada kode/aset diubah).
+- [x] **Vercel Deployment Routing & Next.js 16 Dynamic SSR Remediation (`e5b816b`, `ee41512`):**
+  - Menambahkan `GRANT USAGE ON SCHEMA public TO ... service_role` dan `GRANT ALL ON TABLE ... TO service_role` ke migrasi `20261129000003` & `dashboard-bootstrap.sql`, serta menambahkan `await connection()` + `rethrowNextError` (`unstable_rethrow`) pada `createServerSupabaseClient()` dan pemanggil SSR `<Suspense>` agar `GoTrueClient` `Date.now()` berjalan di `RenderStage.Dynamic` dengan `cacheComponents` & `partialPrefetching`.
 - [x] **Multi-Role RBAC (`superadmin` / `admin` / `customer`), `public.profiles` Sync & `/admin/users` Implementation (`ADR-0043`, Spec, Plan):**
   - Merilis migrasi idempoten [`supabase/migrations/20261129000003_multi_role_rbac_and_profiles.sql`](../supabase/migrations/20261129000003_multi_role_rbac_and_profiles.sql) (`public.profiles` + indeks, trigger `sync_profile_from_auth_user()` `SECURITY DEFINER SET search_path = ''`, backfill `auth.users`, RLS `IN ('admin', 'superadmin')` lintas tabel & bucket `product-images`, `REVOKE anon` + `GRANT SELECT` terukur) dan menyelaraskan [`supabase/dashboard-bootstrap.sql`](../supabase/dashboard-bootstrap.sql).
   - Menambahkan SSOT [`src/types/users.ts`](../src/types/users.ts) + re-export [`src/types/index.ts`](../src/types/index.ts), normalizer + cek `banned_until` di [`src/lib/supabase/roles.ts`](../src/lib/supabase/roles.ts), engine RBAC lower-tier/self + CSPRNG [`src/lib/user-management-utils.ts`](../src/lib/user-management-utils.ts), `resolveBackofficeActor()` + `memoryUsersStore` (`users-data.ts`), layanan CRUD (`users-service.ts`, `users-supabase.ts`), serta `'use server'` actions (`src/actions/users.ts`).

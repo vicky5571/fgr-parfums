@@ -129,6 +129,7 @@ export interface AdminOpsMessages {
     savingBtn: string;
     saveChangesBtn: string;
     publishBtn: string;
+    invalidFormatError: string;
     fileTooLargeError: string;
     uploadFailed: (msg: string) => string;
     saveFailedFallback: string;

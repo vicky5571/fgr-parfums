@@ -188,7 +188,7 @@ export const LiveBottleMockup = React.memo(function LiveBottleMockup({
           }}
         >
           <image
-            href="/images/brand/wax-seal.png"
+            href="/images/brand/wax-seal.webp"
             x="0"
             y="0"
             width="124"

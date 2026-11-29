@@ -28,9 +28,9 @@ export const MOCK_PRODUCTS: Product[] = [
       { id: 'var-sc-50', productId: 'prod-sello-cendana', name: '50ml', sizeMl: 50, price: 295000, status: 'IN_STOCK', sku: 'FRG-SC-50', displayOrder: 2 },
     ],
     images: [
-      { id: 'img-sc-1', productId: 'prod-sello-cendana', imageUrl: '/images/products/sello-cendana-01.jpeg', altText: 'Sello Cendana Botol Utama', displayOrder: 1, isPrimary: true },
-      { id: 'img-sc-2', productId: 'prod-sello-cendana', imageUrl: '/images/products/sello-cendana-02.jpeg', altText: 'Sello Cendana Sudut Dekat', displayOrder: 2, isPrimary: false },
-      { id: 'img-sc-3', productId: 'prod-sello-cendana', imageUrl: '/images/products/sello-cendana-03.jpeg', altText: 'Sello Cendana Di Lemari Kayu', displayOrder: 3, isPrimary: false },
+      { id: 'img-sc-1', productId: 'prod-sello-cendana', imageUrl: '/images/products/sello-cendana-01.webp', altText: 'Sello Cendana Botol Utama', displayOrder: 1, isPrimary: true },
+      { id: 'img-sc-2', productId: 'prod-sello-cendana', imageUrl: '/images/products/sello-cendana-02.webp', altText: 'Sello Cendana Sudut Dekat', displayOrder: 2, isPrimary: false },
+      { id: 'img-sc-3', productId: 'prod-sello-cendana', imageUrl: '/images/products/sello-cendana-03.webp', altText: 'Sello Cendana Di Lemari Kayu', displayOrder: 3, isPrimary: false },
     ],
     notes: {
       top: [],
@@ -59,8 +59,8 @@ export const MOCK_PRODUCTS: Product[] = [
       { id: 'var-nm-50', productId: 'prod-noir-mystique', name: '50ml', sizeMl: 50, price: 325000, status: 'IN_STOCK', sku: 'FRG-NM-50', displayOrder: 2 },
     ],
     images: [
-      { id: 'img-nm-1', productId: 'prod-noir-mystique', imageUrl: '/images/products/noir-mystique-01.jpeg', altText: 'Noir Mystique Botol Utama', displayOrder: 1, isPrimary: true },
-      { id: 'img-nm-2', productId: 'prod-noir-mystique', imageUrl: '/images/products/noir-mystique-02.jpeg', altText: 'Noir Mystique Sudut Artistik', displayOrder: 2, isPrimary: false },
+      { id: 'img-nm-1', productId: 'prod-noir-mystique', imageUrl: '/images/products/noir-mystique-01.webp', altText: 'Noir Mystique Botol Utama', displayOrder: 1, isPrimary: true },
+      { id: 'img-nm-2', productId: 'prod-noir-mystique', imageUrl: '/images/products/noir-mystique-02.webp', altText: 'Noir Mystique Sudut Artistik', displayOrder: 2, isPrimary: false },
     ],
     notes: {
       top: [],
@@ -89,8 +89,8 @@ export const MOCK_PRODUCTS: Product[] = [
       { id: 'var-ph-50', productId: 'prod-priyayi-heritage', name: '50ml', sizeMl: 50, price: 289000, status: 'IN_STOCK', sku: 'FRG-PH-50', displayOrder: 2 },
     ],
     images: [
-      { id: 'img-ph-1', productId: 'prod-priyayi-heritage', imageUrl: '/images/products/priyayi-heritage-01.jpeg', altText: 'Priyayi Heritage Botol Utama', displayOrder: 1, isPrimary: true },
-      { id: 'img-ph-2', productId: 'prod-priyayi-heritage', imageUrl: '/images/products/priyayi-heritage-02.jpeg', altText: 'Priyayi Heritage Pada Kayu Alami', displayOrder: 2, isPrimary: false },
+      { id: 'img-ph-1', productId: 'prod-priyayi-heritage', imageUrl: '/images/products/priyayi-heritage-01.webp', altText: 'Priyayi Heritage Botol Utama', displayOrder: 1, isPrimary: true },
+      { id: 'img-ph-2', productId: 'prod-priyayi-heritage', imageUrl: '/images/products/priyayi-heritage-02.webp', altText: 'Priyayi Heritage Pada Kayu Alami', displayOrder: 2, isPrimary: false },
     ],
     notes: {
       top: [],
@@ -119,8 +119,8 @@ export const MOCK_PRODUCTS: Product[] = [
       { id: 'var-ab-50', productId: 'prod-akar-bumi', name: '50ml', sizeMl: 50, price: 269000, status: 'IN_STOCK', sku: 'FRG-AB-50', displayOrder: 2 },
     ],
     images: [
-      { id: 'img-ab-1', productId: 'prod-akar-bumi', imageUrl: '/images/products/akar-bumi-01.jpeg', altText: 'Akar Bumi Botol Utama', displayOrder: 1, isPrimary: true },
-      { id: 'img-ab-2', productId: 'prod-akar-bumi', imageUrl: '/images/products/akar-bumi-02.jpeg', altText: 'Akar Bumi Flat Lay', displayOrder: 2, isPrimary: false },
+      { id: 'img-ab-1', productId: 'prod-akar-bumi', imageUrl: '/images/products/akar-bumi-01.webp', altText: 'Akar Bumi Botol Utama', displayOrder: 1, isPrimary: true },
+      { id: 'img-ab-2', productId: 'prod-akar-bumi', imageUrl: '/images/products/akar-bumi-02.webp', altText: 'Akar Bumi Flat Lay', displayOrder: 2, isPrimary: false },
     ],
     notes: {
       top: [],
@@ -149,8 +149,8 @@ export const MOCK_PRODUCTS: Product[] = [
       { id: 'var-ca-50', productId: 'prod-crimson-amber', name: '50ml', sizeMl: 50, price: 299000, status: 'IN_STOCK', sku: 'FRG-CA-50', displayOrder: 2 },
     ],
     images: [
-      { id: 'img-ca-1', productId: 'prod-crimson-amber', imageUrl: '/images/products/crimson-amber-01.jpeg', altText: 'Crimson Amber Botol Utama', displayOrder: 1, isPrimary: true },
-      { id: 'img-ca-2', productId: 'prod-crimson-amber', imageUrl: '/images/products/crimson-amber-02.jpeg', altText: 'Crimson Amber Pada Latar Merah', displayOrder: 2, isPrimary: false },
+      { id: 'img-ca-1', productId: 'prod-crimson-amber', imageUrl: '/images/products/crimson-amber-01.webp', altText: 'Crimson Amber Botol Utama', displayOrder: 1, isPrimary: true },
+      { id: 'img-ca-2', productId: 'prod-crimson-amber', imageUrl: '/images/products/crimson-amber-02.webp', altText: 'Crimson Amber Pada Latar Merah', displayOrder: 2, isPrimary: false },
     ],
     notes: {
       top: [],
@@ -179,8 +179,8 @@ export const MOCK_PRODUCTS: Product[] = [
       { id: 'var-ds-50', productId: 'prod-dharma-surya', name: '50ml', sizeMl: 50, price: 289000, status: 'IN_STOCK', sku: 'FRG-DS-50', displayOrder: 2 },
     ],
     images: [
-      { id: 'img-ds-1', productId: 'prod-dharma-surya', imageUrl: '/images/products/dharma-surya-01.jpeg', altText: 'Dharma Surya Botol Utama', displayOrder: 1, isPrimary: true },
-      { id: 'img-ds-2', productId: 'prod-dharma-surya', imageUrl: '/images/products/dharma-surya-02.jpeg', altText: 'Dharma Surya Sudut Cerah', displayOrder: 2, isPrimary: false },
+      { id: 'img-ds-1', productId: 'prod-dharma-surya', imageUrl: '/images/products/dharma-surya-01.webp', altText: 'Dharma Surya Botol Utama', displayOrder: 1, isPrimary: true },
+      { id: 'img-ds-2', productId: 'prod-dharma-surya', imageUrl: '/images/products/dharma-surya-02.webp', altText: 'Dharma Surya Sudut Cerah', displayOrder: 2, isPrimary: false },
     ],
     notes: {
       top: [],

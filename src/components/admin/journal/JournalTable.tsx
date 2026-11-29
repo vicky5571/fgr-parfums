@@ -84,7 +84,7 @@ export function JournalTable({ articles }: JournalTableProps) {
                       <div className="flex items-center gap-3.5">
                         <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--bg)]">
                           <Image
-                            src={article.coverImage || '/images/products/sello-cendana-01.jpeg'}
+                            src={article.coverImage || '/images/products/sello-cendana-01.webp'}
                             alt=""
                             fill
                             sizes="64px"
