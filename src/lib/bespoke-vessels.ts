@@ -3,6 +3,8 @@ import type {
   BespokeVesselId,
   BespokeVesselUpdateInput,
 } from '../types/index.ts';
+import { isSupabaseConfigured } from './supabase/env.ts';
+import { createPublicSupabaseClient } from './supabase/public.ts';
 import {
   DEFAULT_BESPOKE_VESSELS,
   MAX_VESSEL_SIZE_ML,
@@ -63,13 +65,9 @@ function mapRowToVessel(row: RawVesselRow): BespokeVesselConfig {
 }
 
 export async function getAllBespokeVessels(): Promise<BespokeVesselConfig[]> {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-  if (isSupabaseConfigured) {
+  if (isSupabaseConfigured()) {
     try {
-      const { createServerSupabaseClient } = await import('./supabase/server.ts');
-      const supabase = await createServerSupabaseClient();
+      const supabase = createPublicSupabaseClient();
       const { data, error } = await supabase
         .from('bespoke_vessels')
         .select('*')
@@ -111,11 +109,7 @@ export async function updateBespokeVesselInDatabase(
   const normalized = normalizeVesselInput(input);
   if (!normalized.valid) return { success: false, error: normalized.error };
 
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (isSupabaseConfigured) {
+  if (isSupabaseConfigured()) {
     try {
       const { createServerSupabaseClient } = await import('./supabase/server.ts');
       const supabase = await createServerSupabaseClient();

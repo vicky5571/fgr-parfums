@@ -1,0 +1,481 @@
+-- ==============================================================================
+-- FRG Parfume — Consolidated Idempotent Supabase Bootstrap & Seed Script
+-- Run this once in Supabase Dashboard -> SQL Editor on a new project.
+-- Aligned with: ADR-0001 through ADR-0042 (Hardened app_metadata.role = 'admin' RLS)
+-- ==============================================================================
+
+BEGIN;
+
+-- 1. Hardened Trigger Helper
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  NEW.updated_at = pg_catalog.now();
+  RETURN NEW;
+END;
+$$;
+
+-- 2. Catalog Schema
+CREATE TABLE IF NOT EXISTS public.products (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  tagline TEXT,
+  description TEXT NOT NULL,
+  gender TEXT NOT NULL CHECK (gender IN ('UNISEX', 'MEN', 'WOMEN')),
+  longevity TEXT,
+  sillage TEXT,
+  is_featured BOOLEAN NOT NULL DEFAULT false,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Guard: handle legacy column name if an older schema existed
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'products' AND column_name = 'category'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'products' AND column_name = 'gender'
+  ) THEN
+    ALTER TABLE public.products RENAME COLUMN category TO gender;
+    ALTER TABLE public.products DROP CONSTRAINT IF EXISTS products_category_check;
+    ALTER TABLE public.products ADD CONSTRAINT products_gender_check CHECK (gender IN ('UNISEX', 'MEN', 'WOMEN'));
+  END IF;
+END $$;
+
+CREATE INDEX IF NOT EXISTS idx_products_gender ON public.products(gender);
+CREATE INDEX IF NOT EXISTS idx_products_is_active ON public.products(is_active);
+CREATE INDEX IF NOT EXISTS idx_products_slug ON public.products(slug);
+CREATE INDEX IF NOT EXISTS idx_products_created_at ON public.products(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_products_is_featured ON public.products(is_featured) WHERE is_featured = true;
+
+DROP TRIGGER IF EXISTS trg_products_updated_at ON public.products;
+CREATE TRIGGER trg_products_updated_at
+  BEFORE UPDATE ON public.products
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS public.product_variants (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  product_id UUID NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  size_ml INT,
+  price INT NOT NULL CHECK (price >= 0),
+  status TEXT NOT NULL DEFAULT 'IN_STOCK' CHECK (status IN ('IN_STOCK', 'OUT_OF_STOCK', 'PRE_ORDER')),
+  sku TEXT,
+  display_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_product_variants_product_id ON public.product_variants(product_id);
+CREATE INDEX IF NOT EXISTS idx_product_variants_status ON public.product_variants(status);
+
+DROP TRIGGER IF EXISTS trg_product_variants_updated_at ON public.product_variants;
+CREATE TRIGGER trg_product_variants_updated_at
+  BEFORE UPDATE ON public.product_variants
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+-- 3. Note Categories & Master Fragrance Notes
+CREATE TABLE IF NOT EXISTS public.note_categories (
+  code TEXT PRIMARY KEY CHECK (code IN ('ALL', 'TOP', 'HEART', 'BASE')),
+  label TEXT NOT NULL,
+  display_order SMALLINT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS public.fragrance_notes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT UNIQUE NOT NULL,
+  description TEXT,
+  olfactory_family TEXT,
+  note_category_code TEXT NOT NULL DEFAULT 'ALL' REFERENCES public.note_categories(code) ON UPDATE CASCADE ON DELETE RESTRICT,
+  bespoke_surcharge INT NOT NULL DEFAULT 0 CHECK (bespoke_surcharge >= 0),
+  liquid_color TEXT CHECK (liquid_color IS NULL OR liquid_color ~ '^#[0-9A-Fa-f]{6}$'),
+  is_bespoke_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_fragrance_notes_name ON public.fragrance_notes(name);
+CREATE INDEX IF NOT EXISTS idx_fragrance_notes_note_category_code ON public.fragrance_notes(note_category_code);
+
+CREATE TABLE IF NOT EXISTS public.product_notes (
+  product_id UUID NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
+  note_id UUID NOT NULL REFERENCES public.fragrance_notes(id) ON DELETE CASCADE,
+  note_type TEXT NOT NULL CHECK (note_type IN ('TOP', 'MIDDLE', 'BASE')),
+  display_name TEXT,
+  story_tagline TEXT,
+  story_paragraph TEXT,
+  PRIMARY KEY (product_id, note_id, note_type)
+);
+
+CREATE INDEX IF NOT EXISTS idx_product_notes_product_id ON public.product_notes(product_id);
+CREATE INDEX IF NOT EXISTS idx_product_notes_note_id ON public.product_notes(note_id);
+CREATE INDEX IF NOT EXISTS idx_product_notes_type ON public.product_notes(note_type);
+
+CREATE TABLE IF NOT EXISTS public.product_images (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  product_id UUID NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
+  image_url TEXT NOT NULL,
+  alt_text TEXT,
+  display_order INT NOT NULL DEFAULT 0,
+  is_primary BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_product_images_product_id ON public.product_images(product_id);
+
+-- 4. Journal & Bespoke Vessels Tables
+CREATE TABLE IF NOT EXISTS public.journal_articles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  subtitle TEXT,
+  excerpt TEXT NOT NULL,
+  content TEXT NOT NULL,
+  cover_image TEXT NOT NULL,
+  category TEXT NOT NULL CHECK (category IN ('PROVENANCE', 'OLFACTIVE_GUIDE', 'RITUAL', 'CRAFT')),
+  author TEXT NOT NULL DEFAULT 'Dewan Kurator Aroma FRG',
+  reading_time TEXT NOT NULL DEFAULT '4 min baca',
+  published_at DATE NOT NULL DEFAULT CURRENT_DATE,
+  is_published BOOLEAN NOT NULL DEFAULT true,
+  related_product_slugs TEXT[] DEFAULT '{}',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_journal_articles_slug ON public.journal_articles(slug);
+CREATE INDEX IF NOT EXISTS idx_journal_articles_is_published ON public.journal_articles(is_published);
+CREATE INDEX IF NOT EXISTS idx_journal_articles_category ON public.journal_articles(category);
+CREATE INDEX IF NOT EXISTS idx_journal_articles_published_at ON public.journal_articles(published_at DESC);
+
+DROP TRIGGER IF EXISTS trg_journal_articles_updated_at ON public.journal_articles;
+CREATE TRIGGER trg_journal_articles_updated_at
+  BEFORE UPDATE ON public.journal_articles
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS public.bespoke_vessels (
+  id SMALLINT PRIMARY KEY CHECK (id IN (1, 2)),
+  size_ml SMALLINT UNIQUE NOT NULL CHECK (size_ml >= 5 AND size_ml <= 500),
+  label TEXT NOT NULL,
+  subtitle TEXT NOT NULL,
+  is_available BOOLEAN NOT NULL DEFAULT true,
+  price_edp INT NOT NULL CHECK (price_edp >= 0),
+  price_extrait INT NOT NULL CHECK (price_extrait >= 0),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+DROP TRIGGER IF EXISTS trg_bespoke_vessels_updated_at ON public.bespoke_vessels;
+CREATE TRIGGER trg_bespoke_vessels_updated_at
+  BEFORE UPDATE ON public.bespoke_vessels
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+-- 5. Enable Row Level Security & Hardened Policies (Option 3: app_metadata.role = 'admin')
+ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.product_variants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.note_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.fragrance_notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.product_notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.product_images ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.journal_articles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bespoke_vessels ENABLE ROW LEVEL SECURITY;
+
+-- Public Read Policies
+DROP POLICY IF EXISTS "Public read active products" ON public.products;
+CREATE POLICY "Public read active products"
+  ON public.products FOR SELECT
+  TO anon, authenticated
+  USING (is_active = true);
+
+DROP POLICY IF EXISTS "Public read active product variants" ON public.product_variants;
+CREATE POLICY "Public read active product variants"
+  ON public.product_variants FOR SELECT
+  TO anon, authenticated
+  USING (EXISTS (SELECT 1 FROM public.products p WHERE p.id = product_variants.product_id AND p.is_active = true));
+
+DROP POLICY IF EXISTS "Public can read note_categories" ON public.note_categories;
+CREATE POLICY "Public can read note_categories"
+  ON public.note_categories FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "Public read fragrance notes" ON public.fragrance_notes;
+CREATE POLICY "Public read fragrance notes"
+  ON public.fragrance_notes FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "Public read active product notes" ON public.product_notes;
+CREATE POLICY "Public read active product notes"
+  ON public.product_notes FOR SELECT
+  TO anon, authenticated
+  USING (EXISTS (SELECT 1 FROM public.products p WHERE p.id = product_notes.product_id AND p.is_active = true));
+
+DROP POLICY IF EXISTS "Public read active product images" ON public.product_images;
+CREATE POLICY "Public read active product images"
+  ON public.product_images FOR SELECT
+  TO anon, authenticated
+  USING (EXISTS (SELECT 1 FROM public.products p WHERE p.id = product_images.product_id AND p.is_active = true));
+
+DROP POLICY IF EXISTS "Public articles are viewable by everyone" ON public.journal_articles;
+CREATE POLICY "Public articles are viewable by everyone"
+  ON public.journal_articles FOR SELECT
+  TO anon, authenticated
+  USING (is_published = true);
+
+DROP POLICY IF EXISTS "Public can read bespoke_vessels" ON public.bespoke_vessels;
+CREATE POLICY "Public can read bespoke_vessels"
+  ON public.bespoke_vessels FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+-- Hardened Admin Write / Draft-Read Policies
+DROP POLICY IF EXISTS "Admin full access to products" ON public.products;
+CREATE POLICY "Admin full access to products"
+  ON public.products FOR ALL TO authenticated
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+
+DROP POLICY IF EXISTS "Admin full access to variants" ON public.product_variants;
+CREATE POLICY "Admin full access to variants"
+  ON public.product_variants FOR ALL TO authenticated
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+
+DROP POLICY IF EXISTS "Admin full access to fragrance notes" ON public.fragrance_notes;
+CREATE POLICY "Admin full access to fragrance notes"
+  ON public.fragrance_notes FOR ALL TO authenticated
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+
+DROP POLICY IF EXISTS "Admin full access to product notes" ON public.product_notes;
+CREATE POLICY "Admin full access to product notes"
+  ON public.product_notes FOR ALL TO authenticated
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+
+DROP POLICY IF EXISTS "Admin full access to product images" ON public.product_images;
+CREATE POLICY "Admin full access to product images"
+  ON public.product_images FOR ALL TO authenticated
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+
+DROP POLICY IF EXISTS "Admins can manage all articles" ON public.journal_articles;
+CREATE POLICY "Admins can manage all articles"
+  ON public.journal_articles FOR ALL TO authenticated
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+
+DROP POLICY IF EXISTS "Admins can insert bespoke_vessels" ON public.bespoke_vessels;
+CREATE POLICY "Admins can insert bespoke_vessels"
+  ON public.bespoke_vessels FOR INSERT TO authenticated
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+
+DROP POLICY IF EXISTS "Admins can update bespoke_vessels" ON public.bespoke_vessels;
+CREATE POLICY "Admins can update bespoke_vessels"
+  ON public.bespoke_vessels FOR UPDATE TO authenticated
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+
+-- 6. Storage Bucket & Hardened Object Policies
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('product-images', 'product-images', true)
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Public read product images" ON storage.objects;
+CREATE POLICY "Public read product images"
+  ON storage.objects FOR SELECT
+  TO anon, authenticated
+  USING (bucket_id = 'product-images');
+
+DROP POLICY IF EXISTS "Admin insert product images" ON storage.objects;
+CREATE POLICY "Admin insert product images"
+  ON storage.objects FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    bucket_id = 'product-images'
+    AND COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin'
+  );
+
+DROP POLICY IF EXISTS "Admin update product images" ON storage.objects;
+CREATE POLICY "Admin update product images"
+  ON storage.objects FOR UPDATE
+  TO authenticated
+  USING (
+    bucket_id = 'product-images'
+    AND COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin'
+  )
+  WITH CHECK (
+    bucket_id = 'product-images'
+    AND COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin'
+  );
+
+DROP POLICY IF EXISTS "Admin delete product images" ON storage.objects;
+CREATE POLICY "Admin delete product images"
+  ON storage.objects FOR DELETE
+  TO authenticated
+  USING (
+    bucket_id = 'product-images'
+    AND COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin'
+  );
+
+-- 7. Explicit Data API Privileges
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+REVOKE ALL ON TABLE
+  public.products,
+  public.product_variants,
+  public.fragrance_notes,
+  public.product_notes,
+  public.product_images,
+  public.journal_articles,
+  public.bespoke_vessels,
+  public.note_categories
+FROM anon;
+
+GRANT SELECT ON
+  public.products,
+  public.product_variants,
+  public.fragrance_notes,
+  public.product_notes,
+  public.product_images,
+  public.journal_articles,
+  public.bespoke_vessels,
+  public.note_categories
+TO anon, authenticated;
+
+GRANT INSERT, UPDATE, DELETE ON
+  public.products,
+  public.product_variants,
+  public.fragrance_notes,
+  public.product_notes,
+  public.product_images,
+  public.journal_articles
+TO authenticated;
+
+GRANT INSERT, UPDATE ON public.bespoke_vessels TO authenticated;
+
+-- 8. Seed Initial Data (4 categories, 10 notes, 6 showcase products, 2 vessels, 4 essays)
+INSERT INTO public.note_categories (code, label, display_order)
+VALUES
+  ('ALL', 'All', 0),
+  ('TOP', 'Top', 1),
+  ('HEART', 'Heart', 2),
+  ('BASE', 'Base', 3)
+ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO public.fragrance_notes (
+  name, olfactory_family, description, note_category_code, bespoke_surcharge, liquid_color, is_bespoke_active
+)
+VALUES
+  ('Bergamont', 'Citrus', 'Catatan aroma Bergamont berkualitas tinggi.', 'TOP', 0, NULL, true),
+  ('Melon', 'Fruity / Fresh', 'Catatan aroma Melon berkualitas tinggi.', 'TOP', 0, NULL, true),
+  ('Eucalyptus', 'Aromatic / Fresh', 'Catatan aroma Eucalyptus berkualitas tinggi.', 'TOP', 0, NULL, true),
+  ('Green', 'Earthy / Green', 'Catatan aroma Green berkualitas tinggi.', 'TOP', 0, NULL, true),
+  ('Jasmine', 'Floral', 'Catatan aroma Jasmine berkualitas tinggi.', 'HEART', 0, NULL, true),
+  ('Tuberose Absolut', 'Floral', 'Catatan aroma Tuberose Absolut berkualitas tinggi.', 'HEART', 0, NULL, true),
+  ('Guaiacwood', 'Woody / Smoky', 'Catatan aroma Guaiacwood berkualitas tinggi.', 'BASE', 0, NULL, true),
+  ('Patcholi Sumatra Vanila', 'Earthy / Gourmand', 'Catatan aroma Patcholi Sumatra Vanila berkualitas tinggi.', 'BASE', 0, NULL, true),
+  ('Skin Scent', 'Musky', 'Catatan aroma Skin Scent berkualitas tinggi.', 'BASE', 0, NULL, true),
+  ('Animalik', 'Animalic', 'Catatan aroma Animalik berkualitas tinggi.', 'BASE', 0, NULL, true)
+ON CONFLICT (name) DO UPDATE
+SET
+  olfactory_family = EXCLUDED.olfactory_family,
+  description = EXCLUDED.description,
+  note_category_code = EXCLUDED.note_category_code,
+  bespoke_surcharge = EXCLUDED.bespoke_surcharge,
+  liquid_color = EXCLUDED.liquid_color,
+  is_bespoke_active = EXCLUDED.is_bespoke_active;
+
+INSERT INTO public.products (slug, name, tagline, description, gender, longevity, sillage, is_featured, is_active)
+VALUES
+  ('sello-cendana', 'Sello Cendana', 'Kehangatan damar dan kayu cendana sakral berstempel lilin merah', 'Sello Cendana merajut kemewahan kayu cendana Jawa, kapulaga liar, dan kelembutan violet leaf yang ditutup dengan kemegahan resin kemenyan alami. Diracik tangan untuk mereka yang menatap dunia dengan ketenangan sakral.', 'UNISEX', '8-12 Jam', 'Moderate to Strong', true, true),
+  ('noir-mystique', 'Noir Mystique', 'Misteri malam pekat dalam hembusan oud dan nilam basah', 'Wewangian oriental gelap yang memikat indra. Dibuka dengan lada hitam tajam, melarut ke dalam kemewahan smoky leather, dan berakar pada kemurnian oud Kalimantan serta nilam tua.', 'UNISEX', '10-14 Jam', 'Enormous', true, true),
+  ('priyayi-heritage', 'Priyayi Heritage', 'Aroma tembang macapat, tembakau manis, dan melati keraton', 'Sebuah penghormatan pada wibawa bangsawan Nusantara. Perpaduan daun tembakau kering, cengkeh Maluku, dan keanggunan melati putih yang diikat oleh kehangatan madu dan kayu jati tua.', 'MEN', '8-10 Jam', 'Moderate', false, true),
+  ('akar-bumi', 'Akar Bumi', 'Kesegaran lumut hutan hujan dan vetiver tanah tropis', 'Napas alam liar setelah hujan lebat. Kesegaran lumut basah, vetiver akar wangi Garut, dan petrichor yang menenangkan jiwa, menyatu harmonis dengan sentuhan kayu cemara purba.', 'UNISEX', '6-8 Jam', 'Intimate to Moderate', false, true),
+  ('crimson-amber', 'Crimson Amber', 'Kehangatan rempah pala Banda dan vanila Bourbon memikat', 'Pesona sensualitas hangat yang merona. Dibuka dengan kesegaran mandarin dan pala Banda, disambut kelopak mawar merah yang ranum, dan bersemayam dalam kelembutan vanila Bourbon serta amber emas.', 'WOMEN', '8-12 Jam', 'Strong', true, true),
+  ('dharma-surya', 'Dharma Surya', 'Kilau matahari tropis, sedap malam, dan seduhan teh melati', 'Pancaran cahaya fajar khatulistiwa yang menghangatkan sukma. Keharuman sedap malam Jawa berpadu dengan segarnya jeruk purut dan aroma teh melati hangat yang abadi.', 'UNISEX', '7-9 Jam', 'Moderate', false, true)
+ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO public.product_variants (product_id, name, size_ml, price, status, sku, display_order)
+SELECT p.id, v.name, v.size_ml, v.price, v.status, v.sku, v.display_order
+FROM public.products p
+JOIN (
+  VALUES
+    ('sello-cendana', '30ml', 30, 195000, 'IN_STOCK', 'FRG-SC-30', 1),
+    ('sello-cendana', '50ml', 50, 295000, 'IN_STOCK', 'FRG-SC-50', 2),
+    ('noir-mystique', '30ml', 30, 215000, 'IN_STOCK', 'FRG-NM-30', 1),
+    ('noir-mystique', '50ml', 50, 325000, 'IN_STOCK', 'FRG-NM-50', 2),
+    ('priyayi-heritage', '30ml', 30, 189000, 'IN_STOCK', 'FRG-PH-30', 1),
+    ('priyayi-heritage', '50ml', 50, 289000, 'IN_STOCK', 'FRG-PH-50', 2),
+    ('akar-bumi', '30ml', 30, 179000, 'IN_STOCK', 'FRG-AB-30', 1),
+    ('akar-bumi', '50ml', 50, 269000, 'IN_STOCK', 'FRG-AB-50', 2),
+    ('crimson-amber', '30ml', 30, 199000, 'IN_STOCK', 'FRG-CA-30', 1),
+    ('crimson-amber', '50ml', 50, 299000, 'IN_STOCK', 'FRG-CA-50', 2),
+    ('dharma-surya', '30ml', 30, 189000, 'IN_STOCK', 'FRG-DS-30', 1),
+    ('dharma-surya', '50ml', 50, 289000, 'IN_STOCK', 'FRG-DS-50', 2)
+) AS v(slug, name, size_ml, price, status, sku, display_order)
+  ON v.slug = p.slug
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.product_variants pv WHERE pv.product_id = p.id
+);
+
+INSERT INTO public.product_images (product_id, image_url, alt_text, display_order, is_primary)
+SELECT p.id, img.image_url, img.alt_text, img.display_order, img.is_primary
+FROM public.products p
+JOIN (
+  VALUES
+    ('sello-cendana', '/images/products/sello-cendana-01.jpeg', 'Sello Cendana Botol Utama', 1, true),
+    ('sello-cendana', '/images/products/sello-cendana-02.jpeg', 'Sello Cendana Sudut Dekat', 2, false),
+    ('sello-cendana', '/images/products/sello-cendana-03.jpeg', 'Sello Cendana Di Lemari Kayu', 3, false),
+    ('noir-mystique', '/images/products/noir-mystique-01.jpeg', 'Noir Mystique Botol Utama', 1, true),
+    ('noir-mystique', '/images/products/noir-mystique-02.jpeg', 'Noir Mystique Sudut Artistik', 2, false),
+    ('priyayi-heritage', '/images/products/priyayi-heritage-01.jpeg', 'Priyayi Heritage Botol Utama', 1, true),
+    ('priyayi-heritage', '/images/products/priyayi-heritage-02.jpeg', 'Priyayi Heritage Pada Kayu Alami', 2, false),
+    ('akar-bumi', '/images/products/akar-bumi-01.jpeg', 'Akar Bumi Botol Utama', 1, true),
+    ('akar-bumi', '/images/products/akar-bumi-02.jpeg', 'Akar Bumi Flat Lay', 2, false),
+    ('crimson-amber', '/images/products/crimson-amber-01.jpeg', 'Crimson Amber Botol Utama', 1, true),
+    ('crimson-amber', '/images/products/crimson-amber-02.jpeg', 'Crimson Amber Pada Latar Merah', 2, false),
+    ('dharma-surya', '/images/products/dharma-surya-01.jpeg', 'Dharma Surya Botol Utama', 1, true),
+    ('dharma-surya', '/images/products/dharma-surya-02.jpeg', 'Dharma Surya Sudut Cerah', 2, false)
+) AS img(slug, image_url, alt_text, display_order, is_primary)
+  ON img.slug = p.slug
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.product_images pi WHERE pi.product_id = p.id
+);
+
+INSERT INTO public.bespoke_vessels (id, size_ml, label, subtitle, is_available, price_edp, price_extrait)
+VALUES
+  (1, 30, '30ml', 'Travel Flacon', true, 219000, 249000),
+  (2, 50, '50ml', 'Standard Atelier', true, 319000, 369000)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.journal_articles (
+  slug, title, subtitle, excerpt, content, cover_image, category, author, reading_time, published_at, is_published, related_product_slugs
+)
+VALUES
+  ('kemewahan-cendana-nusantara', 'Menyusuri Jejak Emas Cendana Nusantara', 'Dari hutan tropis Timor hingga distilasi aromatik berkelas dunia', 'Eksplorasi mendalam kayu cendana (Santalum album) sebagai jantung formulasi wewangian hangat dan meditatif yang menjadi identitas kemewahan oriental.', E'Kayu cendana bukan sekadar bahan baku wewangian; ia adalah simbol keabadian dan ketenangan spiritual yang telah mengakar dalam peradaban Nusantara selama ribuan tahun. Di kepulauan Nusa Tenggara, pohon cendana tumbuh di tanah kapur yang kering, menyerap mineral alami perlahan selama berpuluh-puluh tahun sebelum inti kayunya menghasilkan minyak atsiri bernilai emas.\n\nDalam seni haute parfumerie, distilasi uap dari inti kayu cendana menghasilkan aroma kayu yang lembut, kaya susu, dengan sentuhan hangat rempah yang tidak dapat direplikasi oleh senyawa sintetis mana pun. Ia berfungsi sebagai pengikat memori yang menetap berjam-jam di kulit, meluluhkan batas antara aroma tubuh dan aroma alamiah semesta.\n\nPada karya Santal Royal dan Sello Cendana, kami menggabungkan minyak cendana Nusantara ini dengan kapulaga Jawa dan damar amber putih, menciptakan siluet aroma yang anggun, intim, dan bersahaja.', '/images/products/sello-cendana-01.jpeg', 'PROVENANCE', 'Dewan Kurator Aroma FRG', '4 min baca', '2026-02-10', true, ARRAY['santal-royal', 'sello-cendana']),
+  ('arsitektur-piramida-wewangian', 'Membedah Arsitektur Piramida Wewangian', 'Panduan memahami transisi Top, Heart, dan Base notes pada kulit Anda', 'Mengapa sebuah parfum dapat berubah aroma setelah 30 menit pemakaian? Pelajari mekanisme volatilitas molekul aromatik dan evolusi piramida olfaktori.', E'Satu semprotan parfum bukanlah sensasi statis, melainkan sebuah simfoni tiga babak yang berevolusi seiring waktu dan panas tubuh Anda. Struktur ini dikenal sebagai piramida wewangian (olfactive pyramid), sebuah kerangka arsitektural yang dirancang oleh perfumer berdasarkan tingkat penguapan molekul minyak esensial.\n\nBabak pertama adalah Top Notes — nada pembuka yang meledak segar seperti sitrus, bergamot, atau herbal ringan. Molekulnya kecil dan menguap dalam 15 hingga 30 menit pertama untuk memberi sambutan yang memikat. Di baliknya tersembunyi Heart Notes, jiwa sejati dari wewangian yang merekah dari bunga, rempah, atau daun aromatik, bertahan selama 2 hingga 4 jam berikutnya.\n\nPuncaknya berlabuh pada Base Notes — fondasi damar, oud, kayu, dan amber yang molekulnya berat dan lambat terlepas. Inilah impresi abadi yang tertinggal pada syal, kemeja, dan ingatan orang-orang yang Anda temui sepanjang hari.', '/images/products/noir-mystique-01.jpeg', 'OLFACTIVE_GUIDE', 'Master Perfumer FRG', '5 min baca', '2026-02-28', true, ARRAY['noir-mystique', 'velvet-rose']),
+  ('seni-ritual-aplikasi-parfum', 'Seni dan Ritual Pemakaian Parfum Berdaya Tahan Lama', 'Teknik aplikasi titik nadi, hidrasi kulit, dan manajemen sillage', 'Menghidupkan aroma bukan hanya soal seberapa banyak Anda menyemprotkannya. Temukan ritual harian para penikmat parfum untuk proyeksi sillage yang elegan.', E'Kemewahan wewangian haute parfumerie ditentukan bukan oleh kerasnya suara aroma yang dipancarkan, melainkan oleh kehalusan jejak sillage yang ditinggalkan di udara saat Anda melangkah. Keahlian mengenakan parfum adalah seni menciptakan aura pribadi yang hanya terungkap dalam jarak intim.\n\nKunci utama ketahanan wewangian bertumpu pada kelembapan kulit. Minyak esensial membutuhkan lipid alami untuk mengikat molekul wewangian; kulit yang kering akan menyerap dan menguapkan aroma lebih cepat. Mengaplikasikan pelembap tanpa aroma sebelum menyemprotkan parfum pada titik nadi — pergelangan tangan, lekuk leher, dan belakang telinga — akan memperpanjang umur wewangian hingga dua kali lipat.\n\nHindari menggosok kedua pergelangan tangan setelah menyemprot. Gesekan menghasilkan panas berlebih yang memecah molekul halus top notes, mengacaukan transisi alami formula yang telah diracik dengan presisi oleh sang perfumer.', '/images/products/crimson-amber-01.jpeg', 'RITUAL', 'Atelier Fragrance Specialist', '3 min baca', '2026-03-05', true, ARRAY['dharma-surya', 'akar-bumi']),
+  ('memilih-edp-vs-extrait', 'Eau de Parfum atau Extrait? Memahami Konsentrasi Aroma', 'Panduan memilih kepadatan minyak esensial sesuai ritme keseharian Anda', 'Memahami perbedaan struktur Eau de Parfum (20%) dan Extrait de Parfum (35%) dalam proyeksi udara, daya tahan di kulit, dan karakter keintiman wewangian.', E'Saat memilih botol parfum pertama atau merancang formula privat di atelier FRG Parfume, istilah Eau de Parfum dan Extrait de Parfum sering menjadi pertanyaan paling awal. Perbedaan keduanya bukan semata soal harga atau intensitas semprotan, melainkan proporsi konsentrasi minyak esensial murni yang dilarutkan dalam pelarut berkelas tinggi.\n\nEau de Parfum dengan kepadatan sekitar 20% menawarkan proyeksi udara yang lapang dan segar. Karakter volatilitasnya terasa seimbang untuk penggunaan sepanjang hari kerja maupun aktivitas di ruang terbuka, bertahan anggun sekitar 6 hingga 8 jam pada kulit lembap.\n\nSementara itu, Extrait de Parfum berada pada puncak keahlian haute parfumerie dengan konsentrasi 35%. Kandungan minyak aromatik yang lebih pekat membuat aroma menempel lebih intim di kulit, bertransisi lebih perlahan dari top notes ke base notes, dan meninggalkan jejak keharuman melebihi 12 jam.', '/images/products/dharma-surya-01.jpeg', 'OLFACTIVE_GUIDE', 'Dewan Kurator Aroma FRG', '4 min baca', '2026-03-02', true, ARRAY['dharma-surya', 'noir-mystique'])
+ON CONFLICT (slug) DO NOTHING;
+
+COMMIT;
+
+-- ==============================================================================
+-- OPTIONAL MANUAL ADMIN PROMOTION (Only needed if you created a user manually
+-- in Supabase Authentication -> Users instead of /admin/setup):
+--
+-- UPDATE auth.users
+-- SET raw_app_meta_data = COALESCE(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+-- WHERE email = 'your-admin@example.com';
+-- ==============================================================================

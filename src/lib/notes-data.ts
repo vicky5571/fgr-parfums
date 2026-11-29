@@ -1,5 +1,7 @@
 import type { FragranceNote } from '../types/index.ts';
 import { MOCK_PRODUCTS } from './mock-data.ts';
+import { isSupabaseConfigured } from './supabase/env.ts';
+import { createPublicSupabaseClient } from './supabase/public.ts';
 import {
   buildInitialNotes,
   inferOlfactoryFamily,
@@ -55,15 +57,14 @@ function calculateNoteUsageInMemory(noteName: string) {
   return { total: top + middle + base, top, middle, base };
 }
 
-export async function getAllNotesWithUsage(): Promise<FragranceNoteWithStats[]> {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (isSupabaseConfigured) {
+export async function getAllNotesWithUsage(options?: {
+  useAuthClient?: boolean;
+}): Promise<FragranceNoteWithStats[]> {
+  if (isSupabaseConfigured()) {
     try {
-      const { createServerSupabaseClient } = await import('./supabase/server.ts');
-      const supabase = await createServerSupabaseClient();
+      const supabase = options?.useAuthClient
+        ? await (await import('./supabase/server.ts')).createServerSupabaseClient()
+        : createPublicSupabaseClient();
       const { data, error } = await supabase
         .from('fragrance_notes')
         .select('*, product_notes(note_type)')
@@ -117,11 +118,7 @@ export async function saveNoteToDatabase(
   const olfactoryFamily = input.olfactoryFamily?.trim() || inferOlfactoryFamily(name);
   const description = input.description?.trim();
 
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (isSupabaseConfigured) {
+  if (isSupabaseConfigured()) {
     try {
       const { createServerSupabaseClient } = await import('./supabase/server.ts');
       const supabase = await createServerSupabaseClient();
@@ -185,11 +182,7 @@ export async function saveNoteToDatabase(
 export async function deleteNoteFromDatabase(
   id: string
 ): Promise<{ success: boolean; error?: string }> {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (isSupabaseConfigured) {
+  if (isSupabaseConfigured()) {
     try {
       const { createServerSupabaseClient } = await import('./supabase/server.ts');
       const supabase = await createServerSupabaseClient();

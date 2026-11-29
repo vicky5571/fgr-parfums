@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { useLanguage } from '../../../lib/i18n/language-context.ts';
+import { isSupabaseConfigured } from '../../../lib/supabase/env.ts';
 
 export interface FormImageItem {
   id?: string;
@@ -44,11 +45,8 @@ export function ImageUploader({ images, onChange }: ImageUploaderProps) {
 
     try {
       let finalUrl = '';
-      const isSupabaseConfigured = Boolean(
-        process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-      );
 
-      if (isSupabaseConfigured) {
+      if (isSupabaseConfigured()) {
         const { createClient } = await import('../../../lib/supabase/client.ts');
         const supabase = createClient();
         const ext = file.name.split('.').pop() || 'png';

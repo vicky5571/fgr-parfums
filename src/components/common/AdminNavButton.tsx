@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { isSupabaseConfigured } from '../../lib/supabase/env.ts';
+import { isAdminAuthUser } from '../../lib/supabase/roles.ts';
 
 export interface AdminNavButtonProps {
   isMobileDrawer?: boolean;
@@ -18,11 +20,7 @@ export function AdminNavButton({
     let isMounted = true;
 
     async function checkAuth() {
-      const isSupabaseConfigured = Boolean(
-        process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-      );
-
-      if (isSupabaseConfigured) {
+      if (isSupabaseConfigured()) {
         try {
           const { createClient } = await import('../../lib/supabase/client.ts');
           const supabase = createClient();
@@ -31,14 +29,14 @@ export function AdminNavButton({
           } = await supabase.auth.getSession();
 
           if (isMounted) {
-            setIsAdmin(Boolean(session?.user));
+            setIsAdmin(isAdminAuthUser(session?.user));
           }
 
           const {
             data: { subscription },
           } = supabase.auth.onAuthStateChange((_event, session) => {
             if (isMounted) {
-              setIsAdmin(Boolean(session?.user));
+              setIsAdmin(isAdminAuthUser(session?.user));
             }
           });
 

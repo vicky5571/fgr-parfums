@@ -1,47 +1,43 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { MOCK_PRODUCTS } from '../../lib/mock-data.ts';
+import { isSupabaseConfigured } from '../../lib/supabase/env.ts';
+import { PRODUCT_SELECT_FIELDS, mapSupabaseRowToProduct, type SupabaseProductRow } from '../../lib/catalog-mapper.ts';
 import { CatalogTable } from '../../components/admin/CatalogTable.tsx';
 import { AdminHeaderTabs } from '../../components/admin/AdminHeaderTabs.tsx';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader.tsx';
+import type { Product } from '../../types/index.ts';
 
-export default async function AdminDashboardPage() {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
+async function AdminCatalogContent() {
+  let products: Product[] = MOCK_PRODUCTS;
 
-  let products = MOCK_PRODUCTS;
-
-  if (isSupabaseConfigured) {
+  if (isSupabaseConfigured()) {
     try {
       const { createServerSupabaseClient } = await import('../../lib/supabase/server.ts');
-      const { mapSupabaseRowToProduct } = await import('../../lib/catalog.ts');
       const supabase = await createServerSupabaseClient();
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('products')
-        .select(`
-          *,
-          variants:product_variants(*),
-          images:product_images(*),
-          product_notes(
-            note_type,
-            fragrance_notes(id, name)
-          )
-        `)
+        .select(PRODUCT_SELECT_FIELDS)
         .order('created_at', { ascending: false });
 
-      if (data && data.length > 0) {
-        products = data.map((row) => mapSupabaseRowToProduct(row as never));
+      if (!error && data) {
+        products = (data as unknown as SupabaseProductRow[]).map(mapSupabaseRowToProduct);
       }
     } catch {
-      // Fallback to MOCK_PRODUCTS
+      // Fallback to MOCK_PRODUCTS on transport failure
     }
   }
 
+  return <CatalogTable products={products} />;
+}
+
+export default function AdminDashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <AdminHeaderTabs />
       <AdminPageHeader section="dashboard" ctaHref="/admin/products/new" />
-      <CatalogTable products={products} />
+      <Suspense fallback={<div className="h-64 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />}>
+        <AdminCatalogContent />
+      </Suspense>
     </div>
   );
 }

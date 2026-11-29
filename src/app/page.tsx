@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { getHighlightStories } from '../lib/catalog.ts';
 import { fetchLiveArticles, selectGuideArticles } from '../lib/journal.ts';
 import { Header } from '../components/common/Header.tsx';
@@ -10,11 +10,24 @@ import { BrandManifesto } from '../components/home/BrandManifesto.tsx';
 import { OlfactoryGuideSection } from '../components/home/OlfactoryGuideSection.tsx';
 import { EditorialTeasers } from '../components/home/EditorialTeasers.tsx';
 
-export default async function HomePage() {
-  const highlightStories = getHighlightStories();
+async function HomeEditorialSections() {
   const articles = await fetchLiveArticles();
   const guideArticles = selectGuideArticles(articles, 3);
   const latestArticle = articles[0];
+
+  return (
+    <>
+      {/* Beginner Olfactory Guide Section (Rhen-Inspired Dual-Canvas) */}
+      <OlfactoryGuideSection articles={guideArticles} />
+
+      {/* Editorial Teasers: Journal & Bespoke */}
+      <EditorialTeasers latestArticle={latestArticle} />
+    </>
+  );
+}
+
+export default function HomePage() {
+  const highlightStories = getHighlightStories();
 
   return (
     <div className="min-h-screen bg-[var(--bg)] storefront-aurora text-[var(--ink)] transition-colors">
@@ -33,11 +46,9 @@ export default async function HomePage() {
         {/* Parallax Brand Manifesto */}
         <BrandManifesto />
 
-        {/* Beginner Olfactory Guide Section (Rhen-Inspired Dual-Canvas) */}
-        <OlfactoryGuideSection articles={guideArticles} />
-
-        {/* Editorial Teasers: Journal & Bespoke */}
-        <EditorialTeasers latestArticle={latestArticle} />
+        <Suspense fallback={<div className="page-container py-16"><div className="h-64 rounded-2xl bg-[var(--surface)]/30 animate-pulse" /></div>}>
+          <HomeEditorialSections />
+        </Suspense>
       </main>
 
       <SiteFooter />

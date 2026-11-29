@@ -1,5 +1,7 @@
 import type { Product } from '../types/index.ts';
 import { MOCK_PRODUCTS, DEFAULT_STORE_CONFIG, HIGHLIGHT_STORIES } from './mock-data.ts';
+import { isSupabaseConfigured } from './supabase/env.ts';
+import { createPublicSupabaseClient } from './supabase/public.ts';
 import {
   PRODUCT_SELECT_FIELDS,
   mapSupabaseRowToProduct,
@@ -67,17 +69,12 @@ export function filterProducts(gender?: string, note?: string): Product[] {
  * otherwise falls back seamlessly to local mock dataset.
  */
 export async function fetchLiveProducts(): Promise<Product[]> {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (!isSupabaseConfigured) {
+  if (!isSupabaseConfigured()) {
     return getAllProducts();
   }
 
   try {
-    const { createServerSupabaseClient } = await import('./supabase/server.ts');
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     const { data, error } = await supabase
       .from('products')
       .select(PRODUCT_SELECT_FIELDS)
@@ -101,14 +98,10 @@ export async function fetchLiveProducts(): Promise<Product[]> {
  * Queries active product by slug in Supabase, otherwise falls back to mock catalog.
  */
 export async function fetchLiveProductBySlug(slug: string): Promise<Product | undefined> {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-  if (!isSupabaseConfigured) return getProductBySlug(slug);
+  if (!isSupabaseConfigured()) return getProductBySlug(slug);
 
   try {
-    const { createServerSupabaseClient } = await import('./supabase/server.ts');
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     const { data, error } = await supabase
       .from('products')
       .select(PRODUCT_SELECT_FIELDS)
@@ -116,7 +109,8 @@ export async function fetchLiveProductBySlug(slug: string): Promise<Product | un
       .eq('is_active', true)
       .maybeSingle();
 
-    if (error || !data) return getProductBySlug(slug);
+    if (error) return getProductBySlug(slug);
+    if (!data) return undefined;
     return mapSupabaseRowToProduct(data as unknown as SupabaseProductRow);
   } catch {
     return getProductBySlug(slug);

@@ -11,6 +11,7 @@ import { JournalBasicInfoFields } from './JournalBasicInfoFields.tsx';
 import { JournalContentEditorFields } from './JournalContentEditorFields.tsx';
 import { Checkbox } from '../../ui/Checkbox.tsx';
 import { useLanguage } from '../../../lib/i18n/language-context.ts';
+import { isSupabaseConfigured } from '../../../lib/supabase/env.ts';
 
 interface JournalFormCoordinatorProps {
   initialArticle?: JournalArticle;
@@ -99,11 +100,7 @@ export function JournalFormCoordinator({
     setErrorMessage(null);
 
     try {
-      const isConfigured = Boolean(
-        process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-      );
-
-      if (isConfigured) {
+      if (isSupabaseConfigured()) {
         const { createClient } = await import('../../../lib/supabase/client.ts');
         const supabase = createClient();
         const ext = file.name.split('.').pop() || 'jpeg';

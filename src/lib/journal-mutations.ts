@@ -7,6 +7,8 @@ import {
   memoryJournalStore,
   updateMemoryJournalStore,
 } from './journal.ts';
+import { isSupabaseConfigured } from './supabase/env.ts';
+import { resolveDatabaseUuid } from './supabase/ids.ts';
 
 /**
  * Toggle status publikasi artikel jurnal.
@@ -15,11 +17,7 @@ export async function mutateArticlePublishedStatus(
   id: string,
   isPublished: boolean
 ): Promise<void> {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (isSupabaseConfigured) {
+  if (isSupabaseConfigured()) {
     const { createServerSupabaseClient } = await import('./supabase/server.ts');
     const supabase = await createServerSupabaseClient();
     const { error } = await supabase
@@ -55,7 +53,8 @@ export async function saveArticleToDatabase(
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
 
-  const id = input.id || `art-${slug}-${Date.now()}`;
+  const supabaseReady = isSupabaseConfigured();
+  const id = resolveDatabaseUuid(input.id, supabaseReady, `art-${slug}-${Date.now()}`);
   const now = new Date().toISOString();
   const rawContent = Array.isArray(input.content)
     ? formatArticleContentToRaw(input.content)
@@ -77,11 +76,7 @@ export async function saveArticleToDatabase(
     relatedProductSlugs: input.relatedProductSlugs || [],
   };
 
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (isSupabaseConfigured) {
+  if (supabaseReady) {
     try {
       const { createServerSupabaseClient } = await import('./supabase/server.ts');
       const supabase = await createServerSupabaseClient();
@@ -132,11 +127,7 @@ export async function saveArticleToDatabase(
 export async function deleteArticleFromDatabase(
   id: string
 ): Promise<{ success: boolean; error?: string }> {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (isSupabaseConfigured) {
+  if (isSupabaseConfigured()) {
     try {
       const { createServerSupabaseClient } = await import('./supabase/server.ts');
       const supabase = await createServerSupabaseClient();

@@ -1,7 +1,10 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { MOCK_PRODUCTS } from '../../../../../lib/mock-data.ts';
 import { getAllNotesWithUsage } from '../../../../../lib/notes-data.ts';
+import { isSupabaseConfigured } from '../../../../../lib/supabase/env.ts';
+import { isValidUuid } from '../../../../../lib/supabase/ids.ts';
+import { PRODUCT_SELECT_FIELDS, mapSupabaseRowToProduct, type SupabaseProductRow } from '../../../../../lib/catalog-mapper.ts';
 import { AdminPageHeader } from '../../../../../components/admin/AdminPageHeader.tsx';
 import { ProductFormCoordinator } from '../../../../../components/admin/form/ProductFormCoordinator.tsx';
 import type { Product } from '../../../../../types/index.ts';
@@ -16,46 +19,30 @@ export async function generateStaticParams() {
 
 export const instant = false;
 
-export default async function EditProductPage({ params }: EditProductPageProps) {
+async function EditProductContent({ params }: EditProductPageProps) {
   const { id } = await params;
-  const availableNotes = await getAllNotesWithUsage();
+  const supabaseReady = isSupabaseConfigured();
+  const availableNotes = await getAllNotesWithUsage({ useAuthClient: supabaseReady });
 
-  let product: Product | undefined = MOCK_PRODUCTS.find(
-    (p) => p.id === id || p.slug === id
-  );
+  let product: Product | undefined;
 
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (isSupabaseConfigured && !product) {
+  if (supabaseReady) {
     try {
       const { createServerSupabaseClient } = await import('../../../../../lib/supabase/server.ts');
-      const { mapSupabaseRowToProduct } = await import('../../../../../lib/catalog.ts');
       const supabase = await createServerSupabaseClient();
-      const { data } = await supabase
-        .from('products')
-        .select(`
-          *,
-          variants:product_variants(*),
-          images:product_images(*),
-          product_notes(
-            note_type,
-            display_name,
-            story_tagline,
-            story_paragraph,
-            fragrance_notes(id, name)
-          )
-        `)
-        .or(`id.eq.${id},slug.eq.${id}`)
-        .single();
+      const baseQuery = supabase.from('products').select(PRODUCT_SELECT_FIELDS);
+      const { data, error } = isValidUuid(id)
+        ? await baseQuery.eq('id', id.trim()).maybeSingle()
+        : await baseQuery.eq('slug', id).maybeSingle();
 
-      if (data) {
-        product = mapSupabaseRowToProduct(data as never);
+      if (!error && data) {
+        product = mapSupabaseRowToProduct(data as unknown as SupabaseProductRow);
       }
     } catch {
-      // Fallback
+      // Transport error fallback only when connection fails
     }
+  } else {
+    product = MOCK_PRODUCTS.find((p) => p.id === id || p.slug === id);
   }
 
   if (!product) {
@@ -76,5 +63,13 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
         availableNotes={availableNotes}
       />
     </div>
+  );
+}
+
+export default function EditProductPage({ params }: EditProductPageProps) {
+  return (
+    <Suspense fallback={<div className="h-96 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />}>
+      <EditProductContent params={params} />
+    </Suspense>
   );
 }

@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { fetchLiveArticles, fetchLiveArticleBySlug } from '../../../lib/journal.ts';
-import { getProductBySlug } from '../../../lib/catalog.ts';
+import { fetchLiveProductBySlug } from '../../../lib/catalog.ts';
 import { Header } from '../../../components/common/Header.tsx';
 import { ApothecaryTicker } from '../../../components/common/ApothecaryTicker.tsx';
 import { SiteFooter } from '../../../components/common/SiteFooter.tsx';
@@ -31,7 +31,7 @@ export async function generateStaticParams() {
   return articles.map((a) => ({ slug: a.slug }));
 }
 
-export default async function JournalArticlePage({ params }: PageProps) {
+async function JournalArticleContent({ params }: PageProps) {
   const { slug } = await params;
   const article = await fetchLiveArticleBySlug(slug);
 
@@ -39,15 +39,22 @@ export default async function JournalArticlePage({ params }: PageProps) {
     notFound();
   }
 
-  const relatedProducts = (article.relatedProductSlugs || [])
-    .map((pSlug) => getProductBySlug(pSlug))
-    .filter((p): p is NonNullable<typeof p> => Boolean(p));
+  const relatedRaw = await Promise.all(
+    (article.relatedProductSlugs || []).map((pSlug) => fetchLiveProductBySlug(pSlug))
+  );
+  const relatedProducts = relatedRaw.filter((p): p is NonNullable<typeof p> => Boolean(p));
 
+  return <JournalArticleClient article={article} relatedProducts={relatedProducts} />;
+}
+
+export default function JournalArticlePage({ params }: PageProps) {
   return (
     <div className="min-h-screen bg-[var(--bg)] storefront-aurora storefront-aurora-article text-[var(--ink)] transition-colors">
       <Header />
       <ApothecaryTicker />
-      <JournalArticleClient article={article} relatedProducts={relatedProducts} />
+      <Suspense fallback={<div className="page-container py-16"><div className="h-96 rounded-2xl bg-[var(--surface)]/30 animate-pulse" /></div>}>
+        <JournalArticleContent params={params} />
+      </Suspense>
       <SiteFooter />
     </div>
   );

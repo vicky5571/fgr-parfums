@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { getSupabasePublishableKey, getSupabaseUrl, isSupabaseConfigured } from './lib/supabase/env.ts';
+import { isAdminAuthUser } from './lib/supabase/roles.ts';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -14,18 +16,15 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
   let response = NextResponse.next({
     request: {
       headers: request.headers,
     },
   });
 
-  // If Supabase is configured in environment, check Supabase Auth SSR session
-  if (supabaseUrl && supabaseAnonKey) {
-    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+  // If Supabase is configured in environment, check Supabase Auth SSR session + admin role
+  if (isSupabaseConfigured()) {
+    const supabase = createServerClient(getSupabaseUrl(), getSupabasePublishableKey(), {
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -46,7 +45,7 @@ export async function middleware(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) {
+    if (!user || !isAdminAuthUser(user)) {
       const loginUrl = new URL('/admin/login', request.url);
       return NextResponse.redirect(loginUrl);
     }

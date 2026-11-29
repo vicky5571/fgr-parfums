@@ -1,6 +1,7 @@
 -- ==============================================================================
 -- Seed Data: supabase/seed.sql
--- Description: Signature initial perfumes, master notes, and variants for FRG Parfume
+-- Description: Idempotent seed for FRG Parfume matching storefront showcase & editorial data
+-- Aligned with: ADR-0042 (6 products + 4 journal essays + 10 notes + 2 bespoke vessels)
 -- ==============================================================================
 
 -- 1. Seed Fixed Note Categories (must exist before fragrance_notes FK insert)
@@ -12,10 +13,7 @@ VALUES
   ('BASE', 'Base', 3)
 ON CONFLICT (code) DO NOTHING;
 
--- 2. Replace Master Fragrance Notes (Top / Heart / Base curated list)
-DELETE FROM public.product_notes;
-DELETE FROM public.fragrance_notes;
-
+-- 2. Upsert Curated 10-Note Master Fragrance List (non-destructive if product_notes exist)
 INSERT INTO public.fragrance_notes (
   name,
   olfactory_family,
@@ -45,108 +43,125 @@ SET
   liquid_color = EXCLUDED.liquid_color,
   is_bespoke_active = EXCLUDED.is_bespoke_active;
 
--- 3. Insert Products
-INSERT INTO public.products (slug, name, tagline, description, category, longevity, sillage, is_featured, is_active)
+-- 3. Insert 6 Active Storefront Showcase Products (using column gender per 20261123000001)
+INSERT INTO public.products (slug, name, tagline, description, gender, longevity, sillage, is_featured, is_active)
 VALUES
   (
-    'santal-royal',
-    'Santal Royal',
-    'Warm, Woody, and Timeless Elegance',
-    'Komposisi wewangian mewah berkarakter kayu cendana Mysore berpadu dengan rempah hangat Cardamom dan kelembutan Iris. Menghadirkan aura kharismatik yang tenang namun membekas mendalam.',
+    'sello-cendana',
+    'Sello Cendana',
+    'Kehangatan damar dan kayu cendana sakral berstempel lilin merah',
+    'Sello Cendana merajut kemewahan kayu cendana Jawa, kapulaga liar, dan kelembutan violet leaf yang ditutup dengan kemegahan resin kemenyan alami. Diracik tangan untuk mereka yang menatap dunia dengan ketenangan sakral.',
     'UNISEX',
-    '8-10 Jam',
+    '8-12 Jam',
     'Moderate to Strong',
     true,
     true
   ),
   (
-    'velvet-rose',
-    'Velvet Rose',
-    'Sensual Dark Rose with Honeyed Amber',
-    'Wewangian oriental floral yang menggoda. Membuka dengan kesegaran Bergamot cerah sebelum tenggelam ke dalam kelopak Damask Rose merah pekat dan sentuhan manis Ambergris & Vanilla bourbon.',
-    'WOMEN',
-    '7-9 Jam',
-    'Intimate to Moderate',
+    'noir-mystique',
+    'Noir Mystique',
+    'Misteri malam pekat dalam hembusan oud dan nilam basah',
+    'Wewangian oriental gelap yang memikat indra. Dibuka dengan lada hitam tajam, melarut ke dalam kemewahan smoky leather, dan berakar pada kemurnian oud Kalimantan serta nilam tua.',
+    'UNISEX',
+    '10-14 Jam',
+    'Enormous',
     true,
     true
   ),
   (
-    'citrus-mirage',
-    'Citrus Mirage',
-    'Crisp Mediterranean Sea Breeze',
-    'Kesegaran citrus alami berpadu aroma garam laut dan dedaunan Sage aromatik. Pilihan sempurna untuk menemani aktivitas harian dengan kesegaran maskulin yang bersih dan membangkitkan energi.',
+    'priyayi-heritage',
+    'Priyayi Heritage',
+    'Aroma tembang macapat, tembakau manis, dan melati keraton',
+    'Sebuah penghormatan pada wibawa bangsawan Nusantara. Perpaduan daun tembakau kering, cengkeh Maluku, dan keanggunan melati putih yang diikat oleh kehangatan madu dan kayu jati tua.',
     'MEN',
-    '6-8 Jam',
+    '8-10 Jam',
     'Moderate',
     false,
     true
   ),
   (
-    'noir-elixir',
-    'Noir Elixir',
-    'Hypnotic Smoky Amber & Dark Saffron',
-    'Edisi eksklusif wewangian malam. Menampilkan kepekatan resin Saffron hitam, kemewahan kayu Gaharu (Oud), dan aroma hangat Leather yang misterius dan memikat.',
+    'akar-bumi',
+    'Akar Bumi',
+    'Kesegaran lumut hutan hujan dan vetiver tanah tropis',
+    'Napas alam liar setelah hujan lebat. Kesegaran lumut basah, vetiver akar wangi Garut, dan petrichor yang menenangkan jiwa, menyatu harmonis dengan sentuhan kayu cemara purba.',
     'UNISEX',
-    '10-12 Jam',
-    'Enormous',
+    '6-8 Jam',
+    'Intimate to Moderate',
+    false,
+    true
+  ),
+  (
+    'crimson-amber',
+    'Crimson Amber',
+    'Kehangatan rempah pala Banda dan vanila Bourbon memikat',
+    'Pesona sensualitas hangat yang merona. Dibuka dengan kesegaran mandarin dan pala Banda, disambut kelopak mawar merah yang ranum, dan bersemayam dalam kelembutan vanila Bourbon serta amber emas.',
+    'WOMEN',
+    '8-12 Jam',
+    'Strong',
     true,
+    true
+  ),
+  (
+    'dharma-surya',
+    'Dharma Surya',
+    'Kilau matahari tropis, sedap malam, dan seduhan teh melati',
+    'Pancaran cahaya fajar khatulistiwa yang menghangatkan sukma. Keharuman sedap malam Jawa berpadu dengan segarnya jeruk purut dan aroma teh melati hangat yang abadi.',
+    'UNISEX',
+    '7-9 Jam',
+    'Moderate',
+    false,
     true
   )
 ON CONFLICT (slug) DO NOTHING;
 
--- 4. Insert Product Variants
--- Santal Royal Variants
+-- 4. Idempotent Initial Variants (inserted only if target product has zero variants)
 INSERT INTO public.product_variants (product_id, name, size_ml, price, status, sku, display_order)
-SELECT id, '30ml', 30, 189000, 'IN_STOCK', 'SR-30', 1 FROM public.products WHERE slug = 'santal-royal'
-ON CONFLICT DO NOTHING;
+SELECT p.id, v.name, v.size_ml, v.price, v.status, v.sku, v.display_order
+FROM public.products p
+JOIN (
+  VALUES
+    ('sello-cendana', '30ml', 30, 195000, 'IN_STOCK', 'FRG-SC-30', 1),
+    ('sello-cendana', '50ml', 50, 295000, 'IN_STOCK', 'FRG-SC-50', 2),
+    ('noir-mystique', '30ml', 30, 215000, 'IN_STOCK', 'FRG-NM-30', 1),
+    ('noir-mystique', '50ml', 50, 325000, 'IN_STOCK', 'FRG-NM-50', 2),
+    ('priyayi-heritage', '30ml', 30, 189000, 'IN_STOCK', 'FRG-PH-30', 1),
+    ('priyayi-heritage', '50ml', 50, 289000, 'IN_STOCK', 'FRG-PH-50', 2),
+    ('akar-bumi', '30ml', 30, 179000, 'IN_STOCK', 'FRG-AB-30', 1),
+    ('akar-bumi', '50ml', 50, 269000, 'IN_STOCK', 'FRG-AB-50', 2),
+    ('crimson-amber', '30ml', 30, 199000, 'IN_STOCK', 'FRG-CA-30', 1),
+    ('crimson-amber', '50ml', 50, 299000, 'IN_STOCK', 'FRG-CA-50', 2),
+    ('dharma-surya', '30ml', 30, 189000, 'IN_STOCK', 'FRG-DS-30', 1),
+    ('dharma-surya', '50ml', 50, 289000, 'IN_STOCK', 'FRG-DS-50', 2)
+) AS v(slug, name, size_ml, price, status, sku, display_order)
+  ON v.slug = p.slug
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.product_variants pv WHERE pv.product_id = p.id
+);
 
-INSERT INTO public.product_variants (product_id, name, size_ml, price, status, sku, display_order)
-SELECT id, '50ml', 50, 279000, 'IN_STOCK', 'SR-50', 2 FROM public.products WHERE slug = 'santal-royal'
-ON CONFLICT DO NOTHING;
-
--- Velvet Rose Variants
-INSERT INTO public.product_variants (product_id, name, size_ml, price, status, sku, display_order)
-SELECT id, '30ml', 30, 199000, 'IN_STOCK', 'VR-30', 1 FROM public.products WHERE slug = 'velvet-rose'
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.product_variants (product_id, name, size_ml, price, status, sku, display_order)
-SELECT id, '50ml', 50, 289000, 'IN_STOCK', 'VR-50', 2 FROM public.products WHERE slug = 'velvet-rose'
-ON CONFLICT DO NOTHING;
-
--- Citrus Mirage Variants
-INSERT INTO public.product_variants (product_id, name, size_ml, price, status, sku, display_order)
-SELECT id, '30ml', 30, 169000, 'IN_STOCK', 'CM-30', 1 FROM public.products WHERE slug = 'citrus-mirage'
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.product_variants (product_id, name, size_ml, price, status, sku, display_order)
-SELECT id, '50ml', 50, 249000, 'OUT_OF_STOCK', 'CM-50', 2 FROM public.products WHERE slug = 'citrus-mirage'
-ON CONFLICT DO NOTHING;
-
--- Noir Elixir Variants (Pre-Order)
-INSERT INTO public.product_variants (product_id, name, size_ml, price, status, sku, display_order)
-SELECT id, '50ml (Limited Batch)', 50, 349000, 'PRE_ORDER', 'NE-50', 1 FROM public.products WHERE slug = 'noir-elixir'
-ON CONFLICT DO NOTHING;
-
--- 5. Insert Product Images
+-- 5. Idempotent Product Images (inserted only if target product has zero images; uses valid public/images/products/*.jpeg paths)
 INSERT INTO public.product_images (product_id, image_url, alt_text, display_order, is_primary)
-SELECT id, '/images/products/santal-royal.svg', 'Santal Royal Perfume Bottle', 1, true
-FROM public.products WHERE slug = 'santal-royal'
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.product_images (product_id, image_url, alt_text, display_order, is_primary)
-SELECT id, '/images/products/velvet-rose.svg', 'Velvet Rose Perfume Bottle', 1, true
-FROM public.products WHERE slug = 'velvet-rose'
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.product_images (product_id, image_url, alt_text, display_order, is_primary)
-SELECT id, '/images/products/citrus-mirage.svg', 'Citrus Mirage Perfume Bottle', 1, true
-FROM public.products WHERE slug = 'citrus-mirage'
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.product_images (product_id, image_url, alt_text, display_order, is_primary)
-SELECT id, '/images/products/noir-elixir.svg', 'Noir Elixir Perfume Bottle', 1, true
-FROM public.products WHERE slug = 'noir-elixir'
-ON CONFLICT DO NOTHING;
+SELECT p.id, img.image_url, img.alt_text, img.display_order, img.is_primary
+FROM public.products p
+JOIN (
+  VALUES
+    ('sello-cendana', '/images/products/sello-cendana-01.jpeg', 'Sello Cendana Botol Utama', 1, true),
+    ('sello-cendana', '/images/products/sello-cendana-02.jpeg', 'Sello Cendana Sudut Dekat', 2, false),
+    ('sello-cendana', '/images/products/sello-cendana-03.jpeg', 'Sello Cendana Di Lemari Kayu', 3, false),
+    ('noir-mystique', '/images/products/noir-mystique-01.jpeg', 'Noir Mystique Botol Utama', 1, true),
+    ('noir-mystique', '/images/products/noir-mystique-02.jpeg', 'Noir Mystique Sudut Artistik', 2, false),
+    ('priyayi-heritage', '/images/products/priyayi-heritage-01.jpeg', 'Priyayi Heritage Botol Utama', 1, true),
+    ('priyayi-heritage', '/images/products/priyayi-heritage-02.jpeg', 'Priyayi Heritage Pada Kayu Alami', 2, false),
+    ('akar-bumi', '/images/products/akar-bumi-01.jpeg', 'Akar Bumi Botol Utama', 1, true),
+    ('akar-bumi', '/images/products/akar-bumi-02.jpeg', 'Akar Bumi Flat Lay', 2, false),
+    ('crimson-amber', '/images/products/crimson-amber-01.jpeg', 'Crimson Amber Botol Utama', 1, true),
+    ('crimson-amber', '/images/products/crimson-amber-02.jpeg', 'Crimson Amber Pada Latar Merah', 2, false),
+    ('dharma-surya', '/images/products/dharma-surya-01.jpeg', 'Dharma Surya Botol Utama', 1, true),
+    ('dharma-surya', '/images/products/dharma-surya-02.jpeg', 'Dharma Surya Sudut Cerah', 2, false)
+) AS img(slug, image_url, alt_text, display_order, is_primary)
+  ON img.slug = p.slug
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.product_images pi WHERE pi.product_id = p.id
+);
 
 -- 6. Seed Default Bespoke Vessels
 INSERT INTO public.bespoke_vessels (id, size_ml, label, subtitle, is_available, price_edp, price_extrait)
@@ -154,3 +169,66 @@ VALUES
   (1, 30, '30ml', 'Travel Flacon', true, 219000, 249000),
   (2, 50, '50ml', 'Standard Atelier', true, 319000, 369000)
 ON CONFLICT (id) DO NOTHING;
+
+-- 7. Seed All 4 Editorial Journal Essays
+INSERT INTO public.journal_articles (
+  slug, title, subtitle, excerpt, content, cover_image, category, author, reading_time, published_at, is_published, related_product_slugs
+)
+VALUES
+  (
+    'kemewahan-cendana-nusantara',
+    'Menyusuri Jejak Emas Cendana Nusantara',
+    'Dari hutan tropis Timor hingga distilasi aromatik berkelas dunia',
+    'Eksplorasi mendalam kayu cendana (Santalum album) sebagai jantung formulasi wewangian hangat dan meditatif yang menjadi identitas kemewahan oriental.',
+    E'Kayu cendana bukan sekadar bahan baku wewangian; ia adalah simbol keabadian dan ketenangan spiritual yang telah mengakar dalam peradaban Nusantara selama ribuan tahun. Di kepulauan Nusa Tenggara, pohon cendana tumbuh di tanah kapur yang kering, menyerap mineral alami perlahan selama berpuluh-puluh tahun sebelum inti kayunya menghasilkan minyak atsiri bernilai emas.\n\nDalam seni haute parfumerie, distilasi uap dari inti kayu cendana menghasilkan aroma kayu yang lembut, kaya susu, dengan sentuhan hangat rempah yang tidak dapat direplikasi oleh senyawa sintetis mana pun. Ia berfungsi sebagai pengikat memori yang menetap berjam-jam di kulit, meluluhkan batas antara aroma tubuh dan aroma alamiah semesta.\n\nPada karya Santal Royal dan Sello Cendana, kami menggabungkan minyak cendana Nusantara ini dengan kapulaga Jawa dan damar amber putih, menciptakan siluet aroma yang anggun, intim, dan bersahaja.',
+    '/images/products/sello-cendana-01.jpeg',
+    'PROVENANCE',
+    'Dewan Kurator Aroma FRG',
+    '4 min baca',
+    '2026-02-10',
+    true,
+    ARRAY['santal-royal', 'sello-cendana']
+  ),
+  (
+    'arsitektur-piramida-wewangian',
+    'Membedah Arsitektur Piramida Wewangian',
+    'Panduan memahami transisi Top, Heart, dan Base notes pada kulit Anda',
+    'Mengapa sebuah parfum dapat berubah aroma setelah 30 menit pemakaian? Pelajari mekanisme volatilitas molekul aromatik dan evolusi piramida olfaktori.',
+    E'Satu semprotan parfum bukanlah sensasi statis, melainkan sebuah simfoni tiga babak yang berevolusi seiring waktu dan panas tubuh Anda. Struktur ini dikenal sebagai piramida wewangian (olfactive pyramid), sebuah kerangka arsitektural yang dirancang oleh perfumer berdasarkan tingkat penguapan molekul minyak esensial.\n\nBabak pertama adalah Top Notes — nada pembuka yang meledak segar seperti sitrus, bergamot, atau herbal ringan. Molekulnya kecil dan menguap dalam 15 hingga 30 menit pertama untuk memberi sambutan yang memikat. Di baliknya tersembunyi Heart Notes, jiwa sejati dari wewangian yang merekah dari bunga, rempah, atau daun aromatik, bertahan selama 2 hingga 4 jam berikutnya.\n\nPuncaknya berlabuh pada Base Notes — fondasi damar, oud, kayu, dan amber yang molekulnya berat dan lambat terlepas. Inilah impresi abadi yang tertinggal pada syal, kemeja, dan ingatan orang-orang yang Anda temui sepanjang hari.',
+    '/images/products/noir-mystique-01.jpeg',
+    'OLFACTIVE_GUIDE',
+    'Master Perfumer FRG',
+    '5 min baca',
+    '2026-02-28',
+    true,
+    ARRAY['noir-mystique', 'velvet-rose']
+  ),
+  (
+    'seni-ritual-aplikasi-parfum',
+    'Seni dan Ritual Pemakaian Parfum Berdaya Tahan Lama',
+    'Teknik aplikasi titik nadi, hidrasi kulit, dan manajemen sillage',
+    'Menghidupkan aroma bukan hanya soal seberapa banyak Anda menyemprotkannya. Temukan ritual harian para penikmat parfum untuk proyeksi sillage yang elegan.',
+    E'Kemewahan wewangian haute parfumerie ditentukan bukan oleh kerasnya suara aroma yang dipancarkan, melainkan oleh kehalusan jejak sillage yang ditinggalkan di udara saat Anda melangkah. Keahlian mengenakan parfum adalah seni menciptakan aura pribadi yang hanya terungkap dalam jarak intim.\n\nKunci utama ketahanan wewangian bertumpu pada kelembapan kulit. Minyak esensial membutuhkan lipid alami untuk mengikat molekul wewangian; kulit yang kering akan menyerap dan menguapkan aroma lebih cepat. Mengaplikasikan pelembap tanpa aroma sebelum menyemprotkan parfum pada titik nadi — pergelangan tangan, lekuk leher, dan belakang telinga — akan memperpanjang umur wewangian hingga dua kali lipat.\n\nHindari menggosok kedua pergelangan tangan setelah menyemprot. Gesekan menghasilkan panas berlebih yang memecah molekul halus top notes, mengacaukan transisi alami formula yang telah diracik dengan presisi oleh sang perfumer.',
+    '/images/products/crimson-amber-01.jpeg',
+    'RITUAL',
+    'Atelier Fragrance Specialist',
+    '3 min baca',
+    '2026-03-05',
+    true,
+    ARRAY['dharma-surya', 'akar-bumi']
+  ),
+  (
+    'memilih-edp-vs-extrait',
+    'Eau de Parfum atau Extrait? Memahami Konsentrasi Aroma',
+    'Panduan memilih kepadatan minyak esensial sesuai ritme keseharian Anda',
+    'Memahami perbedaan struktur Eau de Parfum (20%) dan Extrait de Parfum (35%) dalam proyeksi udara, daya tahan di kulit, dan karakter keintiman wewangian.',
+    E'Saat memilih botol parfum pertama atau merancang formula privat di atelier FRG Parfume, istilah Eau de Parfum dan Extrait de Parfum sering menjadi pertanyaan paling awal. Perbedaan keduanya bukan semata soal harga atau intensitas semprotan, melainkan proporsi konsentrasi minyak esensial murni yang dilarutkan dalam pelarut berkelas tinggi.\n\nEau de Parfum dengan kepadatan sekitar 20% menawarkan proyeksi udara yang lapang dan segar. Karakter volatilitasnya terasa seimbang untuk penggunaan sepanjang hari kerja maupun aktivitas di ruang terbuka, bertahan anggun sekitar 6 hingga 8 jam pada kulit lembap.\n\nSementara itu, Extrait de Parfum berada pada puncak keahlian haute parfumerie dengan konsentrasi 35%. Kandungan minyak aromatik yang lebih pekat membuat aroma menempel lebih intim di kulit, bertransisi lebih perlahan dari top notes ke base notes, dan meninggalkan jejak keharuman melebihi 12 jam.',
+    '/images/products/dharma-surya-01.jpeg',
+    'OLFACTIVE_GUIDE',
+    'Dewan Kurator Aroma FRG',
+    '4 min baca',
+    '2026-03-02',
+    true,
+    ARRAY['dharma-surya', 'noir-mystique']
+  )
+ON CONFLICT (slug) DO NOTHING;

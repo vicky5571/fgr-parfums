@@ -2,6 +2,9 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { isSupabaseConfigured } from '../lib/supabase/env.ts';
+import { isSupabaseAdminConfigured } from '../lib/supabase/admin.ts';
+import { isAdminAuthUser } from '../lib/supabase/roles.ts';
 import {
   validateEmail,
   validatePassword,
@@ -20,11 +23,7 @@ export interface SetupAdminInput {
  * Memeriksa apakah sistem sudah memiliki setidaknya 1 admin terdaftar.
  */
 export async function checkAdminSetupStatus(): Promise<{ isSetupComplete: boolean }> {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
-  );
-
-  if (isSupabaseConfigured) {
+  if (isSupabaseAdminConfigured()) {
     try {
       const { createAdminClient } = await import('../lib/supabase/admin.ts');
       const supabaseAdmin = createAdminClient();
@@ -70,11 +69,7 @@ export async function setupFirstAdminAction(
     };
   }
 
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
-  );
-
-  if (isSupabaseConfigured) {
+  if (isSupabaseAdminConfigured()) {
     try {
       const { createAdminClient } = await import('../lib/supabase/admin.ts');
       const supabaseAdmin = createAdminClient();
@@ -82,18 +77,28 @@ export async function setupFirstAdminAction(
         email,
         password,
         email_confirm: true,
+        app_metadata: { role: 'admin' },
       });
 
       if (error) {
         return { success: false, error: error.message };
       }
+
+      if (isSupabaseConfigured()) {
+        const { createServerSupabaseClient } = await import('../lib/supabase/server.ts');
+        const supabase = await createServerSupabaseClient();
+        await supabase.auth.signInWithPassword({ email, password });
+      }
+
+      setDevSetupDone(true);
+      return { success: true };
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Gagal membuat admin di Supabase.';
       return { success: false, error: msg };
     }
   }
 
-  // Tandai setup selesai di memori/cookie fallback
+  // Fallback sesi lokal saat env Supabase belum diatur
   setDevSetupDone(true);
   const cookieStore = await cookies();
   cookieStore.set('frg_admin_session', 'authenticated', {
@@ -119,21 +124,25 @@ export async function loginAdminAction(
     return { success: false, error: 'Email dan password wajib diisi.' };
   }
 
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (isSupabaseConfigured) {
+  if (isSupabaseConfigured()) {
     try {
       const { createServerSupabaseClient } = await import('../lib/supabase/server.ts');
       const supabase = await createServerSupabaseClient();
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
-      if (error) {
+      if (error || !data.user) {
         return { success: false, error: 'Email atau password salah.' };
+      }
+
+      if (!isAdminAuthUser(data.user)) {
+        await supabase.auth.signOut();
+        return {
+          success: false,
+          error: 'Akun ini belum memiliki izin administrator (app_metadata.role = admin).',
+        };
       }
 
       return { success: true };
@@ -162,11 +171,7 @@ export async function loginAdminAction(
  * Sign out dan membersihkan session cookie admin.
  */
 export async function logoutAdminAction(): Promise<void> {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (isSupabaseConfigured) {
+  if (isSupabaseConfigured()) {
     try {
       const { createServerSupabaseClient } = await import('../lib/supabase/server.ts');
       const supabase = await createServerSupabaseClient();

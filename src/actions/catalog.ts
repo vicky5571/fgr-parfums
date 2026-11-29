@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import type { AvailabilityStatus } from '../types/index.ts';
+import { isSupabaseConfigured } from '../lib/supabase/env.ts';
+import { resolveDatabaseUuid } from '../lib/supabase/ids.ts';
 import {
   type AdminProductInput,
   mutateVariantStatus,
@@ -84,7 +86,11 @@ export async function saveProductAction(
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
 
-  const productId = input.id || `prod-${slug}-${Date.now()}`;
+  const productId = resolveDatabaseUuid(
+    input.id,
+    isSupabaseConfigured(),
+    `prod-${slug}-${Date.now()}`
+  );
 
   try {
     await saveProductToDatabase(input, slug, productId);

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { fetchLiveArticles } from '../../lib/journal.ts';
 import { Header } from '../../components/common/Header.tsx';
@@ -11,14 +11,19 @@ export const metadata: Metadata = {
   description: 'Formulation field notes, journeys into Indonesian raw ingredients, and guides to wearing fine perfumery.',
 };
 
-export default async function JournalFeedPage() {
+async function JournalFeedContent() {
   const articles = await fetchLiveArticles();
+  return <JournalFeedClient articles={articles} />;
+}
 
+export default function JournalFeedPage() {
   return (
     <div className="min-h-screen bg-[var(--bg)] storefront-aurora storefront-aurora-journal text-[var(--ink)] transition-colors">
       <Header />
       <ApothecaryTicker />
-      <JournalFeedClient articles={articles} />
+      <Suspense fallback={<div className="page-container py-16"><div className="h-96 rounded-2xl bg-[var(--surface)]/30 animate-pulse" /></div>}>
+        <JournalFeedContent />
+      </Suspense>
       <SiteFooter />
     </div>
   );

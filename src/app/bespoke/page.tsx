@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Header } from '../../components/common/Header.tsx';
 import { ApothecaryTicker } from '../../components/common/ApothecaryTicker.tsx';
@@ -14,13 +14,17 @@ export const metadata: Metadata = {
     'Private custom fragrance compounding atelier. Curate your bespoke olfactory pyramid with live flacon visualization and small-batch cold maceration.',
 };
 
-export default async function BespokePage() {
+async function BespokeContent() {
   const [allNotes, vessels] = await Promise.all([
     getAllNotesWithUsage(),
     getAllBespokeVessels(),
   ]);
   const activeNotes = allNotes.filter((n) => n.isBespokeActive !== false);
 
+  return <BespokeCoordinator activeNotes={activeNotes} vessels={vessels} />;
+}
+
+export default function BespokePage() {
   return (
     <div className="min-h-screen bg-[var(--bg)] storefront-aurora storefront-aurora-bespoke text-[var(--ink)] selection:bg-[var(--gold)] selection:text-[var(--gold-ink)] transition-colors">
       <Header />
@@ -31,7 +35,9 @@ export default async function BespokePage() {
         <BespokeHeroHeader />
 
         {/* 4-Stage Interactive Bespoke Laboratory */}
-        <BespokeCoordinator activeNotes={activeNotes} vessels={vessels} />
+        <Suspense fallback={<div className="page-container py-12"><div className="h-96 rounded-2xl bg-[var(--surface)]/30 animate-pulse" /></div>}>
+          <BespokeContent />
+        </Suspense>
       </main>
 
       <SiteFooter />

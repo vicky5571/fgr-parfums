@@ -3,6 +3,8 @@ import { persistProductNotes } from './note-persistence.ts';
 import { ensureMemoryNotesExist, memoryNotesStore } from './notes-data.ts';
 import { canonicalizePyramidPayload } from './note-pyramid-helpers.ts';
 import { MOCK_PRODUCTS } from './mock-data.ts';
+import { isSupabaseConfigured } from './supabase/env.ts';
+import { resolveDatabaseUuid } from './supabase/ids.ts';
 
 export interface AdminProductInput {
   id?: string;
@@ -44,11 +46,7 @@ export async function mutateVariantStatus(
   variantId: string,
   status: AvailabilityStatus
 ): Promise<void> {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (isSupabaseConfigured) {
+  if (isSupabaseConfigured()) {
     const { createServerSupabaseClient } = await import('./supabase/server.ts');
     const supabase = await createServerSupabaseClient();
     const { error } = await supabase
@@ -72,11 +70,7 @@ export async function mutateProductActive(
   productId: string,
   isActive: boolean
 ): Promise<void> {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (isSupabaseConfigured) {
+  if (isSupabaseConfigured()) {
     const { createServerSupabaseClient } = await import('./supabase/server.ts');
     const supabase = await createServerSupabaseClient();
     const { error } = await supabase
@@ -97,19 +91,17 @@ export async function saveProductToDatabase(
   slug: string,
   productId: string
 ): Promise<void> {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
+  const supabaseReady = isSupabaseConfigured();
+  const resolvedProductId = resolveDatabaseUuid(productId, supabaseReady, productId);
   const now = new Date().toISOString();
 
-  if (isSupabaseConfigured) {
+  if (supabaseReady) {
     const { createServerSupabaseClient } = await import('./supabase/server.ts');
     const supabase = await createServerSupabaseClient();
-
     const gender = (input.gender || input.category || 'UNISEX') as Gender;
 
     const { error: prodErr } = await supabase.from('products').upsert({
-      id: productId,
+      id: resolvedProductId,
       name: input.name,
       slug,
       tagline: input.tagline || null,
@@ -121,12 +113,22 @@ export async function saveProductToDatabase(
       is_active: input.isActive,
       updated_at: now,
     });
-    if (prodErr) throw new Error(prodErr.message);
+    if (prodErr) {
+      if (prodErr.code === '23505') {
+        throw new Error('Slug URL sudah digunakan oleh parfum lain.');
+      }
+      throw new Error(prodErr.message);
+    }
 
-    await supabase.from('product_variants').delete().eq('product_id', productId);
+    const { error: delVarErr } = await supabase
+      .from('product_variants')
+      .delete()
+      .eq('product_id', resolvedProductId);
+    if (delVarErr) throw new Error(delVarErr.message);
+
     const variantRows = input.variants.map((v, i) => ({
-      id: v.id || `var-${productId}-${i}`,
-      product_id: productId,
+      id: resolveDatabaseUuid(v.id, true, ''),
+      product_id: resolvedProductId,
       name: v.name,
       size_ml: v.sizeMl || null,
       price: v.price,
@@ -134,23 +136,30 @@ export async function saveProductToDatabase(
       sku: v.sku || null,
       display_order: v.displayOrder ?? i,
     }));
-    await supabase.from('product_variants').insert(variantRows);
+    const { error: insVarErr } = await supabase.from('product_variants').insert(variantRows);
+    if (insVarErr) throw new Error(insVarErr.message);
+
+    const { error: delImgErr } = await supabase
+      .from('product_images')
+      .delete()
+      .eq('product_id', resolvedProductId);
+    if (delImgErr) throw new Error(delImgErr.message);
 
     if (input.images && input.images.length > 0) {
-      await supabase.from('product_images').delete().eq('product_id', productId);
       const imageRows = input.images.map((img, i) => ({
-        id: img.id || `img-${productId}-${i}`,
-        product_id: productId,
+        id: resolveDatabaseUuid(img.id, true, ''),
+        product_id: resolvedProductId,
         image_url: img.imageUrl,
         alt_text: img.altText || null,
         display_order: img.displayOrder ?? i,
         is_primary: img.isPrimary,
       }));
-      await supabase.from('product_images').insert(imageRows);
+      const { error: insImgErr } = await supabase.from('product_images').insert(imageRows);
+      if (insImgErr) throw new Error(insImgErr.message);
     }
 
     // Persist fragrance notes and their editorial story on the pivot (ADR-0010).
-    await persistProductNotes(supabase, productId, input.notes, input.noteStories || []);
+    await persistProductNotes(supabase, resolvedProductId, input.notes, input.noteStories || []);
   }
 
   // Memory fallback
@@ -207,11 +216,7 @@ export async function saveProductToDatabase(
 }
 
 export async function deleteProductFromDatabase(productId: string): Promise<void> {
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  if (isSupabaseConfigured) {
+  if (isSupabaseConfigured()) {
     const { createServerSupabaseClient } = await import('./supabase/server.ts');
     const supabase = await createServerSupabaseClient();
     const { error } = await supabase.from('products').delete().eq('id', productId);
