@@ -4,16 +4,26 @@ import type { AuthenticatedActor } from '../src/types/index.ts';
 import {
   parseRoleFromCookieString,
   resolvePostLoginRedirect,
+  resolveSiteOrigin,
   sanitizeRedirectPath,
   validateChangePasswordInput,
+  validateResetPasswordInput,
 } from '../src/lib/auth-state.ts';
 import {
+  consumeMemoryRecoveryToken,
   DEFAULT_OFFLINE_PASSWORD,
   findMemoryUserByEmail,
+  issueMemoryRecoveryToken,
+  memoryUsersStore,
+  peekMemoryRecoveryTokenEmail,
   resetMemoryUsers,
   verifyMemoryUserPassword,
   type BackofficeActor,
 } from '../src/lib/users-data.ts';
+import {
+  performRequestPasswordReset,
+  performCompletePasswordReset,
+} from '../src/lib/auth-recovery-service.ts';
 import {
   performChangeOwnPassword,
   performCreateManagedUser,
@@ -221,5 +231,71 @@ test('performChangeOwnPassword: enforces auth, verifies old password, syncs memo
     });
     assert.equal(superRot.success, true);
     assert.equal(verifyMemoryUserPassword('superadmin@frgparfume.com', 'SuperRotatedPass1!'), true);
+  });
+});
+
+test('validateResetPasswordInput & resolveSiteOrigin: validate recovery inputs and canonical origin safely', () => {
+  assert.equal(validateResetPasswordInput({ newPassword: 'short', confirmPassword: 'short' }).valid, false);
+  assert.equal(validateResetPasswordInput({ newPassword: 'ValidPassword1', confirmPassword: 'DifferentPassword1' }).valid, false);
+  assert.equal(validateResetPasswordInput({ newPassword: 'ValidPassword1', confirmPassword: 'ValidPassword1' }).valid, true);
+
+  assert.equal(
+    resolveSiteOrigin({ envSiteUrl: 'https://frgparfume.com/subpath', host: 'localhost:3000' }),
+    'https://frgparfume.com'
+  );
+  assert.equal(
+    resolveSiteOrigin({ envSiteUrl: 'not-a-url', forwardedHost: 'frg.vercel.app', forwardedProto: 'https' }),
+    'https://frg.vercel.app'
+  );
+  assert.equal(
+    resolveSiteOrigin({ host: 'localhost:3000' }),
+    'http://localhost:3000'
+  );
+  assert.equal(resolveSiteOrigin({ host: 'bad host\r\n' }), 'http://localhost:3000');
+});
+
+test('memory recovery tokens & auth-recovery-service: enforce anti-enumeration, single-use tokens, and active-user guard', async () => {
+  await withOfflineEnv(async () => {
+    // Unknown or inactive email never leaks existence
+    assert.equal(issueMemoryRecoveryToken('nobody@frgparfume.com'), null);
+    const badReq = await performRequestPasswordReset('not-an-email', 'https://frg.vercel.app');
+    assert.equal(badReq.success, false);
+    const ghostReq = await performRequestPasswordReset('nobody@frgparfume.com', 'https://frg.vercel.app');
+    assert.equal(ghostReq.success, true);
+
+    // Deactivate customer and ensure recovery token is not issued
+    const custIdx = memoryUsersStore.findIndex((u) => u.email === 'customer@frgparfume.com');
+    memoryUsersStore[custIdx] = { ...memoryUsersStore[custIdx], isActive: false };
+    assert.equal(issueMemoryRecoveryToken('customer@frgparfume.com'), null);
+    const inactiveReq = await performRequestPasswordReset('customer@frgparfume.com', 'https://frg.vercel.app');
+    assert.equal(inactiveReq.success, true);
+
+    // Reactivate customer with mustChangePassword = true and complete full recovery cycle
+    memoryUsersStore[custIdx] = { ...memoryUsersStore[custIdx], isActive: true, mustChangePassword: true };
+    const activeReq = await performRequestPasswordReset('customer@frgparfume.com', 'https://frg.vercel.app');
+    assert.equal(activeReq.success, true);
+
+    const token = issueMemoryRecoveryToken('customer@frgparfume.com');
+    assert.ok(token && token.length >= 16);
+    assert.equal(peekMemoryRecoveryTokenEmail(token!), 'customer@frgparfume.com');
+
+    const badReset = await performCompletePasswordReset(null, {
+      newPassword: 'RecoveredPass1!',
+      confirmPassword: 'RecoveredPass1!',
+      offlineToken: 'invalid-token',
+    });
+    assert.equal(badReset.success, false);
+
+    const okReset = await performCompletePasswordReset(null, {
+      newPassword: 'RecoveredPass1!',
+      confirmPassword: 'RecoveredPass1!',
+      offlineToken: token!,
+    });
+    assert.equal(okReset.success, true);
+    assert.equal(okReset.email, 'customer@frgparfume.com');
+    assert.equal(findMemoryUserByEmail('customer@frgparfume.com')?.mustChangePassword, false);
+    assert.equal(verifyMemoryUserPassword('customer@frgparfume.com', 'RecoveredPass1!'), true);
+    assert.equal(verifyMemoryUserPassword('customer@frgparfume.com', DEFAULT_OFFLINE_PASSWORD), false);
+    assert.equal(consumeMemoryRecoveryToken(token!), null);
   });
 });

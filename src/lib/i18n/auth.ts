@@ -1,62 +1,33 @@
 import type { AppLanguage, UserRole } from '../../types/index.ts';
 
 export interface AuthMessages {
-  nav: {
-    signIn: string;
-    account: string;
-    signInAria: string;
-    accountAria: string;
-  };
+  nav: { signIn: string; account: string; signInAria: string; accountAria: string };
   login: {
-    badge: string;
-    title: string;
-    subtitle: string;
-    emailLabel: string;
-    emailPlaceholder: string;
-    passwordLabel: string;
-    showPasswordAria: string;
-    hidePasswordAria: string;
-    submitBtn: string;
-    verifyingBtn: string;
-    errorFallback: string;
+    badge: string; title: string; subtitle: string; emailLabel: string; emailPlaceholder: string;
+    passwordLabel: string; showPasswordAria: string; hidePasswordAria: string;
+    submitBtn: string; verifyingBtn: string; errorFallback: string;
+  };
+  forgotPassword: {
+    linkBtn: string; title: string; subtitle: string; submitBtn: string; sendingBtn: string;
+    sentNotice: string; backBtn: string; invalidEmailError: string;
+  };
+  resetPassword: {
+    badge: string; title: string; subtitle: string; newLabel: string; confirmLabel: string;
+    submitBtn: string; savingBtn: string; successLoginBanner: string; errorLoginBanner: string;
+    invalidSessionError: string;
   };
   changePassword: {
-    triggerBtn: string;
-    modalEyebrow: string;
-    modalTitle: string;
-    closeAria: string;
-    sectionTitle: string;
-    sectionSubtitle: string;
-    currentLabel: string;
-    newLabel: string;
-    confirmLabel: string;
-    submitBtn: string;
-    savingBtn: string;
-    successMsg: string;
-    currentRequiredError: string;
-    minLengthError: string;
-    mismatchError: string;
-    samePasswordError: string;
-    incorrectCurrentError: string;
-    failedFallback: string;
+    triggerBtn: string; modalEyebrow: string; modalTitle: string; closeAria: string;
+    sectionTitle: string; sectionSubtitle: string; currentLabel: string; newLabel: string;
+    confirmLabel: string; submitBtn: string; savingBtn: string; successMsg: string;
+    currentRequiredError: string; minLengthError: string; mismatchError: string;
+    samePasswordError: string; incorrectCurrentError: string; failedFallback: string;
   };
-  mustChangeBanner: {
-    title: string;
-    description: string;
-    actionBtn: string;
-    dismissAria: string;
-  };
+  mustChangeBanner: { title: string; description: string; actionBtn: string; dismissAria: string };
   account: {
-    eyebrow: string;
-    title: string;
-    subtitle: string;
-    nameLabel: string;
-    unnamed: string;
-    emailLabel: string;
-    roleLabel: string;
-    roles: Record<UserRole, string>;
-    backofficeBtn: string;
-    signOutBtn: string;
+    eyebrow: string; title: string; subtitle: string; nameLabel: string; unnamed: string;
+    emailLabel: string; roleLabel: string; roles: Record<UserRole, string>;
+    backofficeBtn: string; signOutBtn: string;
   };
 }
 
@@ -80,6 +51,28 @@ export const AUTH_DICTIONARY: Record<AppLanguage, AuthMessages> = {
       submitBtn: 'Sign In',
       verifyingBtn: 'Verifying...',
       errorFallback: 'Invalid email or password.',
+    },
+    forgotPassword: {
+      linkBtn: 'Forgot password?',
+      title: 'Reset Your Password',
+      subtitle: 'Enter your registered email and we will send a password recovery link.',
+      submitBtn: 'Send Reset Link',
+      sendingBtn: 'Sending...',
+      sentNotice: 'If an active account exists for that email, a password reset link has been sent.',
+      backBtn: 'Back to Sign In',
+      invalidEmailError: 'Please enter a valid email address.',
+    },
+    resetPassword: {
+      badge: 'Password Recovery',
+      title: 'Set a New Password',
+      subtitle: 'Choose a new password (minimum 8 characters) to restore access to your account.',
+      newLabel: 'New Password',
+      confirmLabel: 'Confirm New Password',
+      submitBtn: 'Update Password',
+      savingBtn: 'Updating...',
+      successLoginBanner: 'Your password has been updated. Sign in with your new password.',
+      errorLoginBanner: 'Reset link is invalid, expired, or must be opened in the same browser. Please request a new link.',
+      invalidSessionError: 'Recovery session expired or invalid.',
     },
     changePassword: {
       triggerBtn: 'Change Password',
@@ -139,6 +132,28 @@ export const AUTH_DICTIONARY: Record<AppLanguage, AuthMessages> = {
       submitBtn: 'Masuk',
       verifyingBtn: 'Memverifikasi...',
       errorFallback: 'Email atau password salah.',
+    },
+    forgotPassword: {
+      linkBtn: 'Lupa password?',
+      title: 'Atur Ulang Password',
+      subtitle: 'Masukkan email terdaftar Anda untuk menerima tautan pemulihan password.',
+      submitBtn: 'Kirim Tautan Pemulihan',
+      sendingBtn: 'Mengirim...',
+      sentNotice: 'Jika akun aktif terdaftar dengan email tersebut, tautan pemulihan password telah dikirim.',
+      backBtn: 'Kembali ke Masuk',
+      invalidEmailError: 'Masukkan alamat email yang valid.',
+    },
+    resetPassword: {
+      badge: 'Pemulihan Password',
+      title: 'Buat Password Baru',
+      subtitle: 'Tetapkan password baru (minimal 8 karakter) untuk memulihkan akses akun Anda.',
+      newLabel: 'Password Baru',
+      confirmLabel: 'Konfirmasi Password Baru',
+      submitBtn: 'Simpan Password Baru',
+      savingBtn: 'Memperbarui...',
+      successLoginBanner: 'Password Anda berhasil diperbarui. Silakan masuk dengan password baru.',
+      errorLoginBanner: 'Tautan pemulihan tidak valid, kedaluwarsa, atau harus dibuka di browser yang sama. Silakan kirim ulang.',
+      invalidSessionError: 'Sesi pemulihan tidak valid atau telah kedaluwarsa.',
     },
     changePassword: {
       triggerBtn: 'Ubah Password',

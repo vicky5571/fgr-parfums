@@ -71,6 +71,10 @@ test('i18n dictionary: enforces deep structural parity across all storefront and
   assert.equal(idDict.auth.changePassword.triggerBtn, 'Ubah Password');
   assert.equal(enDict.auth.account.roles.customer, 'Customer');
   assert.equal(idDict.auth.account.roles.customer, 'Pelanggan');
+  assert.equal(enDict.auth.forgotPassword.linkBtn, 'Forgot password?');
+  assert.equal(idDict.auth.forgotPassword.linkBtn, 'Lupa password?');
+  assert.equal(enDict.auth.resetPassword.submitBtn, 'Update Password');
+  assert.equal(idDict.auth.resetPassword.submitBtn, 'Simpan Password Baru');
 });
 
 test('i18n formatters: note usage summary formats in both en and id', () => {

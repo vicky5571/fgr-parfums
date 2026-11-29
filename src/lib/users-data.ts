@@ -49,6 +49,7 @@ export const memoryUsersStore: UserProfile[] = INITIAL_MEMORY_USERS.map((u) => (
 export const memoryPasswordStore = new Map<string, string>(
   INITIAL_MEMORY_USERS.map((u) => [u.email, DEFAULT_OFFLINE_PASSWORD])
 );
+const memoryRecoveryTokens = new Map<string, { email: string; expiresAt: number }>();
 
 export function resetMemoryUsers(): void {
   memoryUsersStore.splice(
@@ -57,9 +58,35 @@ export function resetMemoryUsers(): void {
     ...INITIAL_MEMORY_USERS.map((u) => ({ ...u }))
   );
   memoryPasswordStore.clear();
+  memoryRecoveryTokens.clear();
   for (const user of INITIAL_MEMORY_USERS) {
     memoryPasswordStore.set(user.email, DEFAULT_OFFLINE_PASSWORD);
   }
+}
+
+export function issueMemoryRecoveryToken(email: string): string | null {
+  const user = findMemoryUserByEmail(email);
+  if (!user || !user.isActive) return null;
+  const token = crypto.randomUUID().replace(/-/g, '');
+  memoryRecoveryTokens.set(token, { email: user.email, expiresAt: Date.now() + 15 * 60 * 1000 });
+  return token;
+}
+
+export function peekMemoryRecoveryTokenEmail(token?: string | null): string | null {
+  if (!token) return null;
+  const entry = memoryRecoveryTokens.get(token);
+  if (!entry || entry.expiresAt < Date.now()) {
+    if (entry) memoryRecoveryTokens.delete(token);
+    return null;
+  }
+  const user = findMemoryUserByEmail(entry.email);
+  return user && user.isActive ? user.email : null;
+}
+
+export function consumeMemoryRecoveryToken(token?: string | null): string | null {
+  const email = peekMemoryRecoveryTokenEmail(token);
+  if (token) memoryRecoveryTokens.delete(token);
+  return email;
 }
 
 export function verifyMemoryUserPassword(email: string, candidate: string): boolean {

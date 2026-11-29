@@ -59,3 +59,20 @@ export interface LoginActionResult {
   redirectTo?: string;
   error?: string;
 }
+
+export interface PasswordResetRequestResult {
+  success: boolean;
+  error?: string;
+}
+
+export interface CompletePasswordResetInput {
+  newPassword: string;
+  confirmPassword: string;
+  offlineToken?: string;
+}
+
+export interface CompletePasswordResetResult {
+  success: boolean;
+  email?: string;
+  error?: string;
+}

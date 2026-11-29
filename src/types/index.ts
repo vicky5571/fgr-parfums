@@ -239,6 +239,7 @@ export { SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY } from './i
 export type { AppLanguage } from './i18n.ts';
 export { USER_ROLES } from './users.ts';
 export type {
-  UserRole, UserProfile, CreateUserInput, UpdateUserInput, UserMutationResult,
-  AuthenticatedActor, ChangePasswordInput, ChangePasswordResult, LoginActionResult,
+  UserRole, UserProfile, CreateUserInput, UpdateUserInput, UserMutationResult, AuthenticatedActor,
+  ChangePasswordInput, ChangePasswordResult, LoginActionResult, PasswordResetRequestResult,
+  CompletePasswordResetInput, CompletePasswordResetResult,
 } from './users.ts';

@@ -6,6 +6,7 @@ interface PasswordInputProps {
   id: string;
   name: string;
   label: string;
+  labelAction?: React.ReactNode;
   value?: string;
   onChange?: (value: string) => void;
   required?: boolean;
@@ -20,6 +21,7 @@ export function PasswordInput({
   id,
   name,
   label,
+  labelAction,
   value,
   onChange,
   required = false,
@@ -33,12 +35,15 @@ export function PasswordInput({
 
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-1.5"
-      >
-        {label}
-      </label>
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <label
+          htmlFor={id}
+          className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)]"
+        >
+          {label}
+        </label>
+        {labelAction}
+      </div>
       <div className="relative">
         <input
           id={id}

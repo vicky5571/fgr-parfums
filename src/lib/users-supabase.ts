@@ -137,6 +137,36 @@ export async function removeSupabaseUser(
   return { success: true };
 }
 
+async function applySupabasePasswordUpdate(params: {
+  userId: string;
+  newPassword: string;
+  revokeGlobalSessions: boolean;
+}): Promise<{ success: boolean; error?: string }> {
+  const supabaseAdmin = createAdminClient();
+  const { error: authErr } = await supabaseAdmin.auth.admin.updateUserById(params.userId, {
+    password: params.newPassword,
+  });
+  if (authErr) {
+    return { success: false, error: authErr.message };
+  }
+
+  const { error: dbErr } = await supabaseAdmin
+    .from('profiles')
+    .update({
+      must_change_password: false,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', params.userId);
+  if (dbErr) {
+    return { success: false, error: dbErr.message };
+  }
+
+  if (params.revokeGlobalSessions) {
+    await supabaseAdmin.auth.admin.signOut(params.userId, 'global').catch(() => {});
+  }
+  return { success: true };
+}
+
 /** Verify current password via stateless client, rotate Auth password, and clear must_change_password. */
 export async function rotateOwnSupabasePassword(params: {
   userId: string;
@@ -154,25 +184,21 @@ export async function rotateOwnSupabasePassword(params: {
     return { success: false, error: 'Current password is incorrect.' };
   }
 
-  const supabaseAdmin = createAdminClient();
-  const { error: authErr } = await supabaseAdmin.auth.admin.updateUserById(params.userId, {
-    password: params.newPassword,
+  return applySupabasePasswordUpdate({
+    userId: params.userId,
+    newPassword: params.newPassword,
+    revokeGlobalSessions: false,
   });
-  if (authErr) {
-    return { success: false, error: authErr.message };
-  }
+}
 
-  const { error: dbErr } = await supabaseAdmin
-    .from('profiles')
-    .update({
-      must_change_password: false,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', params.userId);
-
-  if (dbErr) {
-    return { success: false, error: dbErr.message };
-  }
-
-  return { success: true };
+/** Complete email recovery reset: set new password, clear must_change_password, and revoke global sessions. */
+export async function completeSupabasePasswordRecovery(params: {
+  userId: string;
+  newPassword: string;
+}): Promise<{ success: boolean; error?: string }> {
+  return applySupabasePasswordUpdate({
+    userId: params.userId,
+    newPassword: params.newPassword,
+    revokeGlobalSessions: true,
+  });
 }

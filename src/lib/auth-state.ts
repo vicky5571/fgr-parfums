@@ -1,7 +1,7 @@
 import type { ChangePasswordInput, UserRole } from '../types/index.ts';
 
 /**
- * Helper & validator for unified authentication and password rotation.
+ * Helper & validator for unified authentication, password rotation, and recovery.
  */
 export function validateEmail(email: string): boolean {
   if (!email || typeof email !== 'string') return false;
@@ -43,23 +43,67 @@ export function resolvePostLoginRedirect(role: UserRole, rawNext?: string | null
   return safeNext;
 }
 
-/** Validate client/server change-password payload before verifying current credentials. */
+function validateNewPasswordPair(
+  newPassword: string,
+  confirmPassword: string
+): { valid: boolean; error?: string } {
+  if (!validatePassword(newPassword).valid) {
+    return { valid: false, error: 'New password must be at least 8 characters.' };
+  }
+  if (newPassword !== confirmPassword) {
+    return { valid: false, error: 'New password and confirmation do not match.' };
+  }
+  return { valid: true };
+}
+
+/** Validate authenticated password rotation payload requiring currentPassword. */
 export function validateChangePasswordInput(
   input: ChangePasswordInput
 ): { valid: boolean; error?: string } {
   if (!input.currentPassword || typeof input.currentPassword !== 'string') {
     return { valid: false, error: 'Current password is required.' };
   }
-  if (!validatePassword(input.newPassword).valid) {
-    return { valid: false, error: 'New password must be at least 8 characters.' };
-  }
-  if (input.newPassword !== input.confirmPassword) {
-    return { valid: false, error: 'New password and confirmation do not match.' };
-  }
+  const pairCheck = validateNewPasswordPair(input.newPassword, input.confirmPassword);
+  if (!pairCheck.valid) return pairCheck;
   if (input.newPassword === input.currentPassword) {
     return { valid: false, error: 'New password must be different from your current password.' };
   }
   return { valid: true };
+}
+
+/** Validate email-recovery password reset payload (no currentPassword required). */
+export function validateResetPasswordInput(input: {
+  newPassword: string;
+  confirmPassword: string;
+}): { valid: boolean; error?: string } {
+  return validateNewPasswordPair(input.newPassword, input.confirmPassword);
+}
+
+/** Resolve canonical site origin from explicit env var or sanitized request headers. */
+export function resolveSiteOrigin(opts: {
+  envSiteUrl?: string | null;
+  forwardedHost?: string | null;
+  host?: string | null;
+  forwardedProto?: string | null;
+}): string {
+  const rawEnv = opts.envSiteUrl?.trim();
+  if (rawEnv) {
+    try {
+      const parsed = new URL(rawEnv);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return parsed.origin;
+      }
+    } catch {
+      // Fall back to request headers when NEXT_PUBLIC_SITE_URL is invalid
+    }
+  }
+  const rawHost = (opts.forwardedHost || opts.host || '').split(',')[0]?.trim();
+  if (rawHost && /^[a-z0-9.-]+(:\d{1,5})?$/i.test(rawHost)) {
+    const isLocal = rawHost.startsWith('localhost') || rawHost.startsWith('127.0.0.1');
+    const proto = opts.forwardedProto?.split(',')[0]?.trim() === 'http' || isLocal ? 'http' : 'https';
+    return `${proto}://${rawHost}`;
+  }
+  return 'http://localhost:3000';
 }
 
 /** Parse UI role hint cookie safely without matching unrelated cookie names. */

@@ -24,4 +24,5 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [2026-11-29: Multi-Role RBAC (`superadmin` / `admin` / `customer`), `public.profiles` Sync & User Management](2026-11-29-multi-role-rbac-user-management.md)
 - [2026-11-29: WebP Static Asset Optimization & Client-Side Admin Upload Compression](2026-11-29-webp-optimization-and-upload-compression.md)
 - [2026-11-29: Unified Single Login (`/login`) and Self-Service Change Password Across All User Levels](2026-11-29-unified-login-and-change-password.md)
+- [2026-11-29: Forgot Password Email Recovery Flow (`/login` -> `/auth/callback` -> `/reset-password`)](2026-11-29-forgot-password-email-recovery.md)
 
