@@ -10,7 +10,12 @@ import {
   isSupabaseAdminConfigured,
 } from '../src/lib/supabase/admin.ts';
 import { isValidUuid, resolveDatabaseUuid } from '../src/lib/supabase/ids.ts';
-import { isAdminAuthUser } from '../src/lib/supabase/roles.ts';
+import {
+  getUserRole,
+  isAdminAuthUser,
+  isBackofficeRole,
+  isSuperAdminUser,
+} from '../src/lib/supabase/roles.ts';
 
 function withTempEnv(
   vars: Record<string, string | undefined>,
@@ -105,9 +110,28 @@ test('isValidUuid & resolveDatabaseUuid guarantee Postgres UUID compliance in li
   assert.equal(isValidUuid(generated), true);
 });
 
-test('isAdminAuthUser trusts only immutable app_metadata.role === admin', () => {
+test('role claims validate superadmin, admin, customer, and active ban state cleanly', () => {
+  const futureBan = new Date(Date.now() + 3_600_000).toISOString();
+  const expiredBan = new Date(Date.now() - 3_600_000).toISOString();
+
+  assert.equal(getUserRole({ app_metadata: { role: 'superadmin' } }), 'superadmin');
+  assert.equal(getUserRole({ app_metadata: { role: 'admin' } }), 'admin');
+  assert.equal(getUserRole({ app_metadata: { role: 'customer' } }), 'customer');
+  assert.equal(getUserRole({ app_metadata: { role: 'unknown' } }), null);
+
+  assert.equal(isBackofficeRole('superadmin'), true);
+  assert.equal(isBackofficeRole('admin'), true);
+  assert.equal(isBackofficeRole('customer'), false);
+
   assert.equal(isAdminAuthUser({ app_metadata: { role: 'admin' } }), true);
-  assert.equal(isAdminAuthUser({ app_metadata: { role: 'user' } }), false);
+  assert.equal(isAdminAuthUser({ app_metadata: { role: 'superadmin' } }), true);
+  assert.equal(isAdminAuthUser({ app_metadata: { role: 'customer' } }), false);
+  assert.equal(isAdminAuthUser({ app_metadata: { role: 'admin' }, banned_until: futureBan }), false);
+  assert.equal(isAdminAuthUser({ app_metadata: { role: 'admin' }, banned_until: expiredBan }), true);
   assert.equal(isAdminAuthUser({ app_metadata: {} }), false);
   assert.equal(isAdminAuthUser(null), false);
+
+  assert.equal(isSuperAdminUser({ app_metadata: { role: 'superadmin' } }), true);
+  assert.equal(isSuperAdminUser({ app_metadata: { role: 'superadmin' }, banned_until: futureBan }), false);
+  assert.equal(isSuperAdminUser({ app_metadata: { role: 'admin' } }), false);
 });

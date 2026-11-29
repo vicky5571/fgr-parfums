@@ -1,10 +1,44 @@
+import { USER_ROLES, type UserRole } from '../../types/index.ts';
+
 export interface SupabaseAuthUserLike {
   app_metadata?: Record<string, unknown> | null;
+  banned_until?: string | null;
 }
 
 /**
- * Checks whether an authenticated Supabase user carries the immutable admin role claim.
+ * Extracts validated UserRole from an authenticated Supabase user's immutable app_metadata claim.
+ */
+export function getUserRole(user?: SupabaseAuthUserLike | null): UserRole | null {
+  const raw = user?.app_metadata?.role;
+  if (typeof raw !== 'string') return null;
+  return USER_ROLES.includes(raw as UserRole) ? (raw as UserRole) : null;
+}
+
+/**
+ * Checks whether a role string grants backoffice (/admin) access.
+ */
+export function isBackofficeRole(role?: string | null): boolean {
+  return role === 'admin' || role === 'superadmin';
+}
+
+function isBannedUntilActive(bannedUntil?: string | null): boolean {
+  if (!bannedUntil || typeof bannedUntil !== 'string') return false;
+  const parsed = Date.parse(bannedUntil);
+  return Number.isFinite(parsed) && parsed > Date.now();
+}
+
+/**
+ * Checks whether a Supabase user carries an active backoffice claim ('admin' | 'superadmin').
  */
 export function isAdminAuthUser(user?: SupabaseAuthUserLike | null): boolean {
-  return user?.app_metadata?.role === 'admin';
+  if (!user || isBannedUntilActive(user.banned_until)) return false;
+  return isBackofficeRole(getUserRole(user));
+}
+
+/**
+ * Checks whether a Supabase user holds the highest non-banned 'superadmin' role.
+ */
+export function isSuperAdminUser(user?: SupabaseAuthUserLike | null): boolean {
+  if (!user || isBannedUntilActive(user.banned_until)) return false;
+  return getUserRole(user) === 'superadmin';
 }

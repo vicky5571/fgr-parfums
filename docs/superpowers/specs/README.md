@@ -21,4 +21,5 @@ Format penamaan: `YYYY-MM-DD-<feature>-design.md`.
 - [2026-11-29: Numeric Bespoke Vessel Slot ID & Editable Integer `size_ml`](2026-11-29-bespoke-vessel-slot-id-and-editable-size-ml-design.md)
 - [2026-11-29: Shared EN/ID Localization Dictionary, Client Context (`frg_lang`), and Pill Toggle](2026-11-29-shared-en-id-i18n-design.md)
 - [2026-11-29: Production Supabase Integration, Dual-Client Split, and Hardened Admin RLS](2026-11-29-production-supabase-integration-design.md)
+- [2026-11-29: Multi-Role RBAC (`superadmin` / `admin` / `customer`), `public.profiles` Sync & User Management](2026-11-29-multi-role-rbac-user-management-design.md)
 

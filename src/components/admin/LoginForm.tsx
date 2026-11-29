@@ -1,16 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { loginAdminAction } from '../../actions/auth.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
 
-interface LoginFormProps {
-  isSetupComplete: boolean;
-}
-
-export function LoginForm({ isSetupComplete }: LoginFormProps) {
+export function LoginForm() {
   const router = useRouter();
   const { t } = useLanguage();
   const a = t.admin.auth;
@@ -75,17 +70,6 @@ export function LoginForm({ isSetupComplete }: LoginFormProps) {
       >
         {loading ? a.verifyingBtn : a.loginBtn}
       </button>
-
-      {!isSetupComplete && (
-        <div className="mt-4 pt-4 border-t border-[var(--line)] text-center">
-          <p className="text-xs text-[var(--muted)]">
-            {a.noAccountPrompt}{' '}
-            <Link href="/admin/setup" className="text-[var(--gold)] hover:underline font-medium">
-              {a.setupFirstLink}
-            </Link>
-          </p>
-        </div>
-      )}
     </form>
   );
 }

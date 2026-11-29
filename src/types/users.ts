@@ -1,0 +1,35 @@
+export const USER_ROLES = ['superadmin', 'admin', 'customer'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  fullName: string | null;
+  role: UserRole;
+  isActive: boolean;
+  mustChangePassword: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateUserInput {
+  email: string;
+  fullName?: string;
+  role: UserRole;
+  autoGeneratePassword: boolean;
+  manualPassword?: string;
+}
+
+export interface UpdateUserInput {
+  userId: string;
+  fullName?: string;
+  role?: UserRole;
+  isActive?: boolean;
+}
+
+export interface UserMutationResult {
+  success: boolean;
+  data?: UserProfile;
+  generatedPassword?: string;
+  error?: string;
+}

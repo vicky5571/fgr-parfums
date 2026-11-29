@@ -1,15 +1,17 @@
 import type { AvailabilityStatus, Gender, NoteLayer } from '../../types/index.ts';
 import type { AdminOpsMessages } from './admin-ops-types.ts';
+import type { AdminUsersMessages } from './admin-users-types.ts';
 
 export type { AdminOpsMessages } from './admin-ops-types.ts';
+export type { AdminUsersMessages } from './admin-users-types.ts';
 
 export type AdminPageSection =
   | 'dashboard'
   | 'notes'
   | 'vessels'
   | 'journal'
+  | 'users'
   | 'login'
-  | 'setup'
   | 'newProduct'
   | 'editProduct'
   | 'newJournal'
@@ -47,17 +49,9 @@ export interface AdminCatalogMessages {
 export interface AdminAuthMessages {
   emailLabel: string;
   passwordLabel: string;
-  passwordSetupLabel: string;
   loginBtn: string;
   verifyingBtn: string;
-  noAccountPrompt: string;
-  setupFirstLink: string;
   loginErrorFallback: string;
-  storeNameLabel: string;
-  whatsappPhoneLabel: string;
-  registerBtn: string;
-  registeringBtn: string;
-  setupErrorFallback: string;
 }
 
 export interface AdminProductFormMessages {
@@ -161,6 +155,7 @@ export interface AdminMessages {
       notes: string;
       vessels: string;
       journal: string;
+      users: string;
     };
   };
   pages: Record<AdminPageSection, AdminPageHeadingSpec>;
@@ -168,4 +163,5 @@ export interface AdminMessages {
   catalog: AdminCatalogMessages;
   productForm: AdminProductFormMessages;
   ops: AdminOpsMessages;
+  users: AdminUsersMessages;
 }

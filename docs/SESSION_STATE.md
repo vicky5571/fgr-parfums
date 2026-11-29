@@ -1,14 +1,30 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implemented — Production Supabase Integration, Dual-Client Caching Split & Hardened `app_metadata` Admin RLS (`ADR-0042`, awaiting Supabase SQL Editor + Vercel Dashboard env configuration)
+- **Active Phase:** Implemented — Multi-Role RBAC (`superadmin` / `admin` / `customer`), `public.profiles` Sync & `/admin/users` User Management (`ADR-0043`)
 - **Date:** 2026-11-29
-- **Status:** Implementasi penuh **ADR-0042 (Option 3)** telah selesai di seluruh layer klien/server Supabase (`env.ts`, `public.ts`, `ids.ts`, `roles.ts`, `server.ts`, `client.ts`, `admin.ts`), Next.js 16 `<Suspense>` boundaries (`cacheComponents: true`), proteksi auth `app_metadata.role = 'admin'`, kepatuhan UUID CRUD + error checks, konfigurasi `images.remotePatterns`, migrasi RLS `20261129000002`, perbaikan `supabase/seed.sql`, serta skrip siap-tempel `supabase/dashboard-bootstrap.sql` (`91/91` unit tests pass, `drift:check` bersih, `build:check` 40/40 rute sukses baik tanpa maupun dengan env vars Supabase).
-- **Pickup Instructions:** Jalankan `supabase/dashboard-bootstrap.sql` di Supabase Dashboard -> SQL Editor, nonaktifkan public Auth Signups + tambah Vercel URL ke Redirect URLs di Supabase Authentication, isi env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` atau `ANON_KEY`, dan server-only `SUPABASE_SECRET_KEY` atau `SERVICE_ROLE_KEY`) di Vercel Dashboard (redeploy) serta `.env.local`, lalu akses `/admin/setup` untuk membuat akun admin pertama.
+- **Status:** Implementasi penuh **ADR-0043 (Option 1)** telah selesai: `/admin/setup` dihapus (`D2`), RBAC tiga-peran (`superadmin` > `admin` > `customer`) + sinkronisasi `public.profiles` + halaman `/admin/users` beserta modal password sekali-tampil (CSPRNG 16 karakter) telah aktif dan terverifikasi penuh.
+- **Post-Deploy / Supabase Dashboard Checklist:**
+  1. Jalankan [`supabase/migrations/20261129000003_multi_role_rbac_and_profiles.sql`](../supabase/migrations/20261129000003_multi_role_rbac_and_profiles.sql) di **Supabase Dashboard -> SQL Editor** agar tabel `public.profiles`, trigger sinkronisasi `auth.users`, backfill, serta kebijakan RLS `IN ('admin', 'superadmin')` aktif di Postgres live.
+  2. Promosikan akun pemilik awal menjadi `superadmin` satu kali via SQL Editor:
+     ```sql
+     UPDATE auth.users
+     SET raw_app_meta_data = COALESCE(raw_app_meta_data, '{}'::jsonb) || '{"role":"superadmin"}'::jsonb
+     WHERE email = '<your-superadmin-email>';
+     ```
+- **Pickup Instructions:** Siap untuk verifikasi browser `/admin/login` & `/admin/users` (setelah menjalankan checklist SQL di atas pada Supabase live) atau pengerjaan fitur storefront customer (`/register` & `/login`) berikutnya.
 
 ---
 
 ## Completed This Session
+- [x] **Multi-Role RBAC (`superadmin` / `admin` / `customer`), `public.profiles` Sync & `/admin/users` Implementation (`ADR-0043`, Spec, Plan):**
+  - Merilis migrasi idempoten [`supabase/migrations/20261129000003_multi_role_rbac_and_profiles.sql`](../supabase/migrations/20261129000003_multi_role_rbac_and_profiles.sql) (`public.profiles` + indeks, trigger `sync_profile_from_auth_user()` `SECURITY DEFINER SET search_path = ''`, backfill `auth.users`, RLS `IN ('admin', 'superadmin')` lintas tabel & bucket `product-images`, `REVOKE anon` + `GRANT SELECT` terukur) dan menyelaraskan [`supabase/dashboard-bootstrap.sql`](../supabase/dashboard-bootstrap.sql).
+  - Menambahkan SSOT [`src/types/users.ts`](../src/types/users.ts) + re-export [`src/types/index.ts`](../src/types/index.ts), normalizer + cek `banned_until` di [`src/lib/supabase/roles.ts`](../src/lib/supabase/roles.ts), engine RBAC lower-tier/self + CSPRNG [`src/lib/user-management-utils.ts`](../src/lib/user-management-utils.ts), `resolveBackofficeActor()` + `memoryUsersStore` (`users-data.ts`), layanan CRUD (`users-service.ts`, `users-supabase.ts`), serta `'use server'` actions (`src/actions/users.ts`).
+  - Menghapus [`src/app/admin/setup/page.tsx`](../src/app/admin/setup/page.tsx) & `SetupForm.tsx`, membersihkan [`src/lib/auth-state.ts`](../src/lib/auth-state.ts), [`src/middleware.ts`](../src/middleware.ts), [`src/app/admin/login/page.tsx`](../src/app/admin/login/page.tsx), [`LoginForm.tsx`](../src/components/admin/LoginForm.tsx), dan menambahkan pemeriksaan `profiles.is_active` pada [`src/actions/auth.ts`](../src/actions/auth.ts).
+  - Membangun tab `"Users"` ([`AdminHeaderTabs.tsx`](../src/components/admin/AdminHeaderTabs.tsx)), rute `<Suspense>` [`/admin/users`](../src/app/admin/users/page.tsx), serta komponen modular `< 250` LOC (`UserManagementClient.tsx`, `UserDirectoryTable.tsx`, `UserFormModal.tsx`, `UserFormFields.tsx`, `OneTimePasswordModal.tsx`) dengan kamus EN/ID (`admin-users-types.ts`, `admin-users.ts`) dan pengujian di `tests/user-management.test.ts`, `tests/supabase-helpers.test.ts`, `tests/admin-auth.test.ts`, serta `tests/i18n.test.ts`.
+- [x] **Multi-Role RBAC (`superadmin` / `admin` / `customer`), `public.profiles` Sync & `/admin/users` Planning + Handover (`ADR-0043`, Spec, Plan, Handover):**
+  - Menyelesaikan Checkpoint 1–3 bersama user (memilih **Option 1**: tabel `public.profiles` tersinkron via trigger `auth.users`, penghapusan `/admin/setup`, serta hierarki ketat lower-tier + self RBAC agar tidak terjadi peer `admin` account takeover).
+  - Merilis [ADR-0043](adr/0043-multi-role-rbac-profiles-and-user-management.md), [Spec Desain](superpowers/specs/2026-11-29-multi-role-rbac-user-management-design.md), [Implementation Plan 5-Fase](superpowers/plans/2026-11-29-multi-role-rbac-user-management.md), dan [Execution Handover](superpowers/handover-multi-role-rbac-user-management.md) berisi seluruh cuplikan kode aktual `44d5778` dan urutan eksekusi 10 langkah.
 - [x] **Production Supabase Integration, Dual-Client Caching Split & Hardened `app_metadata` Admin RLS (ADR-0042, Spec, Plan):**
   - Merilis [ADR-0042](adr/0042-production-supabase-integration-and-hardened-rls.md), [Spec Desain](superpowers/specs/2026-11-29-production-supabase-integration-design.md), dan [Implementation Plan](superpowers/plans/2026-11-29-production-supabase-integration.md) melalui Checkpoint 1–3 bersama user (Opsi 3).
   - Menambahkan `src/lib/supabase/env.ts` (`32` LOC, mendukung `PUBLISHABLE_KEY`/`ANON_KEY` dan server-only `SECRET_KEY`/`SERVICE_ROLE_KEY`), `public.ts` (`18` LOC, client tanpa cookies), `ids.ts` (`23` LOC, `isValidUuid`/`resolveDatabaseUuid`), `roles.ts` (`10` LOC, `isAdminAuthUser`), serta `images.remotePatterns` (`*.supabase.co`) di `next.config.ts` dan pembaruan `.env.example`.

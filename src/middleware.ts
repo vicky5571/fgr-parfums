@@ -12,7 +12,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Public admin routes that do not require authentication
-  if (pathname === '/admin/login' || pathname === '/admin/setup') {
+  if (pathname === '/admin/login') {
     return NextResponse.next();
   }
 

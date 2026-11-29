@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- FRG Parfume — Consolidated Idempotent Supabase Bootstrap & Seed Script
 -- Run this once in Supabase Dashboard -> SQL Editor on a new project.
--- Aligned with: ADR-0001 through ADR-0042 (Hardened app_metadata.role = 'admin' RLS)
+-- Aligned with: ADR-0001 through ADR-0043 (Multi-role RBAC + profiles sync)
 -- ==============================================================================
 
 BEGIN;
@@ -179,7 +179,94 @@ CREATE TRIGGER trg_bespoke_vessels_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION public.update_updated_at_column();
 
--- 5. Enable Row Level Security & Hardened Policies (Option 3: app_metadata.role = 'admin')
+-- 5. User Profiles Directory & Hardened Auth Sync Trigger
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  email TEXT NOT NULL,
+  full_name TEXT,
+  role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('superadmin', 'admin', 'customer')),
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  must_change_password BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles(role);
+CREATE INDEX IF NOT EXISTS idx_profiles_is_active ON public.profiles(is_active);
+CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles(email);
+
+DROP TRIGGER IF EXISTS update_profiles_updated_at ON public.profiles;
+CREATE TRIGGER update_profiles_updated_at
+  BEFORE UPDATE ON public.profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE OR REPLACE FUNCTION public.sync_profile_from_auth_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_raw_role TEXT := COALESCE(NEW.raw_app_meta_data ->> 'role', 'customer');
+  v_role TEXT := CASE
+    WHEN v_raw_role IN ('superadmin', 'admin', 'customer') THEN v_raw_role
+    ELSE 'customer'
+  END;
+  v_full_name TEXT := NULLIF(pg_catalog.btrim(COALESCE(NEW.raw_user_meta_data ->> 'full_name', '')), '');
+  v_is_active BOOLEAN := (NEW.banned_until IS NULL OR NEW.banned_until <= pg_catalog.now());
+BEGIN
+  INSERT INTO public.profiles (id, email, full_name, role, is_active, created_at)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.email, ''),
+    v_full_name,
+    v_role,
+    v_is_active,
+    COALESCE(NEW.created_at, pg_catalog.now())
+  )
+  ON CONFLICT (id) DO UPDATE
+  SET
+    email = EXCLUDED.email,
+    full_name = COALESCE(EXCLUDED.full_name, public.profiles.full_name),
+    role = EXCLUDED.role,
+    is_active = EXCLUDED.is_active,
+    updated_at = pg_catalog.now();
+
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.sync_profile_from_auth_user() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS on_auth_user_sync_profile ON auth.users;
+CREATE TRIGGER on_auth_user_sync_profile
+  AFTER INSERT OR UPDATE OF email, raw_app_meta_data, raw_user_meta_data, banned_until ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.sync_profile_from_auth_user();
+
+INSERT INTO public.profiles (id, email, full_name, role, is_active, created_at)
+SELECT
+  u.id,
+  COALESCE(u.email, ''),
+  NULLIF(pg_catalog.btrim(COALESCE(u.raw_user_meta_data ->> 'full_name', '')), ''),
+  CASE
+    WHEN COALESCE(u.raw_app_meta_data ->> 'role', 'customer') IN ('superadmin', 'admin', 'customer')
+      THEN COALESCE(u.raw_app_meta_data ->> 'role', 'customer')
+    ELSE 'customer'
+  END,
+  (u.banned_until IS NULL OR u.banned_until <= pg_catalog.now()),
+  COALESCE(u.created_at, pg_catalog.now())
+FROM auth.users u
+ON CONFLICT (id) DO UPDATE
+SET
+  email = EXCLUDED.email,
+  full_name = COALESCE(EXCLUDED.full_name, public.profiles.full_name),
+  role = EXCLUDED.role,
+  is_active = EXCLUDED.is_active,
+  updated_at = pg_catalog.now();
+
+-- 6. Enable Row Level Security & Hardened Policies (app_metadata.role IN ('admin', 'superadmin'))
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.product_variants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.note_categories ENABLE ROW LEVEL SECURITY;
@@ -188,6 +275,7 @@ ALTER TABLE public.product_notes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.product_images ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.journal_articles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.bespoke_vessels ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
 -- Public Read Policies
 DROP POLICY IF EXISTS "Public read active products" ON public.products;
@@ -238,55 +326,65 @@ CREATE POLICY "Public can read bespoke_vessels"
   TO anon, authenticated
   USING (true);
 
--- Hardened Admin Write / Draft-Read Policies
+-- Hardened Backoffice Write / Draft-Read & Profile Policies
 DROP POLICY IF EXISTS "Admin full access to products" ON public.products;
 CREATE POLICY "Admin full access to products"
   ON public.products FOR ALL TO authenticated
-  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
-  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'))
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
 
 DROP POLICY IF EXISTS "Admin full access to variants" ON public.product_variants;
 CREATE POLICY "Admin full access to variants"
   ON public.product_variants FOR ALL TO authenticated
-  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
-  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'))
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
 
 DROP POLICY IF EXISTS "Admin full access to fragrance notes" ON public.fragrance_notes;
 CREATE POLICY "Admin full access to fragrance notes"
   ON public.fragrance_notes FOR ALL TO authenticated
-  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
-  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'))
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
 
 DROP POLICY IF EXISTS "Admin full access to product notes" ON public.product_notes;
 CREATE POLICY "Admin full access to product notes"
   ON public.product_notes FOR ALL TO authenticated
-  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
-  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'))
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
 
 DROP POLICY IF EXISTS "Admin full access to product images" ON public.product_images;
 CREATE POLICY "Admin full access to product images"
   ON public.product_images FOR ALL TO authenticated
-  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
-  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'))
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
 
 DROP POLICY IF EXISTS "Admins can manage all articles" ON public.journal_articles;
 CREATE POLICY "Admins can manage all articles"
   ON public.journal_articles FOR ALL TO authenticated
-  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
-  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'))
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
 
 DROP POLICY IF EXISTS "Admins can insert bespoke_vessels" ON public.bespoke_vessels;
 CREATE POLICY "Admins can insert bespoke_vessels"
   ON public.bespoke_vessels FOR INSERT TO authenticated
-  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
 
 DROP POLICY IF EXISTS "Admins can update bespoke_vessels" ON public.bespoke_vessels;
 CREATE POLICY "Admins can update bespoke_vessels"
   ON public.bespoke_vessels FOR UPDATE TO authenticated
-  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin')
-  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin');
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'))
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
 
--- 6. Storage Bucket & Hardened Object Policies
+DROP POLICY IF EXISTS "Users read own profile" ON public.profiles;
+CREATE POLICY "Users read own profile"
+  ON public.profiles FOR SELECT TO authenticated
+  USING ((SELECT auth.uid()) = id);
+
+DROP POLICY IF EXISTS "Backoffice read all profiles" ON public.profiles;
+CREATE POLICY "Backoffice read all profiles"
+  ON public.profiles FOR SELECT TO authenticated
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
+
+-- 7. Storage Bucket & Hardened Object Policies
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('product-images', 'product-images', true)
 ON CONFLICT (id) DO NOTHING;
@@ -303,7 +401,7 @@ CREATE POLICY "Admin insert product images"
   TO authenticated
   WITH CHECK (
     bucket_id = 'product-images'
-    AND COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin'
+    AND COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin')
   );
 
 DROP POLICY IF EXISTS "Admin update product images" ON storage.objects;
@@ -312,11 +410,11 @@ CREATE POLICY "Admin update product images"
   TO authenticated
   USING (
     bucket_id = 'product-images'
-    AND COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin'
+    AND COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin')
   )
   WITH CHECK (
     bucket_id = 'product-images'
-    AND COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin'
+    AND COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin')
   );
 
 DROP POLICY IF EXISTS "Admin delete product images" ON storage.objects;
@@ -325,10 +423,10 @@ CREATE POLICY "Admin delete product images"
   TO authenticated
   USING (
     bucket_id = 'product-images'
-    AND COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin'
+    AND COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin')
   );
 
--- 7. Explicit Data API Privileges
+-- 8. Explicit Data API Privileges
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 
 REVOKE ALL ON TABLE
@@ -339,8 +437,11 @@ REVOKE ALL ON TABLE
   public.product_images,
   public.journal_articles,
   public.bespoke_vessels,
-  public.note_categories
+  public.note_categories,
+  public.profiles
 FROM anon;
+
+REVOKE ALL ON TABLE public.profiles FROM authenticated;
 
 GRANT SELECT ON
   public.products,
@@ -353,6 +454,8 @@ GRANT SELECT ON
   public.note_categories
 TO anon, authenticated;
 
+GRANT SELECT ON public.profiles TO authenticated;
+
 GRANT INSERT, UPDATE, DELETE ON
   public.products,
   public.product_variants,
@@ -364,7 +467,7 @@ TO authenticated;
 
 GRANT INSERT, UPDATE ON public.bespoke_vessels TO authenticated;
 
--- 8. Seed Initial Data (4 categories, 10 notes, 6 showcase products, 2 vessels, 4 essays)
+-- 9. Seed Initial Data (4 categories, 10 notes, 6 showcase products, 2 vessels, 4 essays)
 INSERT INTO public.note_categories (code, label, display_order)
 VALUES
   ('ALL', 'All', 0),
@@ -472,10 +575,10 @@ ON CONFLICT (slug) DO NOTHING;
 COMMIT;
 
 -- ==============================================================================
--- OPTIONAL MANUAL ADMIN PROMOTION (Only needed if you created a user manually
--- in Supabase Authentication -> Users instead of /admin/setup):
+-- INITIAL SUPERADMIN PROMOTION (Create first user in Authentication -> Users,
+-- then run this SQL once to grant superadmin privileges):
 --
 -- UPDATE auth.users
--- SET raw_app_meta_data = COALESCE(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
--- WHERE email = 'your-admin@example.com';
+-- SET raw_app_meta_data = COALESCE(raw_app_meta_data, '{}'::jsonb) || '{"role":"superadmin"}'::jsonb
+-- WHERE email = 'your-superadmin@example.com';
 -- ==============================================================================

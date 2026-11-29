@@ -47,5 +47,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0040](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0040-bespoke-vessel-slot-id-and-editable-size-ml.md) | Numeric Bespoke Vessel Slot ID & Editable Integer `size_ml` | Accepted |
 | [0041](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0041-shared-en-id-i18n-dictionary-and-navbar-toggle.md) | Shared EN/ID Localization Dictionary, Client Context (`frg_lang`), and Pill Toggle Architecture | Accepted |
 | [0042](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0042-production-supabase-integration-and-hardened-rls.md) | Production Supabase Integration, Dual-Client Caching Split, and Hardened `app_metadata` Admin RLS | Accepted |
+| [0043](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0043-multi-role-rbac-profiles-and-user-management.md) | Multi-Role RBAC (`superadmin` / `admin` / `customer`), `public.profiles` Sync, and User Management (`/admin/users`) | Accepted |
 
 

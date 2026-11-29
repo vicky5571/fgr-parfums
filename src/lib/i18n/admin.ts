@@ -4,6 +4,7 @@ import { ADMIN_CORE_DICTIONARY } from './admin-catalog.ts';
 import { ADMIN_PRODUCT_FORM_DICTIONARY } from './admin-forms.ts';
 import { ADMIN_OPS_DICTIONARY } from './admin-ops.ts';
 import { ADMIN_JOURNAL_DICTIONARY } from './admin-journal.ts';
+import { ADMIN_USERS_DICTIONARY } from './admin-users.ts';
 
 export type { AdminMessages, AdminPageSection } from './admin-types.ts';
 
@@ -15,6 +16,7 @@ export const ADMIN_DICTIONARY: Record<AppLanguage, AdminMessages> = {
       ...ADMIN_OPS_DICTIONARY.en,
       journal: ADMIN_JOURNAL_DICTIONARY.en,
     },
+    users: ADMIN_USERS_DICTIONARY.en,
   },
   id: {
     ...ADMIN_CORE_DICTIONARY.id,
@@ -23,5 +25,6 @@ export const ADMIN_DICTIONARY: Record<AppLanguage, AdminMessages> = {
       ...ADMIN_OPS_DICTIONARY.id,
       journal: ADMIN_JOURNAL_DICTIONARY.id,
     },
+    users: ADMIN_USERS_DICTIONARY.id,
   },
 };

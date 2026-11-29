@@ -15,6 +15,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
         notes: 'Fragrance Notes',
         vessels: 'Bespoke Vessels',
         journal: 'Journal & Essays',
+        users: 'Users',
       },
     },
     pages: {
@@ -36,15 +37,14 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
         subtitle: 'Manage editorial narratives, Indonesian ingredient stories, and fragrance wearing rituals.',
         ctaLabel: '+ Write New Article',
       },
+      users: {
+        title: 'Users & Access Roles',
+        subtitle: 'Provision customer and staff accounts, inspect directory roles, and issue one-time temporary passwords.',
+      },
       login: {
         badge: 'Backoffice Access',
         title: 'FRG Parfume Admin',
         subtitle: 'Sign in to manage catalog items, fragrance pyramids, and live stock status.',
-      },
-      setup: {
-        badge: 'In-App Setup',
-        title: 'Initial Admin Setup',
-        subtitle: 'Create the first administrator account to manage the fragrance catalog and WhatsApp orders.',
       },
       newProduct: {
         breadcrumbParent: 'Catalog',
@@ -74,17 +74,9 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
     auth: {
       emailLabel: 'Admin Email',
       passwordLabel: 'Password',
-      passwordSetupLabel: 'Password (Min 8 Characters)',
       loginBtn: 'Sign In to Dashboard',
       verifyingBtn: 'Verifying...',
-      noAccountPrompt: 'No administrator account yet?',
-      setupFirstLink: 'Set Up Initial Admin',
       loginErrorFallback: 'Invalid email or password.',
-      storeNameLabel: 'Store Name',
-      whatsappPhoneLabel: 'Customer Care WhatsApp',
-      registerBtn: 'Create Initial Admin',
-      registeringBtn: 'Registering Admin...',
-      setupErrorFallback: 'An error occurred during registration.',
     },
     catalog: {
       searchPlaceholder: 'Search fragrance or gender...',
@@ -125,6 +117,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
         notes: 'Catatan Aroma',
         vessels: 'Bejana Bespoke',
         journal: 'Jurnal & Esai',
+        users: 'Pengguna',
       },
     },
     pages: {
@@ -146,15 +139,14 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
         subtitle: 'Kelola narasi editorial, panduan bahan baku Nusantara, dan ritual wewangian.',
         ctaLabel: '+ Tulis Artikel Baru',
       },
+      users: {
+        title: 'Pengguna & Hak Akses',
+        subtitle: 'Kelola akun pelanggan dan staf backoffice, peran RBAC, serta penerbitan kata sandi sementara.',
+      },
       login: {
         badge: 'Backoffice Access',
         title: 'FRG Parfume Admin',
         subtitle: 'Masuk untuk mengelola katalog, piramida aroma, dan ketersediaan stok.',
-      },
-      setup: {
-        badge: 'In-App Setup',
-        title: 'Setup Admin Perdana',
-        subtitle: 'Buat akun admin pertama untuk mengelola katalog wewangian dan pesanan WhatsApp.',
       },
       newProduct: {
         breadcrumbParent: 'Katalog',
@@ -184,17 +176,9 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
     auth: {
       emailLabel: 'Email Admin',
       passwordLabel: 'Password',
-      passwordSetupLabel: 'Password (Minimal 8 Karakter)',
       loginBtn: 'Masuk ke Dashboard',
       verifyingBtn: 'Memverifikasi...',
-      noAccountPrompt: 'Belum memiliki akun admin?',
-      setupFirstLink: 'Setup Admin Perdana',
       loginErrorFallback: 'Email atau password salah.',
-      storeNameLabel: 'Nama Store',
-      whatsappPhoneLabel: 'Nomor WhatsApp CS',
-      registerBtn: 'Daftarkan Admin Perdana',
-      registeringBtn: 'Mendaftarkan Admin...',
-      setupErrorFallback: 'Terjadi kesalahan saat pendaftaran.',
     },
     catalog: {
       searchPlaceholder: 'Cari parfum atau gender...',

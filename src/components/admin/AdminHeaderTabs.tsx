@@ -15,12 +15,14 @@ export function AdminHeaderTabs() {
   const isNotes = pathname.startsWith('/admin/notes');
   const isVessels = pathname.startsWith('/admin/vessels');
   const isJournal = pathname.startsWith('/admin/journal');
+  const isUsers = pathname.startsWith('/admin/users');
 
   const tabs = [
     { href: '/admin', label: labels.catalog, active: isCatalog },
     { href: '/admin/notes', label: labels.notes, active: isNotes },
     { href: '/admin/vessels', label: labels.vessels, active: isVessels },
     { href: '/admin/journal', label: labels.journal, active: isJournal },
+    { href: '/admin/users', label: labels.users, active: isUsers },
   ];
 
   return (
