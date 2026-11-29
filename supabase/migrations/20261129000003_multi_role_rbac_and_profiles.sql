@@ -187,6 +187,18 @@ CREATE POLICY "Backoffice read all profiles"
   USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
 
 REVOKE ALL ON TABLE public.profiles FROM anon, authenticated;
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT SELECT ON public.profiles TO authenticated;
+GRANT ALL ON TABLE
+  public.products,
+  public.product_variants,
+  public.fragrance_notes,
+  public.product_notes,
+  public.product_images,
+  public.journal_articles,
+  public.bespoke_vessels,
+  public.note_categories,
+  public.profiles
+TO service_role;
 
 COMMIT;

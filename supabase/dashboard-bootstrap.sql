@@ -427,7 +427,7 @@ CREATE POLICY "Admin delete product images"
   );
 
 -- 8. Explicit Data API Privileges
-GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 
 REVOKE ALL ON TABLE
   public.products,
@@ -466,6 +466,18 @@ GRANT INSERT, UPDATE, DELETE ON
 TO authenticated;
 
 GRANT INSERT, UPDATE ON public.bespoke_vessels TO authenticated;
+
+GRANT ALL ON TABLE
+  public.products,
+  public.product_variants,
+  public.fragrance_notes,
+  public.product_notes,
+  public.product_images,
+  public.journal_articles,
+  public.bespoke_vessels,
+  public.note_categories,
+  public.profiles
+TO service_role;
 
 -- 9. Seed Initial Data (4 categories, 10 notes, 6 showcase products, 2 vessels, 4 essays)
 INSERT INTO public.note_categories (code, label, display_order)
