@@ -1,9 +1,13 @@
 import type {
+  AuthenticatedActor,
+  ChangePasswordInput,
+  ChangePasswordResult,
   CreateUserInput,
   UpdateUserInput,
   UserMutationResult,
   UserProfile,
 } from '../types/index.ts';
+import { validateChangePasswordInput } from './auth-state.ts';
 import { isBackofficeRole } from './supabase/roles.ts';
 import {
   canChangeUserRole,
@@ -20,12 +24,15 @@ import {
   fetchAllProfiles,
   isLiveUserBackend,
   memoryUsersStore,
+  setMemoryUserPassword,
+  verifyMemoryUserPassword,
   type BackofficeActor,
 } from './users-data.ts';
 import {
   insertSupabaseManagedUser,
   patchSupabaseManagedUser,
   removeSupabaseUser,
+  rotateOwnSupabasePassword,
   updateSupabaseUserPassword,
 } from './users-supabase.ts';
 
@@ -85,6 +92,7 @@ export async function performCreateManagedUser(
     updatedAt: nowIso,
   };
   memoryUsersStore.push(created);
+  setMemoryUserPassword(email, password);
   return { success: true, data: { ...created }, generatedPassword };
 }
 
@@ -178,6 +186,7 @@ export async function performResetUserPassword(
     mustChangePassword: true,
     updatedAt: new Date().toISOString(),
   };
+  setMemoryUserPassword(target.email, generatedPassword);
   return { success: true, data: { ...memoryUsersStore[idx] }, generatedPassword };
 }
 
@@ -204,5 +213,34 @@ export async function performDeleteManagedUser(
 
   const idx = memoryUsersStore.findIndex((p) => p.id === target.id);
   if (idx !== -1) memoryUsersStore.splice(idx, 1);
+  return { success: true };
+}
+
+/** Rotate own password for any active user across superadmin, admin, and customer roles. */
+export async function performChangeOwnPassword(
+  actor: AuthenticatedActor | null,
+  input: ChangePasswordInput
+): Promise<ChangePasswordResult> {
+  if (!actor || !actor.isActive) return { success: false, error: 'Session expired or unauthorized.' };
+  const validation = validateChangePasswordInput(input);
+  if (!validation.valid) return { success: false, error: validation.error || 'Invalid password input.' };
+
+  if (isLiveUserBackend()) {
+    return rotateOwnSupabasePassword({
+      userId: actor.id,
+      email: actor.email,
+      currentPassword: input.currentPassword,
+      newPassword: input.newPassword,
+    });
+  }
+
+  if (!verifyMemoryUserPassword(actor.email, input.currentPassword)) {
+    return { success: false, error: 'Current password is incorrect.' };
+  }
+  setMemoryUserPassword(actor.email, input.newPassword);
+  const idx = memoryUsersStore.findIndex((p) => p.id === actor.id || p.email === normalizeUserEmail(actor.email));
+  if (idx !== -1) {
+    memoryUsersStore[idx] = { ...memoryUsersStore[idx], mustChangePassword: false, updatedAt: new Date().toISOString() };
+  }
   return { success: true };
 }

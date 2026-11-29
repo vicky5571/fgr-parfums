@@ -1,7 +1,7 @@
-import type { UserProfile, UserRole } from '../types/index.ts';
+import { USER_ROLES, type AuthenticatedActor, type UserProfile, type UserRole } from '../types/index.ts';
 import { createAdminClient, isSupabaseAdminConfigured } from './supabase/admin.ts';
 import { isSupabaseConfigured } from './supabase/env.ts';
-import { isAdminAuthUser, isBackofficeRole } from './supabase/roles.ts';
+import { isBackofficeRole, isUserBanned } from './supabase/roles.ts';
 import { normalizeUserEmail } from './user-management-utils.ts';
 
 export interface BackofficeActor {
@@ -9,6 +9,8 @@ export interface BackofficeActor {
   email: string;
   role: 'superadmin' | 'admin';
 }
+
+export const DEFAULT_OFFLINE_PASSWORD = 'password123';
 
 const INITIAL_MEMORY_USERS: UserProfile[] = [
   {
@@ -44,6 +46,9 @@ const INITIAL_MEMORY_USERS: UserProfile[] = [
 ];
 
 export const memoryUsersStore: UserProfile[] = INITIAL_MEMORY_USERS.map((u) => ({ ...u }));
+export const memoryPasswordStore = new Map<string, string>(
+  INITIAL_MEMORY_USERS.map((u) => [u.email, DEFAULT_OFFLINE_PASSWORD])
+);
 
 export function resetMemoryUsers(): void {
   memoryUsersStore.splice(
@@ -51,11 +56,23 @@ export function resetMemoryUsers(): void {
     memoryUsersStore.length,
     ...INITIAL_MEMORY_USERS.map((u) => ({ ...u }))
   );
+  memoryPasswordStore.clear();
+  for (const user of INITIAL_MEMORY_USERS) {
+    memoryPasswordStore.set(user.email, DEFAULT_OFFLINE_PASSWORD);
+  }
+}
+
+export function verifyMemoryUserPassword(email: string, candidate: string): boolean {
+  const stored = memoryPasswordStore.get(normalizeUserEmail(email));
+  return typeof stored === 'string' && stored === candidate;
+}
+
+export function setMemoryUserPassword(email: string, nextPassword: string): void {
+  memoryPasswordStore.set(normalizeUserEmail(email), nextPassword);
 }
 
 export function findMemoryUserByEmail(email: string): UserProfile | undefined {
-  const normalized = normalizeUserEmail(email);
-  return memoryUsersStore.find((u) => u.email === normalized);
+  return memoryUsersStore.find((u) => u.email === normalizeUserEmail(email));
 }
 
 export function mapSupabaseProfileRow(row: Record<string, unknown>): UserProfile {
@@ -75,33 +92,46 @@ export function isLiveUserBackend(): boolean {
   return isSupabaseConfigured() && isSupabaseAdminConfigured();
 }
 
-/**
- * Resolves the authenticated, active backoffice caller on the server (fail closed).
- */
-export async function resolveBackofficeActor(): Promise<BackofficeActor | null> {
+function toAuthenticatedActor(profile: UserProfile): AuthenticatedActor {
+  return {
+    id: profile.id,
+    email: profile.email,
+    fullName: profile.fullName,
+    role: profile.role,
+    isActive: profile.isActive,
+    mustChangePassword: profile.mustChangePassword,
+  };
+}
+
+/** Resolves any active signed-in user across superadmin, admin, and customer (fail closed). */
+export async function resolveAuthenticatedActor(): Promise<AuthenticatedActor | null> {
   if (isSupabaseConfigured()) {
     if (!isSupabaseAdminConfigured()) return null;
     const { createServerSupabaseClient, rethrowNextError } = await import('./supabase/server.ts');
     try {
       const supabase = await createServerSupabaseClient();
       const { data, error } = await supabase.auth.getUser();
-      if (error || !data.user || !isAdminAuthUser(data.user)) return null;
+      if (error || !data.user || isUserBanned(data.user)) return null;
 
       const supabaseAdmin = createAdminClient();
       const { data: profile, error: profErr } = await supabaseAdmin
         .from('profiles')
-        .select('id, email, role, is_active')
+        .select('id, email, full_name, role, is_active, must_change_password')
         .eq('id', data.user.id)
         .maybeSingle();
 
-      if (profErr || !profile || !profile.is_active || !isBackofficeRole(profile.role)) {
-        return null;
-      }
+      if (profErr || !profile || !profile.is_active) return null;
 
+      const role = USER_ROLES.includes(profile.role as UserRole)
+        ? (profile.role as UserRole)
+        : 'customer';
       return {
         id: String(profile.id),
         email: String(profile.email || data.user.email || ''),
-        role: profile.role as 'superadmin' | 'admin',
+        fullName: profile.full_name ? String(profile.full_name) : null,
+        role,
+        isActive: Boolean(profile.is_active),
+        mustChangePassword: Boolean(profile.must_change_password ?? false),
       };
     } catch (err) {
       rethrowNextError(err);
@@ -112,37 +142,30 @@ export async function resolveBackofficeActor(): Promise<BackofficeActor | null> 
   try {
     const { cookies } = await import('next/headers');
     const cookieStore = await cookies();
-    if (cookieStore.get('frg_admin_session')?.value !== 'authenticated') {
-      return null;
-    }
+    if (cookieStore.get('frg_admin_session')?.value !== 'authenticated') return null;
 
     const emailCookie = normalizeUserEmail(cookieStore.get('frg_admin_email')?.value || '');
-    const roleCookie = cookieStore.get('frg_admin_role')?.value === 'admin' ? 'admin' : 'superadmin';
+    const rawRole = cookieStore.get('frg_auth_role')?.value || cookieStore.get('frg_admin_role')?.value;
+    const targetRole: UserRole =
+      rawRole === 'customer' || rawRole === 'admin' || rawRole === 'superadmin' ? rawRole : 'superadmin';
 
-    const byEmail = emailCookie
-      ? memoryUsersStore.find(
-          (u) => u.email === emailCookie && u.isActive && isBackofficeRole(u.role)
-        )
-      : undefined;
-    if (byEmail) {
-      return {
-        id: byEmail.id,
-        email: byEmail.email,
-        role: byEmail.role as 'superadmin' | 'admin',
-      };
+    if (emailCookie) {
+      const matched = memoryUsersStore.find((u) => u.email === emailCookie);
+      if (matched) return matched.isActive ? toAuthenticatedActor(matched) : null;
     }
 
-    const fallback = memoryUsersStore.find((u) => u.isActive && u.role === roleCookie);
-    if (!fallback) return null;
-
-    return {
-      id: fallback.id,
-      email: fallback.email,
-      role: fallback.role as 'superadmin' | 'admin',
-    };
+    const fallback = memoryUsersStore.find((u) => u.isActive && u.role === targetRole);
+    return fallback ? toAuthenticatedActor(fallback) : null;
   } catch {
     return null;
   }
+}
+
+/** Resolves the authenticated, active backoffice caller on the server (fail closed). */
+export async function resolveBackofficeActor(): Promise<BackofficeActor | null> {
+  const actor = await resolveAuthenticatedActor();
+  if (!actor || !isBackofficeRole(actor.role)) return null;
+  return { id: actor.id, email: actor.email, role: actor.role as 'superadmin' | 'admin' };
 }
 
 export async function fetchAllProfiles(): Promise<UserProfile[]> {
@@ -152,10 +175,7 @@ export async function fetchAllProfiles(): Promise<UserProfile[]> {
       .from('profiles')
       .select('id, email, full_name, role, is_active, must_change_password, created_at, updated_at')
       .order('created_at', { ascending: true });
-
-    if (error) {
-      throw new Error(error.message);
-    }
+    if (error) throw new Error(error.message);
     return (data || []).map((row) => mapSupabaseProfileRow(row as Record<string, unknown>));
   }
 

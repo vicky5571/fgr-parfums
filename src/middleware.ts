@@ -1,17 +1,23 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { getSupabasePublishableKey, getSupabaseUrl, isSupabaseConfigured } from './lib/supabase/env.ts';
-import { isAdminAuthUser } from './lib/supabase/roles.ts';
+import { getUserRole, isAdminAuthUser } from './lib/supabase/roles.ts';
+
+function buildLoginRedirect(request: NextRequest): URL {
+  const target = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+  const loginUrl = new URL('/login', request.url);
+  loginUrl.searchParams.set('next', target);
+  return loginUrl;
+}
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Only guard /admin routes
-  if (!pathname.startsWith('/admin')) {
+  if (!pathname.startsWith('/admin') && !pathname.startsWith('/account')) {
     return NextResponse.next();
   }
 
-  // Public admin routes that do not require authentication
+  // Allow legacy /admin/login to reach page-level redirect -> /login
   if (pathname === '/admin/login') {
     return NextResponse.next();
   }
@@ -22,7 +28,6 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  // If Supabase is configured in environment, check Supabase Auth SSR session + admin role
   if (isSupabaseConfigured()) {
     const supabase = createServerClient(getSupabaseUrl(), getSupabasePublishableKey(), {
       cookies: {
@@ -45,24 +50,32 @@ export async function middleware(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user || !isAdminAuthUser(user)) {
-      const loginUrl = new URL('/admin/login', request.url);
-      return NextResponse.redirect(loginUrl);
+    if (!user) {
+      return NextResponse.redirect(buildLoginRedirect(request));
+    }
+
+    if (pathname.startsWith('/admin') && !isAdminAuthUser(user)) {
+      const dest = getUserRole(user) === 'customer' ? '/account' : '/login';
+      return NextResponse.redirect(new URL(dest, request.url));
     }
 
     return response;
   }
 
-  // Fallback dev/mock session guard when Supabase env vars are not set
   const devSession = request.cookies.get('frg_admin_session')?.value;
   if (devSession !== 'authenticated') {
-    const loginUrl = new URL('/admin/login', request.url);
-    return NextResponse.redirect(loginUrl);
+    return NextResponse.redirect(buildLoginRedirect(request));
+  }
+
+  const roleCookie =
+    request.cookies.get('frg_auth_role')?.value || request.cookies.get('frg_admin_role')?.value;
+  if (pathname.startsWith('/admin') && roleCookie === 'customer') {
+    return NextResponse.redirect(new URL('/account', request.url));
   }
 
   return response;
 }
 
 export const config = {
-  matcher: ['/admin/:path*'],
+  matcher: ['/admin/:path*', '/account/:path*'],
 };

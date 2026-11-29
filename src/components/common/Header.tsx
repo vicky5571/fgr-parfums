@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { LanguageSwitcher } from './LanguageSwitcher.tsx';
 import { ThemeSwitcher } from './ThemeSwitcher.tsx';
+import { AccountNavButton } from './AccountNavButton.tsx';
 import { AdminNavButton } from './AdminNavButton.tsx';
 import { useCart } from '../../lib/cart-store.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
@@ -101,6 +102,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
             <ThemeSwitcher />
           </div>
 
+          <AccountNavButton />
           <AdminNavButton />
 
           {/* Cart — primary commerce action */}
@@ -167,6 +169,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
             </span>
             <LanguageSwitcher />
           </div>
+          <AccountNavButton isMobileDrawer onNavigate={() => setMobileMenuOpen(false)} />
           <AdminNavButton isMobileDrawer />
           <Link
             href="/cart"

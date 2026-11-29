@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
 import {
   AdminHeaderBadge,
   AdminHeaderControls,
 } from '../../components/admin/AdminHeaderControls.tsx';
 import { AdminFooter } from '../../components/admin/AdminFooter.tsx';
+import { AdminMustChangePasswordBanner } from '../../components/admin/AdminMustChangePasswordBanner.tsx';
 
 export default function AdminLayout({
   children,
@@ -27,6 +28,9 @@ export default function AdminLayout({
       </header>
 
       <main className="mx-auto max-w-7xl w-full flex-1 px-6 py-8">
+        <Suspense fallback={null}>
+          <AdminMustChangePasswordBanner />
+        </Suspense>
         {children}
       </main>
 

@@ -6,6 +6,7 @@ import { PRODUCT_DICTIONARY, type ProductMessages } from './product.ts';
 import { BESPOKE_DICTIONARY, type BespokeMessages } from './bespoke.ts';
 import { JOURNAL_CART_DICTIONARY, type JournalCartMessages } from './journal-cart.ts';
 import { ADMIN_DICTIONARY, type AdminMessages } from './admin.ts';
+import { AUTH_DICTIONARY, type AuthMessages } from './auth.ts';
 
 export interface I18nDictionary {
   common: CommonMessages;
@@ -15,6 +16,7 @@ export interface I18nDictionary {
   bespoke: BespokeMessages;
   journalCart: JournalCartMessages;
   admin: AdminMessages;
+  auth: AuthMessages;
 }
 
 const DICTIONARIES: Record<AppLanguage, I18nDictionary> = {
@@ -26,6 +28,7 @@ const DICTIONARIES: Record<AppLanguage, I18nDictionary> = {
     bespoke: BESPOKE_DICTIONARY.en,
     journalCart: JOURNAL_CART_DICTIONARY.en,
     admin: ADMIN_DICTIONARY.en,
+    auth: AUTH_DICTIONARY.en,
   },
   id: {
     common: COMMON_DICTIONARY.id,
@@ -35,6 +38,7 @@ const DICTIONARIES: Record<AppLanguage, I18nDictionary> = {
     bespoke: BESPOKE_DICTIONARY.id,
     journalCart: JOURNAL_CART_DICTIONARY.id,
     admin: ADMIN_DICTIONARY.id,
+    auth: AUTH_DICTIONARY.id,
   },
 };
 

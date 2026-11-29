@@ -2,9 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { parseRoleFromCookieString } from '../../lib/auth-state.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
 import { isSupabaseConfigured } from '../../lib/supabase/env.ts';
-import { isAdminAuthUser } from '../../lib/supabase/roles.ts';
+import { isAdminAuthUser, isBackofficeRole } from '../../lib/supabase/roles.ts';
 
 export interface AdminNavButtonProps {
   isMobileDrawer?: boolean;
@@ -13,11 +15,13 @@ export interface AdminNavButtonProps {
 export function AdminNavButton({
   isMobileDrawer = false,
 }: AdminNavButtonProps) {
+  const pathname = usePathname();
   const [isAdmin, setIsAdmin] = useState(false);
   const { t } = useLanguage();
 
   useEffect(() => {
     let isMounted = true;
+    let unsubAuth: (() => void) | undefined;
 
     async function checkAuth() {
       if (isSupabaseConfigured()) {
@@ -32,33 +36,36 @@ export function AdminNavButton({
             setIsAdmin(isAdminAuthUser(session?.user));
           }
 
-          const {
-            data: { subscription },
-          } = supabase.auth.onAuthStateChange((_event, session) => {
-            if (isMounted) {
-              setIsAdmin(isAdminAuthUser(session?.user));
-            }
-          });
-
-          return () => subscription.unsubscribe();
+          if (!unsubAuth) {
+            const {
+              data: { subscription },
+            } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+              if (isMounted) {
+                setIsAdmin(isAdminAuthUser(nextSession?.user));
+              }
+            });
+            unsubAuth = () => subscription.unsubscribe();
+          }
         } catch {
           if (isMounted) setIsAdmin(false);
         }
-      } else {
-        const hasDevCookie = document.cookie.includes('frg_admin_session=authenticated');
-        if (isMounted) setIsAdmin(hasDevCookie);
+      } else if (isMounted) {
+        setIsAdmin(isBackofficeRole(parseRoleFromCookieString(document.cookie)));
       }
     }
 
-    const unsubPromise = checkAuth();
+    checkAuth();
+    const onAuthChanged = () => {
+      checkAuth();
+    };
+    window.addEventListener('frg-auth-changed', onAuthChanged);
 
     return () => {
       isMounted = false;
-      unsubPromise.then((unsub) => {
-        if (typeof unsub === 'function') unsub();
-      });
+      window.removeEventListener('frg-auth-changed', onAuthChanged);
+      unsubAuth?.();
     };
-  }, []);
+  }, [pathname]);
 
   if (!isAdmin) {
     return null;

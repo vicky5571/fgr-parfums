@@ -21,7 +21,9 @@ export function isBackofficeRole(role?: string | null): boolean {
   return role === 'admin' || role === 'superadmin';
 }
 
-function isBannedUntilActive(bannedUntil?: string | null): boolean {
+/** Checks whether an auth user is currently under an active Supabase ban window. */
+export function isUserBanned(user?: SupabaseAuthUserLike | null): boolean {
+  const bannedUntil = user?.banned_until;
   if (!bannedUntil || typeof bannedUntil !== 'string') return false;
   const parsed = Date.parse(bannedUntil);
   return Number.isFinite(parsed) && parsed > Date.now();
@@ -31,7 +33,7 @@ function isBannedUntilActive(bannedUntil?: string | null): boolean {
  * Checks whether a Supabase user carries an active backoffice claim ('admin' | 'superadmin').
  */
 export function isAdminAuthUser(user?: SupabaseAuthUserLike | null): boolean {
-  if (!user || isBannedUntilActive(user.banned_until)) return false;
+  if (!user || isUserBanned(user)) return false;
   return isBackofficeRole(getUserRole(user));
 }
 
@@ -39,6 +41,6 @@ export function isAdminAuthUser(user?: SupabaseAuthUserLike | null): boolean {
  * Checks whether a Supabase user holds the highest non-banned 'superadmin' role.
  */
 export function isSuperAdminUser(user?: SupabaseAuthUserLike | null): boolean {
-  if (!user || isBannedUntilActive(user.banned_until)) return false;
+  if (!user || isUserBanned(user)) return false;
   return getUserRole(user) === 'superadmin';
 }

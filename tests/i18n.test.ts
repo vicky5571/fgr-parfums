@@ -65,6 +65,12 @@ test('i18n dictionary: enforces deep structural parity across all storefront and
   assert.equal(idDict.admin.header.tabs.users, 'Pengguna');
   assert.equal(enDict.admin.users.secretModal.doneBtn, 'Done / I Have Saved This');
   assert.equal(idDict.admin.users.secretModal.doneBtn, 'Selesai / Sudah Saya Simpan');
+  assert.equal(enDict.auth.nav.signIn, 'Sign In');
+  assert.equal(idDict.auth.nav.signIn, 'Masuk');
+  assert.equal(enDict.auth.changePassword.triggerBtn, 'Change Password');
+  assert.equal(idDict.auth.changePassword.triggerBtn, 'Ubah Password');
+  assert.equal(enDict.auth.account.roles.customer, 'Customer');
+  assert.equal(idDict.auth.account.roles.customer, 'Pelanggan');
 });
 
 test('i18n formatters: note usage summary formats in both en and id', () => {

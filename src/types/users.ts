@@ -33,3 +33,29 @@ export interface UserMutationResult {
   generatedPassword?: string;
   error?: string;
 }
+
+export interface AuthenticatedActor {
+  id: string;
+  email: string;
+  fullName: string | null;
+  role: UserRole;
+  isActive: boolean;
+  mustChangePassword: boolean;
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
+export interface ChangePasswordResult {
+  success: boolean;
+  error?: string;
+}
+
+export interface LoginActionResult {
+  success: boolean;
+  redirectTo?: string;
+  error?: string;
+}

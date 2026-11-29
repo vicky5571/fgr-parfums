@@ -238,4 +238,7 @@ export type { NoteCategoryCode, NoteCategory } from './note-categories.ts';
 export { SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY } from './i18n.ts';
 export type { AppLanguage } from './i18n.ts';
 export { USER_ROLES } from './users.ts';
-export type { UserRole, UserProfile, CreateUserInput, UpdateUserInput, UserMutationResult } from './users.ts';
+export type {
+  UserRole, UserProfile, CreateUserInput, UpdateUserInput, UserMutationResult,
+  AuthenticatedActor, ChangePasswordInput, ChangePasswordResult, LoginActionResult,
+} from './users.ts';

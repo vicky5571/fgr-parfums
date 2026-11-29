@@ -1,5 +1,6 @@
 import type { UserProfile, UserRole } from '../types/index.ts';
 import { createAdminClient } from './supabase/admin.ts';
+import { createPublicSupabaseClient } from './supabase/public.ts';
 import { mapSupabaseProfileRow } from './users-data.ts';
 
 const PROFILE_COLUMNS =
@@ -133,5 +134,45 @@ export async function removeSupabaseUser(
   if (error) {
     return { success: false, error: error.message };
   }
+  return { success: true };
+}
+
+/** Verify current password via stateless client, rotate Auth password, and clear must_change_password. */
+export async function rotateOwnSupabasePassword(params: {
+  userId: string;
+  email: string;
+  currentPassword: string;
+  newPassword: string;
+}): Promise<{ success: boolean; error?: string }> {
+  const publicClient = createPublicSupabaseClient();
+  const { error: verifyErr } = await publicClient.auth.signInWithPassword({
+    email: params.email,
+    password: params.currentPassword,
+  });
+
+  if (verifyErr) {
+    return { success: false, error: 'Current password is incorrect.' };
+  }
+
+  const supabaseAdmin = createAdminClient();
+  const { error: authErr } = await supabaseAdmin.auth.admin.updateUserById(params.userId, {
+    password: params.newPassword,
+  });
+  if (authErr) {
+    return { success: false, error: authErr.message };
+  }
+
+  const { error: dbErr } = await supabaseAdmin
+    .from('profiles')
+    .update({
+      must_change_password: false,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', params.userId);
+
+  if (dbErr) {
+    return { success: false, error: dbErr.message };
+  }
+
   return { success: true };
 }
