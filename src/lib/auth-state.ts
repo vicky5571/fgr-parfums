@@ -112,3 +112,19 @@ export function parseRoleFromCookieString(cookieHeader: string): UserRole | null
   const match = cookieHeader.match(/(?:^|;\s*)frg_ui_role=(superadmin|admin|customer)(?:;|$)/);
   return match ? (match[1] as UserRole) : null;
 }
+
+/** Forward Supabase fallback recovery params arriving at `/` to `/auth/callback` or `/login?reset=error`. */
+export function resolveRootRecoveryRedirectPath(
+  pathname: string,
+  searchParams: URLSearchParams
+): string | null {
+  if (pathname !== '/') return null;
+  if (searchParams.has('code') || searchParams.get('type') === 'recovery') {
+    const query = searchParams.toString();
+    return query ? `/auth/callback?${query}` : '/auth/callback';
+  }
+  if (searchParams.has('error_code') || (searchParams.has('error') && searchParams.has('error_description'))) {
+    return '/login?reset=error';
+  }
+  return null;
+}

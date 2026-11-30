@@ -25,8 +25,8 @@ Extending `/login` with email-based password recovery exposes four architectural
 ## 2. Options Considered
 
 ### Option 1 (Chosen): Server Callback `/auth/callback` (Dual PKCE `code` + `token_hash`) + Dedicated `/reset-password` + Sign-Out to `/login?reset=success&email=...`
-- `/login` adds a toggleable `"Forgot password?"` mode submitting `requestPasswordResetAction(email)`. Live mode suppresses emails for missing/inactive `profiles` (returning a uniform neutral notice) and invokes `supabase.auth.resetPasswordForEmail(email, { redirectTo: '${origin}/auth/callback?next=/reset-password' })`.
-- `/auth/callback` (`src/app/auth/callback/route.ts`) exchanges `?code=...` (`exchangeCodeForSession`) or verifies `?token_hash=...&type=recovery` (`verifyOtp`), checks `profiles.is_active !== false` + `!isUserBanned`, and redirects to sanitized `/reset-password`.
+- `/login` adds a toggleable `"Forgot password?"` mode submitting `requestPasswordResetAction(email)`. Live mode suppresses emails for missing/inactive `profiles` (returning a uniform neutral notice) and invokes `supabase.auth.resetPasswordForEmail(email, { redirectTo: '${origin}/auth/callback' })`.
+- `/auth/callback` (`src/app/auth/callback/route.ts`) exchanges `?code=...` (`exchangeCodeForSession`) or verifies `?token_hash=...&type=recovery` (`verifyOtp`), checks `profiles.is_active !== false` + `!isUserBanned`, and redirects to sanitized `next` (defaulting to `/reset-password`); `src/middleware.ts` also forwards any root fallback `/?code=...` or `/?type=recovery` directly to `/auth/callback`.
 - `/reset-password` validates a live active session, renders `<ResetPasswordForm />` (`newPassword` + `confirmPassword`), calls `completePasswordResetAction`, updates Auth password + clears `must_change_password = false` via `createAdminClient()`, signs out the recovery session, and redirects to `/login?reset=success&email=<email>`.
 
 ### Option 2: Client Implicit Hash Flow (`#access_token=...`) Directly on `/reset-password`
@@ -57,7 +57,7 @@ We adopt **Option 1**:
 
 1. **Anti-Enumeration Reset Trigger (`/login` + `requestPasswordResetAction`):**
    - `<LoginForm />` exposes a toggleable **"Forgot password?"** view (`mode: 'signin' | 'forgot'`) returning smoothly to Sign In on cancellation.
-   - `requestPasswordResetAction(email)` validates syntax, resolves site origin safely (`NEXT_PUBLIC_SITE_URL` fallback to sanitized request `host`/`x-forwarded-proto`), checks active profile status (suppressing email dispatch silently if missing or `is_active === false` when `createAdminClient()` is available), calls `supabase.auth.resetPasswordForEmail(email, { redirectTo: '${origin}/auth/callback?next=/reset-password' })`, and **always returns an identical neutral confirmation message**.
+   - `requestPasswordResetAction(email)` validates syntax, resolves site origin safely (`NEXT_PUBLIC_SITE_URL` fallback to sanitized request `host`/`x-forwarded-proto`), checks active profile status (suppressing email dispatch silently if missing or `is_active === false` when `createAdminClient()` is available), calls `supabase.auth.resetPasswordForEmail(email, { redirectTo: '${origin}/auth/callback' })`, and **always returns an identical neutral confirmation message**.
 2. **Dual Callback Handler (`src/app/auth/callback/route.ts`):**
    - Supports both PKCE `?code=...` (`exchangeCodeForSession`) and `?token_hash=...&type=recovery` (`verifyOtp`), sanitizing `next` via `sanitizeRedirectPath()` (defaulting to `/reset-password`).
    - Verifies `public.profiles.is_active === true` and `!isUserBanned(user)` before forwarding; inactive or invalid/expired tokens sign out cleanly and redirect to `/login?reset=error`.

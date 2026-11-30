@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { resolveRootRecoveryRedirectPath } from './lib/auth-state.ts';
 import { getSupabasePublishableKey, getSupabaseUrl, isSupabaseConfigured } from './lib/supabase/env.ts';
 import { getUserRole, isAdminAuthUser } from './lib/supabase/roles.ts';
 
@@ -12,6 +13,11 @@ function buildLoginRedirect(request: NextRequest): URL {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname === '/') {
+    const recoveryRedirect = resolveRootRecoveryRedirectPath(pathname, request.nextUrl.searchParams);
+    return recoveryRedirect ? NextResponse.redirect(new URL(recoveryRedirect, request.url)) : NextResponse.next();
+  }
 
   if (!pathname.startsWith('/admin') && !pathname.startsWith('/account')) {
     return NextResponse.next();
@@ -77,5 +83,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/account/:path*'],
+  matcher: ['/', '/admin/:path*', '/account/:path*'],
 };

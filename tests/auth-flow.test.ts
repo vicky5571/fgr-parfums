@@ -4,6 +4,7 @@ import type { AuthenticatedActor } from '../src/types/index.ts';
 import {
   parseRoleFromCookieString,
   resolvePostLoginRedirect,
+  resolveRootRecoveryRedirectPath,
   resolveSiteOrigin,
   sanitizeRedirectPath,
   validateChangePasswordInput,
@@ -298,4 +299,21 @@ test('memory recovery tokens & auth-recovery-service: enforce anti-enumeration, 
     assert.equal(verifyMemoryUserPassword('customer@frgparfume.com', DEFAULT_OFFLINE_PASSWORD), false);
     assert.equal(consumeMemoryRecoveryToken(token!), null);
   });
+});
+
+test('resolveRootRecoveryRedirectPath: forwards root Supabase recovery fallback queries to /auth/callback or /login', () => {
+  assert.equal(resolveRootRecoveryRedirectPath('/', new URLSearchParams('')), null);
+  assert.equal(resolveRootRecoveryRedirectPath('/catalog', new URLSearchParams('code=abc')), null);
+  assert.equal(
+    resolveRootRecoveryRedirectPath('/', new URLSearchParams('code=pkce-123')),
+    '/auth/callback?code=pkce-123'
+  );
+  assert.equal(
+    resolveRootRecoveryRedirectPath('/', new URLSearchParams('token_hash=th-1&type=recovery')),
+    '/auth/callback?token_hash=th-1&type=recovery'
+  );
+  assert.equal(
+    resolveRootRecoveryRedirectPath('/', new URLSearchParams('error=access_denied&error_code=otp_expired')),
+    '/login?reset=error'
+  );
 });

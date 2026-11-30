@@ -48,7 +48,7 @@ export async function performRequestPasswordReset(
       const { createServerSupabaseClient } = await import('./supabase/server.ts');
       const supabase = await createServerSupabaseClient();
       await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-        redirectTo: `${origin}/auth/callback?next=/reset-password`,
+        redirectTo: `${origin}/auth/callback`,
       });
     } catch {
       // Suppress transport/lookup details to prevent account enumeration
