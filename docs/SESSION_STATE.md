@@ -1,14 +1,17 @@
 # Session State — FRG Parfume
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Admin-Managed Bilingual Scrollytelling Hero (`ADR-0047`)
+- **Active Phase:** Planning Complete (Planning-Only Mode) — Full Deep Rebrand to **FGR Parfums** (`ADR-0048`)
 - **Date:** 2026-11-30
-- **Status:** Implementasi **ADR-0047** selesai: tabel fixed-slot `public.hero_acts` (`id IN (1, 2, 3)`) + RLS `('admin', 'superadmin')`, validasi/sanitizer rute relatif, penerjemah gratis tanpa API key via MyMemory (`hero-translate.ts` dengan proteksi `MYMEMORY WARNING` / timeout), halaman `/admin/hero` modular `< 250 LOC` (Auto-Translate `ID <-> EN`, Undo, Restore Seed, Live Preview EN/ID, tanpa tombol Copy non-terjemahan maupun upload video/poster), serta sinkronisasi `VideoStoryHero.tsx` & `src/app/page.tsx` (`'use cache'` + `<Suspense>`).
-- **Pickup Instructions:** (1) Terapkan migrasi `supabase/migrations/20261130000001_create_hero_acts.sql` pada Supabase produksi (atau jalankan bagian `hero_acts` dari `supabase/dashboard-bootstrap.sql`); (2) Verifikasi penyegaran halaman `/` pasca Save dari `/admin/hero`.
+- **Status:** Perencanaan penuh **ADR-0048 (Option 2: Zero-Legacy Deep Hard Cutover -> `FGR Parfums`)** selesai dalam *planning-only mode* (`0` file kode/aset/SQL diubah). Logo [frg-logo.webp](../public/images/brand/frg-logo.webp) terverifikasi sudah menampilkan grafis **`FGR Parfums`** sehingga hanya nama file (`fgr-logo.webp`) yang perlu diganti.
+- **Pickup Instructions:** Eksekusi 5 fase di [Execution Handover](superpowers/handover-full-deep-rebrand-fgr-parfums.md) secara berurutan pada sesi implementasi berikutnya: (1) Buat migrasi maju `20261130000002_rebrand_fgr_parfums.sql` + `git mv` `fgr-logo.webp` + edit hanya `"name": "fgr-parfums"` di `package*.json` tanpa menyentuh `integrity` hash; (2) Ganti atomik key `fgr_*` & event `'fgr-auth-changed'`; (3) Rebrand UI, `<Metadata>`, EN/ID dict & `@fgrparfums.com`; (4) Uji + `grep -rni "frg" src/ public/ tests/ package.json .env.example`; (5) Sapu bersih `docs/` & `CHANGELOG.md`. Pastikan juga menerapkan `20261130000001` & `20261130000002` di Supabase produksi serta memperbarui `.env.local` & Vercel env manual.
 
 ---
 
 ## Completed This Session
+- [x] **Full Deep Rebrand to FGR Parfums Planning (`ADR-0048`, Spec, Plan, Handover):**
+  - Menyelesaikan Checkpoint 1–3 bersama user (memilih **Option 2: Zero-Legacy Deep Hard Cutover** across `src/`, `public/`, `tests/`, `package*.json`, SQL forward migration `20261130000002_rebrand_fgr_parfums.sql`, & seluruh `docs/`/`CHANGELOG.md`, sambil menjaga file migrasi historis yang sudah diterapkan agar checksum Supabase CLI tetap utuh dan tidak mengubah email akun nyata pada `auth.users`).
+  - Merilis [ADR-0048](adr/0048-full-deep-rebrand-to-fgr-parfums.md), [Spec Desain](superpowers/specs/2026-11-30-full-deep-rebrand-fgr-parfums-design.md), [Implementation Plan 5-Fase](superpowers/plans/2026-11-30-full-deep-rebrand-fgr-parfums.md), serta [Execution Handover](superpowers/handover-full-deep-rebrand-fgr-parfums.md).
 - [x] **Admin-Managed Bilingual Scrollytelling Hero (`ADR-0047`, Spec, Plan):**
   - Merilis [ADR-0047](adr/0047-editable-bilingual-hero-admin.md) (`Option 1: hero_acts + Key-Less MyMemory Draft Translation + Manual Refinement`), [Spec Desain](superpowers/specs/2026-11-30-editable-bilingual-hero-design.md), dan [Implementation Plan](superpowers/plans/2026-11-30-editable-bilingual-hero.md).
   - Menambahkan migrasi [`supabase/migrations/20261130000001_create_hero_acts.sql`](../supabase/migrations/20261130000001_create_hero_acts.sql) serta menyelaraskan [`supabase/seed.sql`](../supabase/seed.sql) dan [`supabase/dashboard-bootstrap.sql`](../supabase/dashboard-bootstrap.sql).

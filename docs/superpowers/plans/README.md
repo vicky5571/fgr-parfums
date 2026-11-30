@@ -26,4 +26,5 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [2026-11-29: Unified Single Login (`/login`) and Self-Service Change Password Across All User Levels](2026-11-29-unified-login-and-change-password.md)
 - [2026-11-29: Forgot Password Email Recovery Flow (`/login` -> `/auth/callback` -> `/reset-password`)](2026-11-29-forgot-password-email-recovery.md)
 - [2026-11-30: Admin-Managed Bilingual Scrollytelling Hero (`/admin/hero` + Zero-Key MyMemory Translation)](2026-11-30-editable-bilingual-hero.md)
+- [2026-11-30: Full Deep Rebrand to FGR Parfums Across Codebase, Identifiers & Docs](2026-11-30-full-deep-rebrand-fgr-parfums.md)
 
