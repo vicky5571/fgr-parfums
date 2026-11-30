@@ -1,7 +1,7 @@
-# Execution Handover: Shared EN/ID Localization Dictionary, Client Context (`frg_lang`), and Pill Toggle
+# Execution Handover: Shared EN/ID Localization Dictionary, Client Context (`fgr_lang`), and Pill Toggle
 
 **Date:** 2026-11-29  
-**Target:** Implement unified `EN` (default) / `ID` localization via `src/lib/i18n/` + `LanguageProvider` (`frg_lang`), shared `[ EN ] | [ Theme ]` pill toggle on Storefront & Admin headers, pure helper localization, and full UI parity under Scope A (`0` SQL changes, `whatsapp.ts` untouched)  
+**Target:** Implement unified `EN` (default) / `ID` localization via `src/lib/i18n/` + `LanguageProvider` (`fgr_lang`), shared `[ EN ] | [ Theme ]` pill toggle on Storefront & Admin headers, pure helper localization, and full UI parity under Scope A (`0` SQL changes, `whatsapp.ts` untouched)  
 **Spec:** `docs/superpowers/specs/2026-11-29-shared-en-id-i18n-design.md`  
 **Plan:** `docs/superpowers/plans/2026-11-29-shared-en-id-i18n.md`  
 **Refs:** ADR-0041
@@ -13,7 +13,7 @@
 ### New Files (`src/types/`, `src/lib/i18n/`, `src/components/`)
 | File Path | Action | Purpose |
 | :--- | :--- | :--- |
-| `src/types/i18n.ts` | Create | SSOT `AppLanguage = 'en' \| 'id'`, `DEFAULT_LANGUAGE = 'en'`, `LANGUAGE_STORAGE_KEY = 'frg_lang'`. |
+| `src/types/i18n.ts` | Create | SSOT `AppLanguage = 'en' \| 'id'`, `DEFAULT_LANGUAGE = 'en'`, `LANGUAGE_STORAGE_KEY = 'fgr_lang'`. |
 | `src/lib/i18n/common.ts` | Create | Shared nav, ticker, footer, gender/status labels, recipient validation copy, toggle labels (`< 250` LOC). |
 | `src/lib/i18n/home.ts` | Create | Homepage hero, `HIGHLIGHT_TRANSLATIONS` (`hl-1..hl-4`), manifesto, olfactory guide, teasers copy (`< 250` LOC). |
 | `src/lib/i18n/catalog.ts` | Create | Catalog filter/search, product cards, PDP, scrollytelling, fallback note-story paragraphs (`< 250` LOC). |
@@ -21,7 +21,7 @@
 | `src/lib/i18n/journal-cart.ts` | Create | Journal feed/article chrome, `MONTHS` (`EN`/`ID`), reading-time formatter, cart views (`< 250` LOC). |
 | `src/lib/i18n/admin.ts` | Create | Admin chrome, tabs, auth forms, catalog/notes/vessels/journal tables, modals & forms copy (`< 250` LOC). |
 | `src/lib/i18n/index.ts` | Create | Assembles `I18nDictionary` (`en` / `id`) and exports `getDictionary(lang)`. |
-| `src/lib/i18n/context.tsx` | Create | `'use client'` `LanguageProvider` + `useLanguage()` (`frg_lang` persistence + `storage` cross-tab sync). |
+| `src/lib/i18n/context.tsx` | Create | `'use client'` `LanguageProvider` + `useLanguage()` (`fgr_lang` persistence + `storage` cross-tab sync). |
 | `src/components/common/LanguageSwitcher.tsx` | Create | Simple rounded `EN` / `ID` pill toggle button with zero emojis and hydration mount guard. |
 | `src/components/common/SiteFooter.tsx` | Create | Shared client storefront footer reading `t.common.footer`. |
 | `src/components/admin/AdminHeaderControls.tsx` | Create | Client utility strip inside `AdminLayout` rendering `<LanguageSwitcher /> \| <ThemeSwitcher />` + Store/Sign out links. |
@@ -56,7 +56,7 @@ export const SUPPORTED_LANGUAGES = ['en', 'id'] as const;
 export type AppLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
 export const DEFAULT_LANGUAGE: AppLanguage = 'en';
-export const LANGUAGE_STORAGE_KEY = 'frg_lang';
+export const LANGUAGE_STORAGE_KEY = 'fgr_lang';
 ```
 **Current `src/types/index.ts` (Lines 234–237):**
 ```ts
@@ -108,8 +108,8 @@ Create domain modules strictly `< 250` LOC each:
 **Current:**
 ```tsx
 export const metadata: Metadata = {
-  title: "FRG Parfume — Official Store",
-  description: "Koleksi wewangian elegan dan berkarakter dari FRG Parfume",
+  title: "FGR Parfums — Official Store",
+  description: "Koleksi wewangian elegan dan berkarakter dari FGR Parfums",
 };
 
 export default function RootLayout({
@@ -127,7 +127,7 @@ export default function RootLayout({
         <meta name="color-scheme" content="light dark" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('frg_theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('fgr_theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
           }}
         />
       </head>
@@ -139,9 +139,9 @@ export default function RootLayout({
 }
 ```
 **Replace with:**
-- Change English default description (`"Artisanal Haute Parfumerie fragrance collection from FRG Parfume"`).
+- Change English default description (`"Artisanal Haute Parfumerie fragrance collection from FGR Parfums"`).
 - Change `<html lang="en" ...>`.
-- Update inline `<script>` to also read `frg_lang` pre-paint: `var l=localStorage.getItem('frg_lang');if(l==='id'||l==='en'){document.documentElement.lang=l;}`.
+- Update inline `<script>` to also read `fgr_lang` pre-paint: `var l=localStorage.getItem('fgr_lang');if(l==='id'||l==='en'){document.documentElement.lang=l;}`.
 - Wrap `{children}` in `<LanguageProvider>{children}</LanguageProvider>`.
 
 ### Step 3.5 — Update `src/components/common/Header.tsx` (Lines 21–26, 85–139, 143–178)
@@ -184,7 +184,7 @@ export default function RootLayout({
 
 ### Step 3.6 — Update `ThemeSwitcher.tsx`, `AdminNavButton.tsx`, `ApothecaryTicker.tsx`, `RecipientDetailsForm.tsx`
 - **`ThemeSwitcher.tsx` (lines 36–38):** Replace hardcoded `"Beralih ke mode ..."` `aria-label` & `title` with `t.common.switchThemeTo(theme === 'light' ? 'Dark Noir' : 'Light Atelier')`.
-- **`AdminNavButton.tsx` (lines 73–88):** Localize drawer `"FRG Backoffice"`, `"Admin ↗"`, and button `title` (`t.common.adminAccessTitle`).
+- **`AdminNavButton.tsx` (lines 73–88):** Localize drawer `"FGR Backoffice"`, `"Admin ↗"`, and button `title` (`t.common.adminAccessTitle`).
 - **`ApothecaryTicker.tsx` (lines 3–12):** Switch `'use client'`, localize `aria-label` (`t.common.tickerAria`) and ticker phrase (`t.common.tickerText` — English/Indonesian boutique announcement).
 - **`RecipientDetailsForm.tsx` (lines 56–124):** Use `t.common.recipient` for `"Orderer Name" / "Nama Pemesan"`, `"Shipping Address" / "Alamat Pengiriman"`, `"Additional Notes (Optional)" / "Catatan Tambahan (Opsional)"` and localized placeholders.
 
@@ -210,16 +210,16 @@ export default function RootLayout({
 
 ### Phase 3 — Storefront Routes (`catalog.ts`, `bespoke.ts`, `journal-cart.ts`)
 1. **`src/app/catalog/page.tsx` & `src/components/catalog/*`:**
-   - Update `metadata` (`src/app/catalog/page.tsx` lines 8–11) to English (`Fragrance Catalog — FRG Parfume`), extract hero header (lines 28–43) to light client `<CatalogHeroHeader />` (`t.catalog.hero`) + `<SiteFooter />`, leaving `<Suspense><CatalogContent /></Suspense>` server-side.
+   - Update `metadata` (`src/app/catalog/page.tsx` lines 8–11) to English (`Fragrance Catalog — FGR Parfums`), extract hero header (lines 28–43) to light client `<CatalogHeroHeader />` (`t.catalog.hero`) + `<SiteFooter />`, leaving `<Suspense><CatalogContent /></Suspense>` server-side.
    - Localize `CatalogViewer` (`lines 76–127`), `CatalogSearchBar` (`lines 17, 34, 42`), `GenderFilter` (`GENDER_TABS` lines 11–16 -> read labels from `t.common.genderFilter`), `FragranceNoteFilter` (`lines 35, 43, 50, 70–72`), and `ProductCard` (`lines 76–95`: localized gender, `[PO]` / `[Out of Stock]`, `From ` / `Mulai `, `View product` / `Lihat produk`).
 2. **`src/app/products/[slug]/page.tsx` & `src/components/product/*`:**
-   - Update `generateMetadata` fallback (lines 20–24 -> `'Fragrance Not Found — FRG Parfume'`); move localized breadcrumb (`Catalog / ...`, lines 67–75) + botanical eyebrow formatting into client `ProductDetailHeader` wrapper, and swap footer to `<SiteFooter />`.
+   - Update `generateMetadata` fallback (lines 20–24 -> `'Fragrance Not Found — FGR Parfums'`); move localized breadcrumb (`Catalog / ...`, lines 67–75) + botanical eyebrow formatting into client `ProductDetailHeader` wrapper, and swap footer to `<SiteFooter />`.
    - Localize `ProductGallery` (`line 56`), `ProductNotesTable` (`line 48`: `"What are top, heart, and base?"` / `"Apa itu top, heart, and base?"`), `FragrancePyramidVisual`, `NoteStoryScrollytelling` (`lines 120–124, 169, 180` + pass `lang` to `getNoteStory(product, note, layer, lang)`), `NoteStoryStage` (`lines 8–12`: `Top notes` / `Heart notes` / `Base notes` vs ID), `VariantSelector` (`lines 22, 44, 49`), `ProductDetailClient` (`lines 60, 76, 84, 96, 124, 135, 148`), `WhatsAppOrderButton` (`lines 51, 77`), and `DirectOrderModal` (`lines 81, 84, 90, 107, 132, 148`).
 3. **`src/app/bespoke/page.tsx` & `src/components/bespoke/*`:**
    - Update `metadata` (lines 9–13) to English; move hero lines 38–48 to thin client header (`t.bespoke.hero`) + `<SiteFooter />` while keeping async `getAllNotesWithUsage()` + `getAllBespokeVessels()` RSC intact.
    - Localize `BespokeStepperHeader` (`STEPS` lines 11–16 via `t.bespoke.steps`), `BespokeCoordinator` (lines 164–166 mobile toggle + preview caption; keep `<= 240` LOC), `VesselStep` (`VESSEL_DESCRIPTIONS` via `t.bespoke.vessel.descriptions[vessel.id]`, concentration labels, `"Out of Stock"` / `"Sedang Habis"`), `PyramidStep` (`TIER_CONFIG` lines 20–36 & dynamic CTA strings lines 61–95 via `t.bespoke.pyramid`; keep `<= 240` LOC), `PyramidNoteCard`, `HarmonizationStep` (`ACCORD_PRESET_OPTIONS` lines 15–39 + slider hints), `ReviewStep` (lines 42–100 packaging cards & receipt summary labels; keep `<= 240` LOC), and `LiveBottleMockup` (line 48 SVG `aria-label`).
 4. **`src/app/journal/page.tsx`, `src/app/journal/[slug]/page.tsx`, `src/app/cart/page.tsx`, & `src/components/cart/*`:**
-   - Standardize route `metadata` to English (`Olfactory Journal — FRG Parfume`, `Shopping Bag — FRG Parfume`); wrap `/journal` and `/journal/[slug]` visual markup in light `'use client'` view components so `formatArticleDate(article.publishedAt, lang)`, `formatReadingTimeLabel(article.readingTime, lang)`, categories, and navigation links react to `useLanguage()` while keeping server Supabase queries clean.
+   - Standardize route `metadata` to English (`Olfactory Journal — FGR Parfums`, `Shopping Bag — FGR Parfums`); wrap `/journal` and `/journal/[slug]` visual markup in light `'use client'` view components so `formatArticleDate(article.publishedAt, lang)`, `formatReadingTimeLabel(article.readingTime, lang)`, categories, and navigation links react to `useLanguage()` while keeping server Supabase queries clean.
    - Localize `CartView`, `CartEmptyState`, `CartItemList`, and `CartSummaryCard` (`Bottle Count`, `Shipping Cost` -> `Confirmed via WA`, `Order All via WhatsApp`, `Empty Bag`).
 
 ### Phase 4 — Admin Backoffice Parity (`src/lib/i18n/admin.ts`, `/admin/*`, `src/components/admin/*`)
@@ -253,7 +253,7 @@ export default function RootLayout({
             </form>
           </div>
    ```
-   **Replace with:** Delegate header badge, `[ LanguageSwitcher ] | [ ThemeSwitcher ]`, `"View Public Store ↗"` / `"Lihat Etalase Publik ↗"`, `"Sign Out"` / `"Keluar"` form button (receiving `logoutAdminAction`), and footer (`lines 52–54`) cleanly to `<AdminHeaderControls logoutAction={logoutAdminAction} />` & `<AdminBadge />` / `<AdminFooter />` so `/admin/*` shares exact `frg_lang` state with Storefront!
+   **Replace with:** Delegate header badge, `[ LanguageSwitcher ] | [ ThemeSwitcher ]`, `"View Public Store ↗"` / `"Lihat Etalase Publik ↗"`, `"Sign Out"` / `"Keluar"` form button (receiving `logoutAdminAction`), and footer (`lines 52–54`) cleanly to `<AdminHeaderControls logoutAction={logoutAdminAction} />` & `<AdminBadge />` / `<AdminFooter />` so `/admin/*` shares exact `fgr_lang` state with Storefront!
 
 2. **Admin Auth & Management Screens:**
    - Replace repeated `<h1>/<p>/Link` headers inside `/admin/page.tsx` (lines 44–60), `/admin/notes/page.tsx`, `/admin/vessels/page.tsx`, `/admin/journal/page.tsx`, `/admin/products/new|edit/page.tsx`, `/admin/journal/new|edit/page.tsx`, `/admin/login/page.tsx`, and `/admin/setup/page.tsx` cleanly using client `<AdminPageHeader />` / client auth header card reading `t.admin.*` while keeping Supabase server fetches & auth checks RSC.
@@ -265,13 +265,13 @@ export default function RootLayout({
 
 Execute strictly in dependency order across all 5 phases:
 
-1. **SSOT Locale Types:** Create `src/types/i18n.ts` (`AppLanguage = 'en' | 'id'`, `DEFAULT_LANGUAGE = 'en'`, `LANGUAGE_STORAGE_KEY = 'frg_lang'`) and re-export in `src/types/index.ts`.
+1. **SSOT Locale Types:** Create `src/types/i18n.ts` (`AppLanguage = 'en' | 'id'`, `DEFAULT_LANGUAGE = 'en'`, `LANGUAGE_STORAGE_KEY = 'fgr_lang'`) and re-export in `src/types/index.ts`.
 2. **Modular Dictionaries & Context (`src/lib/i18n/*`):**
    - Create `src/lib/i18n/common.ts`, `home.ts`, `catalog.ts`, `bespoke.ts`, `journal-cart.ts`, and `admin.ts` (each `< 250` LOC; split `admin.ts` cleanly into `admin-catalog.ts` & `admin-ops.ts` if approaching `240` LOC).
    - Create `src/lib/i18n/index.ts` (`getDictionary`, `normalizeLanguage`) and `src/lib/i18n/context.tsx` (`LanguageProvider`, `useLanguage`, `storage` listener).
 3. **Navbar Pill, Shared Chrome & Root Layout:**
    - Create `src/components/common/LanguageSwitcher.tsx` (`EN` / `ID` simple pill, no `Rp`, zero emojis) and `src/components/common/SiteFooter.tsx`.
-   - Update `src/app/layout.tsx` (`lang="en"`, English default metadata, inline `frg_lang` `<script>`, `<LanguageProvider>`).
+   - Update `src/app/layout.tsx` (`lang="en"`, English default metadata, inline `fgr_lang` `<script>`, `<LanguageProvider>`).
    - Update `Header.tsx` (`<LanguageSwitcher /> | <ThemeSwitcher />` + mobile drawer toggle), `ThemeSwitcher.tsx`, `AdminNavButton.tsx`, `ApothecaryTicker.tsx`, and `RecipientDetailsForm.tsx`.
 4. **Pure Helpers & Phase 1 Unit Tests:**
    - Update `note-story.ts` (`getNoteStory(..., lang = DEFAULT_LANGUAGE)`), `journal-utils.ts` (`formatArticleDate(iso, lang = DEFAULT_LANGUAGE)` + `formatReadingTimeLabel`), and `recipient-store.ts` (`validateRecipientDetails(details, lang = DEFAULT_LANGUAGE)` + `useRecipientValidation`).
@@ -291,7 +291,7 @@ Execute strictly in dependency order across all 5 phases:
    - Localize `/admin/login` + `LoginForm`, `/admin/setup` + `SetupForm`, `CatalogTable`, `QuickStockToggle`, `src/components/admin/form/*` (`FragrancePyramidFields <= 245` LOC), `src/components/admin/notes/*`, `src/components/admin/vessels/*`, and `src/components/admin/journal/*` (`JournalFormCoordinator <= 240` LOC).
    - **Gate 4 (Full Verification):** `npm run drift:check && npm test && npm run build:check`.
 8. **Phase 5 — Browser QA & Doc Sync:**
-   - Visually inspect Storefront `/` & `/admin` (`[ EN ] | [ Theme ]` pill spacing in Light & Dark modes, mobile drawer, `EN` <-> `ID` switch preserving `/bespoke` & `/catalog` filter state, multi-tab `frg_lang` sync, unchanged WhatsApp order payload).
+   - Visually inspect Storefront `/` & `/admin` (`[ EN ] | [ Theme ]` pill spacing in Light & Dark modes, mobile drawer, `EN` <-> `ID` switch preserving `/bespoke` & `/catalog` filter state, multi-tab `fgr_lang` sync, unchanged WhatsApp order payload).
    - Update `docs/SESSION_STATE.md`, `CHANGELOG.md`, and mark Spec/Plan status complete.
 
 ---
@@ -300,7 +300,7 @@ Execute strictly in dependency order across all 5 phases:
 
 - [ ] Default language on initial load is **English (`EN`)** with `<html lang="en">` and zero mixed Indonesian labels on storefront or admin UI chrome.
 - [ ] Navbar pill renders strictly `EN` or `ID` (no `Rp` currency, zero emojis) separated by a crisp vertical `|` divider next to `<ThemeSwitcher />` inside both [Header.tsx](../../src/components/common/Header.tsx) and [src/app/admin/layout.tsx](../../src/app/admin/layout.tsx).
-- [ ] Language state (`frg_lang` in `localStorage`) is shared live between public Storefront and Admin Backoffice tabs without page reload or breaking `/bespoke` / `/catalog` state.
+- [ ] Language state (`fgr_lang` in `localStorage`) is shared live between public Storefront and Admin Backoffice tabs without page reload or breaking `/bespoke` / `/catalog` state.
 - [ ] Scope A honored: **zero** SQL migrations or Postgres schema changes; live DB copy renders as authored, while built-in UI chrome, `HIGHLIGHT_STORIES`, `VesselStep` descriptions, fallback note prose, dates, and validation copy switch cleanly `EN` $\leftrightarrow$ `ID`.
 - [ ] `src/lib/whatsapp.ts` and `tests/whatsapp.test.ts` remain untouched; buyer-typed checkout details pass verbatim.
 - [ ] All files under `src/` stay `< 250` LOC and contain zero emojis (`npm run drift:check` -> `✅ No drift detected`).

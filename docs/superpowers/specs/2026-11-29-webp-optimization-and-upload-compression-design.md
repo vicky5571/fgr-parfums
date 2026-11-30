@@ -12,7 +12,7 @@
 ## 1. Executive Summary
 
 This specification defines:
-1. Offline conversion of all **20 static image assets** in `public/images/` (`17` product photos, `frg-logo.jpeg`, `wax-seal.png`, `hero-poster.jpg`) to EXIF-oriented, bounded `.webp` files, removing the original uncompressed raster files and updating all code, SQL seed, and live database URL references.
+1. Offline conversion of all **20 static image assets** in `public/images/` (`17` product photos, `fgr-logo.jpeg`, `wax-seal.png`, `hero-poster.jpg`) to EXIF-oriented, bounded `.webp` files, removing the original uncompressed raster files and updating all code, SQL seed, and live database URL references.
 2. Extraction of a shared zero-dependency client compression pipeline (`src/lib/image-compression.ts`) consumed identically by [ImageUploader.tsx](../../../src/components/admin/form/ImageUploader.tsx) and [JournalFormCoordinator.tsx](../../../src/components/admin/journal/JournalFormCoordinator.tsx), enabling admins to upload `.jpg`, `.jpeg`, `.png`, `.webp`, or `.svg` files up to `15 MB` raw input, automatically resized to `<= 1600px` longest edge and WebP-compressed before Supabase Storage upload (`<= 5 MB` final output) or offline `DataURL` preview.
 
 Hero background videos (`public/images/hero/video_1.mp4`, `video_2.mp4`) and all `<video>` paths remain untouched.
@@ -26,7 +26,7 @@ Hero background videos (`public/images/hero/video_1.mp4`, `video_2.mp4`) and all
 | Current Asset Path | Source Dimensions / Size | Target Asset Path | Max Dimension / Resize Policy | Encoding / Color Rules | Code / SQL Callers Updated |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `public/images/products/*.jpeg` (`17` files) | `2268x4032` (`467 KB` – `1.4 MB`), `akar-bumi-03.jpeg` `4032x2268` (`Exif orientation=lower-left`) | `public/images/products/*.webp` (`17` files) | Max longest edge **`1600px`** (`900x1600`), preserve aspect ratio | Lossy WebP `q=0.82`; **bake EXIF orientation into pixels before stripping metadata** so `akar-bumi-03.webp` renders upright (`900x1600`) | `mock-data.ts`, `mock-journal.ts`, `highlight-data.ts`, `journal-mutations.ts`, `ProductGallery.tsx`, `ProductFormCoordinator.tsx`, `JournalTable.tsx`, `JournalCoverImageField.tsx`, `JournalFormCoordinator.tsx`, `seed.sql`, `dashboard-bootstrap.sql` |
-| `public/images/brand/frg-logo.jpeg` | `904x1280` (`24 KB`) | `public/images/brand/frg-logo.webp` | Max longest edge **`256px`** (`181x256`) | Lossy WebP `q=0.85` (rendered at `36x36` in navbar) | `src/components/common/Header.tsx` (`#L48`) |
+| `public/images/brand/fgr-logo.jpeg` | `904x1280` (`24 KB`) | `public/images/brand/fgr-logo.webp` | Max longest edge **`256px`** (`181x256`) | Lossy WebP `q=0.85` (rendered at `36x36` in navbar) | `src/components/common/Header.tsx` (`#L48`) |
 | `public/images/brand/wax-seal.png` | `553x601 RGBA` (`382 KB`) | `public/images/brand/wax-seal.webp` | Keep **`553x601`** (no resize) | **Lossless or high-quality RGBA WebP** preserving full 8-bit alpha channel cleanly | `src/components/bespoke/LiveBottleMockup.tsx` (`#L191`) |
 | `public/images/hero/hero-poster.jpg` | `1280x720` (`169 KB`) | `public/images/hero/hero-poster.webp` | Keep **`1280x720`** | Lossy WebP `q=0.82` | `src/components/home/HeroVideoCanvas.tsx` (`#L124`) |
 
@@ -132,7 +132,7 @@ Update EN/ID dictionaries synchronously (`tests/i18n.test.ts` key-parity enforce
 
 ## 6. Acceptance Criteria & Verification Gates
 
-- [ ] All 20 image files in `public/images/{products,brand,hero}/` converted to `.webp` (`akar-bumi-03.webp` upright `900x1600`; `wax-seal.webp` `553x601` RGBA; `frg-logo.webp` `<= 256px`; `hero-poster.webp` `1280x720`), with legacy `.jpeg`/`.png`/`.jpg` removed and hero `.mp4` videos untouched.
+- [ ] All 20 image files in `public/images/{products,brand,hero}/` converted to `.webp` (`akar-bumi-03.webp` upright `900x1600`; `wax-seal.webp` `553x601` RGBA; `fgr-logo.webp` `<= 256px`; `hero-poster.webp` `1280x720`), with legacy `.jpeg`/`.png`/`.jpg` removed and hero `.mp4` videos untouched.
 - [ ] Zero stale `/images/...jpeg`, `wax-seal.png`, or `hero-poster.jpg` references remain in `src/` or `supabase/` (verified via `rg`).
 - [ ] Idempotent SQL migration (`20261129000004_migrate_seeded_images_to_webp.sql`) updates seeded `/images/` rows in `public.product_images` and `public.journal_articles` cleanly and preserves any custom `https://` URLs.
 - [ ] Shared helper `src/lib/image-compression.ts` (`< 120 LOC`) handles `.jpg`, `.jpeg`, `.png`, `.webp`, `.svg`, `15 MB` raw cap, `1600px` resize, EXIF orientation, SVG bypass, and `5 MB` compressed upload cap without any new npm packages.

@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-Pada antarmuka FRG Parfume sebelumnya, seluruh halaman dibatasi oleh kontainer `max-w-7xl mx-auto px-6` (1280px). Selain itu, komponen `HeroSection` dibungkus dalam kartu kotak melengkung (`rounded-3xl`) dengan padding internal `px-6 py-16 sm:px-12 sm:py-24`, dan teksnya dibatasi lagi ke `max-w-2xl mx-auto` (672px) rata tengah.
+Pada antarmuka FGR Parfums sebelumnya, seluruh halaman dibatasi oleh kontainer `max-w-7xl mx-auto px-6` (1280px). Selain itu, komponen `HeroSection` dibungkus dalam kartu kotak melengkung (`rounded-3xl`) dengan padding internal `px-6 py-16 sm:px-12 sm:py-24`, dan teksnya dibatasi lagi ke `max-w-2xl mx-auto` (672px) rata tengah.
 
 Kondisi "Double-Box & Triple-Padding" ini menghasilkan:
 1. Ruang kosong hitam mati (*dead space*) hingga 320px di kiri dan kanan layar desktop modern (1440px–1920px).

@@ -7,7 +7,7 @@ import { SiteFooter } from '../../components/common/SiteFooter.tsx';
 import { JournalFeedClient } from '../../components/journal/JournalFeedClient.tsx';
 
 export const metadata: Metadata = {
-  title: 'Olfactory Journal — FRG Parfume',
+  title: 'Olfactory Journal — FGR Parfums',
   description: 'Formulation field notes, journeys into Indonesian raw ingredients, and guides to wearing fine perfumery.',
 };
 

@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS public.journal_articles (
   content TEXT NOT NULL, -- Raw paragraphs separated by \n\n
   cover_image TEXT NOT NULL,
   category TEXT NOT NULL CHECK (category IN ('PROVENANCE', 'OLFACTIVE_GUIDE', 'RITUAL', 'CRAFT')),
-  author TEXT NOT NULL DEFAULT 'Dewan Kurator Aroma FRG',
+  author TEXT NOT NULL DEFAULT 'Dewan Kurator Aroma FGR',
   reading_time TEXT NOT NULL DEFAULT '4 min baca',
   published_at DATE NOT NULL DEFAULT CURRENT_DATE,
   is_published BOOLEAN NOT NULL DEFAULT true,

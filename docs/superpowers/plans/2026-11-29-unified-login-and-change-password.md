@@ -22,7 +22,7 @@
 - [x] Update [src/lib/users-service.ts](../../src/lib/users-service.ts) (`~235` LOC) & [src/lib/users-supabase.ts](../../src/lib/users-supabase.ts) (`~175` LOC):
   - Sync `memoryPasswordStore` when creating or resetting offline users.
   - Add `performChangeOwnPassword(actor, input)`: verifies `currentPassword` via cookie-less `createPublicSupabaseClient().auth.signInWithPassword()`, calls `createAdminClient().auth.admin.updateUserById(actor.id, { password })`, clears `public.profiles.must_change_password = false` via `createAdminClient()`, and updates `memoryUsersStore` / `memoryPasswordStore` offline.
-- [x] Refactor [src/actions/auth.ts](../../src/actions/auth.ts) (`~170` LOC): implement `loginAction(formData)` (all active roles -> `{ success, redirectTo }`), `logoutAction(source?: 'admin' | 'account')` (`'admin' -> '/login'`, `'account' -> '/'`), and `changeOwnPasswordAction(input)` (`revalidatePath` on `/account`, `/admin`, `/admin/users`); emit non-secret UI cookie `frg_ui_role` in offline mode alongside `HttpOnly` auth cookies.
+- [x] Refactor [src/actions/auth.ts](../../src/actions/auth.ts) (`~170` LOC): implement `loginAction(formData)` (all active roles -> `{ success, redirectTo }`), `logoutAction(source?: 'admin' | 'account')` (`'admin' -> '/login'`, `'account' -> '/'`), and `changeOwnPasswordAction(input)` (`revalidatePath` on `/account`, `/admin`, `/admin/users`); emit non-secret UI cookie `fgr_ui_role` in offline mode alongside `HttpOnly` auth cookies.
 - [x] Update [src/middleware.ts](../../src/middleware.ts) (`~85` LOC): match `['/admin/:path*', '/account/:path*']`, redirect unauthenticated guests to `/login?next=<encodedPath>`, and redirect signed-in `'customer'` on `/admin/*` directly to `/account`.
 - [x] Create `src/lib/i18n/auth.ts` (`~185` LOC) wired cleanly into [src/lib/i18n/index.ts](../../src/lib/i18n/index.ts) (`t.auth`) covering shared login, `/account`, Change Password form/modal, `mustChangePassword` banner, and storefront header labels; expand `tests/i18n.test.ts` assertions.
 - **Verification Gate 2:** `npm run drift:check`, `npm test`, and `npx tsc --noEmit` compile with `0` errors.
@@ -59,7 +59,7 @@
 | `src/lib/users-data.ts` | Modify | ~205 | Extract `resolveAuthenticatedActor()` + offline `memoryPasswordStore` |
 | `src/lib/users-service.ts` | Modify | ~235 | Add `performChangeOwnPassword` + sync offline password map on create/reset |
 | `src/lib/users-supabase.ts` | Modify | ~175 | Add ephemeral `currentPassword` verification + Auth update + `must_change_password = false` |
-| `src/actions/auth.ts` | Modify | ~170 | Unified `loginAction`, `logoutAction`, `changeOwnPasswordAction` + `frg_ui_role` |
+| `src/actions/auth.ts` | Modify | ~170 | Unified `loginAction`, `logoutAction`, `changeOwnPasswordAction` + `fgr_ui_role` |
 | `src/middleware.ts` | Modify | ~85 | Guard `/admin/:path*` & `/account/:path*`, prevent customer `/admin` redirect loop |
 | `src/lib/i18n/auth.ts`, `index.ts` | Create/Modify | ~185 / ~52 | Add `t.auth` EN/ID slice without bloating `common.ts` or `admin-catalog.ts` |
 | `src/components/auth/LoginForm.tsx` | Create | ~115 | Single unified login form replacing `src/components/admin/LoginForm.tsx` |
@@ -80,5 +80,5 @@
 | **Next.js 16 `cacheComponents: true` build failure on `/login`, `/account`, or `AdminLayout`** | Keep cookie/session inspection strictly behind `<Suspense>` boundaries paired with `await connection()` + `rethrowNextError`. |
 | **Customer login loop if hitting `/admin` while signed in** | `src/middleware.ts` explicitly checks `!isAdminAuthUser(user)` -> redirects signed-in `'customer'` to `/account`, never `/login`. |
 | **Updating password clobbers cookies if `currentPassword` fails** | Verify `currentPassword` strictly via cookie-less `createPublicSupabaseClient()` before calling `supabaseAdmin.auth.admin.updateUserById()`. |
-| **Offline tests cannot exercise wrong-password rejection or `AccountNavButton`** | Back offline users with `memoryPasswordStore` + non-secret client hint cookie `frg_ui_role` cleared cleanly on logout. |
+| **Offline tests cannot exercise wrong-password rejection or `AccountNavButton`** | Back offline users with `memoryPasswordStore` + non-secret client hint cookie `fgr_ui_role` cleared cleanly on logout. |
 | **Exceeding `250 LOC` limit on `src/types/index.ts` or `users-service.ts`** | Keep `t.auth` isolated in `src/lib/i18n/auth.ts`, shared components `< 155` LOC, and audit via `npm run drift:check` per phase. |

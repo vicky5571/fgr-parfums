@@ -153,14 +153,14 @@ export interface UserMutationResult {
 - Delete `src/app/admin/setup/page.tsx` and `src/components/admin/SetupForm.tsx`.
 - In `src/actions/auth.ts`: remove `setupFirstAdminAction` and `checkAdminSetupStatus` (`listUsers()` probe); retain `loginAdminAction` and `logoutAdminAction`.
   - In live Supabase mode: `loginAdminAction` verifies `signInWithPassword({ email, password })`, enforces `isAdminAuthUser(data.user)` (`'admin' | 'superadmin'`), and verifies `profiles.is_active === true` (if inactive/banned, calls `signOut()` and rejects).
-  - In offline fallback mode (`!isSupabaseConfigured()`): checks `password.length >= 8`, sets `frg_admin_session=authenticated` cookie plus `frg_admin_role` cookie (`'admin'` if normalized email matches an `'admin'` record in `memoryUsersStore`, otherwise `'superadmin'`).
+  - In offline fallback mode (`!isSupabaseConfigured()`): checks `password.length >= 8`, sets `fgr_admin_session=authenticated` cookie plus `fgr_admin_role` cookie (`'admin'` if normalized email matches an `'admin'` record in `memoryUsersStore`, otherwise `'superadmin'`).
 - In `src/app/admin/login/page.tsx`: remove `<Suspense>` + `LoginFormSection` DB call and render `<LoginForm />` directly (`LoginForm.tsx` removes `isSetupComplete` prop & `/admin/setup` link).
-- In `src/middleware.ts`: bypass only `/admin/login` (remove `/admin/setup`); verify `isAdminAuthUser(user)` (`'admin' | 'superadmin'`) or `frg_admin_session=authenticated`.
+- In `src/middleware.ts`: bypass only `/admin/login` (remove `/admin/setup`); verify `isAdminAuthUser(user)` (`'admin' | 'superadmin'`) or `fgr_admin_session=authenticated`.
 
 ### 5.2 Server Actions & Actor Guard (`src/actions/users.ts` & `src/lib/users-data.ts`)
 - **`resolveBackofficeActor()` (`src/lib/users-data.ts`):**
   - Live mode: calls `createServerSupabaseClient().auth.getUser()`, verifies `isAdminAuthUser(user)`, queries `public.profiles` via `createAdminClient()` for caller's live `role` & `is_active`, returning `null` if missing or inactive (`is_active === false` denies banned tokens immediately even before JWT expiry).
-  - Offline mode: verifies `frg_admin_session === 'authenticated'` cookie and resolves actor from `memoryUsersStore` + `frg_admin_role` cookie.
+  - Offline mode: verifies `fgr_admin_session === 'authenticated'` cookie and resolves actor from `memoryUsersStore` + `fgr_admin_role` cookie.
 - **Data Functions & Server Actions (`src/actions/users.ts` — all call `resolveBackofficeActor()` first, fail closed):**
   1. `getAllUsersDirectoryAction(): Promise<{ success: boolean; data?: UserProfile[]; actor?: { id: string; role: UserRole }; error?: string }>`
   2. `createManagedUserAction(input: CreateUserInput): Promise<UserMutationResult>`:

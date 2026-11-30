@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-The public storefront of FRG Parfume (`/`, `/catalog`, `/journal`, `/bespoke`) serves retail B2C fragrance buyers seeking discovery and ordering via WhatsApp, while the admin backoffice (`/admin`, `/admin/journal`) serves brand curators and store administrators managing stock, olfactory descriptions, and editorial essays.
+The public storefront of FGR Parfums (`/`, `/catalog`, `/journal`, `/bespoke`) serves retail B2C fragrance buyers seeking discovery and ordering via WhatsApp, while the admin backoffice (`/admin`, `/admin/journal`) serves brand curators and store administrators managing stock, olfactory descriptions, and editorial essays.
 
 Currently, these two environments are visually severed:
 1. **Friction for Store Administrators**: An authenticated administrator browsing or inspecting product details or journal essays on the public storefront must manually re-type `/admin` in the browser address bar to return to the management backoffice.
@@ -24,7 +24,7 @@ Currently, these two environments are visually severed:
 A self-contained, client-side sub-component (`AdminNavButton.tsx`) mounted inside `Header.tsx`.
 - **Mechanism**: The page remains 100% static SSG/PPR. After initial client mount, a lightweight effect inspects authentication status:
   - If Supabase environment is configured, reads session via client Supabase `supabase.auth.getSession()`.
-  - In development/fallback mode, checks cookie `frg_admin_session=authenticated` via document cookie parser or lightweight session route.
+  - In development/fallback mode, checks cookie `fgr_admin_session=authenticated` via document cookie parser or lightweight session route.
   - If authenticated, renders a sleek, minimalist atelier pill button (`Backoffice ↗`) in the desktop utility cluster and an editorial link in the mobile drawer.
 - **Visual Integration**: Follows active storefront theme surfaces consistently alongside standard pill styling (`Admin ↗`), after `dynamicHero` / `isHeroActive` (`ADR-0018`) was superseded on 2026-11-28 so homepage fixed header shares the active theme cleanly.
 
@@ -64,7 +64,7 @@ We adopt Option 1. The admin quick-access button is implemented as an isolated c
    - Keeps `Header.tsx` strictly under the 250 LOC architectural invariant (`181` LOC).
    - Accepts visual styling props: `isMobileDrawer?: boolean` (`isHeroActive` removed on 2026-11-28 when `ADR-0018` `dynamicHero` was superseded).
    - Manages internal `isAdmin: boolean` state initialized to `false` (guaranteeing SSR HTML parity with static prerender).
-   - Verifies session asynchronously on mount using `supabase.auth.getSession()` or `document.cookie.includes('frg_admin_session=authenticated')`.
+   - Verifies session asynchronously on mount using `supabase.auth.getSession()` or `document.cookie.includes('fgr_admin_session=authenticated')`.
 
 2. **Visual Contract (Haute Perfumery Atelier Aesthetic)**:
    - **Zero Emojis Invariant**: No lock or gear emojis. Uses text `Admin` and clean typographic arrow `↗`.

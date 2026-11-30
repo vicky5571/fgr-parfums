@@ -88,7 +88,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
                             className="h-full w-full object-contain"
                           />
                         ) : (
-                          <span className="text-[10px] text-[var(--muted)]">FRG</span>
+                          <span className="text-[10px] text-[var(--muted)]">FGR</span>
                         )}
                       </div>
                       <div>

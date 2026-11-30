@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-The fragrance catalog page (`/catalog`) displays FRG Parfume's artisan collections. Calon pembeli B2C menjelajahi katalog untuk menemukan parfum berdasarkan nama, karakter aroma, maupun piramida notes tertentu (misal: "cendana", "vanilla", "citrus", "evening").
+The fragrance catalog page (`/catalog`) displays FGR Parfums's artisan collections. Calon pembeli B2C menjelajahi katalog untuk menemukan parfum berdasarkan nama, karakter aroma, maupun piramida notes tertentu (misal: "cendana", "vanilla", "citrus", "evening").
 
 Saat ini, navigasi produk di `CatalogViewer.tsx` hanya memiliki filter statis:
 1. `CategoryFilter`: Filter gender (`ALL`, `UNISEX`, `MEN`, `WOMEN`).

@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-This specification defines a pure-CSS atmospheric radial aurora backdrop (`storefront-aurora`) built from the sampled brand colors of `public/images/brand/frg-logo.jpeg`:
+This specification defines a pure-CSS atmospheric radial aurora backdrop (`storefront-aurora`) built from the sampled brand colors of `public/images/brand/fgr-logo.jpeg`:
 - **Vermilion Crimson (`--brand-vermilion`):** `#F02400`
 - **Tangerine Ember (`--brand-ember`):** `#F76031`
 - **Apricot Coral (`--brand-coral`):** `#FF9C5A`

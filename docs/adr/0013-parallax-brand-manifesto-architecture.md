@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-On the FRG Parfume homepage, following the hero banner and the cinematic product showcase, a dedicated brand manifesto section communicates the core ethos of the fragrance house: *"Buat yang jalan sendiri"* (For those who walk alone).
+On the FGR Parfums homepage, following the hero banner and the cinematic product showcase, a dedicated brand manifesto section communicates the core ethos of the fragrance house: *"Buat yang jalan sendiri"* (For those who walk alone).
 
 ### The Challenge
 Initially, the manifesto was a flat static text block. While functionally readable, it lacked the spatial depth, atmospheric aura, and luxury gravitas expected of a high-end perfumery atelier.

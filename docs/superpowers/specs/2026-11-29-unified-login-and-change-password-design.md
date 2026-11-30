@@ -37,7 +37,7 @@ This specification defines the unified single-form login architecture (`/login`)
   - `customer`: if `safeNext` starts with `'/admin'`, **ignores it** and returns `'/account'`; else returns `safeNext ?? '/account'`.
 
 ### 2.3 Sign Out Redirect Contract
-- Signing out from **Backoffice (`/admin/**`)** calls `logoutAction('admin')` → clears auth cookies (`frg_admin_session`, `frg_auth_role`, `frg_admin_role`, `frg_admin_email`, `frg_ui_role`) and redirects to **`/login`**.
+- Signing out from **Backoffice (`/admin/**`)** calls `logoutAction('admin')` → clears auth cookies (`fgr_admin_session`, `fgr_auth_role`, `fgr_admin_role`, `fgr_admin_email`, `fgr_ui_role`) and redirects to **`/login`**.
 - Signing out from **Storefront Account (`/account`)** calls `logoutAction('account')` → clears auth cookies and redirects to **`/`**.
 
 ---
@@ -87,7 +87,7 @@ export interface LoginActionResult {
 ### 3.3 Unified Auth Actor Resolution (`src/lib/users-data.ts`)
 - Extract shared **`resolveAuthenticatedActor(): Promise<AuthenticatedActor | null>`** supporting **all three active roles** (`'superadmin' | 'admin' | 'customer'`):
   - **Live Supabase Mode (`isSupabaseConfigured()`):** Calls `createServerSupabaseClient()` (`await connection()` + `cookies()`), checks `supabase.auth.getUser()`, queries `public.profiles` via `createAdminClient()` (`id, email, full_name, role, is_active, must_change_password`), and returns `null` if `!profile || !profile.is_active` (fails closed).
-  - **Offline Fallback (`!isSupabaseConfigured()`):** Inspects cookies `frg_admin_session === 'authenticated'`, `frg_auth_role` (or legacy `frg_admin_role`), `frg_admin_email`, resolves matching active profile from `memoryUsersStore` (`customer@frgparfume.com`, `admin@frgparfume.com`, `superadmin@frgparfume.com`).
+  - **Offline Fallback (`!isSupabaseConfigured()`):** Inspects cookies `fgr_admin_session === 'authenticated'`, `fgr_auth_role` (or legacy `fgr_admin_role`), `fgr_admin_email`, resolves matching active profile from `memoryUsersStore` (`customer@fgrparfums.com`, `admin@fgrparfums.com`, `superadmin@fgrparfums.com`).
 - Preserve **`resolveBackofficeActor()`** as a thin wrapper calling `resolveAuthenticatedActor()` and verifying `isBackofficeRole(actor.role)` (all existing `/admin/users` actions remain strictly protected).
 
 ### 3.4 Self-Service `changeOwnPasswordAction` (`src/actions/auth.ts` + `src/lib/users-service.ts`)
@@ -104,7 +104,7 @@ export interface LoginActionResult {
 - **`loginAction(formData)`:**
   - Extracts `email`, `password`, and `next` field.
   - **Live Mode:** Calls `supabase.auth.signInWithPassword({ email, password })`. Queries live `public.profiles` (`role, is_active`) via `createAdminClient()` if configured (fallback `getUserRole(data.user) ?? 'customer'`); if `is_active === false` (or `banned_until`), calls `await supabase.auth.signOut()` and returns `{ success: false, error }`. Returns `{ success: true, redirectTo: resolvePostLoginRedirect(role, next) }`.
-  - **Offline Mode:** Validates password against `memoryPasswordStore` (any unknown dev email with `>= 8` chars resolves `'superadmin'` only if absent from `memoryUsersStore`, whereas seeded/managed emails verify stored mock password and block inactive profiles cleanly). Sets `HttpOnly` auth cookies (`frg_admin_session`, `frg_auth_role`, `frg_admin_role`, `frg_admin_email`) **plus** non-sensitive UI-hint cookie `frg_ui_role` (`httpOnly: false`) cleared on `logoutAction`, enabling storefront `<AccountNavButton />` / `<AdminNavButton />` parity offline without compromising `HttpOnly` server authorization.
+  - **Offline Mode:** Validates password against `memoryPasswordStore` (any unknown dev email with `>= 8` chars resolves `'superadmin'` only if absent from `memoryUsersStore`, whereas seeded/managed emails verify stored mock password and block inactive profiles cleanly). Sets `HttpOnly` auth cookies (`fgr_admin_session`, `fgr_auth_role`, `fgr_admin_role`, `fgr_admin_email`) **plus** non-sensitive UI-hint cookie `fgr_ui_role` (`httpOnly: false`) cleared on `logoutAction`, enabling storefront `<AccountNavButton />` / `<AdminNavButton />` parity offline without compromising `HttpOnly` server authorization.
 
 ---
 
@@ -126,7 +126,7 @@ export interface LoginActionResult {
 ### 4.4 Storefront Customer Portal (`/account`) & Static-Safe Navbar Entry (`Header.tsx`)
 - **`src/app/account/page.tsx` (< 55 LOC):** Storefront shell (`<Header />`, `<SiteFooter />`, `.storefront-aurora`), wrapping dynamic `<Suspense>` profile loader calling `resolveAuthenticatedActor()` (redirecting `/login?next=/account` if `null`) and mounting `<AccountDashboardClient />`.
 - **`src/components/auth/AccountDashboardClient.tsx` (< 145 LOC):** Shows user identity card (`fullName`, `email`, localized role pill), non-blocking temporary password warning banner when `mustChangePassword === true`, `<ChangePasswordForm />`, conditional `Backoffice ↗` link if `isBackofficeRole(actor.role)`, and `Sign Out` button (`logoutAction('account')` -> `/`).
-- **`src/components/common/AccountNavButton.tsx` (< 95 LOC):** Client-only mount hook (`ADR-0019` invariant: **zero** server `cookies()` in `Header.tsx`!). Checks browser Supabase `getSession()` + `onAuthStateChange` (live) or reads `frg_ui_role` cookie on mount (offline):
+- **`src/components/common/AccountNavButton.tsx` (< 95 LOC):** Client-only mount hook (`ADR-0019` invariant: **zero** server `cookies()` in `Header.tsx`!). Checks browser Supabase `getSession()` + `onAuthStateChange` (live) or reads `fgr_ui_role` cookie on mount (offline):
   - `role === 'customer'` -> renders `Account` pill (`/account`).
   - `role === 'admin' | 'superadmin'` -> renders `null` (`AdminNavButton` displays `Admin ↗`).
   - unauthenticated -> renders `Sign In` pill (`/login`).
@@ -147,7 +147,7 @@ export interface LoginActionResult {
 | **Deactivated user (`is_active = false`) logs in or holds stale session** | `loginAction` signs out immediately with deactivated alert; `resolveAuthenticatedActor()` fails closed on `profiles.is_active === false`. |
 | **Attacker supplies `?next=https://evil.com` or `?next=//evil.com`** | `sanitizeRedirectPath()` rejects external/protocol-relative URLs and falls back safely to `/admin` or `/account`. |
 | **Live Supabase `updateUserById` succeeds but `profiles.must_change_password` update hits transient error** | Returns explicit error; password changed cleanly and banner remains until next password update / retry sync. |
-| **Local dev / automated tests run without Supabase env vars** | `memoryPasswordStore` + `frg_ui_role` cookie enable deterministic offline testing across all 3 tiers and full `currentPassword` validation. |
+| **Local dev / automated tests run without Supabase env vars** | `memoryPasswordStore` + `fgr_ui_role` cookie enable deterministic offline testing across all 3 tiers and full `currentPassword` validation. |
 
 ---
 

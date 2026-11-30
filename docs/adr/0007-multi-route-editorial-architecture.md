@@ -7,7 +7,7 @@ Accepted
 2026-11-19
 
 ## Context & Business Problem
-FRG Parfume started with a single-page architecture where the Hero Section, Category Filter, and full Product Grid were all rendered directly on the Homepage (`src/app/page.tsx`).
+FGR Parfums started with a single-page architecture where the Hero Section, Category Filter, and full Product Grid were all rendered directly on the Homepage (`src/app/page.tsx`).
 
 As the brand transitions into an authentic Haute Parfumerie house inspired by Solivagant and Rhen Atelier, the single-page layout becomes constrained:
 1. **Brand Storytelling Dilution:** The homepage cannot effectively articulate brand provenance, artisanal raw materials, and high-touch bespoke perfumery without turning into an excessively long, overwhelming vertical scroll.

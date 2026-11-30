@@ -14,7 +14,7 @@ This specification introduces `<OlfactoryGuideSection />`, a compact, theme-adap
 Key contracts:
 1. **Live CMS Synchronization:** Converts `HomePage` into an `async` Server Component calling `await fetchLiveArticles()` (closing the static mock-only read gap so `/admin/journal` updates reflect on `/`).
 2. **Deterministic Guide Selection (`selectGuideArticles`):** Prioritizes `OLFACTIVE_GUIDE` then `RITUAL` published articles (`max 3`), backfilling safely from `CRAFT` / `PROVENANCE` when fewer guides exist.
-3. **Zero Regression & Zero Client Overhead:** Renders pure static/SSG server markup using FRG Dual-Canvas CSS variables (`--surface`, `--line`, `--ink`, `--muted`, `--accent`) and preserves `<EditorialTeasers />` unchanged underneath.
+3. **Zero Regression & Zero Client Overhead:** Renders pure static/SSG server markup using FGR Dual-Canvas CSS variables (`--surface`, `--line`, `--ink`, `--muted`, `--accent`) and preserves `<EditorialTeasers />` unchanged underneath.
 
 ---
 

@@ -8,8 +8,8 @@ import { CatalogHeroHeader } from '../../components/catalog/CatalogHeroHeader.ts
 import { CatalogViewer } from '../../components/catalog/CatalogViewer.tsx';
 
 export const metadata: Metadata = {
-  title: 'Fragrance Catalog — FRG Parfume',
-  description: 'Explore our artisanal fragrance collection by FRG Parfume with authentic olfactory pyramids.',
+  title: 'Fragrance Catalog — FGR Parfums',
+  description: 'Explore our artisanal fragrance collection by FGR Parfums with authentic olfactory pyramids.',
 };
 
 async function CatalogContent() {

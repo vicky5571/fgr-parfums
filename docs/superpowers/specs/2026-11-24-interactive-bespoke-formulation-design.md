@@ -11,7 +11,7 @@
 
 This specification outlines the technical design, UX state machine, SSOT data contracts, visual SVG mockup mechanics, dynamic pricing engine, and WhatsApp Concierge payload generator for the **Interactive Bespoke Formulation Atelier ("Racik Formula Privat")** on route `/bespoke`.
 
-Modeled after the bespoke fragrance mixing journey at **Rhen Atelier (`rhenatelier.store/#racik`)**, this system elevates FRG Parfume's Haute Parfumerie quiet luxury identity. It transitions the previous static marketing brochure into an interactive, multi-stage digital laboratory where clients curate their custom fragrance formula with real-time visual feedback, strict curatorial guardrails, and deterministic WhatsApp order integration.
+Modeled after the bespoke fragrance mixing journey at **Rhen Atelier (`rhenatelier.store/#racik`)**, this system elevates FGR Parfums's Haute Parfumerie quiet luxury identity. It transitions the previous static marketing brochure into an interactive, multi-stage digital laboratory where clients curate their custom fragrance formula with real-time visual feedback, strict curatorial guardrails, and deterministic WhatsApp order integration.
 
 All components adhere strictly to project invariants: `< 250 LOC` per file, zero external runtime npm dependencies, zero emojis, full TypeScript rigor, and WCAG AA accessibility.
 
@@ -168,7 +168,7 @@ The visual centerpiece is `LiveBottleMockup.tsx`. Rather than using heavy Canvas
 The WhatsApp link is compiled via `generateBespokeOrderUrl`:
 
 ```
-Halo FRG Parfume Atelier, saya ingin memesan wewangian racikan kustom:
+Halo FGR Parfums Atelier, saya ingin memesan wewangian racikan kustom:
 
 *Detail Formula Bespoke:*
 • Format: 50ml Extrait de Parfum (35%)

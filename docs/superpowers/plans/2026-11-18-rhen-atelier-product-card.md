@@ -9,7 +9,7 @@
 
 ## 1. Overview & Strategy
 
-Implementation Plan ini merinci eksekusi adaptasi kartu produk **FRG Parfume** berbasis acuan estetika *Rhen Atelier* (`rhenatelier.store`). Rencana ini menggantikan kartu tebal berbingkai kaku dengan kartu *borderless* minimalis yang memfokuskan visual pada botol wewangian dengan latar belakang *ambient mood spotlight*, serta hirarki teks 4 baris yang tenang dan berkelas internasional.
+Implementation Plan ini merinci eksekusi adaptasi kartu produk **FGR Parfums** berbasis acuan estetika *Rhen Atelier* (`rhenatelier.store`). Rencana ini menggantikan kartu tebal berbingkai kaku dengan kartu *borderless* minimalis yang memfokuskan visual pada botol wewangian dengan latar belakang *ambient mood spotlight*, serta hirarki teks 4 baris yang tenang dan berkelas internasional.
 
 ---
 

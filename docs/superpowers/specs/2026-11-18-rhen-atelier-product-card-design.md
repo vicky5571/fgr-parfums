@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary
 
-Spesifikasi ini menetapkan perombakan desain kartu produk pada katalog **FRG Parfume** berbasis acuan estetika butik parfum independen (*Rhen Atelier* - `rhenatelier.store`). 
+Spesifikasi ini menetapkan perombakan desain kartu produk pada katalog **FGR Parfums** berbasis acuan estetika butik parfum independen (*Rhen Atelier* - `rhenatelier.store`). 
 
 Perubahan inti:
 1. **Borderless Card Framing:** Menghilangkan kontainer kotak kaku bergaris tebal di sekeliling kartu. Teks mengalir bersih di bawah foto botol wewangian secara bebas (*free-floating editorial text*).

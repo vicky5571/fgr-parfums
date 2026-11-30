@@ -20,8 +20,8 @@ const atkinsonHyperlegible = Atkinson_Hyperlegible({
 });
 
 export const metadata: Metadata = {
-  title: "FRG Parfume — Official Store",
-  description: "Artisanal Haute Parfumerie fragrance collection from FRG Parfume",
+  title: "FGR Parfums — Official Store",
+  description: "Artisanal Haute Parfumerie fragrance collection from FGR Parfums",
 };
 
 export default function RootLayout({
@@ -39,7 +39,7 @@ export default function RootLayout({
         <meta name="color-scheme" content="light dark" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('frg_theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('frg_lang');if(l==='id'||l==='en'){document.documentElement.lang=l;}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('fgr_theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('fgr_lang');if(l==='id'||l==='en'){document.documentElement.lang=l;}}catch(e){}})();`,
           }}
         />
       </head>

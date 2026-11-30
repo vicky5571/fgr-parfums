@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-Sebagai brand wewangian artisanal (haute perfumery), daya tarik visual dan tone of voice tipografi **FRG Parfume** memegang peranan krusial dalam membangun persepsi kemewahan (*perceived value*) dan kepercayaan pembeli. 
+Sebagai brand wewangian artisanal (haute perfumery), daya tarik visual dan tone of voice tipografi **FGR Parfums** memegang peranan krusial dalam membangun persepsi kemewahan (*perceived value*) dan kepercayaan pembeli. 
 
 Website acuan (*benchmark*) seperti `rhenatelier.store` menerapkan tipografi 3 lapis yang harmonis:
 1. **Display Font:** Serif editorial bernuansa klasik elegan untuk nama brand, judul wewangian, dan headline emosional.
@@ -112,7 +112,7 @@ body {
 
 ## 5. Typography Hierarchy & Style Guide
 
-| Layer | Font Family | Tailwind Class | Penggunaan di FRG Parfume |
+| Layer | Font Family | Tailwind Class | Penggunaan di FGR Parfums |
 | :--- | :--- | :--- | :--- |
 | **Display / Editorial** | `Playfair Display` | `font-serif` | Judul produk, logo brand, hero banner headline, nama koleksi |
 | **Body / Narrative** | `Atkinson Hyperlegible`| `font-sans` | Paragraf deskripsi wewangian, cerita piramida aroma, teks umum |

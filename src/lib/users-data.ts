@@ -15,7 +15,7 @@ export const DEFAULT_OFFLINE_PASSWORD = 'password123';
 const INITIAL_MEMORY_USERS: UserProfile[] = [
   {
     id: '00000000-0000-4000-8000-000000000001',
-    email: 'superadmin@frgparfume.com',
+    email: 'superadmin@fgrparfums.com',
     fullName: 'Founder & Chief Perfumer',
     role: 'superadmin',
     isActive: true,
@@ -25,7 +25,7 @@ const INITIAL_MEMORY_USERS: UserProfile[] = [
   },
   {
     id: '00000000-0000-4000-8000-000000000002',
-    email: 'admin@frgparfume.com',
+    email: 'admin@fgrparfums.com',
     fullName: 'Store Operations Admin',
     role: 'admin',
     isActive: true,
@@ -35,7 +35,7 @@ const INITIAL_MEMORY_USERS: UserProfile[] = [
   },
   {
     id: '00000000-0000-4000-8000-000000000003',
-    email: 'customer@frgparfume.com',
+    email: 'customer@fgrparfums.com',
     fullName: 'Atelier Collector',
     role: 'customer',
     isActive: true,
@@ -169,10 +169,10 @@ export async function resolveAuthenticatedActor(): Promise<AuthenticatedActor | 
   try {
     const { cookies } = await import('next/headers');
     const cookieStore = await cookies();
-    if (cookieStore.get('frg_admin_session')?.value !== 'authenticated') return null;
+    if (cookieStore.get('fgr_admin_session')?.value !== 'authenticated') return null;
 
-    const emailCookie = normalizeUserEmail(cookieStore.get('frg_admin_email')?.value || '');
-    const rawRole = cookieStore.get('frg_auth_role')?.value || cookieStore.get('frg_admin_role')?.value;
+    const emailCookie = normalizeUserEmail(cookieStore.get('fgr_admin_email')?.value || '');
+    const rawRole = cookieStore.get('fgr_auth_role')?.value || cookieStore.get('fgr_admin_role')?.value;
     const targetRole: UserRole =
       rawRole === 'customer' || rawRole === 'admin' || rawRole === 'superadmin' ? rawRole : 'superadmin';
 

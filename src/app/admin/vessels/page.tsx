@@ -6,7 +6,7 @@ import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.tsx';
 import { BespokeVesselManager } from '../../../components/admin/vessels/BespokeVesselManager.tsx';
 
 export const metadata: Metadata = {
-  title: 'Bespoke Vessels — FRG Backoffice',
+  title: 'Bespoke Vessels — FGR Backoffice',
   description: 'Manage bespoke bottle sizes, vessel names, glass flacon stock readiness, and atelier base pricing.',
 };
 

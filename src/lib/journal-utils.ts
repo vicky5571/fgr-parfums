@@ -32,7 +32,7 @@ export function mapSupabaseRowToJournalArticle(row: Record<string, unknown>): Jo
     content: parseArticleContent(String(row.content || '')),
     coverImage: String(row.cover_image || ''),
     category: row.category as JournalCategory,
-    author: String(row.author || 'Dewan Kurator Aroma FRG'),
+    author: String(row.author || 'Dewan Kurator Aroma FGR'),
     readingTime: String(row.reading_time || '4 min baca'),
     publishedAt: String(row.published_at || new Date().toISOString().split('T')[0]),
     isPublished: Boolean(row.is_published ?? true),

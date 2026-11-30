@@ -26,13 +26,13 @@ export async function GET(request: NextRequest) {
     const offlineToken = searchParams.get('token');
     if (!peekMemoryRecoveryTokenEmail(offlineToken)) {
       const errRes = NextResponse.redirect(new URL('/login?reset=error', request.url));
-      errRes.cookies.delete('frg_recovery_flow');
+      errRes.cookies.delete('fgr_recovery_flow');
       return errRes;
     }
     const targetUrl = new URL('/reset-password', request.url);
     targetUrl.searchParams.set('token', offlineToken!);
     const okRes = NextResponse.redirect(targetUrl);
-    okRes.cookies.set('frg_recovery_flow', '1', RECOVERY_COOKIE_OPTS);
+    okRes.cookies.set('fgr_recovery_flow', '1', RECOVERY_COOKIE_OPTS);
     return okRes;
   }
 
@@ -51,8 +51,8 @@ export async function GET(request: NextRequest) {
   const buildRedirect = (url: string, recoveryActive: boolean) => {
     const res = NextResponse.redirect(new URL(url, request.url));
     pendingCookies.forEach(({ name, value, options }) => res.cookies.set(name, value, options));
-    if (recoveryActive) res.cookies.set('frg_recovery_flow', '1', RECOVERY_COOKIE_OPTS);
-    else res.cookies.delete('frg_recovery_flow');
+    if (recoveryActive) res.cookies.set('fgr_recovery_flow', '1', RECOVERY_COOKIE_OPTS);
+    else res.cookies.delete('fgr_recovery_flow');
     return res;
   };
 

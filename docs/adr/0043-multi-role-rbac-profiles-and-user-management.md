@@ -11,7 +11,7 @@
 
 ## 1. Context & Business Problem
 
-Under `ADR-0042`, FRG Parfume migrated production data persistence, Storage uploads, and backoffice security to Supabase Auth using immutable JWT `app_metadata.role = 'admin'` claims. Preparing the platform for both internal staff governance and upcoming public customer accounts exposes four structural gaps in `ADR-0042`:
+Under `ADR-0042`, FGR Parfums migrated production data persistence, Storage uploads, and backoffice security to Supabase Auth using immutable JWT `app_metadata.role = 'admin'` claims. Preparing the platform for both internal staff governance and upcoming public customer accounts exposes four structural gaps in `ADR-0042`:
 
 1. **Single-Role Admin Lock-In (`'admin'` only):** [src/lib/supabase/roles.ts](../../src/lib/supabase/roles.ts) (`isAdminAuthUser()`) and all hardened RLS/Storage policies ([20261129000002_harden_admin_rls_and_search_path.sql](../../supabase/migrations/20261129000002_harden_admin_rls_and_search_path.sql)) strictly require `role = 'admin'`. Adding a `'superadmin'` tier for owner governance or `'customer'` accounts for future public storefront signups (`register`/`login`) requires clear multi-role hierarchy across middleware, TypeScript helpers, and Postgres RLS.
 2. **Legacy `/admin/setup` Bootstrap Risk & Login Overhead:** [checkAdminSetupStatus()](../../src/actions/auth.ts) executes `supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1 })` on every `/admin/login` load inside `<Suspense>`, and `/admin/setup` unlocks self-service admin registration whenever `auth.users` has `0` users. For a multi-role system with future customers and provisioned staff, exposing an unauthenticated setup page creates unnecessary exposure and prevents static rendering of `/admin/login`.

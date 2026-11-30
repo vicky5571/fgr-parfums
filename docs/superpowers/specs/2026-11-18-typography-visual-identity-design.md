@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary
 
-Spesifikasi ini mendefinisikan implementasi sistem tipografi dan identitas visual wewangian mewah untuk **FRG Parfume** yang diadaptasi dari acuan parfum butik/artisanal (*Rhen Atelier*). Sistem ini mengintegrasikan:
+Spesifikasi ini mendefinisikan implementasi sistem tipografi dan identitas visual wewangian mewah untuk **FGR Parfums** yang diadaptasi dari acuan parfum butik/artisanal (*Rhen Atelier*). Sistem ini mengintegrasikan:
 1. **Primary Display Font (`Playfair Display`):** Serif klasik elegan untuk judul, nama produk, dan logo brand.
 2. **Primary Body Font (`Atkinson Hyperlegible`):** Sans-serif humanis dengan tingkat keterbacaan (*legibility*) maksimal untuk deskripsi produk dan cerita bahan baku aroma.
 3. **Apothecary Micro-Labels:** Gaya label botol laboratorium/parfum independen (*all-caps, letter-spacing lebar 0.2em - 0.3em*) untuk badge status, piramida notes, dan varian ukuran.
@@ -22,7 +22,7 @@ Spesifikasi ini mendefinisikan implementasi sistem tipografi dan identitas visua
 * **Weights:** `400` (Regular), `500` (Medium), `600` (Semi-bold).
 * **Styles:** Normal & Italic.
 * **Penerapan Elemen:**
-  - Header Logo Brand: *"FRG PARFUME"*
+  - Header Logo Brand: *"FGR PARFUMS"*
   - Hero Section Headline: *"Haute Perfumery yang Menyimpan Ingatan"*
   - Judul Produk di Katalog & Halaman Detail: `h1`, `h2`, `h3`
   - Tagline Wewangian (*"Warm, Woody, and Timeless Elegance"*)

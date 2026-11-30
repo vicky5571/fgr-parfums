@@ -3,7 +3,7 @@
 import { useState, useEffect, useSyncExternalStore } from 'react';
 import type { CartItem } from '../types/index.ts';
 
-export const CART_STORAGE_KEY = 'frg_perfume_cart_v1';
+export const CART_STORAGE_KEY = 'fgr_perfums_cart_v1';
 const EMPTY_ITEMS: CartItem[] = [];
 
 let memoryItems: CartItem[] = [];

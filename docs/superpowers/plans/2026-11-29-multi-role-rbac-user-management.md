@@ -30,7 +30,7 @@
 
 ### Phase 3: Remove `/admin/setup` (`D2`) & Update Multi-Role Auth Guards
 - [ ] Delete `src/app/admin/setup/page.tsx` and `src/components/admin/SetupForm.tsx`.
-- [ ] Update [src/actions/auth.ts](../../src/actions/auth.ts) (`~110` LOC): remove `setupFirstAdminAction` and `checkAdminSetupStatus`; update `loginAdminAction` to verify active profile status (`profiles.is_active === true`), set `frg_admin_role` cookie in offline mock mode, and update [src/lib/auth-state.ts](../../src/lib/auth-state.ts) cleanly.
+- [ ] Update [src/actions/auth.ts](../../src/actions/auth.ts) (`~110` LOC): remove `setupFirstAdminAction` and `checkAdminSetupStatus`; update `loginAdminAction` to verify active profile status (`profiles.is_active === true`), set `fgr_admin_role` cookie in offline mock mode, and update [src/lib/auth-state.ts](../../src/lib/auth-state.ts) cleanly.
 - [ ] Update [src/app/admin/login/page.tsx](../../src/app/admin/login/page.tsx) (`~20` LOC) and [src/components/admin/LoginForm.tsx](../../src/components/admin/LoginForm.tsx) (`~80` LOC) removing `isSetupComplete` prop, `<Suspense>` DB probe, and `/admin/setup` link.
 - [ ] Update [src/middleware.ts](../../src/middleware.ts) (`~68` LOC) and [src/components/common/AdminNavButton.tsx](../../src/components/common/AdminNavButton.tsx) (`~91` LOC) removing `/admin/setup` bypass and recognizing `'admin' | 'superadmin'`.
 - [ ] Clean unused `setup` test assertions in `tests/admin-auth.test.ts` and update `admin-types.ts` / `admin-catalog.ts` auth/pages keys cleanly.
@@ -38,7 +38,7 @@
 
 ### Phase 4: User Management Store, Server Actions & EN/ID Localization
 - [ ] Create `src/lib/users-data.ts` (`~210` LOC):
-  - `resolveBackofficeActor()`: verifies live Supabase Auth user + live `public.profiles` `is_active === true` via `createAdminClient()`, or resolves mock actor via `frg_admin_session` + `frg_admin_role` cookies offline.
+  - `resolveBackofficeActor()`: verifies live Supabase Auth user + live `public.profiles` `is_active === true` via `createAdminClient()`, or resolves mock actor via `fgr_admin_session` + `fgr_admin_role` cookies offline.
   - Supabase CRUD (`fetchUserProfiles`, `createSupabaseManagedUser`, `updateSupabaseManagedUser`, `resetSupabaseUserPassword`, `deleteSupabaseManagedUser`) using `supabaseAdmin.auth.admin.*`, `must_change_password` sync, and global session sign-out on reset/demotion/disable (skipped when resetting `'self'`).
   - Deterministic `memoryUsersStore` seeded with sample `superadmin`, `admin`, and `customer` entries for offline mode & testing.
 - [ ] Create `src/actions/users.ts` (`~140` LOC): `'use server'` exports (`getAllUsersDirectoryAction`, `createManagedUserAction`, `updateManagedUserAction`, `resetUserPasswordAction`, `deleteManagedUserAction`) failing closed via `resolveBackofficeActor()` and enforcing strict RBAC + `isLastActiveSuperAdmin` + `revalidatePath('/admin/users')`.

@@ -46,7 +46,7 @@ const variantStyles: Record<
 };
 
 /**
- * MagicUI-style interactive hover button adapted for FRG design tokens.
+ * MagicUI-style interactive hover button adapted for FGR design tokens.
  * A small accent dot expands to fill the pill on hover while the label
  * slides right and a duplicate label with a trailing arrow slides into place.
  * Supports both Next.js SPA Link navigation and standard button actions.

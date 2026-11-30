@@ -9,7 +9,7 @@ import { getAllNotesWithUsage } from '../../lib/notes-data.ts';
 import { getAllBespokeVessels } from '../../lib/bespoke-vessels.ts';
 
 export const metadata: Metadata = {
-  title: 'Compose Private Formula (Bespoke) — FRG Parfume',
+  title: 'Compose Private Formula (Bespoke) — FGR Parfums',
   description:
     'Private custom fragrance compounding atelier. Curate your bespoke olfactory pyramid with live flacon visualization and small-batch cold maceration.',
 };

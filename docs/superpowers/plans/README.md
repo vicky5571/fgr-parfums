@@ -1,6 +1,6 @@
-# Superpowers Plans — FRG Parfume
+# Superpowers Plans — FGR Parfums
 
-Direktori ini berisi Implementation Roadmaps dan Phased Execution Plans untuk fitur-fitur FRG Parfume.
+Direktori ini berisi Implementation Roadmaps dan Phased Execution Plans untuk fitur-fitur FGR Parfums.
 Format penamaan: `YYYY-MM-DD-<feature>.md`.
 
 - [2026-11-24: Interactive Bespoke Custom Fragrance Formulation](2026-11-24-interactive-bespoke-formulation.md)
@@ -19,7 +19,7 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [2026-11-28: Per-Product Fragrance Note Display Name Alias (`displayName`)](2026-11-28-per-product-note-display-name.md)
 - [2026-11-28: Bespoke Vessel Separate Label & Subtitle Editing via Rename Modal](2026-11-28-bespoke-vessel-rename-modal.md)
 - [2026-11-29: Numeric Bespoke Vessel Slot ID & Editable Integer `size_ml`](2026-11-29-bespoke-vessel-slot-id-and-editable-size-ml.md)
-- [2026-11-29: Shared EN/ID Localization Dictionary, Client Context (`frg_lang`), and Pill Toggle](2026-11-29-shared-en-id-i18n.md)
+- [2026-11-29: Shared EN/ID Localization Dictionary, Client Context (`fgr_lang`), and Pill Toggle](2026-11-29-shared-en-id-i18n.md)
 - [2026-11-29: Production Supabase Integration, Dual-Client Split, and Hardened Admin RLS](2026-11-29-production-supabase-integration.md)
 - [2026-11-29: Multi-Role RBAC (`superadmin` / `admin` / `customer`), `public.profiles` Sync & User Management](2026-11-29-multi-role-rbac-user-management.md)
 - [2026-11-29: WebP Static Asset Optimization & Client-Side Admin Upload Compression](2026-11-29-webp-optimization-and-upload-compression.md)

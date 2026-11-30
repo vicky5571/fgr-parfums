@@ -29,7 +29,7 @@
 
 ## 2. Explicit "Do Not Touch" List
 
-1. **`src/lib/cart-store.ts` & `src/components/cart/CartView.tsx` & `CartItemList.tsx`:** Keep cart item CRUD and storage key (`frg_perfume_cart_v1`) completely isolated from transient recipient draft state.
+1. **`src/lib/cart-store.ts` & `src/components/cart/CartView.tsx` & `CartItemList.tsx`:** Keep cart item CRUD and storage key (`fgr_perfums_cart_v1`) completely isolated from transient recipient draft state.
 2. **`src/components/product/ProductDetailClient.tsx` (`"Tambah ke Keranjang"` flow):** Do not gate adding items to cart behind address inputs; address belongs strictly at WhatsApp checkout.
 3. **`src/lib/whatsapp.ts` — `generateBespokeInquiryUrl`, `generateWhatsAppOrderText`, `generateMultiItemWhatsAppOrderText`:** Preserve exact existing text templates and existing test contracts (`tests/whatsapp.test.ts`). Only extend `generateBespokeOrderText` / `generateBespokeOrderUrl` additively with an optional 4th parameter.
 4. **`src/lib/bespoke-reducer.ts` & `BespokeFormula` interface:** Do not pollute fragrance formulation chemistry state with shipping fields; pass `recipient` separately into `generateBespokeOrderUrl`.
@@ -103,7 +103,7 @@ import type {
   RecipientValidationResult,
 } from '../types/index.ts';
 
-export const RECIPIENT_STORAGE_KEY = 'frg_perfume_recipient_v1';
+export const RECIPIENT_STORAGE_KEY = 'fgr_perfums_recipient_v1';
 const EMPTY_RECIPIENT: RecipientDetails = {
   customerName: '',
   shippingAddress: '',
@@ -254,7 +254,7 @@ import type {
 export function generateBespokeOrderText(
   formula: BespokeFormula,
   pricing: BespokePriceBreakdown,
-  storeName: string = 'FRG Parfume'
+  storeName: string = 'FGR Parfums'
 ): string {
   const preciousText = pricing.preciousNotesSurcharges.length > 0
     ? `\n• Bahan Langka: ${pricing.preciousNotesSurcharges.map((p) => `${p.noteName} (+${formatRupiah(p.surcharge)})`).join(', ')}`
@@ -304,7 +304,7 @@ export function generateBespokeOrderUrl(
 export function generateBespokeOrderText(
   formula: BespokeFormula,
   pricing: BespokePriceBreakdown,
-  storeName: string = 'FRG Parfume',
+  storeName: string = 'FGR Parfums',
   recipient?: RecipientDetails
 ): string {
   const preciousText = pricing.preciousNotesSurcharges.length > 0
@@ -514,7 +514,7 @@ and
 ### Step 9: Unit Tests (`tests/recipient.test.ts` & `tests/bespoke.test.ts`)
 
 - Create `tests/recipient.test.ts` testing `sanitizeRecipientInput` and `validateRecipientDetails` (short name `< 2`, short address `< 10`, valid payload, trimmed bounds).
-- Extend `tests/bespoke.test.ts` to test `generateBespokeOrderText(formula, pricing, 'FRG Parfume', recipient)` includes `*Data Pembeli:*`, `• Nama:`, `• Alamat Pengiriman:`, and `• Catatan Tambahan:`, and remains backward compatible when `recipient` is omitted.
+- Extend `tests/bespoke.test.ts` to test `generateBespokeOrderText(formula, pricing, 'FGR Parfums', recipient)` includes `*Data Pembeli:*`, `• Nama:`, `• Alamat Pengiriman:`, and `• Catatan Tambahan:`, and remains backward compatible when `recipient` is omitted.
 
 ---
 
@@ -536,7 +536,7 @@ and
 
 - [x] `/cart`, `/products/[slug]`, and `/bespoke` Stage 05 all collect Buyer Name, Shipping Address, and Optional Notes before opening WhatsApp.
 - [x] Blank/too-short Name (< 2 chars) or Shipping Address (< 10 chars) blocks checkout navigation with clear inline Indonesian validation messages and focuses the invalid input.
-- [x] Typed buyer details persist across routes within the browser tab via `sessionStorage` (`frg_perfume_recipient_v1`) and gracefully fall back in memory if storage is unavailable.
+- [x] Typed buyer details persist across routes within the browser tab via `sessionStorage` (`fgr_perfums_recipient_v1`) and gracefully fall back in memory if storage is unavailable.
 - [x] Bespoke WhatsApp message includes `*Data Pembeli:*` section matching single-product checkout formatting.
 - [x] `"Tambah ke Keranjang"` on PDP and `"Konsultasi Bersama Perfumer"` on `/bespoke` stay frictionless without shipping address prompts.
 - [x] `npm run drift:check` (`0` violations, every source file `< 250 LOC`, zero emojis), `npm test` (`0` failures), and `npm run build:check` (`0` errors) all pass.  

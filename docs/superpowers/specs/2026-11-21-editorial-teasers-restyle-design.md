@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary
 
-This specification defines the layout, typographic rules, and component implementation for the **Editorial Teasers** section (`<EditorialTeasers />`) on the FRG Parfume homepage. Replacing the previous compartmentalized card boxes, this component presents the Olfactory Journal and Bespoke Perfumery teasers on a unified page canvas divided by a subtle 1px hairline border, establishing an editorial aesthetic that mirrors luxury print publications and Rhen Atelier's digital design language.
+This specification defines the layout, typographic rules, and component implementation for the **Editorial Teasers** section (`<EditorialTeasers />`) on the FGR Parfums homepage. Replacing the previous compartmentalized card boxes, this component presents the Olfactory Journal and Bespoke Perfumery teasers on a unified page canvas divided by a subtle 1px hairline border, establishing an editorial aesthetic that mirrors luxury print publications and Rhen Atelier's digital design language.
 
 ---
 

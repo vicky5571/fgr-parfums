@@ -283,8 +283,8 @@ Also update:
 ---
 
 ## 4. Acceptance Criteria Checklist
-- [ ] `grep -rni "frg" src/ public/ tests/ package.json .env.example` outputs **0** matches.
-- [ ] `package-lock.json` diff changes **only** lines `2` and `8` (`"name": "fgr-parfums"`), preserving every `integrity` hash.
-- [ ] Historical SQL migrations (`20261122000001`, `20261125000003`, `20261130000001`) remain byte-identical; `20261130000002_rebrand_fgr_parfums.sql` upgrades DB copy/SKUs cleanly without touching real `auth.users` emails.
-- [ ] `npm run drift:check` (`✅ No drift detected`), `npm test` (`0` fail), and `npm run build:check` (`tsc --noEmit && next build`) all pass.
+- [x] `grep -rni "frg" src/ public/ tests/ package.json .env.example` outputs **0** matches.
+- [x] `package-lock.json` diff changes **only** lines `2` and `8` (`"name": "fgr-parfums"`), preserving every `integrity` hash.
+- [x] Historical SQL migrations (`20261122000001`, `20261125000003`, `20261130000001`) remain byte-identical; `20261130000002_rebrand_fgr_parfums.sql` upgrades DB copy/SKUs cleanly without touching real `auth.users` emails.
+- [x] `npm run drift:check` (`✅ No drift detected`), `npm test` (`0` fail), and `npm run build:check` (`tsc --noEmit && next build`) all pass.
 

@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-In FRG Parfume, selection inputs are used across the administrative backoffice (product gender category, journal article editorial category, variant inventory status, and olfactory fragrance family) and potentially in public storefront sorting.
+In FGR Parfums, selection inputs are used across the administrative backoffice (product gender category, journal article editorial category, variant inventory status, and olfactory fragrance family) and potentially in public storefront sorting.
 
 Currently, these controls rely on the native HTML `<select>` element. While the collapsed trigger container can be styled with dark Tailwind classes, clicking the control invokes the host operating system's native popover window manager (e.g. macOS / Chromium system menu). This results in a jarring, un-themed light-gray popup with generic blue selection rectangles that contradicts the luxury Haute Parfumerie & Dark Atelier visual identity (ADR-0002, ADR-0003).
 
@@ -27,7 +27,7 @@ Build an atomic client component (`src/components/ui/Select.tsx`) using pure Rea
 - Zero external runtime bundle footprint (0 new npm packages).
 
 ### Option 2: Radix UI / Headless UI Unstyled Primitives
-Install `@radix-ui/react-select` or `@headlessui/react` to provide primitive headless state and portaling logic, then wrap it with FRG custom dark atelier Tailwind styling.
+Install `@radix-ui/react-select` or `@headlessui/react` to provide primitive headless state and portaling logic, then wrap it with FGR custom dark atelier Tailwind styling.
 - Battle-tested accessibility and viewport boundary collision detection.
 - Requires adding external dependencies (`@radix-ui/react-select` ~45kB unpacked) and dealing with React 19 peer dependency constraints and portaling z-index layering inside modals.
 

@@ -8,14 +8,14 @@
 
 ## 1. Executive Summary
 
-Spesifikasi ini mendefinisikan arsitektur antarmuka publik, data contracts, dan logika pemesanan untuk **FRG Parfume**. Fitur ini mencakup katalog etalase visual berkualitas tinggi, filter kategori dan piramida aroma (*notes*), halaman detail produk dengan pemilihan varian interaktif, serta generator pesan order WhatsApp yang terstruktur dan aman.
+Spesifikasi ini mendefinisikan arsitektur antarmuka publik, data contracts, dan logika pemesanan untuk **FGR Parfums**. Fitur ini mencakup katalog etalase visual berkualitas tinggi, filter kategori dan piramida aroma (*notes*), halaman detail produk dengan pemilihan varian interaktif, serta generator pesan order WhatsApp yang terstruktur dan aman.
 
 ---
 
 ## 2. End-to-End User Experience & Flow
 
 ### 2.1 Katalog & Beranda (`/`)
-1. **Hero Section:** Branding premium FRG Parfume dengan *Call to Action* (CTA) langsung menuju koleksi parfum.
+1. **Hero Section:** Branding premium FGR Parfums dengan *Call to Action* (CTA) langsung menuju koleksi parfum.
 2. **Filter Bar:**
    * Filter Kategori: `ALL`, `UNISEX`, `MEN`, `WOMEN`.
    * Filter Fragrance Notes: Pilihan aroma populer (misal: *Bergamot*, *Vanilla*, *Rose*, *Musk*) yang memfilter produk berdasarkan relasi `product_notes`.
@@ -70,7 +70,7 @@ export function generateWhatsAppOrderText(payload: WhatsAppOrderPayload, storeNa
 
 #### Template Teks WhatsApp Standar:
 ```text
-Halo FRG Parfume, saya ingin memesan wewangian berikut:
+Halo FGR Parfums, saya ingin memesan wewangian berikut:
 
 *Detail Pesanan:*
 • Produk: [Nama Parfum]
@@ -114,7 +114,7 @@ export function getOverallProductStatus(variants?: ProductVariant[]): Availabili
 Untuk mencegah timbulnya *God Components* dan mematuhi aturan < 250 LOC per file, arsitektur UI dibagi menjadi subkomponen atomik:
 
 ### 4.1 Halaman Beranda (`src/app/page.tsx`)
-- `HeroSection.tsx`: Banner branding dan tagline FRG Parfume.
+- `HeroSection.tsx`: Banner branding dan tagline FGR Parfums.
 - `CategoryFilter.tsx`: Tab navigasi kategori (Unisex, Men, Women, All).
 - `FragranceNoteFilter.tsx`: Selector filter piramida aroma.
 - `ProductCard.tsx`: Card item parfum individual (foto, harga terendah, badge).

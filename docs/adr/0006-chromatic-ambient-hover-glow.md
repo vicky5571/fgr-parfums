@@ -7,7 +7,7 @@ Accepted
 2026-11-18
 
 ## Context & Business Problem
-In ADR-0005, FRG Parfume adopted the minimalist haute perfumery product card structure inspired by Rhen Atelier (`https://rhenatelier.store/`), utilizing a full-bleed 4:5 image container with sharp corners and calm 4-line typography.
+In ADR-0005, FGR Parfums adopted the minimalist haute perfumery product card structure inspired by Rhen Atelier (`https://rhenatelier.store/`), utilizing a full-bleed 4:5 image container with sharp corners and calm 4-line typography.
 
 However, visual auditing of Rhen Atelier reveals a signature interaction feature: when the user hovers over a product card, an atmospheric chromatic glow orb (`.glow`) fades in smoothly behind the card, illuminating the dark canvas with a hue matching the fragrance's distinct olfactive character.
 

@@ -126,13 +126,13 @@ export {
     excerpt:
       'Memahami perbedaan struktur Eau de Parfum (20%) dan Extrait de Parfum (35%) dalam proyeksi udara, daya tahan di kulit, dan karakter keintiman wewangian.',
     content: [
-      'Saat memilih botol parfum pertama atau merancang formula privat di atelier FRG Parfume, istilah Eau de Parfum dan Extrait de Parfum sering menjadi pertanyaan paling awal. Perbedaan keduanya bukan semata soal harga atau intensitas semprotan, melainkan proporsi konsentrasi minyak esensial murni yang dilarutkan dalam pelarut berkelas tinggi.',
+      'Saat memilih botol parfum pertama atau merancang formula privat di atelier FGR Parfums, istilah Eau de Parfum dan Extrait de Parfum sering menjadi pertanyaan paling awal. Perbedaan keduanya bukan semata soal harga atau intensitas semprotan, melainkan proporsi konsentrasi minyak esensial murni yang dilarutkan dalam pelarut berkelas tinggi.',
       'Eau de Parfum dengan kepadatan sekitar 20% menawarkan proyeksi udara yang lapang dan segar. Karakter volatilitasnya terasa seimbang untuk penggunaan sepanjang hari kerja maupun aktivitas di ruang terbuka, bertahan anggun sekitar 6 hingga 8 jam pada kulit lembap.',
       'Sementara itu, Extrait de Parfum berada pada puncak keahlian haute parfumerie dengan konsentrasi 35%. Kandungan minyak aromatik yang lebih pekat membuat aroma menempel lebih intim di kulit, bertransisi lebih perlahan dari top notes ke base notes, dan meninggalkan jejak keharuman melebihi 12 jam.',
     ],
     coverImage: '/images/products/dharma-surya-01.jpeg',
     category: 'OLFACTIVE_GUIDE',
-    author: 'Dewan Kurator Aroma FRG',
+    author: 'Dewan Kurator Aroma FGR',
     readingTime: '4 min baca',
     publishedAt: '2026-03-02',
     relatedProductSlugs: ['dharma-surya', 'noir-mystique'],
@@ -150,10 +150,10 @@ VALUES (
   'Eau de Parfum atau Extrait? Memahami Konsentrasi Aroma',
   'Panduan memilih kepadatan minyak esensial sesuai ritme keseharian Anda',
   'Memahami perbedaan struktur Eau de Parfum (20%) dan Extrait de Parfum (35%) dalam proyeksi udara, daya tahan di kulit, dan karakter keintiman wewangian.',
-  E'Saat memilih botol parfum pertama atau merancang formula privat di atelier FRG Parfume, istilah Eau de Parfum dan Extrait de Parfum sering menjadi pertanyaan paling awal. Perbedaan keduanya bukan semata soal harga atau intensitas semprotan, melainkan proporsi konsentrasi minyak esensial murni yang dilarutkan dalam pelarut berkelas tinggi.\n\nEau de Parfum dengan kepadatan sekitar 20% menawarkan proyeksi udara yang lapang dan segar. Karakter volatilitasnya terasa seimbang untuk penggunaan sepanjang hari kerja maupun aktivitas di ruang terbuka, bertahan anggun sekitar 6 hingga 8 jam pada kulit lembap.\n\nSementara itu, Extrait de Parfum berada pada puncak keahlian haute parfumerie dengan konsentrasi 35%. Kandungan minyak aromatik yang lebih pekat membuat aroma menempel lebih intim di kulit, bertransisi lebih perlahan dari top notes ke base notes, dan meninggalkan jejak keharuman melebihi 12 jam.',
+  E'Saat memilih botol parfum pertama atau merancang formula privat di atelier FGR Parfums, istilah Eau de Parfum dan Extrait de Parfum sering menjadi pertanyaan paling awal. Perbedaan keduanya bukan semata soal harga atau intensitas semprotan, melainkan proporsi konsentrasi minyak esensial murni yang dilarutkan dalam pelarut berkelas tinggi.\n\nEau de Parfum dengan kepadatan sekitar 20% menawarkan proyeksi udara yang lapang dan segar. Karakter volatilitasnya terasa seimbang untuk penggunaan sepanjang hari kerja maupun aktivitas di ruang terbuka, bertahan anggun sekitar 6 hingga 8 jam pada kulit lembap.\n\nSementara itu, Extrait de Parfum berada pada puncak keahlian haute parfumerie dengan konsentrasi 35%. Kandungan minyak aromatik yang lebih pekat membuat aroma menempel lebih intim di kulit, bertransisi lebih perlahan dari top notes ke base notes, dan meninggalkan jejak keharuman melebihi 12 jam.',
   '/images/products/dharma-surya-01.jpeg',
   'OLFACTIVE_GUIDE',
-  'Dewan Kurator Aroma FRG',
+  'Dewan Kurator Aroma FGR',
   '4 min baca',
   '2026-03-02',
   true,
@@ -430,5 +430,5 @@ Record ADR-0030 completion, file LOC counts, and verification outputs inside `do
 - [ ] `<OlfactoryGuideSection />` appears directly below `<BrandManifesto />` and directly above untouched `<EditorialTeasers />` on `/`.
 - [ ] `selectGuideArticles()` prioritizes `OLFACTIVE_GUIDE` and `RITUAL` essays, filters out drafts, and backfills safely up to 3 rows.
 - [ ] `HomePage` fetches live published essays via `await fetchLiveArticles()`, syncing with `/admin/journal` and existing `revalidatePath('/')`.
-- [ ] All copy matches FRG's EDP/Extrait portfolio honestly (no EDT or hardcoded "8 artikel" claims) and styles seamlessly across Light Atelier and Dark Noir.
+- [ ] All copy matches FGR's EDP/Extrait portfolio honestly (no EDT or hardcoded "8 artikel" claims) and styles seamlessly across Light Atelier and Dark Noir.
 - [ ] Every source file remains strictly `< 250 LOC`, zero emojis, and `npm run drift:check && npm test && npm run build:check` pass 100%.

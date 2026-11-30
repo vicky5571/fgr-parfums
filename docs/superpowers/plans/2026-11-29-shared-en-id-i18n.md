@@ -1,4 +1,4 @@
-# Implementation Plan: Shared EN/ID Localization Dictionary, Client Context (`frg_lang`), and Pill Toggle
+# Implementation Plan: Shared EN/ID Localization Dictionary, Client Context (`fgr_lang`), and Pill Toggle
 
 **Date:** 2026-11-29  
 **Status:** Complete  
@@ -21,7 +21,7 @@
 | `src/lib/i18n/journal-cart.ts` | Create | ~140 LOC | EN/ID strings for `/journal`, `/journal/[slug]`, `EN_MONTHS` / `ID_MONTHS`, reading-time formatter, `/cart` |
 | `src/lib/i18n/admin.ts` | Create | ~235 LOC | EN/ID strings for `AdminLayout`, `AdminHeaderTabs`, `/admin/login`, `/admin/setup`, tables, modals, product & journal editors, confirm/alert copy |
 | `src/lib/i18n/index.ts` | Create | ~45 LOC | Typed `I18nDictionary` combiner & `getDictionary(lang)` helper |
-| `src/lib/i18n/context.tsx` | Create | ~85 LOC | `'use client'` `LanguageProvider` + `useLanguage()` (`frg_lang` + `<html lang>` + `storage` cross-tab sync) |
+| `src/lib/i18n/context.tsx` | Create | ~85 LOC | `'use client'` `LanguageProvider` + `useLanguage()` (`fgr_lang` + `<html lang>` + `storage` cross-tab sync) |
 | `src/components/common/LanguageSwitcher.tsx` | Create | ~50 LOC | Compact rounded `EN` / `ID` pill toggle (no `Rp`, zero emojis, hydration placeholder) |
 | `src/components/common/SiteFooter.tsx` | Create | ~25 LOC | Shared client footer consumed across public `page.tsx` routes |
 | `src/components/admin/AdminHeaderControls.tsx` | Create | ~60 LOC | Shared `<LanguageSwitcher /> \| <ThemeSwitcher />` + Store link + Sign out controls for `AdminLayout` |
@@ -42,9 +42,9 @@
 
 ### Phase 1: Core i18n Infrastructure, Navbar Toggle & Pure Helpers
 - [x] **1.1 SSOT Types (`src/types/i18n.ts`, `src/types/index.ts`):**
-  - Export `SUPPORTED_LANGUAGES = ['en', 'id'] as const`, `AppLanguage`, `DEFAULT_LANGUAGE = 'en'`, `LANGUAGE_STORAGE_KEY = 'frg_lang'`.
+  - Export `SUPPORTED_LANGUAGES = ['en', 'id'] as const`, `AppLanguage`, `DEFAULT_LANGUAGE = 'en'`, `LANGUAGE_STORAGE_KEY = 'fgr_lang'`.
 - [x] **1.2 Dictionary Shell & Context (`src/lib/i18n/common.ts`, `language-context.ts`, `context.tsx`, `index.ts`):**
-  - Implement `LanguageProvider`, `useLanguage()`, `frg_lang` `localStorage` persistence, `<html lang>` synchronization, and cross-tab `storage` listener (`window.addEventListener('storage', ...)`). Keep `language-context.ts` JSX-free so Node `--experimental-strip-types` unit tests execute cleanly.
+  - Implement `LanguageProvider`, `useLanguage()`, `fgr_lang` `localStorage` persistence, `<html lang>` synchronization, and cross-tab `storage` listener (`window.addEventListener('storage', ...)`). Keep `language-context.ts` JSX-free so Node `--experimental-strip-types` unit tests execute cleanly.
 - [x] **1.3 Navbar Pill Toggle, Root Layout & Shared Chrome:**
   - Create `LanguageSwitcher.tsx` (`EN` / `ID` pill, no `Rp`, zero emojis, SSR mount placeholder) and `SiteFooter.tsx`.
   - Update `src/app/layout.tsx` (`lang="en"`, English metadata, pre-paint `<script>`, `<LanguageProvider>`).
@@ -71,7 +71,7 @@
 
 ### Phase 4: Admin Backoffice Parity (`/admin/*`)
 - [x] **4.1 Admin Dictionary & Shared Controls (`src/lib/i18n/admin-types.ts`, `admin-ops-types.ts`, `admin-catalog.ts`, `admin-forms.ts`, `admin-ops.ts`, `admin-journal.ts`, `admin.ts`, `AdminHeaderControls.tsx`, `AdminFooter.tsx`, `AdminPageHeader.tsx`):**
-  - Replace hardcoded links/toggles in `src/app/admin/layout.tsx` with `AdminHeaderControls` (`<LanguageSwitcher /> | <ThemeSwitcher />` + Store link + Sign out) and `AdminFooter`, sharing `frg_lang` cleanly across Storefront & Admin.
+  - Replace hardcoded links/toggles in `src/app/admin/layout.tsx` with `AdminHeaderControls` (`<LanguageSwitcher /> | <ThemeSwitcher />` + Store link + Sign out) and `AdminFooter`, sharing `fgr_lang` cleanly across Storefront & Admin.
 - [x] **4.2 Auth, Tables, Modals & Form Coordinators:**
   - Localize `AdminHeaderTabs.tsx`, `/admin/login` + `LoginForm`, `/admin/setup` + `SetupForm`, `CatalogTable`, `QuickStockToggle`, all `src/components/admin/form/*` (`FragrancePyramidFields` `243` LOC `< 250`), `src/components/admin/notes/*`, `src/components/admin/vessels/*`, and `src/components/admin/journal/*` (`JournalFormCoordinator` `240` LOC `< 250`).
   - Keep `src/lib/whatsapp.ts` and Postgres schemas untouched.
@@ -79,7 +79,7 @@
 
 ### Phase 5: Automated Parity QA, Doc Sync & Handoff
 - [x] **5.1 End-to-End Bilingual & Build Verification:**
-  - Verified `EN` default on cold load (`<html lang="en">`), pill switcher contrast & `|` divider across `Header.tsx` and `AdminLayout`, multi-tab `frg_lang` sync, deep EN/ID dictionary parity across all 7 slices in `tests/i18n.test.ts`, untouched `src/lib/whatsapp.ts`, zero lingering Indonesian chrome strings across `src/app` & `src/components`, and full `tsc --noEmit && next build`.
+  - Verified `EN` default on cold load (`<html lang="en">`), pill switcher contrast & `|` divider across `Header.tsx` and `AdminLayout`, multi-tab `fgr_lang` sync, deep EN/ID dictionary parity across all 7 slices in `tests/i18n.test.ts`, untouched `src/lib/whatsapp.ts`, zero lingering Indonesian chrome strings across `src/app` & `src/components`, and full `tsc --noEmit && next build`.
 - [x] **5.2 Documentation Sync:**
   - Updated `docs/SESSION_STATE.md`, `CHANGELOG.md`, and Spec/Plan header status to Implemented / Complete.
 
@@ -93,4 +93,4 @@
 | Tight `< 250` LOC files (`FragrancePyramidFields` `243`, `VideoStoryHero` `242`, `JournalFormCoordinator` `237`, `BespokeCoordinator` `236`, `PyramidStep` `236`, `ReviewStep` `235`) exceeding limit | Externalize all text tables into modular `src/lib/i18n/*` slices and extract `AdminPageHeader` / `SiteFooter` / `AdminHeaderControls` first so components shrink or hold steady. |
 | Server Components under `cacheComponents: true` losing static/PPR caching or throwing cookie errors | Never call `cookies()` in layouts/pages; keep async Supabase reads in RSC wrappers and move translatable headings/chrome into light `'use client'` leaf components. |
 | Dictionary bloat causing `src/lib/i18n/admin.ts` (`~235` LOC) to breach `250` LOC during execution | If `admin.ts` approaches `240` LOC, split immediately into `src/lib/i18n/admin-catalog.ts` and `src/lib/i18n/admin-ops.ts` (`< 250` LOC each). |
-| Returning `ID` visitors seeing brief SSR-to-client English flash on hard reload | Documented and accepted under `ADR-0041` Option 1 (`EN` default loads cleanly with zero flash; `frg_lang` swaps immediately on mount). |
+| Returning `ID` visitors seeing brief SSR-to-client English flash on hard reload | Documented and accepted under `ADR-0041` Option 1 (`EN` default loads cleanly with zero flash; `fgr_lang` swaps immediately on mount). |

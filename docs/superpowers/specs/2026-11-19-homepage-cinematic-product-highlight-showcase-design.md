@@ -7,7 +7,7 @@
 ---
 
 ## 1. Executive Summary
-This specification defines the visual architecture, data model, and interaction mechanics for the **Homepage Cinematic Product Highlight Showcase** (`<ProductHighlightShowcase />`) on FRG Parfume. Mirroring Rhen Atelier's flagship product showcase (`rhenatelier.store/#produk`), this component replaces the static 4-card grid on the Homepage with an immersive, chapter-based carousel stage that rotates through 4 signature fragrances with ambient chromatic lighting, poetic narrative memories, and interactive progress-bar pagination.
+This specification defines the visual architecture, data model, and interaction mechanics for the **Homepage Cinematic Product Highlight Showcase** (`<ProductHighlightShowcase />`) on FGR Parfums. Mirroring Rhen Atelier's flagship product showcase (`rhenatelier.store/#produk`), this component replaces the static 4-card grid on the Homepage with an immersive, chapter-based carousel stage that rotates through 4 signature fragrances with ambient chromatic lighting, poetic narrative memories, and interactive progress-bar pagination.
 
 ---
 

@@ -56,7 +56,7 @@ interface HeaderProps {
 | Element | Hero Zone (`isOverHero = true`) | Standard Zone (`isOverHero = false`) |
 | :--- | :--- | :--- |
 | **Header Wrapper** | `bg-black/25 backdrop-blur-md border-b border-white/10 text-white` | `bg-[var(--bg)]/90 backdrop-blur-md border-b border-[var(--line)] text-[var(--ink)]` |
-| **Brand Title ("FRG PARFUME")** | `text-white hover:text-white/80` | `text-[var(--ink)] hover:opacity-80` |
+| **Brand Title ("FGR PARFUMS")** | `text-white hover:text-white/80` | `text-[var(--ink)] hover:opacity-80` |
 | **Haute Parfumerie Divider** | `border-l border-white/20 text-white/60` | `border-l border-[var(--line)] text-[var(--muted)]` |
 | **Inactive Nav Links** | `text-white/70 hover:text-white` | `text-[var(--muted)] hover:text-[var(--ink)]` |
 | **Active Nav Link Indicator** | `text-amber-500 bg-amber-500` | `text-amber-500 bg-amber-500` |

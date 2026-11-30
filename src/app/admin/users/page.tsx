@@ -6,7 +6,7 @@ import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.tsx';
 import { UserManagementClient } from '../../../components/admin/users/UserManagementClient.tsx';
 
 export const metadata: Metadata = {
-  title: 'Users & Access Roles — FRG Backoffice',
+  title: 'Users & Access Roles — FGR Backoffice',
   description: 'Manage multi-role customer and administrator accounts, access status, and password resets.',
 };
 

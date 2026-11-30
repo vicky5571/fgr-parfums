@@ -67,7 +67,7 @@ export const ADMIN_PRODUCT_FORM_DICTIONARY: Record<AppLanguage, AdminProductForm
       colSku: 'SKU (Optional)',
       colAction: 'Action',
       namePlaceholder: 'e.g. 30ml',
-      skuPlaceholder: 'FRG-30',
+      skuPlaceholder: 'FGR-30',
       removeBtn: 'Remove',
     },
     images: {
@@ -157,7 +157,7 @@ export const ADMIN_PRODUCT_FORM_DICTIONARY: Record<AppLanguage, AdminProductForm
       colSku: 'SKU (Opsional)',
       colAction: 'Aksi',
       namePlaceholder: 'e.g. 30ml',
-      skuPlaceholder: 'FRG-30',
+      skuPlaceholder: 'FGR-30',
       removeBtn: 'Hapus',
     },
     images: {

@@ -78,7 +78,7 @@ export interface AdminNavButtonProps {
    - Checks if Supabase credentials exist (`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
    - If configured, dynamically imports `createClient` from `src/lib/supabase/client.ts` and calls `supabase.auth.getSession()`.
    - If session exists and user is valid, sets `setIsAdmin(true)`.
-   - In offline/mock development mode, inspects `document.cookie` for `frg_admin_session=authenticated`. If present, sets `setIsAdmin(true)`.
+   - In offline/mock development mode, inspects `document.cookie` for `fgr_admin_session=authenticated`. If present, sets `setIsAdmin(true)`.
 3. **Multi-Tab Sync**:
    - Listens to `supabase.auth.onAuthStateChange((event, session) => ...)` to update state if admin logs in or logs out in another tab without page reload.
 

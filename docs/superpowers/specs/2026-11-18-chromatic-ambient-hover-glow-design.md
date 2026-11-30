@@ -7,7 +7,7 @@
 ---
 
 ## 1. Executive Summary
-This specification defines the interaction and visual mechanics of the **Chromatic Ambient Hover Glow** on product cards in the FRG Parfume public catalog. Mirroring Rhen Atelier's signature interaction (`rhenatelier.store`), each product card radiates a diffused, high-atmosphere color orb behind the bottle when hovered, derived from the fragrance's distinct olfactive family.
+This specification defines the interaction and visual mechanics of the **Chromatic Ambient Hover Glow** on product cards in the FGR Parfums public catalog. Mirroring Rhen Atelier's signature interaction (`rhenatelier.store`), each product card radiates a diffused, high-atmosphere color orb behind the bottle when hovered, derived from the fragrance's distinct olfactive family.
 
 ---
 

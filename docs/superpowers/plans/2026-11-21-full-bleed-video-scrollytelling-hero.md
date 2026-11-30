@@ -39,7 +39,7 @@
 - [x] Task 2.3: Implement Act 1 (Brand Philosophy):
   - Active range: $0.00 \le P < 0.38$ (fade out $0.22 \le P < 0.38$).
   - Headline: "Wangi yang menyimpan ingatan."
-  - Paragraph: "FRG Parfume meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi."
+  - Paragraph: "FGR Parfums meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi."
   - Primary CTA: `<InteractiveHoverButton href="/catalog" variant="amber">` ("Jelajahi Seluruh Koleksi").
   - Clickable scroll prompt: "Gulir untuk melanjutkan ↓" (smooth-scrolls down to next section).
 - [x] Task 2.4: Implement Act 2 (Fragrance Spotlight):

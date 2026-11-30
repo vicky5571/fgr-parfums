@@ -43,7 +43,7 @@ export function AccountDashboardClient({ actor }: AccountDashboardClientProps) {
             <button
               type="submit"
               onClick={() => {
-                if (typeof window !== 'undefined') window.dispatchEvent(new Event('frg-auth-changed'));
+                if (typeof window !== 'undefined') window.dispatchEvent(new Event('fgr-auth-changed'));
               }}
               className="rounded-xl border border-[var(--control-line)] bg-[var(--surface)] px-4 py-2 font-mono text-xs font-medium text-[var(--ink)] transition hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)] cursor-pointer"
             >

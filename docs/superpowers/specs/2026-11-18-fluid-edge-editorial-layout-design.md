@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary
 
-Spesifikasi ini mendefinisikan transformasi arsitektur tata letak antarmuka **FRG Parfume** dari sistem kotak terkendala sempit (*restricted boxed layout*) menjadi **Fluid Edge Editorial Layout System** yang terinspirasi dari butik wewangian artisanal (*Solivagant* - `solivagantscent.com`).
+Spesifikasi ini mendefinisikan transformasi arsitektur tata letak antarmuka **FGR Parfums** dari sistem kotak terkendala sempit (*restricted boxed layout*) menjadi **Fluid Edge Editorial Layout System** yang terinspirasi dari butik wewangian artisanal (*Solivagant* - `solivagantscent.com`).
 
 Transformasi utama:
 1. **Dynamic Fluid Edge Tokens:** Menghapus batas sempit statis `max-w-7xl` dan menggantinya dengan formula gutter dinamis `--page-edge` yang responsif dari mobile hingga layar ultra-wide.
@@ -66,7 +66,7 @@ Untuk mencegah kegagalan kalkulasi persentase pada `:root` yang menyebabkan kont
 ### 3.1 Structural Wireframe & Grid
 ```
 +----------------------------------------------------------------------------------+
-| HEADER: [FRG PARFUME]                               [Katalog] [WA Ready] [Theme] |
+| HEADER: [FGR PARFUMS]                               [Katalog] [WA Ready] [Theme] |
 +----------------------------------------------------------------------------------+
 | HERO (Full-Bleed, px-page-edge, py-20 lg:py-28):                                |
 |                                                                                  |
@@ -102,7 +102,7 @@ Untuk mencegah kegagalan kalkulasi persentase pada `:root` yang menyebabkan kont
 ### 4.1 Header Navigation Alignment
 - Background header tetap membentang 100% selebar layar (*full-bleed*) dengan border bawah `border-[var(--line)]`.
 - Isi navbar dibungkus dalam `.page-container flex items-center justify-between py-4`.
-- Logo `FRG PARFUME` menempati margin kiri ~64px di desktop, sejajar sempurna dengan teks hero.
+- Logo `FGR PARFUMS` menempati margin kiri ~64px di desktop, sejajar sempurna dengan teks hero.
 
 ### 4.2 Hero Section Alignment
 - Tag `<section>` mempertahankan background dan garis pemisah bawah 100% full-bleed.

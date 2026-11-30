@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary
 
-Spesifikasi ini mendefinisikan sistem antarmuka backoffice, alur autentikasi admin in-app, proteksi sesi middleware, manajemen katalog terintegrasi, dan sinkronisasi live database Supabase untuk **FRG Parfume**. Fitur mencakup:
+Spesifikasi ini mendefinisikan sistem antarmuka backoffice, alur autentikasi admin in-app, proteksi sesi middleware, manajemen katalog terintegrasi, dan sinkronisasi live database Supabase untuk **FGR Parfums**. Fitur mencakup:
 1. **First-Run Setup Wizard (`/admin/setup`):** Pendaftaran akun admin perdana langsung melalui aplikasi web tanpa perlu membuka Supabase Dashboard.
 2. **Autentikasi & Proteksi Sesi (`/admin/login` & Middleware):** Login email & password aman berbasis Supabase Auth SSR.
 3. **Katalog Backoffice & Quick Stock Toggle (`/admin`):** Tabel produk dengan sakelar 1-klik untuk memperbarui status stok varian (`IN_STOCK`, `OUT_OF_STOCK`, `PRE_ORDER`) secara instan.

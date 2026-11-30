@@ -9,7 +9,7 @@
 
 ## 1. Overview & Architecture Strategy
 
-Implementation Plan ini merinci eksekusi sistem backoffice untuk FRG Parfume. Modul mencakup pendaftaran admin perdana in-app (`/admin/setup`), login & logout berbasis Supabase Auth SSR, proteksi rute middleware, tabel katalog produk backoffice dengan sakelar status stok instan, serta form produk relasional modular (<250 LOC per file).
+Implementation Plan ini merinci eksekusi sistem backoffice untuk FGR Parfums. Modul mencakup pendaftaran admin perdana in-app (`/admin/setup`), login & logout berbasis Supabase Auth SSR, proteksi rute middleware, tabel katalog produk backoffice dengan sakelar status stok instan, serta form produk relasional modular (<250 LOC per file).
 
 ---
 

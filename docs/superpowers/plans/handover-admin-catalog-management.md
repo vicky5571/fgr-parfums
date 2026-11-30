@@ -10,7 +10,7 @@
 
 ## 1. Executive Handover Summary
 
-Dokumen ini adalah cetak biru eksekusi untuk sesi implementasi backoffice **FRG Parfume**. Seluruh spesifikasi telah dikunci:
+Dokumen ini adalah cetak biru eksekusi untuk sesi implementasi backoffice **FGR Parfums**. Seluruh spesifikasi telah dikunci:
 - Admin didaftarkan pertama kali secara in-app via `/admin/setup` (tanpa perlu membuka Supabase Dashboard).
 - Proteksi sesi menggunakan Supabase Auth SSR cookies dan Next.js Middleware.
 - Halaman katalog admin `/admin` menyediakan tombol sakelar instan untuk stok varian (`IN_STOCK` ↔ `OUT_OF_STOCK` ↔ `PRE_ORDER`).

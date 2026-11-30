@@ -35,7 +35,7 @@ function assertDictionaryParity(enNode: unknown, idNode: unknown, path = 'root')
 test('i18n core: enforces en default and normalizes invalid values safely', () => {
   assert.deepEqual(SUPPORTED_LANGUAGES, ['en', 'id']);
   assert.equal(DEFAULT_LANGUAGE, 'en');
-  assert.equal(LANGUAGE_STORAGE_KEY, 'frg_lang');
+  assert.equal(LANGUAGE_STORAGE_KEY, 'fgr_lang');
 
   assert.equal(normalizeLanguage(undefined), 'en');
   assert.equal(normalizeLanguage(null), 'en');

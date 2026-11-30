@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-The existing `/bespoke` route in FRG Parfume previously functioned as a static marketing page (ADR-0012), presenting a high-level 4-stage narrative timeline (*Olfactive Interview, Accord Architecture, Maturation & Skin Trial, The Private Bottle*) ending in a generic WhatsApp link.
+The existing `/bespoke` route in FGR Parfums previously functioned as a static marketing page (ADR-0012), presenting a high-level 4-stage narrative timeline (*Olfactive Interview, Accord Architecture, Maturation & Skin Trial, The Private Bottle*) ending in a generic WhatsApp link.
 
 While this served initial brand positioning, it lacked the intimacy, autonomy, and tactile personalization expected of a modern Haute Parfumerie atelier. Prospective clients could not:
 1. Interactively explore and select vessel capacities (30ml vs 50ml) and concentrations (Eau de Parfum vs Extrait de Parfum).

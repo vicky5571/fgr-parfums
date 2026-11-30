@@ -11,7 +11,7 @@
 
 ## 1. Context & Business Problem
 
-Under `ADR-0045`, FRG Parfume unified authentication into a single `/login` route and introduced authenticated self-service password rotation (`/account` and `/admin` modal) requiring knowledge of `currentPassword`. However, users across all three roles (`superadmin`, `admin`, `customer`) who forget their password have no self-service recovery path from `/login` and must contact administrators out-of-band on WhatsApp.
+Under `ADR-0045`, FGR Parfums unified authentication into a single `/login` route and introduced authenticated self-service password rotation (`/account` and `/admin` modal) requiring knowledge of `currentPassword`. However, users across all three roles (`superadmin`, `admin`, `customer`) who forget their password have no self-service recovery path from `/login` and must contact administrators out-of-band on WhatsApp.
 
 Extending `/login` with email-based password recovery exposes four architectural and security constraints:
 

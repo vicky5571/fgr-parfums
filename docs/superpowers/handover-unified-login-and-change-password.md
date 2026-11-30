@@ -33,12 +33,12 @@
 | `src/lib/users-data.ts` | Modify | Extract `resolveAuthenticatedActor()` (all 3 active roles) + offline `memoryPasswordStore` helpers. |
 | `src/lib/users-service.ts` | Modify | Sync offline passwords on create/reset and implement `performChangeOwnPassword()`. |
 | `src/lib/users-supabase.ts` | Modify | Verify `currentPassword` via cookie-less client, update Auth password, clear `must_change_password = false`. |
-| `src/actions/auth.ts` | Modify | Replace admin-only `loginAdminAction` with multi-role `loginAction`, `logoutAction`, `changeOwnPasswordAction`, and `frg_ui_role`. |
+| `src/actions/auth.ts` | Modify | Replace admin-only `loginAdminAction` with multi-role `loginAction`, `logoutAction`, `changeOwnPasswordAction`, and `fgr_ui_role`. |
 | `src/middleware.ts` | Modify | Guard `/admin/:path*` & `/account/:path*`; redirect logged-in `'customer'` on `/admin/*` to `/account` without loop. |
 | `src/lib/i18n/index.ts` | Modify | Register `auth: AUTH_DICTIONARY` in `I18nDictionary` (`t.auth`). |
 | `src/app/admin/login/page.tsx` | Modify | Replace duplicate form mount with `redirect('/login')`. |
 | `src/components/admin/LoginForm.tsx` | Delete | Remove redundant admin-only login component. |
-| `src/components/common/AdminNavButton.tsx` | Modify | Update offline dev check to read `frg_ui_role=admin` or `frg_ui_role=superadmin` cleanly. |
+| `src/components/common/AdminNavButton.tsx` | Modify | Update offline dev check to read `fgr_ui_role=admin` or `fgr_ui_role=superadmin` cleanly. |
 | `src/components/common/Header.tsx` | Modify | Mount `<AccountNavButton />` on desktop and in mobile drawer (`< 250` LOC). |
 | `src/components/admin/AdminHeaderControls.tsx` | Modify | Add `"Change Password"` modal trigger button and call `logoutAction('admin')`. |
 | `src/app/admin/layout.tsx` | Modify | Render `<Suspense fallback={null}><AdminMustChangePasswordBanner /></Suspense>`. |
@@ -160,7 +160,7 @@ export async function resolveBackofficeActor(): Promise<BackofficeActor | null> 
 **Change instruction:**
 - Export `resolveAuthenticatedActor(): Promise<AuthenticatedActor | null>`:
   - **Live Supabase mode:** Calls `supabase.auth.getUser()` (`createServerSupabaseClient()`), checks `!error && data.user` (without calling `isAdminAuthUser` so active `'customer'` sessions pass too!), queries `public.profiles` (`id, email, full_name, role, is_active, must_change_password`), returns `null` if `!profile || !profile.is_active`.
-  - **Offline mode:** Reads `frg_admin_session === 'authenticated'`, `frg_auth_role || frg_admin_role`, and `frg_admin_email` cookies; matches active user in `memoryUsersStore` across `'superadmin' | 'admin' | 'customer'`.
+  - **Offline mode:** Reads `fgr_admin_session === 'authenticated'`, `fgr_auth_role || fgr_admin_role`, and `fgr_admin_email` cookies; matches active user in `memoryUsersStore` across `'superadmin' | 'admin' | 'customer'`.
 - Refactor `resolveBackofficeActor()` to call `resolveAuthenticatedActor()` and check `actor && isBackofficeRole(actor.role)`.
 - Add `memoryPasswordStore` (`Map<string, string>`, defaulting seeded accounts to `'password123'`, reset cleanly inside `resetMemoryUsers()`), `verifyMemoryUserPassword(email, candidate)`, and `setMemoryUserPassword(email, nextPassword)`.
 
@@ -187,9 +187,9 @@ export async function resolveBackofficeActor(): Promise<BackofficeActor | null> 
 and lines 100–127:
 ```ts
   const cookieStore = await cookies();
-  cookieStore.set('frg_admin_session', 'authenticated', cookieOpts);
-  cookieStore.set('frg_admin_role', offlineRole, cookieOpts);
-  cookieStore.set('frg_admin_email', normalizedEmail, cookieOpts);
+  cookieStore.set('fgr_admin_session', 'authenticated', cookieOpts);
+  cookieStore.set('fgr_admin_role', offlineRole, cookieOpts);
+  cookieStore.set('fgr_admin_email', normalizedEmail, cookieOpts);
   return { success: true };
 }
 ...
@@ -199,8 +199,8 @@ export async function logoutAdminAction(): Promise<void> {
 }
 ```
 **Change instruction (`src/actions/auth.ts`):**
-- Export `loginAction(formData: FormData): Promise<LoginActionResult>` allowing `'superadmin' | 'admin' | 'customer'` when `is_active === true` (`createAdminClient()` live `profiles` lookup falling back to `getUserRole(data.user) ?? 'customer'`), returning `{ success: true, redirectTo: resolvePostLoginRedirect(role, next) }`. In offline mode, verify `verifyMemoryUserPassword` for `memoryUsersStore` members, resolve `role`, set `frg_admin_session`, `frg_auth_role`, `frg_admin_role`, `frg_admin_email` (`httpOnly: true`) **and** non-sensitive `frg_ui_role` (`httpOnly: false`).
-- Replace/export `logoutAction(source: 'admin' | 'account' = 'admin')` (optionally wrap `logoutAdminAction` for zero import churn if needed, or update `AdminHeaderControls`), deleting all 5 cookies including `frg_ui_role` and redirecting `'account' -> '/'`, `'admin' -> '/login'`.
+- Export `loginAction(formData: FormData): Promise<LoginActionResult>` allowing `'superadmin' | 'admin' | 'customer'` when `is_active === true` (`createAdminClient()` live `profiles` lookup falling back to `getUserRole(data.user) ?? 'customer'`), returning `{ success: true, redirectTo: resolvePostLoginRedirect(role, next) }`. In offline mode, verify `verifyMemoryUserPassword` for `memoryUsersStore` members, resolve `role`, set `fgr_admin_session`, `fgr_auth_role`, `fgr_admin_role`, `fgr_admin_email` (`httpOnly: true`) **and** non-sensitive `fgr_ui_role` (`httpOnly: false`).
+- Replace/export `logoutAction(source: 'admin' | 'account' = 'admin')` (optionally wrap `logoutAdminAction` for zero import churn if needed, or update `AdminHeaderControls`), deleting all 5 cookies including `fgr_ui_role` and redirecting `'account' -> '/'`, `'admin' -> '/login'`.
 - Export `changeOwnPasswordAction(input: ChangePasswordInput): Promise<ChangePasswordResult>` calling `resolveAuthenticatedActor()` -> `performChangeOwnPassword()`, and `revalidatePath('/account')`, `revalidatePath('/admin')`, `revalidatePath('/admin/users')`.
 
 **Current `src/middleware.ts` (Lines 9–17 & 48–68):**
@@ -226,7 +226,7 @@ and lines 48–68:
   }
 
   // Fallback dev/mock session guard when Supabase env vars are not set
-  const devSession = request.cookies.get('frg_admin_session')?.value;
+  const devSession = request.cookies.get('fgr_admin_session')?.value;
   if (devSession !== 'authenticated') {
     const loginUrl = new URL('/admin/login', request.url);
     return NextResponse.redirect(loginUrl);
@@ -246,8 +246,8 @@ export const config = {
   - `!user` on `/admin*` or `/account*` → redirect `/login?next=${encodeURIComponent(pathname + search)}`.
   - `user && pathname.startsWith('/admin') && !isAdminAuthUser(user)` → redirect **`/account`** cleanly (no loop!).
 - In **Offline mode**:
-  - `frg_admin_session !== 'authenticated'` → redirect `/login?next=...`.
-  - `pathname.startsWith('/admin') && (frg_auth_role || frg_admin_role) === 'customer'` → redirect **`/account`**.
+  - `fgr_admin_session !== 'authenticated'` → redirect `/login?next=...`.
+  - `pathname.startsWith('/admin') && (fgr_auth_role || fgr_admin_role) === 'customer'` → redirect **`/account`**.
 
 ### Step 3.6 — Create `src/lib/i18n/auth.ts` & Register in `src/lib/i18n/index.ts` (Lines 8–39)
 Add `AUTH_DICTIONARY` (`en` / `id`) in `src/lib/i18n/auth.ts` (`< 185` LOC) and wire `auth: AuthMessages` / `AUTH_DICTIONARY` into [src/lib/i18n/index.ts](file:///Users/mac/Web%20Development/frg-parfume/src/lib/i18n/index.ts).
@@ -297,7 +297,7 @@ export default function AdminLoginRedirectPage() {
 **Current `src/components/common/AdminNavButton.tsx` (Lines 47–51):**
 ```tsx
       } else {
-        const hasDevCookie = document.cookie.includes('frg_admin_session=authenticated');
+        const hasDevCookie = document.cookie.includes('fgr_admin_session=authenticated');
         if (isMounted) setIsAdmin(hasDevCookie);
       }
 ```
@@ -305,14 +305,14 @@ export default function AdminLoginRedirectPage() {
 ```tsx
       } else {
         const isStaff =
-          document.cookie.includes('frg_ui_role=admin') ||
-          document.cookie.includes('frg_ui_role=superadmin');
+          document.cookie.includes('fgr_ui_role=admin') ||
+          document.cookie.includes('fgr_ui_role=superadmin');
         if (isMounted) setIsAdmin(isStaff);
       }
 ```
 - **Create `src/components/common/AccountNavButton.tsx` (< 90 LOC):** Client-only mount hook matching `AdminNavButton.tsx` (`ADR-0019` static caching preserved):
   - Live: `supabase.auth.getSession()` + `onAuthStateChange`; resolves `getUserRole(session?.user)`.
-  - Offline: parses `frg_ui_role` cookie (`customer` | `admin` | `superadmin`).
+  - Offline: parses `fgr_ui_role` cookie (`customer` | `admin` | `superadmin`).
   - Render rule: if `'admin' | 'superadmin'` → returns `null` (handled by `AdminNavButton`); if `'customer'` → renders `Account` (`/account`); if signed out → renders `Sign In` (`/login`). Supports `isMobileDrawer?: boolean`.
 
 **Current `src/components/common/Header.tsx` (Lines 98–106 & 164–172):**
@@ -385,7 +385,7 @@ export function AdminHeaderControls() {
 1. Update `src/types/users.ts` and `src/types/index.ts`.
 2. Update `src/lib/auth-state.ts` (`sanitizeRedirectPath`, `resolvePostLoginRedirect`, `validateChangePasswordInput`) and write `tests/auth-flow.test.ts` + update `tests/admin-auth.test.ts`; run `node --experimental-strip-types --test tests/auth-flow.test.ts tests/admin-auth.test.ts`.
 3. Refactor `src/lib/users-data.ts` (`resolveAuthenticatedActor`, `memoryPasswordStore`), `src/lib/users-supabase.ts` (`rotateOwnSupabasePassword`), and `src/lib/users-service.ts` (`performChangeOwnPassword`).
-4. Update `src/actions/auth.ts` (`loginAction`, `logoutAction`, `changeOwnPasswordAction`, `frg_ui_role`) and `src/middleware.ts` (`/admin/:path*` + `/account/:path*`).
+4. Update `src/actions/auth.ts` (`loginAction`, `logoutAction`, `changeOwnPasswordAction`, `fgr_ui_role`) and `src/middleware.ts` (`/admin/:path*` + `/account/:path*`).
 5. Create `src/lib/i18n/auth.ts`, wire into `src/lib/i18n/index.ts`, clean unused duplicate login strings if desired (`admin-catalog.ts`), and expand `tests/i18n.test.ts`.
 6. Create `src/components/auth/LoginForm.tsx` & `src/app/login/page.tsx`; convert `src/app/admin/login/page.tsx` to `redirect('/login')`; delete `src/components/admin/LoginForm.tsx`.
 7. Create `src/components/auth/ChangePasswordForm.tsx`, `src/components/auth/AccountDashboardClient.tsx`, and `src/app/account/page.tsx`.

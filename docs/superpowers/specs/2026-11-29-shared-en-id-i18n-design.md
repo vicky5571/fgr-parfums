@@ -1,19 +1,19 @@
-# Technical Specification: Shared EN/ID Localization Dictionary, Client Context (`frg_lang`), and Pill Toggle Architecture
+# Technical Specification: Shared EN/ID Localization Dictionary, Client Context (`fgr_lang`), and Pill Toggle Architecture
 
 - **Status:** Implemented
 - **Date:** 2026-11-29
 - **Author:** Antigravity AI
-- **Related ADR:** [ADR-0041: Shared EN/ID Localization Dictionary, Client Context (`frg_lang`), and Pill Toggle Architecture](../../adr/0041-shared-en-id-i18n-dictionary-and-navbar-toggle.md)
+- **Related ADR:** [ADR-0041: Shared EN/ID Localization Dictionary, Client Context (`fgr_lang`), and Pill Toggle Architecture](../../adr/0041-shared-en-id-i18n-dictionary-and-navbar-toggle.md)
 
 ---
 
 ## 1. Executive Summary
 
-Under [ADR-0041](../../adr/0041-shared-en-id-i18n-dictionary-and-navbar-toggle.md), FRG Parfume replaces its mixed English/Indonesian/French copy with a unified, zero-dependency **`EN` (English, default) / `ID` (Bahasa Indonesia)** localization architecture shared seamlessly between the public Storefront (`/`, `/catalog`, `/products/[slug]`, `/bespoke`, `/journal`, `/cart`) and the Backoffice (`/admin/*`, including `/admin/login` and `/admin/setup`):
+Under [ADR-0041](../../adr/0041-shared-en-id-i18n-dictionary-and-navbar-toggle.md), FGR Parfums replaces its mixed English/Indonesian/French copy with a unified, zero-dependency **`EN` (English, default) / `ID` (Bahasa Indonesia)** localization architecture shared seamlessly between the public Storefront (`/`, `/catalog`, `/products/[slug]`, `/bespoke`, `/journal`, `/cart`) and the Backoffice (`/admin/*`, including `/admin/login` and `/admin/setup`):
 
 1. **SSOT Locale Contract & Client Context (`src/types/i18n.ts`, `src/lib/i18n/context.tsx`, `src/app/layout.tsx`):**
-   - Defines `AppLanguage = 'en' | 'id'` (`DEFAULT_LANGUAGE = 'en'`, `LANGUAGE_STORAGE_KEY = 'frg_lang'`).
-   - Root layout defaults `<html lang="en">`, injects a tiny pre-paint inline `<script>` that sets `document.documentElement.lang` from `localStorage.getItem('frg_lang')`, and mounts `<LanguageProvider>` cleanly around both public and `/admin/*` subtrees without reading dynamic `cookies()` in server layouts (preserving Next.js 16 `cacheComponents: true` & `partialPrefetching: true` per `ADR-0019`).
+   - Defines `AppLanguage = 'en' | 'id'` (`DEFAULT_LANGUAGE = 'en'`, `LANGUAGE_STORAGE_KEY = 'fgr_lang'`).
+   - Root layout defaults `<html lang="en">`, injects a tiny pre-paint inline `<script>` that sets `document.documentElement.lang` from `localStorage.getItem('fgr_lang')`, and mounts `<LanguageProvider>` cleanly around both public and `/admin/*` subtrees without reading dynamic `cookies()` in server layouts (preserving Next.js 16 `cacheComponents: true` & `partialPrefetching: true` per `ADR-0019`).
 2. **Navbar Toggle Pill & Divider ([LanguageSwitcher.tsx](../../../src/components/common/LanguageSwitcher.tsx), [Header.tsx](../../../src/components/common/Header.tsx), [admin/layout.tsx](../../../src/app/admin/layout.tsx)):**
    - Renders a compact rounded pill displaying **`EN`** or **`ID`** cleanly (no `Rp` currency suffix, zero emojis) that toggles `'en' <-> 'id'` in one click, separated by an explicit vertical hairline divider (`|`) directly to the left of `<ThemeSwitcher />` on desktop headers (and a matching accessible language toggle row inside `Header.tsx`'s mobile drawer).
 3. **Domain-Sliced Typed Dictionaries (`src/lib/i18n/`):**
@@ -32,7 +32,7 @@ export const SUPPORTED_LANGUAGES = ['en', 'id'] as const;
 export type AppLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
 export const DEFAULT_LANGUAGE: AppLanguage = 'en';
-export const LANGUAGE_STORAGE_KEY = 'frg_lang';
+export const LANGUAGE_STORAGE_KEY = 'fgr_lang';
 ```
 - `src/types/index.ts` stays strictly `< 250 LOC` (`237 -> 238` LOC via clean `export * from './i18n.ts'`).
 
@@ -40,14 +40,14 @@ export const LANGUAGE_STORAGE_KEY = 'frg_lang';
 - **Valid States:** `'en'` (default) and `'id'`. Any corrupt, legacy, or unsupported value found in `localStorage` resets cleanly to `'en'`.
 - **Initialization Lifecycle (Zero React 19 Hydration Mismatch under `cacheComponents: true`):**
   1. Server HTML always renders `'en'` (`<html lang="en">`) with `LanguageProvider` initial React state `'en'`.
-  2. In `src/app/layout.tsx` `<head>`, an inline pre-paint script mirrors theme initialization (`frg_theme`):
+  2. In `src/app/layout.tsx` `<head>`, an inline pre-paint script mirrors theme initialization (`fgr_theme`):
      ```js
-     (function(){try{var l=localStorage.getItem('frg_lang');if(l==='id'||l==='en'){document.documentElement.lang=l;}}catch(e){}})();
+     (function(){try{var l=localStorage.getItem('fgr_lang');if(l==='id'||l==='en'){document.documentElement.lang=l;}}catch(e){}})();
      ```
-  3. Inside `LanguageProvider` `useEffect` on mount, read `localStorage.getItem('frg_lang')`, normalize (`value === 'id' ? 'id' : 'en'`), set `mounted = true`, and apply `lang` state cleanly (`document.documentElement.lang = lang`).
-  4. **Same-Origin Cross-Tab & Storefront/Admin Sync:** Register a `window.addEventListener('storage', ...)` listener for `key === 'frg_lang'` so switching language in Storefront `/` updates an open `/admin/*` tab (and vice versa) immediately without reload.
+  3. Inside `LanguageProvider` `useEffect` on mount, read `localStorage.getItem('fgr_lang')`, normalize (`value === 'id' ? 'id' : 'en'`), set `mounted = true`, and apply `lang` state cleanly (`document.documentElement.lang = lang`).
+  4. **Same-Origin Cross-Tab & Storefront/Admin Sync:** Register a `window.addEventListener('storage', ...)` listener for `key === 'fgr_lang'` so switching language in Storefront `/` updates an open `/admin/*` tab (and vice versa) immediately without reload.
 - **Transitions:**
-  - `setLanguage(next: AppLanguage)`: validates against `SUPPORTED_LANGUAGES`, updates React state immediately, updates `document.documentElement.lang = next`, writes `localStorage.setItem('frg_lang', next)` inside `try/catch` (private/restricted browsing safe).
+  - `setLanguage(next: AppLanguage)`: validates against `SUPPORTED_LANGUAGES`, updates React state immediately, updates `document.documentElement.lang = next`, writes `localStorage.setItem('fgr_lang', next)` inside `try/catch` (private/restricted browsing safe).
   - `toggleLanguage()`: transitions `'en' -> 'id'` and `'id' -> 'en'`.
 - **Context Hook Contract:**
   - Export `LanguageProvider` and `useLanguage()` returning `{ lang: AppLanguage; mounted: boolean; setLanguage; toggleLanguage; t: I18nDictionary }` (falling back cleanly to default `'en'` dictionary if invoked in isolated unit tests or outside provider).
@@ -80,7 +80,7 @@ To protect the non-negotiable `< 250 LOC` architectural gate (`scripts/drift-che
 - Public `page.tsx` files (`/`, `/catalog`, `/products/[slug]`, `/journal`, `/journal/[slug]`, `/bespoke`, `/cart`) and admin `page.tsx` files remain Server Components for data fetching (`fetchLiveProducts()`, `fetchLiveArticles()`, `getAllBespokeVessels()`, `getAllNotesWithUsage()`).
 - Rather than reading dynamic cookies in Server Components (which breaks `cacheComponents: true` static PPR guarantees):
   - Presentation subcomponents (`ApothecaryTicker`, `OlfactoryGuideSection`, `EditorialTeasers`, `ProductNotesTable`, `NoteStoryStage`, `CartEmptyState`, `AdminHeaderTabs`, plus compact client header/footer wrappers such as `SiteFooter` and `LocalizedPageHeader` / slice view wrappers) consume `useLanguage()` directly as thin `'use client'` leaves.
-  - Next.js `metadata` / `generateMetadata()` in `src/app/layout.tsx` and route `page.tsx` files standardizes cleanly to **English (`en`)** static defaults (`FRG Parfume — Official Store`, `"Browse our artisanal fragrance catalog..."`), keeping metadata pure and cache-safe.
+  - Next.js `metadata` / `generateMetadata()` in `src/app/layout.tsx` and route `page.tsx` files standardizes cleanly to **English (`en`)** static defaults (`FGR Parfums — Official Store`, `"Browse our artisanal fragrance catalog..."`), keeping metadata pure and cache-safe.
 
 ### 3.3 Pure Functions, Scope A Data Boundaries & WhatsApp Protection
 - **`getNoteStory(product, note, layer, lang = 'en')` ([note-story.ts](../../../src/lib/note-story.ts)):** Resolves layer label and fallback `paragraph` in `lang` (`'en'` | `'id'`), preserving existing `tagline`/`paragraph` & `displayName` untouched if entered by admins.
@@ -97,10 +97,10 @@ To protect the non-negotiable `< 250 LOC` architectural gate (`scripts/drift-che
 
 | Failure / Edge Scenario | Exact System & Operational Behavior |
 | :--- | :--- |
-| **`localStorage` blocked or corrupt `frg_lang` value** | Pre-paint `<script>` and `LanguageProvider` catch exceptions / invalid values safely (`value !== 'id'`), falling back strictly to `'en'` (`DEFAULT_LANGUAGE`) with `<html lang="en">` intact. |
+| **`localStorage` blocked or corrupt `fgr_lang` value** | Pre-paint `<script>` and `LanguageProvider` catch exceptions / invalid values safely (`value !== 'id'`), falling back strictly to `'en'` (`DEFAULT_LANGUAGE`) with `<html lang="en">` intact. |
 | **React 19 SSR Hydration & Next.js 16 `cacheComponents: true`** | SSR renders `'en'` HTML uniformly; `<LanguageSwitcher />` renders an invisible fixed-width placeholder (`opacity-0`) until `mounted` becomes `true`, guaranteeing zero hydration mismatch warnings and zero dynamic `cookies()` server bailout (`ADR-0019` invariant). |
 | **Language toggled mid-Bespoke / Catalog / Cart flow** | Changing `lang` updates context state in-memory without calling `router.push` or reloading; active `/bespoke` formula state, `/catalog` URL `?q=` search & filters, recipient form drafts, and open modals remain uninterrupted. |
-| **Storefront <-> Admin switch or multi-tab open** | Shared `frg_lang` in `localStorage` + `window` `'storage'` listener keep `/` and `/admin/*` tabs synchronized automatically in both directions. |
+| **Storefront <-> Admin switch or multi-tab open** | Shared `fgr_lang` in `localStorage` + `window` `'storage'` listener keep `/` and `/admin/*` tabs synchronized automatically in both directions. |
 | **Narrow mobile viewport wrapping in Storefront Header** | Tight utility spacing (`gap-2 sm:gap-3`) keeps `[ EN ] \| [ Theme ]` beside Cart & Menu icons on `>= 360px` screens without overlapping the brand mark; the mobile drawer also exposes an accessible `EN / ID` toggle control. |
 | **Component / dictionary approaching `250` LOC cap** | Domain-sliced dictionaries (`src/lib/i18n/*.ts`) offload bilingual string tables cleanly from `VideoStoryHero` (`242`), `FragrancePyramidFields` (`243`), `ProductFormCoordinator` (`234`), `JournalFormCoordinator` (`237`), `BespokeCoordinator` (`236`), `PyramidStep` (`236`), and `ReviewStep` (`235`). |
 | **Custom Supabase DB copy vs. toggled language (Scope A)** | Product descriptions, note stories, bespoke vessel subtitles, and journal essays rendered from Postgres remain readable in their authored text while all surrounding UI labels, status pills, units, and fallback sentences switch `EN` $\leftrightarrow$ `ID`. |
@@ -112,7 +112,7 @@ To protect the non-negotiable `< 250 LOC` architectural gate (`scripts/drift-che
 - [x] **Default & Persistence:** First visit loads **English (`en`)** (`<html lang="en">`), pill renders `EN`, and all storefront & admin screens read consistently in English (zero lingering mixed Indonesian UI chrome).
 - [x] **Toggle Pill & Visual Spec:** `<LanguageSwitcher />` renders a simple `EN` / `ID` pill (no `Rp`, zero emojis) beside a crisp vertical `|` separator next to `<ThemeSwitcher />` inside both [Header.tsx](../../../src/components/common/Header.tsx) and [admin/layout.tsx](../../../src/app/admin/layout.tsx).
 - [x] **Full Storefront Parity:** Switching `EN` $\leftrightarrow$ `ID` cleanly updates `/`, `/catalog`, `/products/[slug]`, `/journal`, `/journal/[slug]`, `/bespoke`, `/cart`, modals (`DirectOrderModal`), recipient validation errors (`useRecipientValidation`), `formatArticleDate()`, and `getNoteStory()` fallback copy without resetting in-page state.
-- [x] **Full Admin Parity:** Switching `EN` $\leftrightarrow$ `ID` cleanly updates `AdminLayout`, `AdminHeaderTabs`, `/admin/login`, `/admin/setup`, tables/badges (`In Stock` / `Ready`, `Pre-Order` / `PO`, `Out of Stock` / `Habis`), modals (`FragranceNoteModal`, `VesselRenameModal`), and product/journal/note form labels, and stays synced with Storefront tabs via `frg_lang`.
+- [x] **Full Admin Parity:** Switching `EN` $\leftrightarrow$ `ID` cleanly updates `AdminLayout`, `AdminHeaderTabs`, `/admin/login`, `/admin/setup`, tables/badges (`In Stock` / `Ready`, `Pre-Order` / `PO`, `Out of Stock` / `Habis`), modals (`FragranceNoteModal`, `VesselRenameModal`), and product/journal/note form labels, and stays synced with Storefront tabs via `fgr_lang`.
 - [x] **WhatsApp Order Template Intact:** [whatsapp.ts](../../../src/lib/whatsapp.ts) and all `tests/whatsapp.test.ts` assertions remain unmodified; customer-entered recipient fields pass verbatim.
 - [x] **Architecture & Verification Gates:**
   - Zero files under `src/` exceed `250` LOC and zero emojis exist (`npm run drift:check` -> `✅ No drift detected`).

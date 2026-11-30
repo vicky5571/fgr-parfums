@@ -72,7 +72,7 @@ export function ResetPasswordForm({ offlineToken }: ResetPasswordFormProps) {
       }
 
       if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('frg-auth-changed'));
+        window.dispatchEvent(new Event('fgr-auth-changed'));
       }
       const nextUrl = res.email
         ? `/login?reset=success&email=${encodeURIComponent(res.email)}`

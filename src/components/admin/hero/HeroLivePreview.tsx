@@ -51,7 +51,7 @@ export function HeroLivePreview({
       <div className="relative rounded-xl overflow-hidden bg-black text-white border border-white/15 min-h-[430px] flex flex-col justify-between p-5">
         <Image
           src="/images/hero/hero-poster.webp"
-          alt="FRG Parfume hero background preview"
+          alt="FGR Parfums hero background preview"
           fill
           sizes="(max-width: 1280px) 100vw, 42vw"
           className="object-cover opacity-75"

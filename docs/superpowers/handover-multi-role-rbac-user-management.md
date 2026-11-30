@@ -35,7 +35,7 @@
 | `src/lib/supabase/roles.ts` | Modify | Accept `'admin' \| 'superadmin'`, add `getUserRole()`, `isBackofficeRole()`, `isSuperAdminUser()`, `banned_until` check. |
 | `src/app/admin/setup/page.tsx` | Delete | Remove legacy `/admin/setup` route (`D2`). |
 | `src/components/admin/SetupForm.tsx` | Delete | Remove legacy initial setup form (`D2`). |
-| `src/actions/auth.ts` | Modify | Remove `checkAdminSetupStatus` & `setupFirstAdminAction`; verify `profiles.is_active` on live login; set `frg_admin_role` in mock mode. |
+| `src/actions/auth.ts` | Modify | Remove `checkAdminSetupStatus` & `setupFirstAdminAction`; verify `profiles.is_active` on live login; set `fgr_admin_role` in mock mode. |
 | `src/lib/auth-state.ts` | Modify | Remove `_devSetupComplete`, `isDevSetupDone()`, and `setDevSetupDone()`. |
 | `src/app/admin/login/page.tsx` | Modify | Remove `checkAdminSetupStatus()` and `<Suspense>` wrapper so login renders statically. |
 | `src/components/admin/LoginForm.tsx` | Modify | Remove `isSetupComplete` prop and `/admin/setup` footer link. |
@@ -238,7 +238,7 @@ export function setDevSetupDone(done: boolean): void {
         };
       }
   ```
-  **Change instruction:** After confirming `isAdminAuthUser(data.user)` (`'admin' | 'superadmin'`), check `public.profiles.is_active` via `createAdminClient()` if `isSupabaseAdminConfigured()` (rejecting with `await supabase.auth.signOut()` if `profile?.is_active === false`), and update error message to cover `admin` / `superadmin`. In offline fallback (`!isSupabaseConfigured()`), set `frg_admin_role` cookie alongside `frg_admin_session=authenticated` (`'admin'` if normalized email belongs to an `'admin'` entry in `memoryUsersStore`, else `'superadmin'`), and clear both `frg_admin_session` & `frg_admin_role` in `logoutAdminAction()`.
+  **Change instruction:** After confirming `isAdminAuthUser(data.user)` (`'admin' | 'superadmin'`), check `public.profiles.is_active` via `createAdminClient()` if `isSupabaseAdminConfigured()` (rejecting with `await supabase.auth.signOut()` if `profile?.is_active === false`), and update error message to cover `admin` / `superadmin`. In offline fallback (`!isSupabaseConfigured()`), set `fgr_admin_role` cookie alongside `fgr_admin_session=authenticated` (`'admin'` if normalized email belongs to an `'admin'` entry in `memoryUsersStore`, else `'superadmin'`), and clear both `fgr_admin_session` & `fgr_admin_role` in `logoutAdminAction()`.
 
 ### Step 4.4 — Update `src/app/admin/login/page.tsx` (Lines 1–22) & `src/components/admin/LoginForm.tsx` (Lines 1–91)
 **Current `src/app/admin/login/page.tsx` (Lines 1–22):**
@@ -320,9 +320,9 @@ and lines 79–88:
 - `src/lib/users-data.ts`:
   - `resolveBackofficeActor()`:
     - Live mode (`isSupabaseConfigured() && isSupabaseAdminConfigured()`): calls `createServerSupabaseClient().auth.getUser()`, checks `isAdminAuthUser(user)`, queries `public.profiles` (`id, email, full_name, role, is_active, ...`) via `createAdminClient()`, rejects if `!profile || !profile.isActive || !isBackofficeRole(profile.role)`.
-    - Offline fallback: checks cookie `frg_admin_session === 'authenticated'`, reads `frg_admin_role` cookie (`'admin' | 'superadmin'`, default `'superadmin'`), resolves matching `memoryUsersStore` actor.
+    - Offline fallback: checks cookie `fgr_admin_session === 'authenticated'`, reads `fgr_admin_role` cookie (`'admin' | 'superadmin'`, default `'superadmin'`), resolves matching `memoryUsersStore` actor.
   - Live Supabase CRUD (`fetchAllProfiles`, `createSupabaseManagedUser`, `updateSupabaseManagedUser`, `resetSupabaseUserPassword`, `deleteSupabaseManagedUser`) using `createAdminClient().auth.admin.*`, setting `must_change_password` explicitly on `public.profiles`, calling `signOut(targetId, 'global')` on role change / disable / password reset **except when `targetId === actor.id`**.
-  - Deterministic `memoryUsersStore` seeded with 3 starter accounts (`superadmin@frgparfume.com`, `admin@frgparfume.com`, `customer@frgparfume.com`) for offline development & unit tests.
+  - Deterministic `memoryUsersStore` seeded with 3 starter accounts (`superadmin@fgrparfums.com`, `admin@fgrparfums.com`, `customer@fgrparfums.com`) for offline development & unit tests.
 - `src/actions/users.ts` (`'use server'`):
   - Exports `getAllUsersDirectoryAction`, `createManagedUserAction`, `updateManagedUserAction`, `resetUserPasswordAction`, `deleteManagedUserAction`.
   - Every action calls `resolveBackofficeActor()` first (fail-closed), runs pure RBAC checks from `src/lib/user-management-utils.ts` + `isLastActiveSuperAdmin()`, calls `revalidatePath('/admin/users')`, and returns `generatedPassword` once on auto-generated creation or password reset.

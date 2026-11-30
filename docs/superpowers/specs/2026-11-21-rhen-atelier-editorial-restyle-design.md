@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary
 
-This specification defines the comprehensive presentational restructuring of FRG Parfume's public sub-routes (`/products/[slug]`, `/catalog`, `/bespoke`, `/journal`). Aligned with Architecture Decision Record ADR-0012, this design system upgrade eliminates nested grey container cards (`rounded-2xl/3xl border bg-surface`), replaces clipped horizontal scroll rails with responsive flex-wrapping tags, introduces monumental Playfair serif typography, and unifies navigational affordances using editorial diagonal arrows (`↗`).
+This specification defines the comprehensive presentational restructuring of FGR Parfums's public sub-routes (`/products/[slug]`, `/catalog`, `/bespoke`, `/journal`). Aligned with Architecture Decision Record ADR-0012, this design system upgrade eliminates nested grey container cards (`rounded-2xl/3xl border bg-surface`), replaces clipped horizontal scroll rails with responsive flex-wrapping tags, introduces monumental Playfair serif typography, and unifies navigational affordances using editorial diagonal arrows (`↗`).
 
 ---
 

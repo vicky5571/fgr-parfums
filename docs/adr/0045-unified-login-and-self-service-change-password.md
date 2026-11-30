@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-Under `ADR-0043`, FRG Parfume introduced a three-tier role hierarchy (`superadmin` > `admin` > `customer`), synced `public.profiles` (`is_active`, `must_change_password`), and built `/admin/users` where administrators issue one-time 16-character CSPRNG passwords for both customers and staff. Auditing the live codebase (`ee41512`) exposes three concrete user-authentication and security gaps:
+Under `ADR-0043`, FGR Parfums introduced a three-tier role hierarchy (`superadmin` > `admin` > `customer`), synced `public.profiles` (`is_active`, `must_change_password`), and built `/admin/users` where administrators issue one-time 16-character CSPRNG passwords for both customers and staff. Auditing the live codebase (`ee41512`) exposes three concrete user-authentication and security gaps:
 
 1. **No Customer Login or Account Route Exists:** Only `/admin/login` ([src/app/admin/login/page.tsx](../../src/app/admin/login/page.tsx)) and [src/components/admin/LoginForm.tsx](../../src/components/admin/LoginForm.tsx) exist, calling [loginAdminAction](../../src/actions/auth.ts) which signs out any `'customer'` user immediately. Accounts created with `'customer'` role in `/admin/users` have nowhere to sign in or manage credentials.
 2. **Duplicate Login Risk vs Single Shared Form:** Maintaining separate `/login` and `/admin/login` forms duplicates validation, theming (`ADR-0036`), and EN/ID i18n copy (`ADR-0041`) for identical email/password authentication. A single shared login form with role-aware post-login routing eliminates UI duplication while keeping role enforcement strictly on the server.

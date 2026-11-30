@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary & Goals
 
-This specification defines the architectural design, DOM geometry, visual state machine, and accessibility (a11y) standards for the **Accessible Atelier Custom Checkbox** component (`src/components/ui/Checkbox.tsx`) across FRG Parfume.
+This specification defines the architectural design, DOM geometry, visual state machine, and accessibility (a11y) standards for the **Accessible Atelier Custom Checkbox** component (`src/components/ui/Checkbox.tsx`) across FGR Parfums.
 
 ### Objectives
 1. **Atelier Visual Luxury**: Eliminate intrusive browser-native blue controls (`#0075FF`), replacing them with bespoke dark atelier checkboxes utilizing amber-gold (`amber-500`) and emerald (`emerald-500`) accents.

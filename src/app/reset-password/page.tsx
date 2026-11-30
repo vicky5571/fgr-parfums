@@ -9,8 +9,8 @@ import { isSupabaseConfigured } from '../../lib/supabase/env.ts';
 import { peekMemoryRecoveryTokenEmail, resolveAuthenticatedActor } from '../../lib/users-data.ts';
 
 export const metadata: Metadata = {
-  title: 'Reset Password — FRG Parfume',
-  description: 'Set a new password for your FRG Parfume account.',
+  title: 'Reset Password — FGR Parfums',
+  description: 'Set a new password for your FGR Parfums account.',
 };
 
 async function ResetPasswordContent({
@@ -20,7 +20,7 @@ async function ResetPasswordContent({
 }) {
   const { token } = await searchParams;
   const cookieStore = await cookies();
-  const hasRecoveryCookie = cookieStore.get('frg_recovery_flow')?.value === '1';
+  const hasRecoveryCookie = cookieStore.get('fgr_recovery_flow')?.value === '1';
   const actor = await resolveAuthenticatedActor();
 
   if (isSupabaseConfigured()) {

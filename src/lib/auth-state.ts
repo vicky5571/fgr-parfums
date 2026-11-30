@@ -109,7 +109,7 @@ export function resolveSiteOrigin(opts: {
 /** Parse UI role hint cookie safely without matching unrelated cookie names. */
 export function parseRoleFromCookieString(cookieHeader: string): UserRole | null {
   if (!cookieHeader || typeof cookieHeader !== 'string') return null;
-  const match = cookieHeader.match(/(?:^|;\s*)frg_ui_role=(superadmin|admin|customer)(?:;|$)/);
+  const match = cookieHeader.match(/(?:^|;\s*)fgr_ui_role=(superadmin|admin|customer)(?:;|$)/);
   return match ? (match[1] as UserRole) : null;
 }
 

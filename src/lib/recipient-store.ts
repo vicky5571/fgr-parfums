@@ -11,7 +11,7 @@ import {
 import { COMMON_DICTIONARY } from './i18n/common.ts';
 import { useLanguage } from './i18n/language-context.ts';
 
-export const RECIPIENT_STORAGE_KEY = 'frg_perfume_recipient_v1';
+export const RECIPIENT_STORAGE_KEY = 'fgr_perfums_recipient_v1';
 const EMPTY_RECIPIENT: RecipientDetails = {
   customerName: '',
   shippingAddress: '',

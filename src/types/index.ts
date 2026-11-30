@@ -1,5 +1,5 @@
 /**
- * Single Source of Truth (SSOT) — Core Domain Types for FRG Parfume
+ * Single Source of Truth (SSOT) — Core Domain Types for FGR Parfums
  * All entity interfaces, data models, and schemas MUST be imported from here.
  * Aligned with ADR-0001 (Fully Normalized Relational Schema).
  */

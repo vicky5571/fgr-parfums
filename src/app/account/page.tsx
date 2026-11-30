@@ -7,8 +7,8 @@ import { AccountDashboardClient } from '../../components/auth/AccountDashboardCl
 import { resolveAuthenticatedActor } from '../../lib/users-data.ts';
 
 export const metadata: Metadata = {
-  title: 'My Account — FRG Parfume',
-  description: 'Manage your FRG Parfume credentials and account security.',
+  title: 'My Account — FGR Parfums',
+  description: 'Manage your FGR Parfums credentials and account security.',
 };
 
 async function AccountContent() {

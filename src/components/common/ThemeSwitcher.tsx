@@ -19,7 +19,7 @@ export function ThemeSwitcher() {
     setTheme(nextTheme);
     document.documentElement.setAttribute('data-theme', nextTheme);
     try {
-      localStorage.setItem('frg_theme', nextTheme);
+      localStorage.setItem('fgr_theme', nextTheme);
     } catch {
       // Ignore storage errors in restricted contexts
     }

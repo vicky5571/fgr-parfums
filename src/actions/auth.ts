@@ -27,12 +27,12 @@ import {
 import { performChangeOwnPassword } from '../lib/users-service.ts';
 
 function clearAuthCookies(cookieStore: Awaited<ReturnType<typeof cookies>>): void {
-  cookieStore.delete('frg_admin_session');
-  cookieStore.delete('frg_auth_role');
-  cookieStore.delete('frg_admin_role');
-  cookieStore.delete('frg_admin_email');
-  cookieStore.delete('frg_ui_role');
-  cookieStore.delete('frg_recovery_flow');
+  cookieStore.delete('fgr_admin_session');
+  cookieStore.delete('fgr_auth_role');
+  cookieStore.delete('fgr_admin_role');
+  cookieStore.delete('fgr_admin_email');
+  cookieStore.delete('fgr_ui_role');
+  cookieStore.delete('fgr_recovery_flow');
 }
 
 /** Authenticates any active user (superadmin, admin, or customer) via email and password. */
@@ -92,11 +92,11 @@ export async function loginAction(formData: FormData): Promise<LoginActionResult
   const offlineRole: UserRole = matchedProfile ? matchedProfile.role : 'superadmin';
   const baseOpts = { path: '/', sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production' };
   const cookieStore = await cookies();
-  cookieStore.set('frg_admin_session', 'authenticated', { ...baseOpts, httpOnly: true });
-  cookieStore.set('frg_auth_role', offlineRole, { ...baseOpts, httpOnly: true });
-  cookieStore.set('frg_admin_role', offlineRole, { ...baseOpts, httpOnly: true });
-  cookieStore.set('frg_admin_email', normalizedEmail, { ...baseOpts, httpOnly: true });
-  cookieStore.set('frg_ui_role', offlineRole, { ...baseOpts, httpOnly: false });
+  cookieStore.set('fgr_admin_session', 'authenticated', { ...baseOpts, httpOnly: true });
+  cookieStore.set('fgr_auth_role', offlineRole, { ...baseOpts, httpOnly: true });
+  cookieStore.set('fgr_admin_role', offlineRole, { ...baseOpts, httpOnly: true });
+  cookieStore.set('fgr_admin_email', normalizedEmail, { ...baseOpts, httpOnly: true });
+  cookieStore.set('fgr_ui_role', offlineRole, { ...baseOpts, httpOnly: false });
 
   return { success: true, redirectTo: resolvePostLoginRedirect(offlineRole, rawNext) };
 }
@@ -147,7 +147,7 @@ export async function completePasswordResetAction(
   input: CompletePasswordResetInput
 ): Promise<CompletePasswordResetResult> {
   const cookieStore = await cookies();
-  const hasRecoveryCookie = cookieStore.get('frg_recovery_flow')?.value === '1';
+  const hasRecoveryCookie = cookieStore.get('fgr_recovery_flow')?.value === '1';
   const actor = await resolveAuthenticatedActor();
 
   if (isSupabaseConfigured() && (!hasRecoveryCookie || !actor)) {

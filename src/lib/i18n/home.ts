@@ -16,7 +16,7 @@ export const HOME_DICTIONARY: Record<AppLanguage, HomeMessages> = {
       ],
       act1Title: 'Scents that hold memory.',
       act1Body:
-        'FRG Parfume crafts fragrances from quiet Indonesian moments worth keeping. Each bottle preserves one enduring memory.',
+        'FGR Parfums crafts fragrances from quiet Indonesian moments worth keeping. Each bottle preserves one enduring memory.',
       exploreCollectionCta: 'Explore Full Collection',
       act2Eyebrow: 'Memory Line 01',
       act2Title: 'After Sunrise',
@@ -66,7 +66,7 @@ export const HOME_DICTIONARY: Record<AppLanguage, HomeMessages> = {
       quoteLine2: 'It speaks quietly through the warmth of skin,',
       quoteLine3: 'leaving an impression that endures.\u201d',
       paragraph:
-        'Every FRG Parfume formula is blended by hand using botanical distillations across the Nusantara archipelago and beyond, aged in small batches to preserve emotional clarity and depth.',
+        'Every FGR Parfums formula is blended by hand using botanical distillations across the Nusantara archipelago and beyond, aged in small batches to preserve emotional clarity and depth.',
     },
     guide: {
       eyebrow: 'Olfactory Guide',
@@ -102,7 +102,7 @@ export const HOME_DICTIONARY: Record<AppLanguage, HomeMessages> = {
       ],
       act1Title: 'Wangi yang menyimpan ingatan.',
       act1Body:
-        'FRG Parfume meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi.',
+        'FGR Parfums meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi.',
       exploreCollectionCta: 'Jelajahi Seluruh Koleksi',
       act2Eyebrow: 'Memory Line 01',
       act2Title: 'After Sunrise',
@@ -152,7 +152,7 @@ export const HOME_DICTIONARY: Record<AppLanguage, HomeMessages> = {
       quoteLine2: 'Ia berbicara pelan melalui kehangatan kulit,',
       quoteLine3: 'meninggalkan jejak ingatan yang abadi.\u201d',
       paragraph:
-        'Setiap formula FRG Parfume diracik tangan dari distilasi bahan alami Nusantara dan belahan dunia. Diproduksi dalam batch terbatas untuk menjaga kemurnian dan kedalaman emosional aroma.',
+        'Setiap formula FGR Parfums diracik tangan dari distilasi bahan alami Nusantara dan belahan dunia. Diproduksi dalam batch terbatas untuk menjaga kemurnian dan kedalaman emosional aroma.',
     },
     guide: {
       eyebrow: 'Panduan Olfaktori',

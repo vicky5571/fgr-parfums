@@ -15,7 +15,7 @@ Three product and technical limitations emerge for first-time visitors:
 1. **No Structured Beginner Entry Ramp:** Visitors unfamiliar with perfumery (how Top/Heart/Base pyramid notes evolve, Eau de Parfum 20% vs Extrait de Parfum 35% longevity, or proper pulse-point application rituals) lack a quick 1-2-3 educational guide below `BrandManifesto` before entering `/catalog` or `/bespoke`.
 2. **Homepage CMS Sync Gap (`src/app/page.tsx` Line 13):** `HomePage` synchronously calls `getAllArticles()` (reading in-memory `MOCK_JOURNAL_ARTICLES`) rather than `await fetchLiveArticles()` (used by `/journal`). Consequently, articles published or edited in `/admin/journal` fail to appear on `/`, even though `src/actions/journal.ts` already invokes `revalidatePath('/')`.
 3. **Portfolio Fit Constraints:**
-   - FRG Parfume offers **EDP (20%)** and **Extrait de Parfum (35%)**—adapting competitor copy referencing "EDT vs EDP" or a hardcoded "8 articles" count (when `mock-journal.ts` seeds 3) would confuse buyers.
+   - FGR Parfums offers **EDP (20%)** and **Extrait de Parfum (35%)**—adapting competitor copy referencing "EDT vs EDP" or a hardcoded "8 articles" count (when `mock-journal.ts` seeds 3) would confuse buyers.
    - The new band must preserve Dual-Canvas theming (`--bg`, `--surface`, `--line`, `--ink`, `--muted`, `--accent` per ADR-0003), `< 250 LOC` file bounds, and zero external dependencies.
 
 ---
@@ -65,8 +65,8 @@ We adopt **Option 2: Additive Live-Fed `OlfactoryGuideSection` Above Untouched `
 
 ### 4.3 Dual-Canvas Presentation Contract (`src/components/home/OlfactoryGuideSection.tsx`)
 - Zero client state or JavaScript event listeners (renders pure static SSR HTML with CSS hover transitions and optional `content-visibility: auto`).
-- Uses FRG design tokens exclusively (`--surface`, `--line`, `--ink`, `--muted`, `--accent`) per ADR-0003 so Light Atelier (`#1A00AA` / `#F6F6F7`) and Dark Noir (`#8F80FF` / `#111113`) render cleanly.
-- Left column: inline SVG concentric horizon arcs motif (`--accent`), eyebrow `"Panduan Olfaktori"`, display serif heading (`"Baru mengenal dunia parfum?"`), honest non-numeric copy highlighting FRG's concentrations and notes, and contrast pill `<Link href="/journal">` (`"Buka Panduan Parfum"`).
+- Uses FGR design tokens exclusively (`--surface`, `--line`, `--ink`, `--muted`, `--accent`) per ADR-0003 so Light Atelier (`#1A00AA` / `#F6F6F7`) and Dark Noir (`#8F80FF` / `#111113`) render cleanly.
+- Left column: inline SVG concentric horizon arcs motif (`--accent`), eyebrow `"Panduan Olfaktori"`, display serif heading (`"Baru mengenal dunia parfum?"`), honest non-numeric copy highlighting FGR's concentrations and notes, and contrast pill `<Link href="/journal">` (`"Buka Panduan Parfum"`).
 - Right column: hairline-divided indexed rows (`01`, `02`, `03`) linking each entry directly to `/journal/${article.slug}` with hover chevron reveal.
 - `EditorialTeasers.tsx` remains structurally unmodified beneath it.
 

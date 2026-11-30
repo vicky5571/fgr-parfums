@@ -9,7 +9,7 @@
 
 ## 1. Overview & Strategy
 
-Implementation Plan ini merinci eksekusi adaptasi sistem desain butik wewangian independen (*Adaptive Dual-Canvas Haute Perfumery*) untuk **FRG Parfume**. Sistem ini menghadirkan kanvas adaptif *Light Atelier* (`#FFFFFF`) dan *Dark Noir* (`#000000`), didukung *Apothecary Running Ticker*, *Hairline Editorial Product Cards*, *Fragrance Pyramid Visualizer* 3 lapis, dan penjamin anti-kedip *Zero-FOUC* tanpa dependensi library eksternal.
+Implementation Plan ini merinci eksekusi adaptasi sistem desain butik wewangian independen (*Adaptive Dual-Canvas Haute Perfumery*) untuk **FGR Parfums**. Sistem ini menghadirkan kanvas adaptif *Light Atelier* (`#FFFFFF`) dan *Dark Noir* (`#000000`), didukung *Apothecary Running Ticker*, *Hairline Editorial Product Cards*, *Fragrance Pyramid Visualizer* 3 lapis, dan penjamin anti-kedip *Zero-FOUC* tanpa dependensi library eksternal.
 
 ---
 
@@ -46,7 +46,7 @@ Implementation Plan ini merinci eksekusi adaptasi sistem desain butik wewangian 
   - Gunakan `bg-[var(--accent)]`, `text-[var(--bg)]` (atau kontras tajam), font-mono tracking lebar.
   - Implementasikan CSS marquee berjalan mulus dengan jeda saat hover (`hover:[animation-play-state:paused]`).
 - [ ] **Task 2.2:** Buat komponen `src/components/common/Header.tsx`:
-  - Tampilkan logo `FRG PARFUME`, navigasi katalog, dan embed `ThemeSwitcher`.
+  - Tampilkan logo `FGR PARFUMS`, navigasi katalog, dan embed `ThemeSwitcher`.
   - Berikan styling `border-b border-[var(--line)] bg-[var(--bg)]/90 backdrop-blur-md`.
 - [ ] **Gate 2:** Jalankan `npm run drift:check` untuk memastikan komponen <250 LOC.
 

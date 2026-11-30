@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-Kartu produk FRG Parfume sebelumnya masih mengadopsi struktur marketplace generik (dibungkus border kotak tebal, stiker badge ketersediaan dan gender mengambang di atas foto botol, chips aroma yang padat, dan tombol checkout bertumpuk). 
+Kartu produk FGR Parfums sebelumnya masih mengadopsi struktur marketplace generik (dibungkus border kotak tebal, stiker badge ketersediaan dan gender mengambang di atas foto botol, chips aroma yang padat, dan tombol checkout bertumpuk). 
 
 Berdasarkan acuan butik wewangian independen bertaraf internasional (*Rhen Atelier* - `rhenatelier.store`), estetika *haute perfumery* mengutamakan kebersihan visual (*quiet luxury*), fokus absolut pada karya seni fotografi botol parfum dengan *ambient mood lighting*, dan hirarki tipografi 4 baris yang tenang dan berwibawa.
 
@@ -57,7 +57,7 @@ Masalah keputusan: Bagaimana mentransformasikan komponen `ProductCard.tsx` menja
 
 ## 4. Decision: Option A (Pure Rhen Atelier Mirroring)
 
-Diputuskan untuk menerapkan **Opsi A** sebagai arsitektur kartu produk standar FRG Parfume:
+Diputuskan untuk menerapkan **Opsi A** sebagai arsitektur kartu produk standar FGR Parfums:
 
 ### 4.1 Mood Spotlight Mapping
 Latar belakang foto botol diberikan efek ambient radial glow CSS otomatis berdasarkan kata kunci aroma produk:

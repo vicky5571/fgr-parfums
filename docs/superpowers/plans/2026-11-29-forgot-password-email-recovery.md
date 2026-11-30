@@ -21,7 +21,7 @@
 | `src/lib/users-supabase.ts` | Modify | Add `completeSupabasePasswordRecovery()` (`updateUserById`, `must_change_password=false`, `signOut('global')`) | `~210 LOC` |
 | `src/lib/auth-recovery-service.ts` | Create | `performRequestPasswordReset()` + `performCompletePasswordReset()` (keeps `users-service.ts` untouched at `246` LOC) | `~105 LOC` |
 | `src/actions/auth.ts` | Modify | Add `requestPasswordResetAction()` & `completePasswordResetAction()`, cookie/session cleanup | `~195 LOC` |
-| `src/app/auth/callback/route.ts` | Create | Verify PKCE `code` / `token_hash`, enforce `is_active` + `!isUserBanned`, set `frg_recovery_flow=1` | `~85 LOC` |
+| `src/app/auth/callback/route.ts` | Create | Verify PKCE `code` / `token_hash`, enforce `is_active` + `!isUserBanned`, set `fgr_recovery_flow=1` | `~85 LOC` |
 | `src/lib/i18n/auth.ts` | Modify | Add EN/ID `forgotPassword` & `resetPassword` dictionaries | `~230 LOC` |
 | `src/components/auth/LoginForm.tsx` | Modify | Add `'signin' | 'forgot'` mode toggle, `initialEmail`, `?reset=success|error` banners | `~175 LOC` |
 | `src/app/login/page.tsx` | Modify | Read `?next`, `?reset`, `?email` cleanly inside `<Suspense>` | `~60 LOC` |
@@ -43,7 +43,7 @@
 ### Phase 2: Recovery Service, Server Actions, `/auth/callback` & EN/ID Copy
 - [x] Add `completeSupabasePasswordRecovery()` in `src/lib/users-supabase.ts`.
 - [x] Create `src/lib/auth-recovery-service.ts` (`performRequestPasswordReset`, `performCompletePasswordReset`) and wire `requestPasswordResetAction` + `completePasswordResetAction` into `src/actions/auth.ts`.
-- [x] Create `src/app/auth/callback/route.ts` supporting PKCE `code` & `token_hash` verification, `is_active` + `!isUserBanned` checks, and `frg_recovery_flow=1` cookie.
+- [x] Create `src/app/auth/callback/route.ts` supporting PKCE `code` & `token_hash` verification, `is_active` + `!isUserBanned` checks, and `fgr_recovery_flow=1` cookie.
 - [x] Extend `src/lib/i18n/auth.ts` + `tests/i18n.test.ts`, and document `NEXT_PUBLIC_SITE_URL` in `.env.example`.
 - **Verification Gate 2:** `npm run drift:check`, `npm test`, and `npx tsc --noEmit` compile with `0` errors.
 

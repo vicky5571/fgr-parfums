@@ -1,4 +1,4 @@
-# ADR-0041: Shared EN/ID Localization Dictionary, Client Context (`frg_lang`), and Pill Toggle Architecture
+# ADR-0041: Shared EN/ID Localization Dictionary, Client Context (`fgr_lang`), and Pill Toggle Architecture
 
 - **Status:** Accepted
 - **Date:** 2026-11-29
@@ -9,9 +9,9 @@
 
 ## 1. Context & Business Problem
 
-Across FRG Parfume, customer-facing and backoffice UI copy is currently hardcoded in an inconsistent mix of English, Indonesian, and French perfumery terms—often inside the same component or screen:
+Across FGR Parfums, customer-facing and backoffice UI copy is currently hardcoded in an inconsistent mix of English, Indonesian, and French perfumery terms—often inside the same component or screen:
 1. **Navigation & Storefront Copy Drift:** [Header.tsx](../../src/components/common/Header.tsx) places English `"Home"` beside Indonesian `"Katalog"`, `"Jurnal"`, and `"Keranjang Belanja"`; [VideoStoryHero.tsx](../../src/components/home/VideoStoryHero.tsx) (`242` LOC) and [BrandManifesto.tsx](../../src/components/home/BrandManifesto.tsx) (`210` LOC) mix `"Memory Line 01"`, `"Top/Heart/Base"`, `"BOTANICAL ORIGIN"`, and `"72-Hour Aging"` directly with Indonesian narrative prose; [ProductCard.tsx](../../src/components/catalog/ProductCard.tsx) mixes `"Eau de Parfum · MEN"` with `"Mulai Rp..."` and `"Lihat produk"`.
-2. **Backoffice Copy Drift (`/admin/*`):** [AdminLayout](../../src/app/admin/layout.tsx) (`57` LOC) renders `"FRG Parfume Backoffice Management System © 2026"` alongside `"Katalog & Stok"`, `"Lihat Etalase Publik ↗"`, and `"Keluar"`, while tables and modals mix `"Ready"`/`"PO"` with `"Habis"` and Indonesian form labels.
+2. **Backoffice Copy Drift (`/admin/*`):** [AdminLayout](../../src/app/admin/layout.tsx) (`57` LOC) renders `"FGR Parfums Backoffice Management System © 2026"` alongside `"Katalog & Stok"`, `"Lihat Etalase Publik ↗"`, and `"Keluar"`, while tables and modals mix `"Ready"`/`"PO"` with `"Habis"` and Indonesian form labels.
 3. **Hardcoded Pure Helper Output:** [journal-utils.ts](../../src/lib/journal-utils.ts) (`formatArticleDate()` with hardcoded `MONTHS`) and [note-story.ts](../../src/lib/note-story.ts) (`FALLBACK_PARAGRAPH`) return strictly Indonesian strings, and metadata exports default globally to Indonesian.
 
 ### Business Requirements & Operational Constraints
@@ -25,8 +25,8 @@ Across FRG Parfume, customer-facing and backoffice UI copy is currently hardcode
 
 ## 2. Options Considered
 
-### Option 1: Zero-Dependency Modular Dictionary (`src/lib/i18n/`) + React `LanguageProvider` (`frg_lang` in `localStorage`) (Chosen)
-- **Mechanism:** Keep all routes unprefixed (`/`, `/catalog`, `/products/[slug]`, `/bespoke`, `/journal`, `/cart`, `/admin/*`). Author strictly typed `EN`/`ID` dictionaries split into domain modules under `src/lib/i18n/` (`< 250 LOC` each) paired with a React Context `LanguageProvider` mounted in root [src/app/layout.tsx](../../src/app/layout.tsx), persisting `'en' | 'id'` (default `'en'`) under `localStorage` key `frg_lang` alongside an inline `<head>` pre-paint script updating `document.documentElement.lang`.
+### Option 1: Zero-Dependency Modular Dictionary (`src/lib/i18n/`) + React `LanguageProvider` (`fgr_lang` in `localStorage`) (Chosen)
+- **Mechanism:** Keep all routes unprefixed (`/`, `/catalog`, `/products/[slug]`, `/bespoke`, `/journal`, `/cart`, `/admin/*`). Author strictly typed `EN`/`ID` dictionaries split into domain modules under `src/lib/i18n/` (`< 250 LOC` each) paired with a React Context `LanguageProvider` mounted in root [src/app/layout.tsx](../../src/app/layout.tsx), persisting `'en' | 'id'` (default `'en'`) under `localStorage` key `fgr_lang` alongside an inline `<head>` pre-paint script updating `document.documentElement.lang`.
 - **Navbar Toggle UI:** Mount `<LanguageSwitcher />` (a simple rounded pill showing active `"EN"` or `"ID"` without currency, switching `EN` $\leftrightarrow$ `ID` in 1 click) + vertical `|` separator directly beside `<ThemeSwitcher />` inside both [Header.tsx](../../src/components/common/Header.tsx) and [src/app/admin/layout.tsx](../../src/app/admin/layout.tsx).
 - **Pros:** Zero external npm packages; zero disruption to `next.config.ts` (`cacheComponents: true`, `partialPrefetching: true`) and `ADR-0019` static storefront shells; instant in-session toggle without losing `/bespoke` wizard progress, `/catalog` filters, or open modal state; keeps complex coordinators strictly `< 250 LOC`.
 - **Cons:** SSR emits default English (`en`) HTML before client hydration switches copy for returning Indonesian (`id`) visitors (brief ~1-frame initial swap on hard load); static `<Metadata>` HTML stays English-default at build time; Server Components containing translatable UI copy must delegate display text to compact client text/view leaves.
@@ -37,7 +37,7 @@ Across FRG Parfume, customer-facing and backoffice UI copy is currently hardcode
 - **Cons:** High blast radius across every route directory, every `<Link href>`, active-tab checks (`pathname.startsWith`), Server Action `revalidatePath()` calls (`catalog.ts`, `journal.ts`, `notes.ts`, `bespoke-vessels.ts`), and `src/middleware.ts` admin auth matcher; toggling language triggers navigation that interrupts active client form/wizard state.
 
 ### Option 3: External `next-intl` Runtime + Dynamic `cookies()` Server Locale Resolution
-- **Mechanism:** Install `next-intl` and read `frg_lang` cookies inside Server Layouts/Pages under `<Suspense>`.
+- **Mechanism:** Install `next-intl` and read `fgr_lang` cookies inside Server Layouts/Pages under `<Suspense>`.
 - **Pros:** Built-in ICU message formatting helpers and cookie-driven SSR parity without URL prefixes.
 - **Cons:** Adds third-party npm dependencies (breaking the repo's zero-dep discipline across `ADR-0013`–`ADR-0022`) and forces request-time `cookies()` lookups inside public storefront trees, degrading edge static/PPR caching under `Next.js 16 cacheComponents: true` (`ADR-0019` violation).
 
@@ -55,14 +55,14 @@ Across FRG Parfume, customer-facing and backoffice UI copy is currently hardcode
 
 ## 4. Decision & Architectural Contracts
 
-We adopt **Option 1: Zero-Dependency Modular Dictionary (`src/lib/i18n/`) + React `LanguageProvider` (`frg_lang` in `localStorage`)**.
+We adopt **Option 1: Zero-Dependency Modular Dictionary (`src/lib/i18n/`) + React `LanguageProvider` (`fgr_lang` in `localStorage`)**.
 
 1. **SSOT Types, Default & Pre-Paint Hydration Guard (`src/types/i18n.ts`, `src/app/layout.tsx`):**
    - Define `export const SUPPORTED_LANGUAGES = ['en', 'id'] as const; export type AppLanguage = (typeof SUPPORTED_LANGUAGES)[number];` in a dedicated types slice (`src/types/i18n.ts`) re-exported from [src/types/index.ts](../../src/types/index.ts), keeping `src/types/index.ts` strictly `< 250 LOC` (`237 -> 238`).
-   - Root [src/app/layout.tsx](../../src/app/layout.tsx) defaults `<html lang="en">` cleanly for zero-mismatch English SSR, mounts a pre-paint `<script>` syncing `document.documentElement.lang` from `localStorage.getItem('frg_lang')` (`'en' | 'id'`, default `'en'`), and wraps `{children}` inside `<LanguageProvider>`.
+   - Root [src/app/layout.tsx](../../src/app/layout.tsx) defaults `<html lang="en">` cleanly for zero-mismatch English SSR, mounts a pre-paint `<script>` syncing `document.documentElement.lang` from `localStorage.getItem('fgr_lang')` (`'en' | 'id'`, default `'en'`), and wraps `{children}` inside `<LanguageProvider>`.
 2. **Unified Toggle UI (`src/components/common/LanguageSwitcher.tsx`):**
    - Renders a compact rounded pill button showing active **`EN`** or **`ID`** cleanly without currency labels (zero emojis per `ADR-0014` & `drift-check.ts`), toggling between `'en'` and `'id'` in one click (matching `ThemeSwitcher` interaction simplicity) alongside an SSR `mounted` geometry placeholder (`opacity-0`) to eliminate hydration drift.
-   - Mounted directly beside `<ThemeSwitcher />` separated by an explicit hairline vertical `|` separator inside **both** [Header.tsx](../../src/components/common/Header.tsx) (desktop utility cluster + clean row inside mobile drawer) and [src/app/admin/layout.tsx](../../src/app/admin/layout.tsx) — sharing the single `frg_lang` preference cleanly across Storefront and Backoffice (`ADR-0036` symmetry).
+   - Mounted directly beside `<ThemeSwitcher />` separated by an explicit hairline vertical `|` separator inside **both** [Header.tsx](../../src/components/common/Header.tsx) (desktop utility cluster + clean row inside mobile drawer) and [src/app/admin/layout.tsx](../../src/app/admin/layout.tsx) — sharing the single `fgr_lang` preference cleanly across Storefront and Backoffice (`ADR-0036` symmetry).
 3. **Domain-Sliced Dictionary Structure (`src/lib/i18n/`):**
    - Organize translation strings and resolvers cleanly under `src/lib/i18n/` per domain slice (`common.ts`, `home.ts`, `catalog.ts`, `bespoke.ts`, `journal-cart.ts`, `admin.ts`, `index.ts`) so **every single module remains comfortably `< 250 LOC`**, reusable inside React client components (`useTranslation()`) and pure helper functions (`locale: AppLanguage = 'en'`).
 4. **Scope A Boundaries (Zero DB Schema Migration & WhatsApp CS Protection):**
@@ -79,6 +79,6 @@ We adopt **Option 1: Zero-Dependency Modular Dictionary (`src/lib/i18n/`) + Reac
 - Keeps existing tight components (`VideoStoryHero.tsx` `242` LOC, `FragrancePyramidFields.tsx` `243` LOC, `ProductFormCoordinator.tsx` `234` LOC, `JournalFormCoordinator.tsx` `237` LOC, `BespokeCoordinator.tsx` `236` LOC, `ReviewStep.tsx` `235` LOC) strictly `< 250 LOC` by moving bilingual string maps into external `src/lib/i18n/*` files.
 
 ### Accepted Negative Consequences / Technical Debt
-- Returning visitors whose saved `frg_lang` is `'id'` render default English (`en`) HTML during initial SSR paint and switch cleanly to Indonesian immediately upon React client mount (~1 frame swap on hard page reloads).
+- Returning visitors whose saved `fgr_lang` is `'id'` render default English (`en`) HTML during initial SSR paint and switch cleanly to Indonesian immediately upon React client mount (~1 frame swap on hard page reloads).
 - Server-rendered SEO `<Metadata>` (`title`, `description`) uses the default English strings rather than dynamic per-request localized HTML tags.
 - Under Scope A, live database rows already saved in Postgres in Indonesian (such as custom product descriptions, custom note stories, or admin journal posts) continue displaying in their authored language regardless of toggle until edited by admins or a future bilingual DB migration (Scope B) is commissioned.

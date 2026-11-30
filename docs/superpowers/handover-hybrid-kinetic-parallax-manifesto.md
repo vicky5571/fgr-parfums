@@ -294,7 +294,7 @@ export function BrandManifesto() {
             'mt-8 max-w-xl font-sans text-xs sm:text-sm font-light leading-relaxed text-white/55'
           )}
         >
-          Setiap formula FRG Parfume diracik tangan dari distilasi bahan alami Nusantara dan belahan dunia. Diproduksi dalam batch terbatas untuk menjaga kemurnian dan kedalaman emosional aroma.
+          Setiap formula FGR Parfums diracik tangan dari distilasi bahan alami Nusantara dan belahan dunia. Diproduksi dalam batch terbatas untuk menjaga kemurnian dan kedalaman emosional aroma.
         </p>
 
         <div className="mt-14 h-px w-48 bg-white/15" aria-hidden="true">

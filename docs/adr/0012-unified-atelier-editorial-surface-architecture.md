@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-As FRG Parfume matured from initial functional scaffolding toward its brand identity (Haute Parfumerie Indonesia), a stark aesthetic inconsistency emerged between the homepage and the sub-routes (`/products/[slug]`, `/catalog`, `/bespoke`, `/journal`).
+As FGR Parfums matured from initial functional scaffolding toward its brand identity (Haute Parfumerie Indonesia), a stark aesthetic inconsistency emerged between the homepage and the sub-routes (`/products/[slug]`, `/catalog`, `/bespoke`, `/journal`).
 
 ### The Deficiencies
 1. **Pervasive Grey Card Enclosures**: Pages were dominated by generic nested card boxes (`rounded-2xl/3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8`). On `/products/[slug]`, the primary photo gallery sat inside an artificial grey box that shrank the imagery; on `/catalog`, filters were trapped in an elevated card; on `/bespoke`, the bespoke process was broken into isolated boxes.

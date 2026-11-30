@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-On the FRG Parfume homepage, two secondary brand destinations require teaser presence:
+On the FGR Parfums homepage, two secondary brand destinations require teaser presence:
 1. **Olfactory Journal (`/journal`)**: Educates consumers on Indonesian botanical raw materials (Sandalwood, Patchouli, Resins), formulation architecture, and application rituals.
 2. **Bespoke Perfumery (`/bespoke`)**: Invites private clients to bespoke fragrance consultation via WhatsApp.
 

@@ -8,7 +8,7 @@
 
 ## 1. Context & Business Problem
 
-FRG Parfume adalah brand parfum B2C lokal yang menjual wewangian secara daring dengan alur checkout via WhatsApp. Produk parfum memiliki karakteristik domain unik:
+FGR Parfums adalah brand parfum B2C lokal yang menjual wewangian secara daring dengan alur checkout via WhatsApp. Produk parfum memiliki karakteristik domain unik:
 1. **Fragrance Pyramid (Piramida Aroma):** Terdiri dari Top Notes, Middle/Heart Notes, dan Base Notes. Konsumen parfum sering mencari wewangian berdasarkan bahan aroma tertentu (misalnya "cari parfum dengan note Vanilla atau Bergamot").
 2. **Varian Ukuran & Harga:** Satu formula parfum dapat dijual dalam berbagai botol ukuran (30ml, 50ml, Discovery Set) dengan harga dan ketersediaan stok yang berbeda.
 3. **Status Ketersediaan Stok:** Karena transaksi final terjadi di WhatsApp tanpa integrasi langsung ke stok gudang, sistem tidak menggunakan counter kuantitas numerik, melainkan status ketersediaan di level varian (`IN_STOCK`, `OUT_OF_STOCK`, `PRE_ORDER`).

@@ -20,7 +20,7 @@ In `/bespoke`, fragrance ingredients are dynamically governed by Admin master da
    - `getBottleGeometry(is50ml: boolean)` in `src/lib/bottle-geometry.ts` calibrates SVG layers (`flacon`, cap, liquid polygons) strictly for `30ml` and `50ml` silhouettes; arbitrary custom ml sizes cannot be introduced without bespoke vector artwork.
    - `/bespoke` (`src/app/bespoke/page.tsx`) builds statically at compile time, requiring `revalidatePath('/bespoke')` whenever Admin toggles bottle availability or pricing.
    - `src/types/index.ts` is at 242 LOC against the strict `< 250 LOC` invariant (`scripts/drift-check.ts`). New vessel types must live in a dedicated sub-module and be re-exported cleanly.
-   - FRG Parfume operates as a boutique WhatsApp-CS catalog storefront (no online cart payment gateway or numeric warehouse ERP decrementing; bespoke orders already include a 3–7 day cold maceration window, making a `PRE_ORDER` state redundant for empty bottles).
+   - FGR Parfums operates as a boutique WhatsApp-CS catalog storefront (no online cart payment gateway or numeric warehouse ERP decrementing; bespoke orders already include a 3–7 day cold maceration window, making a `PRE_ORDER` state redundant for empty bottles).
 
 ---
 

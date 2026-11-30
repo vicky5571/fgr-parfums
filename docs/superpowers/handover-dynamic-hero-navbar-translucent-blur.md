@@ -130,7 +130,7 @@ export function Header({ showBackLink = false, isFixed = false, dynamicHero = fa
               isHeroActive ? 'text-white hover:text-white/80' : 'text-[var(--ink)] hover:opacity-80'
             }`}
           >
-            FRG PARFUME
+            FGR PARFUMS
           </Link>
           <span
             className={`hidden lg:inline-block font-mono text-[9px] uppercase tracking-[0.2em] border-l pl-6 ${

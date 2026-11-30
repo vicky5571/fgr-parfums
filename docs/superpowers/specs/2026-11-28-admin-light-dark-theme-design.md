@@ -12,9 +12,9 @@
 
 ## 1. Executive Summary
 
-This specification defines a shared Light Atelier / Dark Noir theme toggle and full dual-theme styling parity across FRG Parfume's backoffice (`src/app/admin/**`, `src/components/admin/**`) and shared UI primitives (`src/components/ui/Checkbox.tsx`, `src/components/ui/Select.tsx`) under [ADR-0036](../../adr/0036-shared-admin-light-dark-theme-and-semantic-status-tokens.md):
+This specification defines a shared Light Atelier / Dark Noir theme toggle and full dual-theme styling parity across FGR Parfums's backoffice (`src/app/admin/**`, `src/components/admin/**`) and shared UI primitives (`src/components/ui/Checkbox.tsx`, `src/components/ui/Select.tsx`) under [ADR-0036](../../adr/0036-shared-admin-light-dark-theme-and-semantic-status-tokens.md):
 
-1. **Shared `frg_theme` Toggle (`src/app/admin/layout.tsx`, `src/components/common/ThemeSwitcher.tsx`):** Mounts existing `<ThemeSwitcher />` inside `AdminLayout`'s sticky header so switching Light/Dark updates `<html data-theme>` across both `/admin/*` and public routes cleanly with zero FOUC, zero `frg_theme` duplication, and synced browser `color-scheme`.
+1. **Shared `fgr_theme` Toggle (`src/app/admin/layout.tsx`, `src/components/common/ThemeSwitcher.tsx`):** Mounts existing `<ThemeSwitcher />` inside `AdminLayout`'s sticky header so switching Light/Dark updates `<html data-theme>` across both `/admin/*` and public routes cleanly with zero FOUC, zero `fgr_theme` duplication, and synced browser `color-scheme`.
 2. **Semantic Status CSS Tokens (`src/app/globals.css`):** Complements existing Light/Dark base & control tokens (`ADR-0034` `--bg`, `--surface`, `--surface-hover`, `--ink`, `--muted`, `--line`, `--gold*`; `ADR-0035` `--control-line`, `--panel-shadow`) with centralized semantic status tokens (`--ok-*`, `--danger-*`, `--info-*`) calibrated to WCAG 2.1 AA (`>= 4.5:1` text, `>= 3.0:1` UI borders).
 3. **Zero-Regression 38-File Dual-Theme Migration:** Converts all `12` admin pages/layouts, `24` admin components, and `2` UI primitives (`Checkbox.tsx`, `Select.tsx`) via compact 1-to-1 CSS token replacements preserving `<= 242` LOC on coordinators (`< 250 LOC` architectural limit).
 
@@ -23,8 +23,8 @@ This specification defines a shared Light Atelier / Dark Noir theme toggle and f
 ## 2. Theme Synchronization & Semantic Token Contracts
 
 ### 2.1 Shared State Synchronization & Portal Behavior
-1. Root `RootLayout` (`src/app/layout.tsx`) resolves `localStorage.getItem('frg_theme') || matchMedia('(prefers-color-scheme: dark)')` pre-hydration and sets `document.documentElement.setAttribute('data-theme', ...)` alongside `<meta name="color-scheme" content="light dark" />`.
-2. `<ThemeSwitcher />` mounted in `AdminLayout` reads/writes the exact same `frg_theme` key and toggles `data-theme="light" | "dark"` on `<html>`.
+1. Root `RootLayout` (`src/app/layout.tsx`) resolves `localStorage.getItem('fgr_theme') || matchMedia('(prefers-color-scheme: dark)')` pre-hydration and sets `document.documentElement.setAttribute('data-theme', ...)` alongside `<meta name="color-scheme" content="light dark" />`.
+2. `<ThemeSwitcher />` mounted in `AdminLayout` reads/writes the exact same `fgr_theme` key and toggles `data-theme="light" | "dark"` on `<html>`.
 3. Because `[data-theme="dark"]` lives on `<html>`, `document.body`-portaled modals (`FragranceNoteModal.tsx`) and native controls (`<input type="color">`, `<input type="date">`, scrollbars) synchronize identically across routes and browser portals.
 
 ### 2.2 Semantic CSS Custom Property Contract (`src/app/globals.css`)
@@ -60,7 +60,7 @@ This specification defines a shared Light Atelier / Dark Noir theme toggle and f
 ### 3.2 Admin Shell, Tabs & Route Pages (`src/app/admin/**`, `AdminHeaderTabs.tsx`)
 - [`src/app/admin/layout.tsx`](../../../src/app/admin/layout.tsx):
   - Import and mount `<ThemeSwitcher />` inside header action bar immediately before `"Lihat Etalase Publik ↗"` and `"Keluar"`.
-  - Outer shell: `bg-[var(--bg)] text-[var(--ink)] transition-colors`; sticky header: `border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md`; title `"FRG BACKOFFICE"` `text-[var(--gold)]`; subtitle badge `bg-[var(--surface)] border-[var(--line)] text-[var(--muted)]`; `"Lihat Etalase Publik ↗"` `text-[var(--muted)] hover:text-[var(--gold)]`; logout button `border-[var(--control-line)] bg-[var(--surface)] text-[var(--ink)]/85 hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)]`; footer `border-t border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]`.
+  - Outer shell: `bg-[var(--bg)] text-[var(--ink)] transition-colors`; sticky header: `border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md`; title `"FGR BACKOFFICE"` `text-[var(--gold)]`; subtitle badge `bg-[var(--surface)] border-[var(--line)] text-[var(--muted)]`; `"Lihat Etalase Publik ↗"` `text-[var(--muted)] hover:text-[var(--gold)]`; logout button `border-[var(--control-line)] bg-[var(--surface)] text-[var(--ink)]/85 hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)]`; footer `border-t border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]`.
 - [`src/components/admin/AdminHeaderTabs.tsx`](../../../src/components/admin/AdminHeaderTabs.tsx): `border-b border-[var(--line)]`; active tab `bg-[var(--surface-hover)] text-[var(--gold-strong)] font-semibold border border-[var(--line)]`; inactive tabs `text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)]`.
 - Auth Pages & Forms ([`admin/login/page.tsx`](../../../src/app/admin/login/page.tsx), [`admin/setup/page.tsx`](../../../src/app/admin/setup/page.tsx), [`LoginForm.tsx`](../../../src/components/admin/LoginForm.tsx), [`SetupForm.tsx`](../../../src/components/admin/SetupForm.tsx)):
   - Wrappers use `bg-[var(--bg)] text-[var(--ink)]`; card uses `border-[var(--line)] bg-[var(--surface)]/90 [box-shadow:var(--panel-shadow)]`; badge `"Backoffice Access"` / `"In-App Setup"` uses `bg-[var(--gold-soft)] border-[var(--gold-border)] text-[var(--gold-strong)]`.
@@ -105,14 +105,14 @@ Apply uniform 1-to-1 CSS token mapping preserving all `< 250 LOC` limits:
 ## 5. Non-Goals
 
 - Adding `.storefront-aurora*` gradients to `/admin/*` backoffice screens.
-- Splitting theme storage (`frg_admin_theme` vs `frg_theme`) — theme state stays strictly shared per stakeholder direction.
+- Splitting theme storage (`fgr_admin_theme` vs `fgr_theme`) — theme state stays strictly shared per stakeholder direction.
 - Refactoring business logic, Prisma/Supabase queries, Server Actions (`src/actions/**`), or domain schemas (`src/types/**`).
 
 ---
 
 ## 6. Acceptance Criteria & Verification Checklist
 
-- [ ] `<ThemeSwitcher />` rendered in `AdminLayout` header switches Light Atelier and Dark Noir across all `/admin/*` routes cleanly and syncs `frg_theme` with storefront pages (`/` $\leftrightarrow$ `/admin`). _(Code mounted; interactive browser QA pending)_
+- [ ] `<ThemeSwitcher />` rendered in `AdminLayout` header switches Light Atelier and Dark Noir across all `/admin/*` routes cleanly and syncs `fgr_theme` with storefront pages (`/` $\leftrightarrow$ `/admin`). _(Code mounted; interactive browser QA pending)_
 - [ ] `FragranceNoteModal` portal, `CategoryModal`, `Select` listbox popovers, and `Checkbox` (`amber` & `emerald` variants) adapt seamlessly in both Light & Dark themes. _(Code migrated; visual browser QA pending)_
 - [x] Zero remaining `bg-neutral-950`, `bg-neutral-900`, `text-neutral-100`, `emerald-950`, `rose-950`, `red-950`, or `border-white/20` dark literals inside `src/app/admin/**`, `src/components/admin/**`, `Checkbox.tsx`, or `Select.tsx`. _(Verified via `rg`; only intentional `bg-black/75` modal scrims remain in `CategoryModal.tsx` and `FragranceNoteModal.tsx`)_
 - [ ] All semantic status badges (`Ready`, `PO`, `Habis`, `Aktif`, `Nonaktif`, `PUBLISHED`, `DRAFT`, `Top/Heart/Base`) pass WCAG AA contrast (`>= 5.8:1`) in Light Atelier and Dark Noir. _(Semantic tokens wired; rendered browser check pending)_

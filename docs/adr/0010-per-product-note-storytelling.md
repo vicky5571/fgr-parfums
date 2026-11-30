@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-FRG Parfume ingin menambahkan section *scrollytelling* pada halaman detail produk (inspirasi Rhen Atelier): satu panel sticky yang bercerita satu note aroma per viewport, dengan urutan Top → Heart → Base, perubahan warna latar, dan orb mengikuti perjalanan aroma. Section ini **melengkapi**, bukan menggantikan, tabel `ProductNotesTable` yang sudah ada.
+FGR Parfums ingin menambahkan section *scrollytelling* pada halaman detail produk (inspirasi Rhen Atelier): satu panel sticky yang bercerita satu note aroma per viewport, dengan urutan Top → Heart → Base, perubahan warna latar, dan orb mengikuti perjalanan aroma. Section ini **melengkapi**, bukan menggantikan, tabel `ProductNotesTable` yang sudah ada.
 
 Kebutuhan datanya berbeda dari data notes saat ini. `FragrancePyramid` hanya menyimpan **nama** note (`top: string[]`, `middle: string[]`, `base: string[]`). Storytelling membutuhkan, untuk setiap note pada setiap parfum:
 

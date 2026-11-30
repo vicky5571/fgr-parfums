@@ -122,12 +122,12 @@ test('validateChangePasswordInput: enforces current password, length >= 8, confi
   );
 });
 
-test('parseRoleFromCookieString: extracts exact frg_ui_role value safely', () => {
-  assert.equal(parseRoleFromCookieString('frg_lang=en; frg_ui_role=customer; frg_theme=dark'), 'customer');
-  assert.equal(parseRoleFromCookieString('frg_ui_role=superadmin'), 'superadmin');
-  assert.equal(parseRoleFromCookieString('frg_ui_role=admin'), 'admin');
-  assert.equal(parseRoleFromCookieString('x_frg_ui_role=admin'), null);
-  assert.equal(parseRoleFromCookieString('frg_ui_role=unknown'), null);
+test('parseRoleFromCookieString: extracts exact fgr_ui_role value safely', () => {
+  assert.equal(parseRoleFromCookieString('fgr_lang=en; fgr_ui_role=customer; fgr_theme=dark'), 'customer');
+  assert.equal(parseRoleFromCookieString('fgr_ui_role=superadmin'), 'superadmin');
+  assert.equal(parseRoleFromCookieString('fgr_ui_role=admin'), 'admin');
+  assert.equal(parseRoleFromCookieString('x_fgr_ui_role=admin'), null);
+  assert.equal(parseRoleFromCookieString('fgr_ui_role=unknown'), null);
   assert.equal(parseRoleFromCookieString(''), null);
 });
 
@@ -142,12 +142,12 @@ test('performChangeOwnPassword: enforces auth, verifies old password, syncs memo
 
     const adminActor: BackofficeActor = {
       id: '00000000-0000-4000-8000-000000000002',
-      email: 'admin@frgparfume.com',
+      email: 'admin@fgrparfums.com',
       role: 'admin',
     };
 
     const created = await performCreateManagedUser(adminActor, {
-      email: 'collector@frgparfume.com',
+      email: 'collector@fgrparfums.com',
       fullName: 'Collector Test',
       role: 'customer',
       autoGeneratePassword: true,
@@ -155,8 +155,8 @@ test('performChangeOwnPassword: enforces auth, verifies old password, syncs memo
     assert.equal(created.success, true);
     assert.equal(created.data?.mustChangePassword, true);
     const tempPassword = created.generatedPassword!;
-    assert.equal(verifyMemoryUserPassword('collector@frgparfume.com', tempPassword), true);
-    assert.equal(verifyMemoryUserPassword('collector@frgparfume.com', 'password123'), false);
+    assert.equal(verifyMemoryUserPassword('collector@fgrparfums.com', tempPassword), true);
+    assert.equal(verifyMemoryUserPassword('collector@fgrparfums.com', 'password123'), false);
 
     const collectorActor: AuthenticatedActor = {
       id: created.data!.id,
@@ -173,7 +173,7 @@ test('performChangeOwnPassword: enforces auth, verifies old password, syncs memo
       confirmPassword: 'CollectorNewPass1!',
     });
     assert.equal(wrongOld.success, false);
-    assert.equal(verifyMemoryUserPassword('collector@frgparfume.com', tempPassword), true);
+    assert.equal(verifyMemoryUserPassword('collector@fgrparfums.com', tempPassword), true);
 
     const rotated = await performChangeOwnPassword(collectorActor, {
       currentPassword: tempPassword,
@@ -181,15 +181,15 @@ test('performChangeOwnPassword: enforces auth, verifies old password, syncs memo
       confirmPassword: 'CollectorNewPass1!',
     });
     assert.equal(rotated.success, true);
-    assert.equal(findMemoryUserByEmail('collector@frgparfume.com')?.mustChangePassword, false);
-    assert.equal(verifyMemoryUserPassword('collector@frgparfume.com', tempPassword), false);
-    assert.equal(verifyMemoryUserPassword('collector@frgparfume.com', 'CollectorNewPass1!'), true);
+    assert.equal(findMemoryUserByEmail('collector@fgrparfums.com')?.mustChangePassword, false);
+    assert.equal(verifyMemoryUserPassword('collector@fgrparfums.com', tempPassword), false);
+    assert.equal(verifyMemoryUserPassword('collector@fgrparfums.com', 'CollectorNewPass1!'), true);
 
     const afterReset = await performResetUserPassword(adminActor, created.data!.id);
     assert.equal(afterReset.success, true);
     assert.equal(afterReset.data?.mustChangePassword, true);
-    assert.equal(verifyMemoryUserPassword('collector@frgparfume.com', afterReset.generatedPassword!), true);
-    assert.equal(verifyMemoryUserPassword('collector@frgparfume.com', 'CollectorNewPass1!'), false);
+    assert.equal(verifyMemoryUserPassword('collector@fgrparfums.com', afterReset.generatedPassword!), true);
+    assert.equal(verifyMemoryUserPassword('collector@fgrparfums.com', 'CollectorNewPass1!'), false);
 
     // Inactive user fails closed
     const inactiveActor: AuthenticatedActor = { ...collectorActor, isActive: false };
@@ -203,7 +203,7 @@ test('performChangeOwnPassword: enforces auth, verifies old password, syncs memo
     // Admin and superadmin self-service rotation from DEFAULT_OFFLINE_PASSWORD
     const staffAdmin: AuthenticatedActor = {
       id: '00000000-0000-4000-8000-000000000002',
-      email: 'admin@frgparfume.com',
+      email: 'admin@fgrparfums.com',
       fullName: 'Store Operations Admin',
       role: 'admin',
       isActive: true,
@@ -215,11 +215,11 @@ test('performChangeOwnPassword: enforces auth, verifies old password, syncs memo
       confirmPassword: 'AdminRotatedPass1!',
     });
     assert.equal(adminRot.success, true);
-    assert.equal(verifyMemoryUserPassword('admin@frgparfume.com', 'AdminRotatedPass1!'), true);
+    assert.equal(verifyMemoryUserPassword('admin@fgrparfums.com', 'AdminRotatedPass1!'), true);
 
     const staffSuper: AuthenticatedActor = {
       id: '00000000-0000-4000-8000-000000000001',
-      email: 'superadmin@frgparfume.com',
+      email: 'superadmin@fgrparfums.com',
       fullName: 'Founder & Chief Perfumer',
       role: 'superadmin',
       isActive: true,
@@ -231,7 +231,7 @@ test('performChangeOwnPassword: enforces auth, verifies old password, syncs memo
       confirmPassword: 'SuperRotatedPass1!',
     });
     assert.equal(superRot.success, true);
-    assert.equal(verifyMemoryUserPassword('superadmin@frgparfume.com', 'SuperRotatedPass1!'), true);
+    assert.equal(verifyMemoryUserPassword('superadmin@fgrparfums.com', 'SuperRotatedPass1!'), true);
   });
 });
 
@@ -241,12 +241,12 @@ test('validateResetPasswordInput & resolveSiteOrigin: validate recovery inputs a
   assert.equal(validateResetPasswordInput({ newPassword: 'ValidPassword1', confirmPassword: 'ValidPassword1' }).valid, true);
 
   assert.equal(
-    resolveSiteOrigin({ envSiteUrl: 'https://frgparfume.com/subpath', host: 'localhost:3000' }),
-    'https://frgparfume.com'
+    resolveSiteOrigin({ envSiteUrl: 'https://fgrparfums.com/subpath', host: 'localhost:3000' }),
+    'https://fgrparfums.com'
   );
   assert.equal(
-    resolveSiteOrigin({ envSiteUrl: 'not-a-url', forwardedHost: 'frg.vercel.app', forwardedProto: 'https' }),
-    'https://frg.vercel.app'
+    resolveSiteOrigin({ envSiteUrl: 'not-a-url', forwardedHost: 'fgr.vercel.app', forwardedProto: 'https' }),
+    'https://fgr.vercel.app'
   );
   assert.equal(
     resolveSiteOrigin({ host: 'localhost:3000' }),
@@ -258,27 +258,27 @@ test('validateResetPasswordInput & resolveSiteOrigin: validate recovery inputs a
 test('memory recovery tokens & auth-recovery-service: enforce anti-enumeration, single-use tokens, and active-user guard', async () => {
   await withOfflineEnv(async () => {
     // Unknown or inactive email never leaks existence
-    assert.equal(issueMemoryRecoveryToken('nobody@frgparfume.com'), null);
-    const badReq = await performRequestPasswordReset('not-an-email', 'https://frg.vercel.app');
+    assert.equal(issueMemoryRecoveryToken('nobody@fgrparfums.com'), null);
+    const badReq = await performRequestPasswordReset('not-an-email', 'https://fgr.vercel.app');
     assert.equal(badReq.success, false);
-    const ghostReq = await performRequestPasswordReset('nobody@frgparfume.com', 'https://frg.vercel.app');
+    const ghostReq = await performRequestPasswordReset('nobody@fgrparfums.com', 'https://fgr.vercel.app');
     assert.equal(ghostReq.success, true);
 
     // Deactivate customer and ensure recovery token is not issued
-    const custIdx = memoryUsersStore.findIndex((u) => u.email === 'customer@frgparfume.com');
+    const custIdx = memoryUsersStore.findIndex((u) => u.email === 'customer@fgrparfums.com');
     memoryUsersStore[custIdx] = { ...memoryUsersStore[custIdx], isActive: false };
-    assert.equal(issueMemoryRecoveryToken('customer@frgparfume.com'), null);
-    const inactiveReq = await performRequestPasswordReset('customer@frgparfume.com', 'https://frg.vercel.app');
+    assert.equal(issueMemoryRecoveryToken('customer@fgrparfums.com'), null);
+    const inactiveReq = await performRequestPasswordReset('customer@fgrparfums.com', 'https://fgr.vercel.app');
     assert.equal(inactiveReq.success, true);
 
     // Reactivate customer with mustChangePassword = true and complete full recovery cycle
     memoryUsersStore[custIdx] = { ...memoryUsersStore[custIdx], isActive: true, mustChangePassword: true };
-    const activeReq = await performRequestPasswordReset('customer@frgparfume.com', 'https://frg.vercel.app');
+    const activeReq = await performRequestPasswordReset('customer@fgrparfums.com', 'https://fgr.vercel.app');
     assert.equal(activeReq.success, true);
 
-    const token = issueMemoryRecoveryToken('customer@frgparfume.com');
+    const token = issueMemoryRecoveryToken('customer@fgrparfums.com');
     assert.ok(token && token.length >= 16);
-    assert.equal(peekMemoryRecoveryTokenEmail(token!), 'customer@frgparfume.com');
+    assert.equal(peekMemoryRecoveryTokenEmail(token!), 'customer@fgrparfums.com');
 
     const badReset = await performCompletePasswordReset(null, {
       newPassword: 'RecoveredPass1!',
@@ -293,10 +293,10 @@ test('memory recovery tokens & auth-recovery-service: enforce anti-enumeration, 
       offlineToken: token!,
     });
     assert.equal(okReset.success, true);
-    assert.equal(okReset.email, 'customer@frgparfume.com');
-    assert.equal(findMemoryUserByEmail('customer@frgparfume.com')?.mustChangePassword, false);
-    assert.equal(verifyMemoryUserPassword('customer@frgparfume.com', 'RecoveredPass1!'), true);
-    assert.equal(verifyMemoryUserPassword('customer@frgparfume.com', DEFAULT_OFFLINE_PASSWORD), false);
+    assert.equal(okReset.email, 'customer@fgrparfums.com');
+    assert.equal(findMemoryUserByEmail('customer@fgrparfums.com')?.mustChangePassword, false);
+    assert.equal(verifyMemoryUserPassword('customer@fgrparfums.com', 'RecoveredPass1!'), true);
+    assert.equal(verifyMemoryUserPassword('customer@fgrparfums.com', DEFAULT_OFFLINE_PASSWORD), false);
     assert.equal(consumeMemoryRecoveryToken(token!), null);
   });
 });

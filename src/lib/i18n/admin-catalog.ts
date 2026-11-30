@@ -9,7 +9,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
       badge: 'Catalog & Stock',
       viewPublicStore: 'View Public Store ↗',
       signOut: 'Sign Out',
-      footer: 'FRG Parfume Backoffice Management System © 2026',
+      footer: 'FGR Parfums Backoffice Management System © 2026',
       tabs: {
         catalog: 'Fragrance Catalog',
         notes: 'Fragrance Notes',
@@ -48,7 +48,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
       },
       login: {
         badge: 'Backoffice Access',
-        title: 'FRG Parfume Admin',
+        title: 'FGR Parfums Admin',
         subtitle: 'Sign in to manage catalog items, fragrance pyramids, and live stock status.',
       },
       newProduct: {
@@ -116,7 +116,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
       badge: 'Katalog & Stok',
       viewPublicStore: 'Lihat Etalase Publik ↗',
       signOut: 'Keluar',
-      footer: 'FRG Parfume Backoffice Management System © 2026',
+      footer: 'FGR Parfums Backoffice Management System © 2026',
       tabs: {
         catalog: 'Katalog Wewangian',
         notes: 'Catatan Aroma',
@@ -155,7 +155,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
       },
       login: {
         badge: 'Backoffice Access',
-        title: 'FRG Parfume Admin',
+        title: 'FGR Parfums Admin',
         subtitle: 'Masuk untuk mengelola katalog, piramida aroma, dan ketersediaan stok.',
       },
       newProduct: {

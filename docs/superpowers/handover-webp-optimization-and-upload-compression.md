@@ -25,7 +25,7 @@
 | `src/components/admin/journal/JournalFormCoordinator.tsx` | Edit | Run `compressImageForUpload()` on cover upload, set `contentType`, update fallback cover URL to `.webp`, preserve `<= 237 LOC` |
 | `public/images/{products,brand,hero}/*` | Replace | Convert all 20 bundled raster assets to `.webp` (EXIF-baked + RGBA-preserved) and remove superseded `.jpeg`/`.png`/`.jpg` files |
 | `src/lib/{mock-data,mock-journal,highlight-data,journal-mutations}.ts` | Edit | Point seeded/fallback paths to `.webp` |
-| `src/components/common/Header.tsx` | Edit | Point navbar brand logo to `/images/brand/frg-logo.webp` |
+| `src/components/common/Header.tsx` | Edit | Point navbar brand logo to `/images/brand/fgr-logo.webp` |
 | `src/components/bespoke/LiveBottleMockup.tsx` | Edit | Point SVG `<image>` wax seal cutout to `/images/brand/wax-seal.webp` |
 | `src/components/home/HeroVideoCanvas.tsx` | Edit | Point `<video poster>` to `/images/hero/hero-poster.webp` |
 | `src/components/product/ProductGallery.tsx` | Edit | Point empty-gallery fallback image to `/images/products/sello-cendana-01.webp` |
@@ -285,14 +285,14 @@ and `<input>` at lines 173-179:
 
 1. **Convert all 20 bundled raster files** (with EXIF auto-orientation baked into pixels and alpha transparency preserved; never touch `package.json`, `video_1.mp4`, or `video_2.mp4`):
    - `public/images/products/*.jpeg` (`17` files) -> `public/images/products/*.webp` (`<= 1600px` longest edge, `q=0.82`; verify `akar-bumi-03.webp` pixel width `<` height = `900x1600`).
-   - `public/images/brand/frg-logo.jpeg` -> `public/images/brand/frg-logo.webp` (`<= 256px` longest edge = `181x256`, `q=0.85`).
+   - `public/images/brand/fgr-logo.jpeg` -> `public/images/brand/fgr-logo.webp` (`<= 256px` longest edge = `181x256`, `q=0.85`).
    - `public/images/brand/wax-seal.png` -> `public/images/brand/wax-seal.webp` (`553x601`, lossless or high-quality RGBA preserving 8-bit transparency).
    - `public/images/hero/hero-poster.jpg` -> `public/images/hero/hero-poster.webp` (`1280x720`, `q=0.82`).
    - Remove the 20 original `.jpeg`, `.png`, and `.jpg` files only after inspecting `file` / dimensions & alpha on all 20 `.webp` outputs.
 
 2. **Exact Code Snippets to Update across `src/`:**
    - **`src/components/common/Header.tsx` (line 48):**
-     - Current: `src="/images/brand/frg-logo.jpeg"` -> Replace with: `src="/images/brand/frg-logo.webp"`
+     - Current: `src="/images/brand/fgr-logo.jpeg"` -> Replace with: `src="/images/brand/fgr-logo.webp"`
    - **`src/components/bespoke/LiveBottleMockup.tsx` (line 191):**
      - Current: `href="/images/brand/wax-seal.png"` -> Replace with: `href="/images/brand/wax-seal.webp"`
    - **`src/components/home/HeroVideoCanvas.tsx` (line 124):**

@@ -6,7 +6,7 @@ import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.tsx';
 import { HeroEditorClient } from '../../../components/admin/hero/HeroEditorClient.tsx';
 
 export const metadata: Metadata = {
-  title: 'Homepage Hero — FRG Backoffice',
+  title: 'Homepage Hero — FGR Backoffice',
   description: 'Manage bilingual scrollytelling hero acts, Act 3 olfactory pyramid notes, and CTA routes.',
 };
 

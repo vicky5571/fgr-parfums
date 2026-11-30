@@ -17,11 +17,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const article = await fetchLiveArticleBySlug(slug);
 
   if (!article) {
-    return { title: 'Article Not Found — FRG Parfume' };
+    return { title: 'Article Not Found — FGR Parfums' };
   }
 
   return {
-    title: `${article.title} — FRG Parfume Journal`,
+    title: `${article.title} — FGR Parfums Journal`,
     description: article.excerpt,
   };
 }

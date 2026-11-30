@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-This specification defines the end-to-end engineering contracts for disambiguating taxonomy nomenclature across the entire FRG Parfume stack.
+This specification defines the end-to-end engineering contracts for disambiguating taxonomy nomenclature across the entire FGR Parfums stack.
 
 By refactoring the historical product column `category` to `gender` in the database, SSOT types, data mappers, server actions, and backoffice forms, the system permanently eliminates semantic overloading:
 1. **"Category"** refers exclusively to dynamic product collection taxonomies (`Category` interface, `product.categories`, and `/admin/categories`).

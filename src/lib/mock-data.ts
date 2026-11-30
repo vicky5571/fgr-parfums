@@ -4,7 +4,7 @@ export { HIGHLIGHT_STORIES } from './highlight-data.ts';
 
 export const DEFAULT_STORE_CONFIG: WhatsAppConfig = {
   phoneNumber: '6283144995745',
-  storeName: 'FRG Parfume Official',
+  storeName: 'FGR Parfums Official',
 };
 
 export const MOCK_PRODUCTS: Product[] = [
@@ -24,8 +24,8 @@ export const MOCK_PRODUCTS: Product[] = [
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
     variants: [
-      { id: 'var-sc-30', productId: 'prod-sello-cendana', name: '30ml', sizeMl: 30, price: 195000, status: 'IN_STOCK', sku: 'FRG-SC-30', displayOrder: 1 },
-      { id: 'var-sc-50', productId: 'prod-sello-cendana', name: '50ml', sizeMl: 50, price: 295000, status: 'IN_STOCK', sku: 'FRG-SC-50', displayOrder: 2 },
+      { id: 'var-sc-30', productId: 'prod-sello-cendana', name: '30ml', sizeMl: 30, price: 195000, status: 'IN_STOCK', sku: 'FGR-SC-30', displayOrder: 1 },
+      { id: 'var-sc-50', productId: 'prod-sello-cendana', name: '50ml', sizeMl: 50, price: 295000, status: 'IN_STOCK', sku: 'FGR-SC-50', displayOrder: 2 },
     ],
     images: [
       { id: 'img-sc-1', productId: 'prod-sello-cendana', imageUrl: '/images/products/sello-cendana-01.webp', altText: 'Sello Cendana Botol Utama', displayOrder: 1, isPrimary: true },
@@ -55,8 +55,8 @@ export const MOCK_PRODUCTS: Product[] = [
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
     variants: [
-      { id: 'var-nm-30', productId: 'prod-noir-mystique', name: '30ml', sizeMl: 30, price: 215000, status: 'IN_STOCK', sku: 'FRG-NM-30', displayOrder: 1 },
-      { id: 'var-nm-50', productId: 'prod-noir-mystique', name: '50ml', sizeMl: 50, price: 325000, status: 'IN_STOCK', sku: 'FRG-NM-50', displayOrder: 2 },
+      { id: 'var-nm-30', productId: 'prod-noir-mystique', name: '30ml', sizeMl: 30, price: 215000, status: 'IN_STOCK', sku: 'FGR-NM-30', displayOrder: 1 },
+      { id: 'var-nm-50', productId: 'prod-noir-mystique', name: '50ml', sizeMl: 50, price: 325000, status: 'IN_STOCK', sku: 'FGR-NM-50', displayOrder: 2 },
     ],
     images: [
       { id: 'img-nm-1', productId: 'prod-noir-mystique', imageUrl: '/images/products/noir-mystique-01.webp', altText: 'Noir Mystique Botol Utama', displayOrder: 1, isPrimary: true },
@@ -85,8 +85,8 @@ export const MOCK_PRODUCTS: Product[] = [
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
     variants: [
-      { id: 'var-ph-30', productId: 'prod-priyayi-heritage', name: '30ml', sizeMl: 30, price: 189000, status: 'IN_STOCK', sku: 'FRG-PH-30', displayOrder: 1 },
-      { id: 'var-ph-50', productId: 'prod-priyayi-heritage', name: '50ml', sizeMl: 50, price: 289000, status: 'IN_STOCK', sku: 'FRG-PH-50', displayOrder: 2 },
+      { id: 'var-ph-30', productId: 'prod-priyayi-heritage', name: '30ml', sizeMl: 30, price: 189000, status: 'IN_STOCK', sku: 'FGR-PH-30', displayOrder: 1 },
+      { id: 'var-ph-50', productId: 'prod-priyayi-heritage', name: '50ml', sizeMl: 50, price: 289000, status: 'IN_STOCK', sku: 'FGR-PH-50', displayOrder: 2 },
     ],
     images: [
       { id: 'img-ph-1', productId: 'prod-priyayi-heritage', imageUrl: '/images/products/priyayi-heritage-01.webp', altText: 'Priyayi Heritage Botol Utama', displayOrder: 1, isPrimary: true },
@@ -115,8 +115,8 @@ export const MOCK_PRODUCTS: Product[] = [
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
     variants: [
-      { id: 'var-ab-30', productId: 'prod-akar-bumi', name: '30ml', sizeMl: 30, price: 179000, status: 'IN_STOCK', sku: 'FRG-AB-30', displayOrder: 1 },
-      { id: 'var-ab-50', productId: 'prod-akar-bumi', name: '50ml', sizeMl: 50, price: 269000, status: 'IN_STOCK', sku: 'FRG-AB-50', displayOrder: 2 },
+      { id: 'var-ab-30', productId: 'prod-akar-bumi', name: '30ml', sizeMl: 30, price: 179000, status: 'IN_STOCK', sku: 'FGR-AB-30', displayOrder: 1 },
+      { id: 'var-ab-50', productId: 'prod-akar-bumi', name: '50ml', sizeMl: 50, price: 269000, status: 'IN_STOCK', sku: 'FGR-AB-50', displayOrder: 2 },
     ],
     images: [
       { id: 'img-ab-1', productId: 'prod-akar-bumi', imageUrl: '/images/products/akar-bumi-01.webp', altText: 'Akar Bumi Botol Utama', displayOrder: 1, isPrimary: true },
@@ -145,8 +145,8 @@ export const MOCK_PRODUCTS: Product[] = [
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
     variants: [
-      { id: 'var-ca-30', productId: 'prod-crimson-amber', name: '30ml', sizeMl: 30, price: 199000, status: 'IN_STOCK', sku: 'FRG-CA-30', displayOrder: 1 },
-      { id: 'var-ca-50', productId: 'prod-crimson-amber', name: '50ml', sizeMl: 50, price: 299000, status: 'IN_STOCK', sku: 'FRG-CA-50', displayOrder: 2 },
+      { id: 'var-ca-30', productId: 'prod-crimson-amber', name: '30ml', sizeMl: 30, price: 199000, status: 'IN_STOCK', sku: 'FGR-CA-30', displayOrder: 1 },
+      { id: 'var-ca-50', productId: 'prod-crimson-amber', name: '50ml', sizeMl: 50, price: 299000, status: 'IN_STOCK', sku: 'FGR-CA-50', displayOrder: 2 },
     ],
     images: [
       { id: 'img-ca-1', productId: 'prod-crimson-amber', imageUrl: '/images/products/crimson-amber-01.webp', altText: 'Crimson Amber Botol Utama', displayOrder: 1, isPrimary: true },
@@ -175,8 +175,8 @@ export const MOCK_PRODUCTS: Product[] = [
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
     variants: [
-      { id: 'var-ds-30', productId: 'prod-dharma-surya', name: '30ml', sizeMl: 30, price: 189000, status: 'IN_STOCK', sku: 'FRG-DS-30', displayOrder: 1 },
-      { id: 'var-ds-50', productId: 'prod-dharma-surya', name: '50ml', sizeMl: 50, price: 289000, status: 'IN_STOCK', sku: 'FRG-DS-50', displayOrder: 2 },
+      { id: 'var-ds-30', productId: 'prod-dharma-surya', name: '30ml', sizeMl: 30, price: 189000, status: 'IN_STOCK', sku: 'FGR-DS-30', displayOrder: 1 },
+      { id: 'var-ds-50', productId: 'prod-dharma-surya', name: '50ml', sizeMl: 50, price: 289000, status: 'IN_STOCK', sku: 'FGR-DS-50', displayOrder: 2 },
     ],
     images: [
       { id: 'img-ds-1', productId: 'prod-dharma-surya', imageUrl: '/images/products/dharma-surya-01.webp', altText: 'Dharma Surya Botol Utama', displayOrder: 1, isPrimary: true },

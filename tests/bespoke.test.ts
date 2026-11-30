@@ -131,7 +131,7 @@ test('generateBespokeOrderText & Url: produces valid, structured, url-safe Whats
   };
   const pricing = calculateBespokePrice(formula);
 
-  const text = generateBespokeOrderText(formula, pricing, 'FRG Parfume');
+  const text = generateBespokeOrderText(formula, pricing, 'FGR Parfums');
   assert.ok(text.includes('50ml Extrait de Parfum (35%)'));
   assert.ok(text.includes('Oud Kalimantan'));
   assert.ok(text.includes('Kartu Resep Formula: Gratis'));
@@ -142,7 +142,7 @@ test('generateBespokeOrderText & Url: produces valid, structured, url-safe Whats
 
   const url = generateBespokeOrderUrl(formula, pricing, {
     phoneNumber: '+62 812-3456-7890',
-    storeName: 'FRG Parfume',
+    storeName: 'FGR Parfums',
   });
   assert.ok(url.startsWith('https://wa.me/6281234567890?text='));
   assert.ok(url.includes(encodeURIComponent('Oud Kalimantan')));
@@ -151,14 +151,14 @@ test('generateBespokeOrderText & Url: produces valid, structured, url-safe Whats
   const customVesselText = generateBespokeOrderText(
     formula,
     pricing,
-    'FRG Parfume',
+    'FGR Parfums',
     undefined,
     '50ml Atelier Signature'
   );
   assert.ok(customVesselText.includes('Format: 50ml Atelier Signature Extrait de Parfum (35%)'));
   assert.ok(customVesselText.includes('Format 50ml Atelier Signature:'));
 
-  const textWithBuyer = generateBespokeOrderText(formula, pricing, 'FRG Parfume', {
+  const textWithBuyer = generateBespokeOrderText(formula, pricing, 'FGR Parfums', {
     customerName: '  Aditya Pratama ',
     shippingAddress: 'Jl. Senopati No. 12, Jakarta Selatan',
     notes: '',
@@ -171,7 +171,7 @@ test('generateBespokeOrderText & Url: produces valid, structured, url-safe Whats
   const urlWithBuyer = generateBespokeOrderUrl(
     formula,
     pricing,
-    { phoneNumber: '+62 812-3456-7890', storeName: 'FRG Parfume' },
+    { phoneNumber: '+62 812-3456-7890', storeName: 'FGR Parfums' },
     { customerName: 'Aditya Pratama', shippingAddress: 'Jl. Senopati No. 12, Jakarta Selatan', notes: 'Hadiah' }
   );
   assert.ok(decodeURIComponent(urlWithBuyer).includes('• Catatan Tambahan: Hadiah'));

@@ -61,7 +61,7 @@ DROP TABLE IF EXISTS public.categories CASCADE;
 
 ### 4.1 Public Catalog (`/catalog`)
 - **`src/app/catalog/page.tsx`:**
-  - Metadata title: `'Katalog Wewangian — FRG Parfume'`.
+  - Metadata title: `'Katalog Wewangian — FGR Parfums'`.
   - Hero badge copy: `'Haute Parfumerie · Katalog Wewangian'`.
   - Remove `getAllCategories()` import and call; render `<CatalogViewer initialProducts={products} notes={notes} />`.
 - **`src/components/catalog/GenderFilter.tsx` (replacing `CategoryFilter.tsx`):**

@@ -1,4 +1,4 @@
-# Architecture & System Invariants — FRG Parfume
+# Architecture & System Invariants — FGR Parfums
 
 ## 1. High-Level Architecture & Tech Stack
 
@@ -46,7 +46,7 @@
 ### 2.4 WhatsApp Order Formatting Invariant
 - Link WhatsApp harus menggunakan generator fungsi murni (*pure function*) yang aman dari URL-encoding issue.
 - Format pesan WhatsApp harus seragam dan memuat:
-  1. Header pesanan FRG Parfume.
+  1. Header pesanan FGR Parfums.
   2. Nama produk & varian terpilih.
   3. Jumlah (qty) & harga satuan / total.
   4. Template pengisian data customer (Nama & Alamat Pengiriman).

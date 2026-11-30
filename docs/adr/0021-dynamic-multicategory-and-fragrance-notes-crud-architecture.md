@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-In FRG Parfume, the catalog showcases bespoke artisan perfumes with olfactive notes and marketing categories. 
+In FGR Parfums, the catalog showcases bespoke artisan perfumes with olfactive notes and marketing categories. 
 Currently:
 1. **Hardcoded Category Enum**: Product categories are constrained to a fixed database enum and TypeScript union (`UNISEX`, `MEN`, `WOMEN`). Store curators cannot add seasonal, collection-based, or format-based categories (e.g. "Discovery Set", "Artisanal Ouds", "Extrait de Parfum", "Limited Edition") from the admin dashboard without altering database schema constraints and application source code.
 2. **Missing Master Notes Management**: While a normalized `public.fragrance_notes` table exists in PostgreSQL (`ADR-0001`), there is no dedicated management interface (CRUD) in the admin backoffice. Curators must re-type note names manually as free-text strings on product forms, leading to potential typos, inconsistent naming (e.g. "Bergamot" vs "bergamotte"), and inability to update or reorganize notes centrally.

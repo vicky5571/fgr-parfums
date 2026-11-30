@@ -38,7 +38,7 @@ async function withOfflineEnv(fn: () => Promise<void>): Promise<void> {
 const SAMPLE_PROFILES: UserProfile[] = [
   {
     id: 'sa-1',
-    email: 'owner@frgparfume.com',
+    email: 'owner@fgrparfums.com',
     fullName: 'Founder',
     role: 'superadmin',
     isActive: true,
@@ -48,7 +48,7 @@ const SAMPLE_PROFILES: UserProfile[] = [
   },
   {
     id: 'adm-1',
-    email: 'staff1@frgparfume.com',
+    email: 'staff1@fgrparfums.com',
     fullName: 'Staff One',
     role: 'admin',
     isActive: true,
@@ -58,7 +58,7 @@ const SAMPLE_PROFILES: UserProfile[] = [
   },
   {
     id: 'adm-2',
-    email: 'staff2@frgparfume.com',
+    email: 'staff2@fgrparfums.com',
     fullName: 'Staff Two',
     role: 'admin',
     isActive: true,
@@ -113,7 +113,7 @@ test('isLastActiveSuperAdmin prevents lockout across active/inactive superadmin 
     {
       ...SAMPLE_PROFILES[0],
       id: 'sa-2',
-      email: 'co-owner@frgparfume.com',
+      email: 'co-owner@fgrparfums.com',
       isActive: true,
     },
   ];
@@ -124,7 +124,7 @@ test('isLastActiveSuperAdmin prevents lockout across active/inactive superadmin 
     {
       ...SAMPLE_PROFILES[0],
       id: 'sa-2',
-      email: 'inactive@frgparfume.com',
+      email: 'inactive@fgrparfums.com',
       isActive: false,
     },
   ];
@@ -146,7 +146,7 @@ test('generateSecureTemporaryPassword produces high-entropy multi-class password
 });
 
 test('normalizeUserEmail & validateCreateUserInput validate formats and manual password bounds', () => {
-  assert.equal(normalizeUserEmail('  Owner@FRGParfume.COM '), 'owner@frgparfume.com');
+  assert.equal(normalizeUserEmail('  Owner@FGRParfums.COM '), 'owner@fgrparfums.com');
 
   assert.equal(
     validateCreateUserInput({
@@ -159,7 +159,7 @@ test('normalizeUserEmail & validateCreateUserInput validate formats and manual p
 
   assert.equal(
     validateCreateUserInput({
-      email: 'buyer@frgparfume.com',
+      email: 'buyer@fgrparfums.com',
       role: 'customer',
       autoGeneratePassword: false,
       manualPassword: 'short',
@@ -169,7 +169,7 @@ test('normalizeUserEmail & validateCreateUserInput validate formats and manual p
 
   assert.equal(
     validateCreateUserInput({
-      email: 'buyer@frgparfume.com',
+      email: 'buyer@fgrparfums.com',
       role: 'customer',
       autoGeneratePassword: true,
     }).valid,
@@ -179,13 +179,13 @@ test('normalizeUserEmail & validateCreateUserInput validate formats and manual p
 
 const SUPERADMIN_ACTOR: BackofficeActor = {
   id: '00000000-0000-4000-8000-000000000001',
-  email: 'superadmin@frgparfume.com',
+  email: 'superadmin@fgrparfums.com',
   role: 'superadmin',
 };
 
 const ADMIN_ACTOR: BackofficeActor = {
   id: '00000000-0000-4000-8000-000000000002',
-  email: 'admin@frgparfume.com',
+  email: 'admin@fgrparfums.com',
   role: 'admin',
 };
 
@@ -196,7 +196,7 @@ test('performListUsersDirectory & RBAC service fail closed for null actor and en
 
     // Admin cannot create admin/superadmin, edit superadmin, or reset superadmin
     const adminCreateAdmin = await performCreateManagedUser(ADMIN_ACTOR, {
-      email: 'peer-admin@frgparfume.com',
+      email: 'peer-admin@fgrparfums.com',
       role: 'admin',
       autoGeneratePassword: true,
     });
@@ -252,7 +252,7 @@ test('superadmin service guards block self-deletion, self-deactivation, and last
 
     // Superadmin creates a second superadmin, demotes them to admin, and deletes them cleanly
     const secondSuper = await performCreateManagedUser(SUPERADMIN_ACTOR, {
-      email: 'partner@frgparfume.com',
+      email: 'partner@fgrparfums.com',
       role: 'superadmin',
       autoGeneratePassword: false,
       manualPassword: 'StrongManualPassword1!',

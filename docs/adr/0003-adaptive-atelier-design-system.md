@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-FRG Parfume ingin mentransformasikan antarmuka web dari tampilan dark-mode generik menjadi sistem desain butik wewangian independen bertaraf internasional (terinspirasi dari estetika dan arsitektur visual `rhenatelier.store`).
+FGR Parfums ingin mentransformasikan antarmuka web dari tampilan dark-mode generik menjadi sistem desain butik wewangian independen bertaraf internasional (terinspirasi dari estetika dan arsitektur visual `rhenatelier.store`).
 
 Karakteristik desain yang menjadi acuan:
 1. **Adaptive Dual-Canvas (Light Atelier & Dark Noir):** Kanvas default putih bersih `#FFFFFF` dengan teks hitam `#000000` dan hairline grey `#E2E2E2` untuk siang hari, serta mode malam `#000000` dengan hairline `#2A2A2C` untuk malam hari.
@@ -142,7 +142,7 @@ body {
 
 1. **Apothecary Running Ticker (`src/components/common/ApothecaryTicker.tsx`):**
    * Banner teks berjalan halus di bawah header dengan latar belakang signature Atelier Blue (`#1A00AA`) dan teks putih kapital berjarak lebar.
-   * Menampilkan pesan brand: *"FRG PARFUME · INDONESIAN HAUTE PERFUMERY · CRAFTED WITH BOTANICAL PRECISION · ORDER DIRECT VIA WHATSAPP"*.
+   * Menampilkan pesan brand: *"FGR PARFUMS · INDONESIAN HAUTE PERFUMERY · CRAFTED WITH BOTANICAL PRECISION · ORDER DIRECT VIA WHATSAPP"*.
 2. **Theme Switcher (`src/components/common/ThemeSwitcher.tsx`):**
    * Tombol minimalis di header untuk beralih antara mode *Atelier Light* dan *Noir Dark*.
    * Mengatur atribut `data-theme` pada tag `<html>` dan menyimpannya di `localStorage`.

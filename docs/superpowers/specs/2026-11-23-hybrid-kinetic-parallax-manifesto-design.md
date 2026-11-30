@@ -11,7 +11,7 @@
 
 This specification establishes the technical implementation, mathematical velocity formulas, DOM layering hierarchy, and responsive behaviors for elevating the Brand Manifesto (`src/components/home/BrandManifesto.tsx`) into a multi-planar kinetic scrollytelling experience.
 
-Combining progressive text luminance with opposing-velocity floating physical artifact cards, the section translates FRG Parfume's Haute Parfumerie ethos into a tangible spatial experience at a locked 60fps without external animation dependencies.
+Combining progressive text luminance with opposing-velocity floating physical artifact cards, the section translates FGR Parfums's Haute Parfumerie ethos into a tangible spatial experience at a locked 60fps without external animation dependencies.
 
 ---
 

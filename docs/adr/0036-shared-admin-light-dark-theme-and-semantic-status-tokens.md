@@ -11,7 +11,7 @@
 
 ## 1. Context & Business Problem
 
-With `ADR-0034` and `ADR-0035`, FRG Parfume established full Light Atelier (`#FAF8F5` / `#F2EFE9`) and Dark Noir (`#000000` / `#111113`) parity across every public storefront route using a single shared `frg_theme` state (`data-theme="light" | "dark"`), root `<head>` anti-FOUC initialization (`src/app/layout.tsx`), synced `color-scheme`, and CSS variables (`src/app/globals.css`). Meanwhile, `ADR-0034` intentionally deferred the administrative backoffice (`src/app/admin/**`, `src/components/admin/**`) and shared UI primitives (`src/components/ui/Checkbox.tsx`, `src/components/ui/Select.tsx`) as Dark Console-only.
+With `ADR-0034` and `ADR-0035`, FGR Parfums established full Light Atelier (`#FAF8F5` / `#F2EFE9`) and Dark Noir (`#000000` / `#111113`) parity across every public storefront route using a single shared `fgr_theme` state (`data-theme="light" | "dark"`), root `<head>` anti-FOUC initialization (`src/app/layout.tsx`), synced `color-scheme`, and CSS variables (`src/app/globals.css`). Meanwhile, `ADR-0034` intentionally deferred the administrative backoffice (`src/app/admin/**`, `src/components/admin/**`) and shared UI primitives (`src/components/ui/Checkbox.tsx`, `src/components/ui/Select.tsx`) as Dark Console-only.
 
 Auditing the full backoffice (`36` admin files + `2` shared UI primitives = `38` files, `4,498` lines) reveals four operational and architectural constraints for enabling a shared Light/Dark toggle across `/admin/*`:
 
@@ -25,7 +25,7 @@ Auditing the full backoffice (`36` admin files + `2` shared UI primitives = `38`
 ## 2. Options Considered
 
 ### Option 1: Shared `data-theme` (`ThemeSwitcher` in `AdminLayout`) + Semantic Status CSS Tokens (Chosen)
-- Reuse existing `ThemeSwitcher.tsx` directly inside [src/app/admin/layout.tsx](../../src/app/admin/layout.tsx) header, sharing `frg_theme`, root `<head>` anti-FOUC `<script>` (`src/app/layout.tsx`), and synced `color-scheme`. Because `[data-theme="dark"]` lives on `<html>`, even `document.body`-portaled modals (`FragranceNoteModal.tsx`) inherit the active theme cleanly.
+- Reuse existing `ThemeSwitcher.tsx` directly inside [src/app/admin/layout.tsx](../../src/app/admin/layout.tsx) header, sharing `fgr_theme`, root `<head>` anti-FOUC `<script>` (`src/app/layout.tsx`), and synced `color-scheme`. Because `[data-theme="dark"]` lives on `<html>`, even `document.body`-portaled modals (`FragranceNoteModal.tsx`) inherit the active theme cleanly.
 - Reuse core Light/Dark tokens (`--bg`, `--surface`, `--surface-hover`, `--ink`, `--muted`, `--line`, `--control-line`, `--panel-shadow`, `--gold*`) and add compact dual-theme semantic status variables inside `src/app/globals.css`:
   - Success (`--ok-bg`, `--ok-text`, `--ok-border`, `--ok-solid`) for `IN_STOCK` / `Ready` / `Aktif` / `PUBLISHED` / emerald `Checkbox`
   - Danger (`--danger-bg`, `--danger-text`, `--danger-border`) for `OUT_OF_STOCK` / `Habis` / error banners / `Hapus` actions
@@ -38,7 +38,7 @@ Auditing the full backoffice (`36` admin files + `2` shared UI primitives = `38`
 - **Cons:** Doubles utility string lengths across all 38 files—pushing long lines near/over `< 250 LOC` limits on `ProductFormCoordinator` (`242`), `JournalFormCoordinator` (`237`), and `FragrancePyramidFields` (`236`)—and diverges from CSS-variable theming used on the storefront (`ADR-0034`).
 
 ### Option 3: Independent Admin Theme Wrapper (`[data-admin-theme]`, Default Dark)
-- Create a separate admin switcher persisting `frg_admin_theme` and scoping CSS variables inside `<div data-admin-theme="...">` on `AdminLayout`.
+- Create a separate admin switcher persisting `fgr_admin_theme` and scoping CSS variables inside `<div data-admin-theme="...">` on `AdminLayout`.
 - **Rejected by stakeholder direction & architecture:** User explicitly requested a unified shared theme across admin and storefront pages; additionally, wrapper-level attributes fail to reach `document.body` portals (`FragranceNoteModal`), cannot sync `<html color-scheme>` cleanly, and risk FOUC on reload unless duplicated in root `<head>`.
 
 ---
@@ -59,7 +59,7 @@ We adopt **Option 1: Shared `data-theme` (`ThemeSwitcher` in `AdminLayout`) + Se
 
 1. **Shared Toggle Placement & Root Sync (`src/app/admin/layout.tsx`):**
    - Mount `<ThemeSwitcher />` inside `AdminLayout`'s sticky header utility group (beside `"Lihat Etalase Publik ↗"` and `"Keluar"`).
-   - Convert `AdminLayout` canvas, sticky header, badge, buttons, and footer from `bg-neutral-950` / `border-neutral-900` to `--bg`, `--surface`, `--line`, `--ink`, `--muted`, `--gold`, and `--danger-*`. Because `src/app/layout.tsx` initializes `data-theme` from `frg_theme` pre-paint, `/admin/*` loads without FOUC and synchronizes immediately with the public storefront.
+   - Convert `AdminLayout` canvas, sticky header, badge, buttons, and footer from `bg-neutral-950` / `border-neutral-900` to `--bg`, `--surface`, `--line`, `--ink`, `--muted`, `--gold`, and `--danger-*`. Because `src/app/layout.tsx` initializes `data-theme` from `fgr_theme` pre-paint, `/admin/*` loads without FOUC and synchronizes immediately with the public storefront.
 2. **Semantic Status & Control Tokens (`src/app/globals.css`):**
    - Build upon `ADR-0034` (`--bg`, `--surface`, `--surface-hover`, `--ink`, `--muted`, `--line`, `--gold*`) and `ADR-0035` (`--control-line`, `--panel-shadow`).
    - Add Light & Dark semantic status custom properties verifying `>= 4.5:1` badge text contrast:
@@ -84,7 +84,7 @@ We adopt **Option 1: Shared `data-theme` (`ThemeSwitcher` in `AdminLayout`) + Se
 - React portals (`FragranceNoteModal`) and native pickers (`<input type="color">`) adapt cleanly via `html[data-theme]` + `color-scheme`.
 
 ### Accepted Negative Consequences / Technical Debt
-- Changing theme in `/admin/*` updates the shared `frg_theme` key for the public storefront on the same browser (explicitly requested by the stakeholder; separating later remains trivial via a parameterized `storageKey` prop on `ThemeSwitcher` if workflows diverge).
+- Changing theme in `/admin/*` updates the shared `fgr_theme` key for the public storefront on the same browser (explicitly requested by the stakeholder; separating later remains trivial via a parameterized `storageKey` prop on `ThemeSwitcher` if workflows diverge).
 - `globals.css` adds ~12 semantic status custom properties (`--ok-*`, `--danger-*`, `--info-*`), creating a strict requirement for developers adding new admin alerts or status pills to reuse those tokens rather than raw Tailwind `*-950` shades.
 - **Sequencing Prerequisite:** Execution depends on `ADR-0035` (`--control-line`, `--panel-shadow`) landing first or concurrently inside `src/app/globals.css`.
 

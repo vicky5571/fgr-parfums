@@ -10,7 +10,7 @@
 ## 1. Context & Business Problem
 
 Micro-interactions are critical in luxury digital ateliers to provide tactile feedback and delight without adding cognitive friction.
-Two specific micro-interaction needs emerged in FRG Parfume:
+Two specific micro-interaction needs emerged in FGR Parfums:
 1. **Interactive Call-to-Action Buttons**: The primary "Jelajahi Katalog" hero CTA and full collection callout required an engaging, signature interaction (inspired by MagicUI's dot-expansion interaction).
 2. **Header Cart Action Button**: In ADR-0008, client-side WhatsApp bundle cart was introduced. However, the initial cart button was a thin pill that flashed a jarring `0` count badge during server prerendering before client hydration, and had a suboptimal touch target size on mobile.
 
@@ -59,7 +59,7 @@ Keep simple hover color transitions without the expanding dot or corner badge.
 | **Zero Dependencies** | **100% (Native SVG, React 19)** | No (Needs lucide-react) | Yes |
 | **Next.js SPA Prefetching** | **Supported via href prop** | No (button element only) | Manual Link |
 | **Hydration Safety** | **Gated (zero flash / 0 errors)** | Unguarded | Unguarded |
-| **FRG Token Integration** | **Native (amber, ink, accent)** | Class mismatch | Manual |
+| **FGR Token Integration** | **Native (amber, ink, accent)** | Class mismatch | Manual |
 | **File Length Constraint** | **125 LOC (< 250 LOC)** | Variable | Short |
 
 ---

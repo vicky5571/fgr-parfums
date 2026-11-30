@@ -9,7 +9,7 @@
 
 ## 1. Overview & Execution Strategy
 
-Plan ini merinci langkah implementasi modular untuk fitur Katalog Publik dan Generator Pemesanan WhatsApp untuk FRG Parfume. 
+Plan ini merinci langkah implementasi modular untuk fitur Katalog Publik dan Generator Pemesanan WhatsApp untuk FGR Parfums. 
 Sesuai prinsip **Test-Driven Development (TDD)** dan **Strangler Pattern (<250 LOC)**, pengerjaan dibagi menjadi 5 fase berurutan dengan checkpoint verifikasi otomatis pada setiap langkah.
 
 ---
@@ -23,7 +23,7 @@ Sesuai prinsip **Test-Driven Development (TDD)** dan **Strangler Pattern (<250 L
 | `tests/formatters.test.ts` | Unit tests untuk currency & price helpers | ~40 LOC |
 | `tests/whatsapp.test.ts` | Unit tests untuk WhatsApp generator & encoding resilience | ~65 LOC |
 | `src/lib/catalog.ts` | Adapter data katalog & mock database seed data | ~120 LOC |
-| `src/components/catalog/HeroSection.tsx` | Visual hero banner branding FRG Parfume | ~50 LOC |
+| `src/components/catalog/HeroSection.tsx` | Visual hero banner branding FGR Parfums | ~50 LOC |
 | `src/components/catalog/CategoryFilter.tsx` | Filter button group kategori parfum (Unisex, Men, Women) | ~45 LOC |
 | `src/components/catalog/FragranceNoteFilter.tsx` | Filter pills untuk notes piramida aroma | ~60 LOC |
 | `src/components/catalog/ProductCard.tsx` | Card produk katalog dengan preview harga & badge stok | ~80 LOC |
@@ -55,7 +55,7 @@ Sesuai prinsip **Test-Driven Development (TDD)** dan **Strangler Pattern (<250 L
 - [ ] **Task 2.1:** Buat `src/lib/catalog.ts`:
   - Fungsi `getAllProducts()` dan `getProductBySlug(slug: string)`.
   - Fungsi `getAllFragranceNotes()` dan `filterProducts(category, note)`.
-  - Definisi 4 varian parfum realistis khas FRG Parfume:
+  - Definisi 4 varian parfum realistis khas FGR Parfums:
     1. *Santal Royal* (Unisex, Woody Warm) — Top: Cardamom, Middle: Iris, Base: Sandalwood, Cedar.
     2. *Velvet Rose* (Women, Floral Sensual) — Top: Bergamot, Middle: Damask Rose, Base: Amber, Vanilla.
     3. *Citrus Mirage* (Men, Fresh Clean) — Top: Lemon, Grapefruit, Middle: Sea Salt, Sage, Base: Vetiver, Musk.

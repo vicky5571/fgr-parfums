@@ -45,7 +45,7 @@ export function CartItemList({
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center font-serif text-xl text-[var(--muted)]">
-                    FRG
+                    FGR
                   </div>
                 )}
               </div>

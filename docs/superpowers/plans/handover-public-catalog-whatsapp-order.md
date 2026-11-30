@@ -128,7 +128,7 @@ import { formatRupiah } from './formatters.ts';
 
 export function generateWhatsAppOrderText(
   payload: WhatsAppOrderPayload,
-  storeName: string = 'FRG Parfume'
+  storeName: string = 'FGR Parfums'
 ): string {
   const priceFormatted = formatRupiah(payload.totalPrice || payload.unitPrice * payload.qty);
   const statusNote = payload.isPreOrder ? '\n⚠️ *Status Pesanan:* PRE-ORDER (Estimasi Pengiriman 3-7 Hari)' : '';

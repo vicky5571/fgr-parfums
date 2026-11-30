@@ -11,7 +11,7 @@
 
 ## 1. Executive Summary
 
-Under [ADR-0038](../../adr/0038-per-product-note-display-name-alias.md), FRG Parfume adds per-product custom note display labels (for example displaying canonical `Tuberose` and `Animalik` as **`Dark Tuberose`** and **`Woody Animalik`** specifically for *"Imperial Wedding Solo"*) without duplicating rows in `public.fragrance_notes` or breaking canonical catalog filtering:
+Under [ADR-0038](../../adr/0038-per-product-note-display-name-alias.md), FGR Parfums adds per-product custom note display labels (for example displaying canonical `Tuberose` and `Animalik` as **`Dark Tuberose`** and **`Woody Animalik`** specifically for *"Imperial Wedding Solo"*) without duplicating rows in `public.fragrance_notes` or breaking canonical catalog filtering:
 
 1. **Pivot Schema & SSOT Extension (`supabase/migrations/`, `src/types/index.ts`):** Adds nullable `display_name TEXT` on `public.product_notes` (`NULL` = use canonical master name) and optional `displayName?: string` on `NoteStory`, keeping `Product.notes` (`FragrancePyramid`) strictly canonical.
 2. **Decoupled Display Resolver (`src/lib/note-story.ts`):** Introduces `getDisplayedNoteName()` and updates `getNoteStory()` so custom display aliases apply even when `tagline` and `paragraph` are omitted, without changing default fallback contracts (`tests/note-story.test.ts`).

@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-With the addition of the brand emblem [frg-logo.jpeg](../../public/images/brand/frg-logo.jpeg) into `Header.tsx`, the navbar now introduces FRG Parfume's warm scarlet-to-coral brand spectrum (`#F02400` / `#F23D15` -> `#F76031` -> `#FB8249` / `#FF9C5A`) alongside the Adaptive Dual-Canvas (`ADR-0003`: `--bg: #FFFFFF` Light Atelier / `#000000` Dark Noir, `--accent: #1A00AA` / `#8F80FF`).
+With the addition of the brand emblem [fgr-logo.jpeg](../../public/images/brand/fgr-logo.jpeg) into `Header.tsx`, the navbar now introduces FGR Parfums's warm scarlet-to-coral brand spectrum (`#F02400` / `#F23D15` -> `#F76031` -> `#FB8249` / `#FF9C5A`) alongside the Adaptive Dual-Canvas (`ADR-0003`: `--bg: #FFFFFF` Light Atelier / `#000000` Dark Noir, `--accent: #1A00AA` / `#8F80FF`).
 
 Adding blurred atmospheric shapes tinted with the logo's palette directly to storefront backgrounds raises four architectural and visual constraints:
 
@@ -62,7 +62,7 @@ We adopt **Option 1: Pure CSS Multi-Stop Radial Aurora Layer on Storefront Shell
 ## 5. Consequences & Accepted Technical Debt
 
 ### Positive
-- Connects the public visual canvas emotionally with the warm scarlet-to-coral logo (`public/images/brand/frg-logo.jpeg`) with zero bundle overhead and zero `filter: blur()` GPU paint penalties.
+- Connects the public visual canvas emotionally with the warm scarlet-to-coral logo (`public/images/brand/fgr-logo.jpeg`) with zero bundle overhead and zero `filter: blur()` GPU paint penalties.
 - Preserves existing `< 250 LOC` invariants, dual-theme switching, and admin clarity.
 
 ### Accepted Negative Consequences / Technical Debt

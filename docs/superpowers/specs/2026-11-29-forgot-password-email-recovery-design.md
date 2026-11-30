@@ -14,8 +14,8 @@
 This specification extends `ADR-0045` (`Unified Login & Self-Service Change Password`) with a **Forgot Password** email recovery flow accessible directly from `/login` for all active user levels (`superadmin`, `admin`, and `customer`):
 
 1. **Inline Recovery Request on `/login`:** `<LoginForm />` adds a toggleable **"Forgot password?"** mode (`'signin' | 'forgot'`) backed by `requestPasswordResetAction(email)`, returning a uniform anti-enumeration notice regardless of whether the email exists or is active.
-2. **Server Callback Handler (`/auth/callback`):** Verifies both Supabase PKCE `?code=...` (`exchangeCodeForSession`) and `?token_hash=...&type=recovery` (`verifyOtp`), enforces `public.profiles.is_active === true` and `!isUserBanned`, sets a short-lived `HttpOnly` `frg_recovery_flow=1` cookie (`maxAge: 900`), and redirects cleanly to `/reset-password` (or signs out and redirects to `/login?reset=error` on failure).
-3. **Dedicated `/reset-password` -> Return to `/login`:** `<ResetPasswordForm />` validates `newPassword` (`>= 8` chars) + confirmation match, updates Auth credentials via `createAdminClient()`, clears `public.profiles.must_change_password = false`, revokes all global sessions (`admin.signOut(userId, 'global')`) + signs out local recovery cookies (`frg_recovery_flow`, SSR session), and redirects to `/login?reset=success&email=<encodedEmail>`, where `/login` renders a green success banner and pre-fills the Email input.
+2. **Server Callback Handler (`/auth/callback`):** Verifies both Supabase PKCE `?code=...` (`exchangeCodeForSession`) and `?token_hash=...&type=recovery` (`verifyOtp`), enforces `public.profiles.is_active === true` and `!isUserBanned`, sets a short-lived `HttpOnly` `fgr_recovery_flow=1` cookie (`maxAge: 900`), and redirects cleanly to `/reset-password` (or signs out and redirects to `/login?reset=error` on failure).
+3. **Dedicated `/reset-password` -> Return to `/login`:** `<ResetPasswordForm />` validates `newPassword` (`>= 8` chars) + confirmation match, updates Auth credentials via `createAdminClient()`, clears `public.profiles.must_change_password = false`, revokes all global sessions (`admin.signOut(userId, 'global')`) + signs out local recovery cookies (`fgr_recovery_flow`, SSR session), and redirects to `/login?reset=success&email=<encodedEmail>`, where `/login` renders a green success banner and pre-fills the Email input.
 
 ---
 
@@ -25,10 +25,10 @@ This specification extends `ADR-0045` (`Unified Login & Self-Service Change Pass
 | :--- | :--- | :--- | :--- |
 | **Guest on `/login`** | Clicks `"Forgot password?"` | Toggles `mode` to `'forgot'` | Renders Email field + `"Send Reset Link"` + `"Back to Sign In"` |
 | **Guest submits `'forgot'` form** | Calls `requestPasswordResetAction(email)` | Email syntax valid; silent check on `profiles.is_active === true` when live admin client configured | Live active -> `resetPasswordForEmail(..., { redirectTo: '${origin}/auth/callback' })`; missing/inactive -> no email sent; **both return identical neutral notice** |
-| **Email link hits `/auth/callback`** | `GET /auth/callback?code=...` or `?token_hash=...&type=recovery` | `exchangeCodeForSession` / `verifyOtp` succeeds AND `!isUserBanned(user)` AND `profiles.is_active === true` | Sets SSR session cookies + `frg_recovery_flow=1` (`HttpOnly`, `maxAge: 900`), redirects `sanitizeRedirectPath(next) ?? '/reset-password'` |
-| **Invalid/expired/inactive `/auth/callback`** | Any verification failure or `is_active === false` | Fails closed, calls `supabase.auth.signOut()`, clears `frg_recovery_flow` | Redirects to `/login?reset=error` (shows localized error alert) |
-| **Guest hits `/reset-password` directly** | No active session OR missing `frg_recovery_flow=1` (and no offline `token`) | `resolveAuthenticatedActor()` or `hasRecoveryFlow` false | If active non-recovery user -> redirects `/account`; if unauthenticated -> redirects `/login?reset=error` |
-| **Verified recovery user submits `/reset-password`** | Calls `completePasswordResetAction({ newPassword, confirmPassword, offlineToken? })` | Active actor + recovery gate + `newPassword >= 8` + `newPassword === confirmPassword` | Updates Auth password + `must_change_password = false`, revokes global sessions + local cookies (`frg_recovery_flow`), redirects `/login?reset=success&email=<encodedEmail>` |
+| **Email link hits `/auth/callback`** | `GET /auth/callback?code=...` or `?token_hash=...&type=recovery` | `exchangeCodeForSession` / `verifyOtp` succeeds AND `!isUserBanned(user)` AND `profiles.is_active === true` | Sets SSR session cookies + `fgr_recovery_flow=1` (`HttpOnly`, `maxAge: 900`), redirects `sanitizeRedirectPath(next) ?? '/reset-password'` |
+| **Invalid/expired/inactive `/auth/callback`** | Any verification failure or `is_active === false` | Fails closed, calls `supabase.auth.signOut()`, clears `fgr_recovery_flow` | Redirects to `/login?reset=error` (shows localized error alert) |
+| **Guest hits `/reset-password` directly** | No active session OR missing `fgr_recovery_flow=1` (and no offline `token`) | `resolveAuthenticatedActor()` or `hasRecoveryFlow` false | If active non-recovery user -> redirects `/account`; if unauthenticated -> redirects `/login?reset=error` |
+| **Verified recovery user submits `/reset-password`** | Calls `completePasswordResetAction({ newPassword, confirmPassword, offlineToken? })` | Active actor + recovery gate + `newPassword >= 8` + `newPassword === confirmPassword` | Updates Auth password + `must_change_password = false`, revokes global sessions + local cookies (`fgr_recovery_flow`), redirects `/login?reset=success&email=<encodedEmail>` |
 | **User lands on `/login?reset=success&email=...`** | Server passes sanitized `resetNotice` + `initialEmail` into `<LoginForm />` | `email` validated via `validateEmail()` | `<LoginForm />` opens in `'signin'` mode with green `--ok-*` banner and Email input pre-filled |
 
 ---
@@ -83,7 +83,7 @@ export interface CompletePasswordResetResult {
      - **Offline Mode:** Resolves email from `consumeMemoryRecoveryToken(input.offlineToken)` (if supplied) OR active `actor.email`; verifies user exists and `isActive === true`, calls `setMemoryUserPassword(email, input.newPassword)`, sets `mustChangePassword = false`, and returns `{ success: true, email }`.
 4. **Server Actions (`src/actions/auth.ts`):**
    - `requestPasswordResetAction(formData: FormData): Promise<PasswordResetRequestResult>`: resolves origin from `NEXT_PUBLIC_SITE_URL` + `headers()` (`x-forwarded-host`, `host`, `x-forwarded-proto`), invokes `performRequestPasswordReset()`.
-   - `completePasswordResetAction(input: CompletePasswordResetInput): Promise<CompletePasswordResetResult>`: checks `frg_recovery_flow === '1'` cookie (live mode) or `offlineToken` / `frg_recovery_flow` cookie (offline mode), invokes `performCompletePasswordReset()`, clears auth + `frg_ui_role` + `frg_recovery_flow` cookies and calls `supabase.auth.signOut()` locally, revalidates `/admin/users`, and returns `{ success: true, email }`.
+   - `completePasswordResetAction(input: CompletePasswordResetInput): Promise<CompletePasswordResetResult>`: checks `fgr_recovery_flow === '1'` cookie (live mode) or `offlineToken` / `fgr_recovery_flow` cookie (offline mode), invokes `performCompletePasswordReset()`, clears auth + `fgr_ui_role` + `fgr_recovery_flow` cookies and calls `supabase.auth.signOut()` locally, revalidates `/admin/users`, and returns `{ success: true, email }`.
 
 ---
 
@@ -95,9 +95,9 @@ export interface CompletePasswordResetResult {
   - Instantiates `@supabase/ssr` `createServerClient` writing cookies directly onto the `NextResponse.redirect(...)` object.
   - Exchanges `?code` (`supabase.auth.exchangeCodeForSession(code)`) OR verifies `?token_hash` + `type` (`supabase.auth.verifyOtp({ token_hash, type: 'recovery' })`).
   - Queries `data.user` + `profiles.is_active` (`createAdminClient()` if configured) + `!isUserBanned(user)`.
-  - On failure or inactive user: calls `supabase.auth.signOut()`, deletes `frg_recovery_flow`, redirects `/login?reset=error`.
-  - On success: sets `frg_recovery_flow='1'` (`httpOnly: true, sameSite: 'lax', path: '/', maxAge: 900`) and redirects to `safeNext` (`/reset-password`).
-- In **Offline Mode**: if `?token=...` matches `peekMemoryRecoveryTokenEmail(token)`, sets `frg_recovery_flow='1'` and redirects `/reset-password?token=...`; otherwise `/login?reset=error`.
+  - On failure or inactive user: calls `supabase.auth.signOut()`, deletes `fgr_recovery_flow`, redirects `/login?reset=error`.
+  - On success: sets `fgr_recovery_flow='1'` (`httpOnly: true, sameSite: 'lax', path: '/', maxAge: 900`) and redirects to `safeNext` (`/reset-password`).
+- In **Offline Mode**: if `?token=...` matches `peekMemoryRecoveryTokenEmail(token)`, sets `fgr_recovery_flow='1'` and redirects `/reset-password?token=...`; otherwise `/login?reset=error`.
 
 ### 4.2 UI Updates (`< 250` LOC per file, `ADR-0019`, `ADR-0036`, `ADR-0041`)
 1. **`src/components/auth/LoginForm.tsx` (< 170 LOC):**
@@ -112,28 +112,28 @@ export interface CompletePasswordResetResult {
    - Passes props into `<LoginForm />` (still redirecting already-active signed-in users unless `reset === 'success'`, though recovery sign-out already cleared the session).
 3. **`src/app/reset-password/page.tsx` (< 65 LOC) & `src/components/auth/ResetPasswordForm.tsx` (< 125 LOC):**
    - Wrapped in `<Suspense>` inside storefront shell (`<Header />`, `<SiteFooter />`, `.storefront-aurora`):
-     - Checks `frg_recovery_flow === '1'` + `resolveAuthenticatedActor()` (live) OR `peekMemoryRecoveryTokenEmail(token)` (offline).
-     - If active non-recovery user without `frg_recovery_flow` -> redirects `/account`; if missing/invalid -> redirects `/login?reset=error`.
-   - `<ResetPasswordForm />` reuses `<PasswordInput />` for `newPassword` & `confirmPassword`, calls `completePasswordResetAction`, dispatches `'frg-auth-changed'`, and calls `router.push('/login?reset=success&email=' + encodeURIComponent(res.email))` + `router.refresh()`.
+     - Checks `fgr_recovery_flow === '1'` + `resolveAuthenticatedActor()` (live) OR `peekMemoryRecoveryTokenEmail(token)` (offline).
+     - If active non-recovery user without `fgr_recovery_flow` -> redirects `/account`; if missing/invalid -> redirects `/login?reset=error`.
+   - `<ResetPasswordForm />` reuses `<PasswordInput />` for `newPassword` & `confirmPassword`, calls `completePasswordResetAction`, dispatches `'fgr-auth-changed'`, and calls `router.push('/login?reset=success&email=' + encodeURIComponent(res.email))` + `router.refresh()`.
 4. **EN/ID Dictionary (`src/lib/i18n/auth.ts`, `< 230` LOC):**
    - Adds `forgotPassword` and `resetPassword` sub-slices (`resetSuccessBanner`, `resetErrorBanner`, `forgotLink`, `forgotTitle`, `forgotSubtitle`, `sendResetBtn`, `sendingResetBtn`, `resetSentNotice`, `backToLoginBtn`, `resetPageBadge`, `resetPageTitle`, `resetPageSubtitle`, `newPasswordLabel`, `confirmPasswordLabel`, `saveResetBtn`, `savingResetBtn`, `invalidSessionError`).
-5. **`.env.example`:** Add commented optional `# NEXT_PUBLIC_SITE_URL="https://frg-parfume.vercel.app"` for canonical redirect links behind reverse proxies.
+5. **`.env.example`:** Add commented optional `# NEXT_PUBLIC_SITE_URL="https://fgr-parfums.vercel.app"` for canonical redirect links behind reverse proxies.
 
 ### 4.3 Failure & Recovery Modes
 
 | Failure / Edge Case | Deterministic System Behavior |
 | :--- | :--- |
 | **Unknown or inactive email submitted in Forgot Password** | Silent no-op (`resetPasswordForEmail` skipped for inactive); returns exact same generic success notice to prevent enumeration. |
-| **Expired, tampered, or cross-browser PKCE link hits `/auth/callback`** | Callback fails closed, clears any partial session + `frg_recovery_flow`, and redirects `/login?reset=error` with clear guidance to retry in the same browser. |
+| **Expired, tampered, or cross-browser PKCE link hits `/auth/callback`** | Callback fails closed, clears any partial session + `fgr_recovery_flow`, and redirects `/login?reset=error` with clear guidance to retry in the same browser. |
 | **Deactivated user clicks valid unexpired link** | `/auth/callback` detects `profiles.is_active === false`, calls `signOut()`, and redirects `/login?reset=error`. |
 | **Guest navigates directly to `/reset-password`** | Lacks recovery cookie/session; redirects `/login?reset=error`. |
-| **User completes reset -> returns to `/login`** | Global sessions revoked, local recovery session signed out, `frg_recovery_flow` deleted, `/login?reset=success&email=...` displays green banner & pre-fills Email. |
+| **User completes reset -> returns to `/login`** | Global sessions revoked, local recovery session signed out, `fgr_recovery_flow` deleted, `/login?reset=success&email=...` displays green banner & pre-fills Email. |
 
 ---
 
 ## 5. Acceptance Criteria & Verification Checklist
 
 - [ ] `/login` includes `"Forgot password?"` mode toggling cleanly back to Sign In and returning a uniform anti-enumeration notice.
-- [ ] `/auth/callback` verifies PKCE `?code` and `?token_hash&type=recovery`, rejects banned/inactive users (`is_active === false`), sets `frg_recovery_flow=1`, and redirects invalid tokens to `/login?reset=error`.
+- [ ] `/auth/callback` verifies PKCE `?code` and `?token_hash&type=recovery`, rejects banned/inactive users (`is_active === false`), sets `fgr_recovery_flow=1`, and redirects invalid tokens to `/login?reset=error`.
 - [ ] `/reset-password` enforces valid recovery session/token, validates `newPassword >= 8` + confirmation, clears `must_change_password = false`, revokes sessions, and redirects to `/login?reset=success&email=<email>` with success notice + pre-filled Email.
 - [ ] All source files strictly `< 250 LOC` (`npm run drift:check` -> `✅ No drift detected`), targeted `eslint` clean (`0` errors), `npm test` (`0` failures incl. `tests/auth-flow.test.ts` & `tests/i18n.test.ts`), and `npm run build:check` (`0` errors in both configured and offline mode).

@@ -9,7 +9,7 @@
 
 ## 1. Overview & Strategy
 
-Implementation Plan ini merinci eksekusi transformasi tata letak antarmuka **FRG Parfume** dari sistem kartu kotak sempit (*boxed card*) menjadi **Fluid Edge Editorial Layout System** yang terinspirasi dari `solivagantscent.com`. Rencana ini mengatasi keluhan padding kiri/kanan yang berlebihan dengan menerapkan formula gutter dinamis `--page-edge`, kanvas hero *full-bleed* dengan tipografi rata kiri, ornamen visual olfaktori, serta grid katalog 4 kolom yang proporsional.
+Implementation Plan ini merinci eksekusi transformasi tata letak antarmuka **FGR Parfums** dari sistem kartu kotak sempit (*boxed card*) menjadi **Fluid Edge Editorial Layout System** yang terinspirasi dari `solivagantscent.com`. Rencana ini mengatasi keluhan padding kiri/kanan yang berlebihan dengan menerapkan formula gutter dinamis `--page-edge`, kanvas hero *full-bleed* dengan tipografi rata kiri, ornamen visual olfaktori, serta grid katalog 4 kolom yang proporsional.
 
 ---
 
@@ -42,7 +42,7 @@ Implementation Plan ini merinci eksekusi transformasi tata letak antarmuka **FRG
 
 ### Phase 3: Header & Page Layout Re-alignment
 - [ ] **Task 3.1:** Perbarui `src/components/common/Header.tsx`:
-  - Bungkus isi navbar dalam `.page-container flex items-center justify-between py-4` sehingga logo `FRG PARFUME` sejajar rapi di margin ~64px desktop.
+  - Bungkus isi navbar dalam `.page-container flex items-center justify-between py-4` sehingga logo `FGR PARFUMS` sejajar rapi di margin ~64px desktop.
 - [ ] **Task 3.2:** Perbarui `src/app/page.tsx`:
   - Hapus class wrapper `px-page-edge` yang membuat konten menempel ke tepi.
   - Bungkus `CatalogViewer` di dalam `.page-container py-12`.

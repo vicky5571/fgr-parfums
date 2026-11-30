@@ -7,7 +7,7 @@ Accepted
 2026-11-19
 
 ## Context & Business Problem
-With the completion of ADR-0007 (Multi-Route Editorial Architecture), FRG Parfume established a dedicated `/catalog` page containing the complete interactive catalog with category and olfactive filters.
+With the completion of ADR-0007 (Multi-Route Editorial Architecture), FGR Parfums established a dedicated `/catalog` page containing the complete interactive catalog with category and olfactive filters.
 
 Consequently, having a static 4-card grid ("Signature Selection") on the Homepage (`src/app/page.tsx`) became redundant and underutilized the homepage's primary mission: **to immerse visitors in brand prestige, olfactive storytelling, and emotional connection**.
 

@@ -53,7 +53,7 @@ export function AdminHeaderControls() {
           <button
             type="submit"
             onClick={() => {
-              if (typeof window !== 'undefined') window.dispatchEvent(new Event('frg-auth-changed'));
+              if (typeof window !== 'undefined') window.dispatchEvent(new Event('fgr-auth-changed'));
             }}
             className="rounded-lg border border-[var(--control-line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink)]/85 transition hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)] cursor-pointer"
           >

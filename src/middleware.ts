@@ -68,13 +68,13 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
-  const devSession = request.cookies.get('frg_admin_session')?.value;
+  const devSession = request.cookies.get('fgr_admin_session')?.value;
   if (devSession !== 'authenticated') {
     return NextResponse.redirect(buildLoginRedirect(request));
   }
 
   const roleCookie =
-    request.cookies.get('frg_auth_role')?.value || request.cookies.get('frg_admin_role')?.value;
+    request.cookies.get('fgr_auth_role')?.value || request.cookies.get('fgr_admin_role')?.value;
   if (pathname.startsWith('/admin') && roleCookie === 'customer') {
     return NextResponse.redirect(new URL('/account', request.url));
   }

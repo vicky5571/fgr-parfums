@@ -80,7 +80,7 @@ const ACT_CONTENTS: ActContent[] = [
     act: 1,
     title: 'Wangi yang menyimpan ingatan.',
     description:
-      'FRG Parfume meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi.',
+      'FGR Parfums meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi.',
   },
   {
     act: 2,

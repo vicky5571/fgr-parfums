@@ -102,7 +102,7 @@ export function ProductFormCoordinator({
       : [
           {
             imageUrl: '/images/products/sello-cendana-01.webp',
-            altText: 'FRG Parfume Botol Utama',
+            altText: 'FGR Parfums Botol Utama',
             displayOrder: 1,
             isPrimary: true,
           },

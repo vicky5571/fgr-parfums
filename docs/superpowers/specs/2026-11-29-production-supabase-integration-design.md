@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-This specification defines the complete engineering and database migration contract to transition FRG Parfume from offline in-memory development mode to live production operation on **Vercel** + **Supabase** (PostgreSQL, Auth, Storage) under **Option 3** (`ADR-0042`).
+This specification defines the complete engineering and database migration contract to transition FGR Parfums from offline in-memory development mode to live production operation on **Vercel** + **Supabase** (PostgreSQL, Auth, Storage) under **Option 3** (`ADR-0042`).
 
 Specifically, this design resolves every verified build, UUID, query, CDN, SQL migration, seed, and security blocker across five areas:
 1. **Cookie-less vs Authenticated Client Separation** so Next.js 16 `cacheComponents: true` compiles cleanly with live Supabase env vars and `generateStaticParams()` indexes live DB slugs.
@@ -27,7 +27,7 @@ Specifically, this design resolves every verified build, UUID, query, CDN, SQL m
 ```text
 +------------------------+     Missing URL or Pub Key      +--------------------------+
 | Env Resolution         | ------------------------------> | Offline Mock Fallback    |
-| (env.ts static checks) |                                 | (MOCK_* + frg_admin_sess)|
+| (env.ts static checks) |                                 | (MOCK_* + fgr_admin_sess)|
 +------------------------+                                 +--------------------------+
            |
            | Both NEXT_PUBLIC_SUPABASE_URL AND

@@ -10,7 +10,7 @@
 
 ## 1. Executive Handover Summary
 
-Dokumen ini memuat instruksi eksekusi presisi untuk menerapkan sistem tipografi *haute perfumery* (Playfair Display + Atkinson Hyperlegible + Apothecary Labels) ke dalam FRG Parfume. Sesi implementasi berikutnya dapat langsung mengeksekusi kode berdasarkan instruksi ini tanpa mendesain ulang.
+Dokumen ini memuat instruksi eksekusi presisi untuk menerapkan sistem tipografi *haute perfumery* (Playfair Display + Atkinson Hyperlegible + Apothecary Labels) ke dalam FGR Parfums. Sesi implementasi berikutnya dapat langsung mengeksekusi kode berdasarkan instruksi ini tanpa mendesain ulang.
 
 ---
 
@@ -67,8 +67,8 @@ const atkinsonHyperlegible = Atkinson_Hyperlegible({
 });
 
 export const metadata: Metadata = {
-  title: "FRG Parfume — Official Store",
-  description: "Koleksi wewangian elegan dan berkarakter dari FRG Parfume",
+  title: "FGR Parfums — Official Store",
+  description: "Koleksi wewangian elegan dan berkarakter dari FGR Parfums",
 };
 
 export default function RootLayout({

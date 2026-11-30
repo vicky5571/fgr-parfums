@@ -9,11 +9,11 @@
 
 ## 1. Context & Business Problem
 
-Under `ADR-0021` and `ADR-0024`, FRG Parfume maintained two parallel classification systems on products:
+Under `ADR-0021` and `ADR-0024`, FGR Parfums maintained two parallel classification systems on products:
 1. **`product.gender` (`UNISEX | MEN | WOMEN`):** Single wearer classification stored on `public.products.gender`, displayed on product cards, product detail pages, and journal links, and edited via `Gender *` dropdown in `BasicInfoFields.tsx`.
 2. **`product.categories[]` (`categories` + `product_categories` pivot):** Many-to-many dynamic collection taxonomy managed under `/admin/categories`, edited via `Kategori Koleksi` pills in `BasicInfoFields.tsx`, and powering tabs on `/catalog`.
 
-In practice, FRG Parfume operates strictly with Gender classification (`Unisex`, `Pria`, `Wanita`) and has no merchandising collections (`Koleksi`). Having both fields created severe operational UX friction:
+In practice, FGR Parfums operates strictly with Gender classification (`Unisex`, `Pria`, `Wanita`) and has no merchandising collections (`Koleksi`). Having both fields created severe operational UX friction:
 - Default `MOCK_CATEGORIES` (`Unisex`, `Pria`, `Wanita`) duplicated the `Gender *` dropdown directly beneath it in `/admin/products/new` and `/admin/products/[id]/edit`.
 - Selecting a `Kategori Koleksi` pill one-way mutated `Gender`, whereas changing `Gender` did not synchronize `Kategori Koleksi`.
 - Live product read queries (`catalog.ts`, `/admin/page.tsx`, `/admin/products/[id]/edit/page.tsx`) omitted `product_categories` joins, resetting edit form chips to `[gender.toLowerCase()]` on load while `/catalog` filtered against `(product.category || product.categories)`.

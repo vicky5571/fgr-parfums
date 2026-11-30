@@ -1,5 +1,5 @@
 -- ==============================================================================
--- FRG Parfume — Consolidated Idempotent Supabase Bootstrap & Seed Script
+-- FGR Parfums — Consolidated Idempotent Supabase Bootstrap & Seed Script
 -- Run this once in Supabase Dashboard -> SQL Editor on a new project.
 -- Aligned with: ADR-0001 through ADR-0044 (Multi-role RBAC + WebP static assets)
 -- ==============================================================================
@@ -142,7 +142,7 @@ CREATE TABLE IF NOT EXISTS public.journal_articles (
   content TEXT NOT NULL,
   cover_image TEXT NOT NULL,
   category TEXT NOT NULL CHECK (category IN ('PROVENANCE', 'OLFACTIVE_GUIDE', 'RITUAL', 'CRAFT')),
-  author TEXT NOT NULL DEFAULT 'Dewan Kurator Aroma FRG',
+  author TEXT NOT NULL DEFAULT 'Dewan Kurator Aroma FGR',
   reading_time TEXT NOT NULL DEFAULT '4 min baca',
   published_at DATE NOT NULL DEFAULT CURRENT_DATE,
   is_published BOOLEAN NOT NULL DEFAULT true,
@@ -574,18 +574,18 @@ SELECT p.id, v.name, v.size_ml, v.price, v.status, v.sku, v.display_order
 FROM public.products p
 JOIN (
   VALUES
-    ('sello-cendana', '30ml', 30, 195000, 'IN_STOCK', 'FRG-SC-30', 1),
-    ('sello-cendana', '50ml', 50, 295000, 'IN_STOCK', 'FRG-SC-50', 2),
-    ('noir-mystique', '30ml', 30, 215000, 'IN_STOCK', 'FRG-NM-30', 1),
-    ('noir-mystique', '50ml', 50, 325000, 'IN_STOCK', 'FRG-NM-50', 2),
-    ('priyayi-heritage', '30ml', 30, 189000, 'IN_STOCK', 'FRG-PH-30', 1),
-    ('priyayi-heritage', '50ml', 50, 289000, 'IN_STOCK', 'FRG-PH-50', 2),
-    ('akar-bumi', '30ml', 30, 179000, 'IN_STOCK', 'FRG-AB-30', 1),
-    ('akar-bumi', '50ml', 50, 269000, 'IN_STOCK', 'FRG-AB-50', 2),
-    ('crimson-amber', '30ml', 30, 199000, 'IN_STOCK', 'FRG-CA-30', 1),
-    ('crimson-amber', '50ml', 50, 299000, 'IN_STOCK', 'FRG-CA-50', 2),
-    ('dharma-surya', '30ml', 30, 189000, 'IN_STOCK', 'FRG-DS-30', 1),
-    ('dharma-surya', '50ml', 50, 289000, 'IN_STOCK', 'FRG-DS-50', 2)
+    ('sello-cendana', '30ml', 30, 195000, 'IN_STOCK', 'FGR-SC-30', 1),
+    ('sello-cendana', '50ml', 50, 295000, 'IN_STOCK', 'FGR-SC-50', 2),
+    ('noir-mystique', '30ml', 30, 215000, 'IN_STOCK', 'FGR-NM-30', 1),
+    ('noir-mystique', '50ml', 50, 325000, 'IN_STOCK', 'FGR-NM-50', 2),
+    ('priyayi-heritage', '30ml', 30, 189000, 'IN_STOCK', 'FGR-PH-30', 1),
+    ('priyayi-heritage', '50ml', 50, 289000, 'IN_STOCK', 'FGR-PH-50', 2),
+    ('akar-bumi', '30ml', 30, 179000, 'IN_STOCK', 'FGR-AB-30', 1),
+    ('akar-bumi', '50ml', 50, 269000, 'IN_STOCK', 'FGR-AB-50', 2),
+    ('crimson-amber', '30ml', 30, 199000, 'IN_STOCK', 'FGR-CA-30', 1),
+    ('crimson-amber', '50ml', 50, 299000, 'IN_STOCK', 'FGR-CA-50', 2),
+    ('dharma-surya', '30ml', 30, 189000, 'IN_STOCK', 'FGR-DS-30', 1),
+    ('dharma-surya', '50ml', 50, 289000, 'IN_STOCK', 'FGR-DS-50', 2)
 ) AS v(slug, name, size_ml, price, status, sku, display_order)
   ON v.slug = p.slug
 WHERE NOT EXISTS (
@@ -626,10 +626,10 @@ INSERT INTO public.journal_articles (
   slug, title, subtitle, excerpt, content, cover_image, category, author, reading_time, published_at, is_published, related_product_slugs
 )
 VALUES
-  ('kemewahan-cendana-nusantara', 'Menyusuri Jejak Emas Cendana Nusantara', 'Dari hutan tropis Timor hingga distilasi aromatik berkelas dunia', 'Eksplorasi mendalam kayu cendana (Santalum album) sebagai jantung formulasi wewangian hangat dan meditatif yang menjadi identitas kemewahan oriental.', E'Kayu cendana bukan sekadar bahan baku wewangian; ia adalah simbol keabadian dan ketenangan spiritual yang telah mengakar dalam peradaban Nusantara selama ribuan tahun. Di kepulauan Nusa Tenggara, pohon cendana tumbuh di tanah kapur yang kering, menyerap mineral alami perlahan selama berpuluh-puluh tahun sebelum inti kayunya menghasilkan minyak atsiri bernilai emas.\n\nDalam seni haute parfumerie, distilasi uap dari inti kayu cendana menghasilkan aroma kayu yang lembut, kaya susu, dengan sentuhan hangat rempah yang tidak dapat direplikasi oleh senyawa sintetis mana pun. Ia berfungsi sebagai pengikat memori yang menetap berjam-jam di kulit, meluluhkan batas antara aroma tubuh dan aroma alamiah semesta.\n\nPada karya Santal Royal dan Sello Cendana, kami menggabungkan minyak cendana Nusantara ini dengan kapulaga Jawa dan damar amber putih, menciptakan siluet aroma yang anggun, intim, dan bersahaja.', '/images/products/sello-cendana-01.webp', 'PROVENANCE', 'Dewan Kurator Aroma FRG', '4 min baca', '2026-02-10', true, ARRAY['santal-royal', 'sello-cendana']),
-  ('arsitektur-piramida-wewangian', 'Membedah Arsitektur Piramida Wewangian', 'Panduan memahami transisi Top, Heart, dan Base notes pada kulit Anda', 'Mengapa sebuah parfum dapat berubah aroma setelah 30 menit pemakaian? Pelajari mekanisme volatilitas molekul aromatik dan evolusi piramida olfaktori.', E'Satu semprotan parfum bukanlah sensasi statis, melainkan sebuah simfoni tiga babak yang berevolusi seiring waktu dan panas tubuh Anda. Struktur ini dikenal sebagai piramida wewangian (olfactive pyramid), sebuah kerangka arsitektural yang dirancang oleh perfumer berdasarkan tingkat penguapan molekul minyak esensial.\n\nBabak pertama adalah Top Notes — nada pembuka yang meledak segar seperti sitrus, bergamot, atau herbal ringan. Molekulnya kecil dan menguap dalam 15 hingga 30 menit pertama untuk memberi sambutan yang memikat. Di baliknya tersembunyi Heart Notes, jiwa sejati dari wewangian yang merekah dari bunga, rempah, atau daun aromatik, bertahan selama 2 hingga 4 jam berikutnya.\n\nPuncaknya berlabuh pada Base Notes — fondasi damar, oud, kayu, dan amber yang molekulnya berat dan lambat terlepas. Inilah impresi abadi yang tertinggal pada syal, kemeja, dan ingatan orang-orang yang Anda temui sepanjang hari.', '/images/products/noir-mystique-01.webp', 'OLFACTIVE_GUIDE', 'Master Perfumer FRG', '5 min baca', '2026-02-28', true, ARRAY['noir-mystique', 'velvet-rose']),
+  ('kemewahan-cendana-nusantara', 'Menyusuri Jejak Emas Cendana Nusantara', 'Dari hutan tropis Timor hingga distilasi aromatik berkelas dunia', 'Eksplorasi mendalam kayu cendana (Santalum album) sebagai jantung formulasi wewangian hangat dan meditatif yang menjadi identitas kemewahan oriental.', E'Kayu cendana bukan sekadar bahan baku wewangian; ia adalah simbol keabadian dan ketenangan spiritual yang telah mengakar dalam peradaban Nusantara selama ribuan tahun. Di kepulauan Nusa Tenggara, pohon cendana tumbuh di tanah kapur yang kering, menyerap mineral alami perlahan selama berpuluh-puluh tahun sebelum inti kayunya menghasilkan minyak atsiri bernilai emas.\n\nDalam seni haute parfumerie, distilasi uap dari inti kayu cendana menghasilkan aroma kayu yang lembut, kaya susu, dengan sentuhan hangat rempah yang tidak dapat direplikasi oleh senyawa sintetis mana pun. Ia berfungsi sebagai pengikat memori yang menetap berjam-jam di kulit, meluluhkan batas antara aroma tubuh dan aroma alamiah semesta.\n\nPada karya Santal Royal dan Sello Cendana, kami menggabungkan minyak cendana Nusantara ini dengan kapulaga Jawa dan damar amber putih, menciptakan siluet aroma yang anggun, intim, dan bersahaja.', '/images/products/sello-cendana-01.webp', 'PROVENANCE', 'Dewan Kurator Aroma FGR', '4 min baca', '2026-02-10', true, ARRAY['santal-royal', 'sello-cendana']),
+  ('arsitektur-piramida-wewangian', 'Membedah Arsitektur Piramida Wewangian', 'Panduan memahami transisi Top, Heart, dan Base notes pada kulit Anda', 'Mengapa sebuah parfum dapat berubah aroma setelah 30 menit pemakaian? Pelajari mekanisme volatilitas molekul aromatik dan evolusi piramida olfaktori.', E'Satu semprotan parfum bukanlah sensasi statis, melainkan sebuah simfoni tiga babak yang berevolusi seiring waktu dan panas tubuh Anda. Struktur ini dikenal sebagai piramida wewangian (olfactive pyramid), sebuah kerangka arsitektural yang dirancang oleh perfumer berdasarkan tingkat penguapan molekul minyak esensial.\n\nBabak pertama adalah Top Notes — nada pembuka yang meledak segar seperti sitrus, bergamot, atau herbal ringan. Molekulnya kecil dan menguap dalam 15 hingga 30 menit pertama untuk memberi sambutan yang memikat. Di baliknya tersembunyi Heart Notes, jiwa sejati dari wewangian yang merekah dari bunga, rempah, atau daun aromatik, bertahan selama 2 hingga 4 jam berikutnya.\n\nPuncaknya berlabuh pada Base Notes — fondasi damar, oud, kayu, dan amber yang molekulnya berat dan lambat terlepas. Inilah impresi abadi yang tertinggal pada syal, kemeja, dan ingatan orang-orang yang Anda temui sepanjang hari.', '/images/products/noir-mystique-01.webp', 'OLFACTIVE_GUIDE', 'Master Perfumer FGR', '5 min baca', '2026-02-28', true, ARRAY['noir-mystique', 'velvet-rose']),
   ('seni-ritual-aplikasi-parfum', 'Seni dan Ritual Pemakaian Parfum Berdaya Tahan Lama', 'Teknik aplikasi titik nadi, hidrasi kulit, dan manajemen sillage', 'Menghidupkan aroma bukan hanya soal seberapa banyak Anda menyemprotkannya. Temukan ritual harian para penikmat parfum untuk proyeksi sillage yang elegan.', E'Kemewahan wewangian haute parfumerie ditentukan bukan oleh kerasnya suara aroma yang dipancarkan, melainkan oleh kehalusan jejak sillage yang ditinggalkan di udara saat Anda melangkah. Keahlian mengenakan parfum adalah seni menciptakan aura pribadi yang hanya terungkap dalam jarak intim.\n\nKunci utama ketahanan wewangian bertumpu pada kelembapan kulit. Minyak esensial membutuhkan lipid alami untuk mengikat molekul wewangian; kulit yang kering akan menyerap dan menguapkan aroma lebih cepat. Mengaplikasikan pelembap tanpa aroma sebelum menyemprotkan parfum pada titik nadi — pergelangan tangan, lekuk leher, dan belakang telinga — akan memperpanjang umur wewangian hingga dua kali lipat.\n\nHindari menggosok kedua pergelangan tangan setelah menyemprot. Gesekan menghasilkan panas berlebih yang memecah molekul halus top notes, mengacaukan transisi alami formula yang telah diracik dengan presisi oleh sang perfumer.', '/images/products/crimson-amber-01.webp', 'RITUAL', 'Atelier Fragrance Specialist', '3 min baca', '2026-03-05', true, ARRAY['dharma-surya', 'akar-bumi']),
-  ('memilih-edp-vs-extrait', 'Eau de Parfum atau Extrait? Memahami Konsentrasi Aroma', 'Panduan memilih kepadatan minyak esensial sesuai ritme keseharian Anda', 'Memahami perbedaan struktur Eau de Parfum (20%) dan Extrait de Parfum (35%) dalam proyeksi udara, daya tahan di kulit, dan karakter keintiman wewangian.', E'Saat memilih botol parfum pertama atau merancang formula privat di atelier FRG Parfume, istilah Eau de Parfum dan Extrait de Parfum sering menjadi pertanyaan paling awal. Perbedaan keduanya bukan semata soal harga atau intensitas semprotan, melainkan proporsi konsentrasi minyak esensial murni yang dilarutkan dalam pelarut berkelas tinggi.\n\nEau de Parfum dengan kepadatan sekitar 20% menawarkan proyeksi udara yang lapang dan segar. Karakter volatilitasnya terasa seimbang untuk penggunaan sepanjang hari kerja maupun aktivitas di ruang terbuka, bertahan anggun sekitar 6 hingga 8 jam pada kulit lembap.\n\nSementara itu, Extrait de Parfum berada pada puncak keahlian haute parfumerie dengan konsentrasi 35%. Kandungan minyak aromatik yang lebih pekat membuat aroma menempel lebih intim di kulit, bertransisi lebih perlahan dari top notes ke base notes, dan meninggalkan jejak keharuman melebihi 12 jam.', '/images/products/dharma-surya-01.webp', 'OLFACTIVE_GUIDE', 'Dewan Kurator Aroma FRG', '4 min baca', '2026-03-02', true, ARRAY['dharma-surya', 'noir-mystique'])
+  ('memilih-edp-vs-extrait', 'Eau de Parfum atau Extrait? Memahami Konsentrasi Aroma', 'Panduan memilih kepadatan minyak esensial sesuai ritme keseharian Anda', 'Memahami perbedaan struktur Eau de Parfum (20%) dan Extrait de Parfum (35%) dalam proyeksi udara, daya tahan di kulit, dan karakter keintiman wewangian.', E'Saat memilih botol parfum pertama atau merancang formula privat di atelier FGR Parfums, istilah Eau de Parfum dan Extrait de Parfum sering menjadi pertanyaan paling awal. Perbedaan keduanya bukan semata soal harga atau intensitas semprotan, melainkan proporsi konsentrasi minyak esensial murni yang dilarutkan dalam pelarut berkelas tinggi.\n\nEau de Parfum dengan kepadatan sekitar 20% menawarkan proyeksi udara yang lapang dan segar. Karakter volatilitasnya terasa seimbang untuk penggunaan sepanjang hari kerja maupun aktivitas di ruang terbuka, bertahan anggun sekitar 6 hingga 8 jam pada kulit lembap.\n\nSementara itu, Extrait de Parfum berada pada puncak keahlian haute parfumerie dengan konsentrasi 35%. Kandungan minyak aromatik yang lebih pekat membuat aroma menempel lebih intim di kulit, bertransisi lebih perlahan dari top notes ke base notes, dan meninggalkan jejak keharuman melebihi 12 jam.', '/images/products/dharma-surya-01.webp', 'OLFACTIVE_GUIDE', 'Dewan Kurator Aroma FGR', '4 min baca', '2026-03-02', true, ARRAY['dharma-surya', 'noir-mystique'])
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO public.hero_acts (
@@ -641,8 +641,8 @@ INSERT INTO public.hero_acts (
 VALUES
   (
     1, '', '', 'Scents that hold memory.', 'Wangi yang menyimpan ingatan.', '', '',
-    'FRG Parfume crafts fragrances from quiet Indonesian moments worth keeping. Each bottle preserves one enduring memory.',
-    'FRG Parfume meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi.',
+    'FGR Parfums crafts fragrances from quiet Indonesian moments worth keeping. Each bottle preserves one enduring memory.',
+    'FGR Parfums meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi.',
     'Explore Full Collection', 'Jelajahi Seluruh Koleksi', '/catalog', '', '', '',
     '[]'::jsonb, '[]'::jsonb
   ),

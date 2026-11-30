@@ -196,7 +196,7 @@ Extend `src/lib/whatsapp.ts` with:
 export function generateBespokeOrderText(
   formula: BespokeFormula,
   pricing: BespokePriceBreakdown,
-  storeName: string = 'FRG Parfume'
+  storeName: string = 'FGR Parfums'
 ): string {
   const preciousText = pricing.preciousNotesSurcharges.length > 0
     ? `\n• Bahan Langka: ${pricing.preciousNotesSurcharges.map((p) => `${p.noteName} (+${formatRupiah(p.surcharge)})`).join(', ')}`

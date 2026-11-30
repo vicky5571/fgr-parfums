@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary
 
-Spesifikasi ini menetapkan arsitektur desain visual menyeluruh untuk **FRG Parfume** yang mengadaptasi bahasa desain butik parfum independen berstandar internasional (*Rhen Atelier*). 
+Spesifikasi ini menetapkan arsitektur desain visual menyeluruh untuk **FGR Parfums** yang mengadaptasi bahasa desain butik parfum independen berstandar internasional (*Rhen Atelier*). 
 
 Sistem ini mencakup:
 1. **Adaptive Dual-Canvas Foundation:** Sistem token CSS adaptif yang mendukung transisi mulus antara *Light Atelier Canvas* (`#FFFFFF`) dan *Dark Noir Canvas* (`#000000`).
@@ -66,14 +66,14 @@ Untuk mencegah *Flash of Unstyled Theme* (FOUC), script inline dieksekusi sinkro
 ```html
 <script
   dangerouslySetInnerHTML={{
-    __html: `(function(){try{var t=localStorage.getItem('frg_theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
+    __html: `(function(){try{var t=localStorage.getItem('fgr_theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
   }}
 />
 ```
 
 ### 3.2 Theme Switcher Component (`src/components/common/ThemeSwitcher.tsx`)
 * Mengontrol toggle `data-theme="light"` dan `data-theme="dark"` pada `<html>`.
-* Menyimpan pilihan ke `localStorage.setItem('frg_theme', nextTheme)`.
+* Menyimpan pilihan ke `localStorage.setItem('fgr_theme', nextTheme)`.
 * Menampilkan icon minimalist (Sun / Moon) dengan transisi halus tanpa me-refresh halaman.
 
 ---
@@ -85,7 +85,7 @@ Untuk mencegah *Flash of Unstyled Theme* (FOUC), script inline dieksekusi sinkro
 * **Typography:** `font-mono text-[11px] uppercase tracking-[0.25em] font-medium`.
 * **Motion:** Animasi CSS native `@keyframes ticker` (durasi 25s, linear, infinite) tanpa dependensi library JS eksternal. Pause saat cursor diarahkan ke banner (`hover:[animation-play-state:paused]`).
 * **Konten Ticker:**
-  *"FRG PARFUME · INDONESIAN HAUTE PERFUMERY · CRAFTED WITH BOTANICAL PRECISION · DIRECT ORDER VIA WHATSAPP · "*
+  *"FGR PARFUMS · INDONESIAN HAUTE PERFUMERY · CRAFTED WITH BOTANICAL PRECISION · DIRECT ORDER VIA WHATSAPP · "*
 
 ### 4.2 Hairline Editorial Product Card (`src/components/catalog/ProductCard.tsx`)
 * **Frame & Border:** Menggunakan `border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] transition-colors duration-200`.
@@ -107,7 +107,7 @@ Untuk mencegah *Flash of Unstyled Theme* (FOUC), script inline dieksekusi sinkro
 * **Scent Notes Badges:** Setiap bahan (misal Bergamot, Clove, Sandalwood) ditampilkan sebagai badge bergaris tepi tipis dengan dot warna keluarga aroma terkait.
 
 ### 4.4 Header & Hero Realignment
-* **Header:** Menampilkan brand logo `FRG PARFUME` (`font-serif tracking-widest text-lg sm:text-xl text-[var(--ink)]`), tombol navigasi katalog, dan komponen `ThemeSwitcher`.
+* **Header:** Menampilkan brand logo `FGR PARFUMS` (`font-serif tracking-widest text-lg sm:text-xl text-[var(--ink)]`), tombol navigasi katalog, dan komponen `ThemeSwitcher`.
 * **Hero Section:** Menampilkan headline editorial megah (`font-serif text-4xl sm:text-6xl font-normal leading-tight text-[var(--ink)]`), deskripsi atelier (`text-[var(--muted)] font-sans`), serta call-to-action button bergaya butik minimalis.
 
 ---

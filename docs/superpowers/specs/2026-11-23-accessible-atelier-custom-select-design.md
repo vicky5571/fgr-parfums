@@ -11,7 +11,7 @@
 
 This specification defines the architectural design, API contracts, accessibility state machine, and integration details for an atomic, reusable, zero-dependency custom dropdown component (`Select.tsx`).
 
-The component replaces native HTML `<select>` elements across the administrative backoffice and storefront. By implementing the WAI-ARIA 1.2 Combobox/Listbox specification in pure React and Tailwind CSS, it eliminates the jarring native OS light-gray menu popups on macOS and Windows, maintaining strict alignment with FRG Parfume's Haute Parfumerie Dark Atelier design language (ADR-0002, ADR-0003, ADR-0022).
+The component replaces native HTML `<select>` elements across the administrative backoffice and storefront. By implementing the WAI-ARIA 1.2 Combobox/Listbox specification in pure React and Tailwind CSS, it eliminates the jarring native OS light-gray menu popups on macOS and Windows, maintaining strict alignment with FGR Parfums's Haute Parfumerie Dark Atelier design language (ADR-0002, ADR-0003, ADR-0022).
 
 ---
 

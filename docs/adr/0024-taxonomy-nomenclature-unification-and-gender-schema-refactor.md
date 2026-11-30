@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-Across FRG Parfume, the term *"Kategori"* (Category) historically suffered from severe semantic overloading, referring simultaneously to three completely unrelated concepts:
+Across FGR Parfums, the term *"Kategori"* (Category) historically suffered from severe semantic overloading, referring simultaneously to three completely unrelated concepts:
 1. **Product Gender Classification:** Unisex, Pria (Men), Wanita (Women) was labeled as `"Kategori Gender"` in the UI and stored as `category` on `public.products` (ADR-0001).
 2. **Olfactory Note Groupings:** Fragrance families (Citrus, Woody, Floral, Oriental, etc.) were colloquially referred to as `"Kategori Aroma"`.
 3. **Dynamic Storefront Taxonomy:** Collection tags (e.g. *Koleksi Nusantara, Extrait de Parfum, Signature Series*) managed in `/admin/categories` (ADR-0021) as `Category` and `product.categories`.

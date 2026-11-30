@@ -58,11 +58,11 @@ export function AdminNavButton({
     const onAuthChanged = () => {
       checkAuth();
     };
-    window.addEventListener('frg-auth-changed', onAuthChanged);
+    window.addEventListener('fgr-auth-changed', onAuthChanged);
 
     return () => {
       isMounted = false;
-      window.removeEventListener('frg-auth-changed', onAuthChanged);
+      window.removeEventListener('fgr-auth-changed', onAuthChanged);
       unsubAuth?.();
     };
   }, [pathname]);

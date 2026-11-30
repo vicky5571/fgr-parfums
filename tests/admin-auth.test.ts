@@ -7,7 +7,7 @@ test('validateEmail: rejects empty and malformed emails', () => {
   assert.equal(validateEmail('admin'), false);
   assert.equal(validateEmail('admin@'), false);
   assert.equal(validateEmail('admin@domain'), false);
-  assert.equal(validateEmail('admin@frgparfume.com'), true);
+  assert.equal(validateEmail('admin@fgrparfums.com'), true);
   assert.equal(validateEmail('  owner@fragrance.co.id  '), true);
 });
 

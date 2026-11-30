@@ -32,7 +32,7 @@
 ## 2. Explicit "Do Not Touch" List
 
 1. **No `.storefront-aurora*` on Admin routes:** Backoffice pages stay crisp paper/carbon surfaces without decorative ember/vermilion radial washes (`ADR-0033`).
-2. **`src/components/common/ThemeSwitcher.tsx` internals (`frg_theme` storage logic):** Reuse `<ThemeSwitcher />` as-is inside `AdminLayout`; do not split `frg_theme` into `frg_admin_theme`.
+2. **`src/components/common/ThemeSwitcher.tsx` internals (`fgr_theme` storage logic):** Reuse `<ThemeSwitcher />` as-is inside `AdminLayout`; do not split `fgr_theme` into `fgr_admin_theme`.
 3. **`src/actions/**`, `src/lib/**`, `src/types/**`, `supabase/**`:** Zero backend logic, queries, validation schemas, or SQL changes.
 4. **Public storefront components (`src/components/home/**`, `src/components/bespoke/**`, `src/components/catalog/**`, `Header.tsx`):** Untouched here (covered cleanly by `ADR-0034` and `ADR-0035`).
 
@@ -219,7 +219,7 @@ import { logoutAdminAction } from '../../actions/auth.ts';
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-4">
             <Link href="/admin" className="font-serif text-lg font-bold tracking-wider text-amber-400">
-              FRG BACKOFFICE
+              FGR BACKOFFICE
             </Link>
             <span className="hidden sm:inline-block rounded-full bg-neutral-900 px-2.5 py-0.5 text-[11px] font-medium border border-neutral-800 text-neutral-400">
               Katalog & Stok
@@ -253,7 +253,7 @@ import { logoutAdminAction } from '../../actions/auth.ts';
       </main>
 
       <footer className="border-t border-neutral-900 bg-neutral-950 py-6 text-center text-xs text-neutral-600">
-        FRG Parfume Backoffice Management System &copy; 2026
+        FGR Parfums Backoffice Management System &copy; 2026
       </footer>
     </div>
 ```
@@ -444,14 +444,14 @@ Apply single-line 1-to-1 substitutions keeping exact LOC counts:
 7. Run dark-literal leak check across admin & UI primitives:
    `rg -n "(neutral-|text-white|bg-black|emerald-|rose-|red-|sky-|amber-)" src/app/admin src/components/admin src/components/ui/Checkbox.tsx src/components/ui/Select.tsx`
    Confirm only intentional dark modal scrims (`bg-black/75` backdrops inside `CategoryModal`/`FragranceNoteModal`) remain.
-8. Clear stale dev chunks (`rm -rf .next/dev`), run full verification (`npm run drift:check && npm test && npm run build:check`), hard-refresh (`Cmd+Shift+R`), and inspect Light/Dark parity + Storefront `frg_theme` sync across all `/admin/*` tabs, portals (`FragranceNoteModal`), and auth pages.
+8. Clear stale dev chunks (`rm -rf .next/dev`), run full verification (`npm run drift:check && npm test && npm run build:check`), hard-refresh (`Cmd+Shift+R`), and inspect Light/Dark parity + Storefront `fgr_theme` sync across all `/admin/*` tabs, portals (`FragranceNoteModal`), and auth pages.
 9. Mark Spec (`Status: Implemented`) & Plan (`Status: Complete`), and update `docs/SESSION_STATE.md` + `CHANGELOG.md`.
 
 ---
 
 ## 6. Acceptance Criteria Checklist
 
-- [ ] `<ThemeSwitcher />` is visible in `AdminLayout` header and switches `/admin/*` identically with public storefront via shared `frg_theme` (`data-theme="light" | "dark"`), with zero reload FOUC and synced native `color-scheme` (`<input type="color">`, scrollbars).
+- [ ] `<ThemeSwitcher />` is visible in `AdminLayout` header and switches `/admin/*` identically with public storefront via shared `fgr_theme` (`data-theme="light" | "dark"`), with zero reload FOUC and synced native `color-scheme` (`<input type="color">`, scrollbars).
 - [ ] `Checkbox.tsx` (`amber` & `emerald` variants) and `Select.tsx` (trigger & listbox popover) render cleanly in Light Atelier and Dark Noir.
 - [ ] Portaled `FragranceNoteModal`, inline `CategoryModal`, `/admin/login`, and `/admin/setup` conform seamlessly to active Light/Dark tokens.
 - [ ] All status badges (`Ready`, `PO`, `Habis`, `Aktif`, `Nonaktif`, `PUBLISHED`, `DRAFT`, `Top/Heart/Base`) meet WCAG AA contrast (`>= 5.8:1`) via `--ok-*`, `--danger-*`, `--info-*`, and `--gold*`.

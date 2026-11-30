@@ -9,7 +9,7 @@
 
 ## 1. Overview & Strategy
 
-Implementation Plan ini merinci penyelarasan tipografi dan identitas visual wewangian mewah untuk **FRG Parfume** berbasis acuan *haute perfumery* (Rhen Atelier). Sistem ini mengintegrasikan `Playfair Display` (Display Serif), `Atkinson Hyperlegible` (Body Sans), dan gaya label apotek wewangian (*Apothecary Labels*) secara native via `next/font/google` dan Tailwind CSS v4 tanpa dependensi runtime eksternal.
+Implementation Plan ini merinci penyelarasan tipografi dan identitas visual wewangian mewah untuk **FGR Parfums** berbasis acuan *haute perfumery* (Rhen Atelier). Sistem ini mengintegrasikan `Playfair Display` (Display Serif), `Atkinson Hyperlegible` (Body Sans), dan gaya label apotek wewangian (*Apothecary Labels*) secara native via `next/font/google` dan Tailwind CSS v4 tanpa dependensi runtime eksternal.
 
 ---
 

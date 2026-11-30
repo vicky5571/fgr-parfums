@@ -8,8 +8,8 @@ import { resolvePostLoginRedirect, sanitizeRedirectPath, validateEmail } from '.
 import { resolveAuthenticatedActor } from '../../lib/users-data.ts';
 
 export const metadata: Metadata = {
-  title: 'Sign In — FRG Parfume',
-  description: 'Sign in to your FRG Parfume collector account or atelier backoffice.',
+  title: 'Sign In — FGR Parfums',
+  description: 'Sign in to your FGR Parfums collector account or atelier backoffice.',
 };
 
 async function LoginCardContent({

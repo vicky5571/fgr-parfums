@@ -5,8 +5,8 @@ import { SiteFooter } from '../../components/common/SiteFooter.tsx';
 import { CartView } from '../../components/cart/CartView.tsx';
 
 export const metadata: Metadata = {
-  title: 'Shopping Bag — FRG Parfume',
-  description: 'Review your authentic FRG Parfume fragrance order and complete bundle checkout via WhatsApp.',
+  title: 'Shopping Bag — FGR Parfums',
+  description: 'Review your authentic FGR Parfums fragrance order and complete bundle checkout via WhatsApp.',
 };
 
 export default function CartPage() {

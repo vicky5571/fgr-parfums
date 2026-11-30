@@ -11,7 +11,7 @@
 
 ## 1. Context & Business Problem
 
-FRG Parfume normalizes fragrance ingredients cleanly inside global master data (`public.fragrance_notes`, `ADR-0001`, `ADR-0021`, `ADR-0031`, `ADR-0032`) so `/admin/notes` tracks accurate product usage counts, `/bespoke` serves curated raw tinctures (`isBespokeActive`), and `/catalog` note filter chips stay uncluttered.
+FGR Parfums normalizes fragrance ingredients cleanly inside global master data (`public.fragrance_notes`, `ADR-0001`, `ADR-0021`, `ADR-0031`, `ADR-0032`) so `/admin/notes` tracks accurate product usage counts, `/bespoke` serves curated raw tinctures (`isBespokeActive`), and `/catalog` note filter chips stay uncluttered.
 
 However, signature artisanal perfumes occasionally pair poetic or bespoke blend-specific labels with standard master ingredients. For instance, *"Imperial Wedding Solo"* uses canonical notes `Tuberose` and `Animalik`, yet on its product detail page should display **`Dark Tuberose`** and **`Woody Animalik`** in **both**:
 1. The Fragrance Pyramid table ([`ProductNotesTable.tsx`](../../src/components/product/ProductNotesTable.tsx)) immediately beneath the scent description (`Top / Heart / Base`), and

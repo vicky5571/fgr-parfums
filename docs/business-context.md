@@ -1,7 +1,7 @@
-# Business Context — FRG Parfume
+# Business Context — FGR Parfums
 
 ## 1. Overview & Vision
-FRG Parfume adalah brand parfum lokal (B2C) yang berfokus pada produk wewangian berkualitas dengan estetika elegan. Platform web ini berfungsi sebagai **Digital Showcase & High-Converting Catalog** untuk memfasilitasi penemuan produk, edukasi fragrance notes kepada calon pembeli, serta mengalirkan order secara terstruktur ke WhatsApp Customer Service (CS).
+FGR Parfums adalah brand parfum lokal (B2C) yang berfokus pada produk wewangian berkualitas dengan estetika elegan. Platform web ini berfungsi sebagai **Digital Showcase & High-Converting Catalog** untuk memfasilitasi penemuan produk, edukasi fragrance notes kepada calon pembeli, serta mengalirkan order secara terstruktur ke WhatsApp Customer Service (CS).
 
 ---
 

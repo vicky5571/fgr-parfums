@@ -14,7 +14,7 @@ import { formatRupiah } from './formatters.ts';
  */
 export function generateWhatsAppOrderText(
   payload: WhatsAppOrderPayload,
-  storeName: string = 'FRG Parfume'
+  storeName: string = 'FGR Parfums'
 ): string {
   const total = payload.totalPrice || payload.unitPrice * payload.qty;
   const priceFormatted = formatRupiah(total);
@@ -125,7 +125,7 @@ export function generateMultiItemWhatsAppOrderUrl(
 export function generateBespokeOrderText(
   formula: BespokeFormula,
   pricing: BespokePriceBreakdown,
-  storeName: string = 'FRG Parfume',
+  storeName: string = 'FGR Parfums',
   recipient?: RecipientDetails,
   vesselDisplayName?: string
 ): string {

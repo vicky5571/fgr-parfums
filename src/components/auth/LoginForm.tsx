@@ -58,7 +58,7 @@ export function LoginForm({ nextPath, initialEmail = '', resetBanner }: LoginFor
     }
 
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('frg-auth-changed'));
+      window.dispatchEvent(new Event('fgr-auth-changed'));
     }
     router.push(result.redirectTo || '/account');
     router.refresh();

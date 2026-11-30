@@ -7,7 +7,7 @@ Accepted
 2026-11-19
 
 ## Context & Business Problem
-In ADR-0001 and `docs/business-context.md`, FRG Parfume established a high-converting WhatsApp checkout flow where product orders are directed immediately to customer service rather than processed through automated payment gateways.
+In ADR-0001 and `docs/business-context.md`, FGR Parfums established a high-converting WhatsApp checkout flow where product orders are directed immediately to customer service rather than processed through automated payment gateways.
 
 However, the existing checkout implementation is strictly **single-item**:
 1. When a user clicks "Pesan via WhatsApp" on `/products/[slug]`, a message payload is generated for that specific product variant only.

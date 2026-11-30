@@ -8,8 +8,8 @@
 
 ## 1. Executive Summary
 
-This specification establishes the contracts, visual mechanics, and state boundaries for tactile micro-interactions on FRG Parfume:
-1. **Interactive Hover Button (`InteractiveHoverButton.tsx`)**: A polymorphic, zero-dependency expansion component that adapts MagicUI's signature dot-expansion interaction to FRG design tokens.
+This specification establishes the contracts, visual mechanics, and state boundaries for tactile micro-interactions on FGR Parfums:
+1. **Interactive Hover Button (`InteractiveHoverButton.tsx`)**: A polymorphic, zero-dependency expansion component that adapts MagicUI's signature dot-expansion interaction to FGR design tokens.
 2. **Header Cart Action (`Header.tsx`)**: An ergonomic 44px circular shopping action with an SSR-safe, hydration-gated badge counter.
 
 ---

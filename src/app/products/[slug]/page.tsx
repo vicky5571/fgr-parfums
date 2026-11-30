@@ -20,12 +20,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!product) {
     return {
-      title: 'Fragrance Not Found — FRG Parfume',
+      title: 'Fragrance Not Found — FGR Parfums',
     };
   }
 
   return {
-    title: `${product.name} — FRG Parfume`,
+    title: `${product.name} — FGR Parfums`,
     description: product.description,
   };
 }

@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-This specification defines full Light Atelier parity and warm palette calibration across FRG Parfume's public storefront (`src/app/**` excluding `/admin/**`) under [ADR-0034](../../adr/0034-maximize-light-atelier-theme-parity.md) and harmonizes `/bespoke` with [ADR-0033](../../adr/0033-brand-logo-radial-aurora-background.md):
+This specification defines full Light Atelier parity and warm palette calibration across FGR Parfums's public storefront (`src/app/**` excluding `/admin/**`) under [ADR-0034](../../adr/0034-maximize-light-atelier-theme-parity.md) and harmonizes `/bespoke` with [ADR-0033](../../adr/0033-brand-logo-radial-aurora-background.md):
 
 1. **System `color-scheme` Sync & Warm Ivory Canvas (`src/app/layout.tsx`, `src/app/globals.css`):** Declares `<meta name="color-scheme" content="light dark">` and binds CSS `color-scheme` on `:root` (`light`) and `[data-theme="dark"]` (`dark`), shifts Light Mode surfaces to warm ivory/alabaster (`--bg: #FAF8F5`, `--surface: #F2EFE9`, `--ink: #141210`, `--muted: #5C5954`), adds WCAG-calibrated semantic `--gold*` tokens (`--gold: #9A5B13` / `--gold-ink: #FFFFFF` on Light; `--gold: #FBBF24` / `--gold-ink: #141210` on Dark), and attenuates `.pcard-glow` hover intensity in Light Mode.
 2. **Full Light/Dark Parity on `/bespoke` (`src/app/bespoke/page.tsx`, `src/components/bespoke/*`, `src/components/common/RecipientDetailsForm.tsx`):** Eliminates all hardcoded `bg-neutral-950`, `bg-neutral-900`, `border-neutral-800`, `text-white`, and bright `amber-400` classes in favor of dual-theme tokens, uniting `/bespoke` cleanly with sticky `Header.tsx` and upgrading `/bespoke` to `.storefront-aurora` (simplifying `ADR-0033`).
@@ -20,7 +20,7 @@ This specification defines full Light Atelier parity and warm palette calibratio
 ## 2. State Machine, Theme Resolution & Token Contracts
 
 ### 2.1 Theme State Transitions & Precedence
-1. **Initial SSR/Hydration (`src/app/layout.tsx`):** Inline `<head>` script resolves `localStorage.getItem('frg_theme') || matchMedia('(prefers-color-scheme: dark)')` and sets `document.documentElement.setAttribute('data-theme', t)` before body paint (zero FOUC), while `<meta name="color-scheme" content="light dark">` primes initial browser UI.
+1. **Initial SSR/Hydration (`src/app/layout.tsx`):** Inline `<head>` script resolves `localStorage.getItem('fgr_theme') || matchMedia('(prefers-color-scheme: dark)')` and sets `document.documentElement.setAttribute('data-theme', t)` before body paint (zero FOUC), while `<meta name="color-scheme" content="light dark">` primes initial browser UI.
 2. **Manual Switch (`src/components/common/ThemeSwitcher.tsx`):** Sets `data-theme="light" | "dark"` on `<html>`, automatically updating CSS `color-scheme: light` (`:root`) vs `color-scheme: dark` (`[data-theme="dark"]`), all semantic `--*` tokens, scrollbars, and native controls without relying on Tailwind `dark:` OS media queries.
 
 ### 2.2 Verified WCAG Color & Contrast Token Contract (`src/app/globals.css`)

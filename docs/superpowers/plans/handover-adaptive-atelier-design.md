@@ -10,7 +10,7 @@
 
 ## 1. Executive Summary
 
-Dokumen ini memuat panduan eksekusi presisi untuk menerapkan **Adaptive Atelier Design System** (Light & Dark Canvas, Apothecary Ticker, Hairline Cards, Fragrance Pyramid Visualizer, Zero-FOUC Theme Switcher) pada FRG Parfume. Developer atau agent pelaksana pada sesi implementasi dapat langsung mengikuti instruksi langkah demi langkah di bawah ini tanpa perlu mendesain ulang.
+Dokumen ini memuat panduan eksekusi presisi untuk menerapkan **Adaptive Atelier Design System** (Light & Dark Canvas, Apothecary Ticker, Hairline Cards, Fragrance Pyramid Visualizer, Zero-FOUC Theme Switcher) pada FGR Parfums. Developer atau agent pelaksana pada sesi implementasi dapat langsung mengikuti instruksi langkah demi langkah di bawah ini tanpa perlu mendesain ulang.
 
 ---
 
@@ -143,7 +143,7 @@ body {
 <head>
   <script
     dangerouslySetInnerHTML={{
-      __html: `(function(){try{var t=localStorage.getItem('frg_theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
+      __html: `(function(){try{var t=localStorage.getItem('fgr_theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
     }}
   />
 </head>
@@ -154,12 +154,12 @@ Ganti `<body className="min-h-full flex flex-col font-sans bg-neutral-950 text-n
 1. **`src/components/common/ThemeSwitcher.tsx` (`'use client'`):**
    - Toggle tombol dengan SVG Sun (Light) dan Moon (Dark).
    - Membaca `document.documentElement.getAttribute('data-theme')` saat mount.
-   - Mengubah `data-theme` dan menyimpan ke `localStorage.setItem('frg_theme', nextTheme)`.
+   - Mengubah `data-theme` dan menyimpan ke `localStorage.setItem('fgr_theme', nextTheme)`.
 2. **`src/components/common/ApothecaryTicker.tsx`:**
    - Bar dengan `bg-[var(--accent)] text-white overflow-hidden py-1.5`.
    - Menjalankan teks marquee dengan class `animate-ticker hover:[animation-play-state:paused]`.
 3. **`src/components/common/Header.tsx`:**
-   - Menyatukan logo `FRG PARFUME`, navigasi katalog, dan `ThemeSwitcher`.
+   - Menyatukan logo `FGR PARFUMS`, navigasi katalog, dan `ThemeSwitcher`.
    - Menggunakan `border-b border-[var(--line)] bg-[var(--bg)]/90 backdrop-blur-md`.
 
 ### 4.4 Catalog & Pyramid Visual Alignment

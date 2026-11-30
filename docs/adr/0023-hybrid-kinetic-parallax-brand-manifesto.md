@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-In ADR-0013, the Brand Manifesto section (`src/components/home/BrandManifesto.tsx`) was introduced to communicate the core philosophical identity of FRG Parfume: *"Buat yang jalan sendiri"* (For those who walk alone).
+In ADR-0013, the Brand Manifesto section (`src/components/home/BrandManifesto.tsx`) was introduced to communicate the core philosophical identity of FGR Parfums: *"Buat yang jalan sendiri"* (For those who walk alone).
 
 While the original implementation established a 60fps rAF scroll loop, visual critique revealed that the section felt too flat and simplistic for a flagship luxury Haute Parfumerie house. Specifically:
 1. The typography remained completely static once revealed, lacking interactive tactile engagement during scroll.

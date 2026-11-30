@@ -8,7 +8,7 @@ import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.tsx';
 import { FragranceNoteTable } from '../../../components/admin/notes/FragranceNoteTable.tsx';
 
 export const metadata: Metadata = {
-  title: 'Fragrance Notes — FRG Backoffice',
+  title: 'Fragrance Notes — FGR Backoffice',
   description: 'Olfactory master data and fragrance pyramid integration.',
 };
 

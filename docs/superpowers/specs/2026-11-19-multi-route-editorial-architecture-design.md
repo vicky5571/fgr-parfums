@@ -7,7 +7,7 @@
 ---
 
 ## 1. Executive Summary
-This specification defines the multi-route editorial architecture for FRG Parfume, transitioning the digital platform from a single-page layout into a comprehensive luxury Haute Parfumerie house.
+This specification defines the multi-route editorial architecture for FGR Parfums, transitioning the digital platform from a single-page layout into a comprehensive luxury Haute Parfumerie house.
 
 The system expands into 4 core user-facing portals:
 1. **Homepage (`/`):** Editorial Flagship & Brand Storytelling
@@ -95,13 +95,13 @@ src/app/
 - **WhatsApp Concierge Action Block:**
   - Pre-filled WhatsApp inquiry button via helper `generateBespokeInquiryUrl`:
     ```
-    "Halo FRG Parfume, saya ingin berkonsultasi mengenai layanan Bespoke Perfumery untuk pembuatan wewangian kustom."
+    "Halo FGR Parfums, saya ingin berkonsultasi mengenai layanan Bespoke Perfumery untuk pembuatan wewangian kustom."
     ```
 
 ### 3.4 Homepage Flagship Refinement (`src/app/page.tsx`)
 - **Hero Section:** Full-bleed editorial introduction with dual CTAs ("Jelajahi Katalog" $\rightarrow$ `/catalog`, "Bespoke Perfumery" $\rightarrow$ `/bespoke`).
 - **Signature Line Selection:** Show 4 highlighted perfumes in Rhen Atelier product cards with a CTA button: `"Lihat Seluruh Koleksi (6 Wewangian) →"` linking to `/catalog`.
-- **Brand Manifesto Block:** Minimalist typography block articulating the artisanal commitment of FRG Parfume.
+- **Brand Manifesto Block:** Minimalist typography block articulating the artisanal commitment of FGR Parfums.
 - **Editorial Teaser Section:** 2-column cards promoting Journal essays and the Bespoke service.
 
 ---

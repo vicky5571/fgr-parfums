@@ -69,7 +69,7 @@ export async function saveArticleToDatabase(
     content: parseArticleContent(rawContent),
     coverImage: input.coverImage || '/images/products/sello-cendana-01.webp',
     category: input.category,
-    author: input.author || 'Dewan Kurator Aroma FRG',
+    author: input.author || 'Dewan Kurator Aroma FGR',
     readingTime: input.readingTime || '4 min baca',
     publishedAt: input.publishedAt || now.split('T')[0],
     isPublished: input.isPublished ?? true,

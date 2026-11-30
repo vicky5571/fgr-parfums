@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary
 
-This specification defines the visual anatomy, scroll-driven parallax mechanics, and accessibility guards for the **Brand Manifesto** section (`<BrandManifesto />`) located on the FRG Parfume homepage. Guided by ADR-0013, the component delivers an atmospheric, three-tiered spatial experience communicating the house's solivagant philosophy (*"Buat yang jalan sendiri"*), executing at a locked 60fps without third-party animation libraries.
+This specification defines the visual anatomy, scroll-driven parallax mechanics, and accessibility guards for the **Brand Manifesto** section (`<BrandManifesto />`) located on the FGR Parfums homepage. Guided by ADR-0013, the component delivers an atmospheric, three-tiered spatial experience communicating the house's solivagant philosophy (*"Buat yang jalan sendiri"*), executing at a locked 60fps without third-party animation libraries.
 
 ---
 

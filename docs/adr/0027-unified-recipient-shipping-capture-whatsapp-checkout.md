@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-FRG Parfume operates an offline-manual courier & payment settlement model routed directly through WhatsApp Customer Service (`docs/business-context.md`). Currently, customer recipient and shipping destination capture across the three WhatsApp checkout entry points is asymmetric:
+FGR Parfums operates an offline-manual courier & payment settlement model routed directly through WhatsApp Customer Service (`docs/business-context.md`). Currently, customer recipient and shipping destination capture across the three WhatsApp checkout entry points is asymmetric:
 
 1. **`/cart` (`CartSummaryCard.tsx`, 130 LOC):** Already collects `Nama Pemesan`, `Alamat Pengiriman`, and `Catatan Tambahan`, serializing them via `generateMultiItemWhatsAppOrderText()`, though fields are stored only in ephemeral component state.
 2. **`/products/[slug]` (`ProductDetailClient.tsx` $\rightarrow$ `WhatsAppOrderButton.tsx`, 72 LOC):** Direct single-bottle order jumps immediately to `wa.me` without capturing recipient info. `generateWhatsAppOrderText()` emits blank placeholders (`• Nama: `, `• Alamat Pengiriman: `).

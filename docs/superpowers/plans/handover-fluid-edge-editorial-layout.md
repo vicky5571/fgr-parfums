@@ -173,7 +173,7 @@ Ganti wrapper main:
 ## 6. Acceptance Criteria Checklist
 
 - [ ] `.page-container` terpasang di `src/app/globals.css` dengan padding responsif: 24px (mobile), 40px (tablet), dan 64px (desktop), serta max-width 1360px terpusat.
-- [ ] `Header.tsx` membungkus elemen navigasi di dalam `.page-container` sehingga logo `FRG PARFUME` sejajar di margin ~64px desktop.
+- [ ] `Header.tsx` membungkus elemen navigasi di dalam `.page-container` sehingga logo `FGR PARFUMS` sejajar di margin ~64px desktop.
 - [ ] `HeroSection.tsx` mempertahankan background full-bleed dengan isi terbingkai rapi dalam `.page-container`.
 - [ ] Seluruh elemen visual yang disukai user tetap aktif: headline rata kiri, subtitle line, narasi aroma, dual CTA, motif olfaktori astronomis, dan tombol `GULIR ↓`.
 - [ ] `CatalogViewer.tsx` dan `src/app/products/[slug]/page.tsx` selaras dengan `.page-container`.

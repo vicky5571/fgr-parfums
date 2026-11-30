@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-The fragrance journal (`/journal` and `/journal/[slug]`) acts as a primary brand authority, provenance storytelling, and soft-conversion engine for FRG Parfume. It educates discerning fragrance connoisseurs on Indonesian raw materials (Santalum album from Timor, Patchouli from Aceh), olfactive pyramid architecture, and wearing rituals, while linking readers directly to related catalog fragrances.
+The fragrance journal (`/journal` and `/journal/[slug]`) acts as a primary brand authority, provenance storytelling, and soft-conversion engine for FGR Parfums. It educates discerning fragrance connoisseurs on Indonesian raw materials (Santalum album from Timor, Patchouli from Aceh), olfactive pyramid architecture, and wearing rituals, while linking readers directly to related catalog fragrances.
 
 Currently, the journal subsystem is hardcoded in memory via static fixtures (`src/lib/mock-journal.ts`), presenting three operational and business bottlenecks:
 1. **Zero Content Autonomy**: Brand curators cannot publish new seasonal essays, edit fragrance recommendations, or correct typos without developer intervention and git code deployments.
@@ -74,7 +74,7 @@ We adopt Option 1. The fragrance journal is transitioned from static mock data i
    - `content TEXT NOT NULL` (stored as multi-paragraph text or markdown; parsed to `string[]` by mapper)
    - `cover_image TEXT NOT NULL`
    - `category TEXT NOT NULL CHECK (category IN ('PROVENANCE', 'OLFACTIVE_GUIDE', 'RITUAL', 'CRAFT'))`
-   - `author TEXT NOT NULL DEFAULT 'Dewan Kurator Aroma FRG'`
+   - `author TEXT NOT NULL DEFAULT 'Dewan Kurator Aroma FGR'`
    - `reading_time TEXT NOT NULL DEFAULT '4 min baca'`
    - `published_at DATE NOT NULL DEFAULT CURRENT_DATE`
    - `is_published BOOLEAN NOT NULL DEFAULT true`

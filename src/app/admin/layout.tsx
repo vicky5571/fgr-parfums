@@ -18,7 +18,7 @@ export default function AdminLayout({
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-4">
             <Link href="/admin" className="font-serif text-lg font-bold tracking-wider text-[var(--gold)]">
-              FRG BACKOFFICE
+              FGR BACKOFFICE
             </Link>
             <AdminHeaderBadge />
           </div>

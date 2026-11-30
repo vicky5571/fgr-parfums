@@ -11,7 +11,7 @@
 
 ## 1. Executive Summary & Locked Scope
 
-This specification defines full backoffice management for FRG Parfume's three homepage scrollytelling hero chapters ([VideoStoryHero.tsx](../../../src/components/home/VideoStoryHero.tsx)) under [ADR-0047](../../adr/0047-editable-bilingual-hero-admin.md), accessible to both `admin` and `superadmin` accounts at `/admin/hero`.
+This specification defines full backoffice management for FGR Parfums's three homepage scrollytelling hero chapters ([VideoStoryHero.tsx](../../../src/components/home/VideoStoryHero.tsx)) under [ADR-0047](../../adr/0047-editable-bilingual-hero-admin.md), accessible to both `admin` and `superadmin` accounts at `/admin/hero`.
 
 ### 1.1 In Scope
 1. **Persistent Bilingual Hero Store (`public.hero_acts`):** Three fixed rows (`id IN (1, 2, 3)`) storing paired English (`en`) and Bahasa Indonesia (`id`) copy, fixed 3-row Act 3 olfactory pyramid data (`Top`, `Heart`, `Base`), relative CTA destination routes, and `updated_at`, with deterministic in-memory fallback (`HERO_DEFAULT_ACTS`) matching [HOME_DICTIONARY](../../../src/lib/i18n/home.ts).

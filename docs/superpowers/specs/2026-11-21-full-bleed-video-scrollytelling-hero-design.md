@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary & Goals
 
-This specification details the architecture, state machine, layout geometry, and fallback resilience for the **Full-Bleed Video Scrollytelling Hero** on the FRG Parfume homepage (`src/app/page.tsx`).
+This specification details the architecture, state machine, layout geometry, and fallback resilience for the **Full-Bleed Video Scrollytelling Hero** on the FGR Parfums homepage (`src/app/page.tsx`).
 
 ### Objectives
 1. **Sensory Brand Elevation**: Establish an edge-to-edge (100dvh x 100vw) cinematic introduction with a continuous background video loop and dark scrim overlay.

@@ -9,7 +9,7 @@
 
 ## 1. Context & Business Problem
 
-FRG Parfume's digital flagship embodies the quiet luxury and artisanal craftsmanship of an Indonesian Haute Parfumerie house, characterized by deep chromatic backgrounds (`var(--bg)`, `var(--surface)`), warm editorial typography, and refined amber/gold accents (`amber-500`, `amber-400`).
+FGR Parfums's digital flagship embodies the quiet luxury and artisanal craftsmanship of an Indonesian Haute Parfumerie house, characterized by deep chromatic backgrounds (`var(--bg)`, `var(--surface)`), warm editorial typography, and refined amber/gold accents (`amber-500`, `amber-400`).
 
 However, all form selection inputs across the admin dashboard (e.g., publishing journal articles, toggling featured perfumes, setting active catalog visibility, and auto-generating slugs) currently rely on native HTML checkboxes (`<input type="checkbox">`). This causes three significant brand and operational issues:
 1. **Visual Disruption**: Browsers render unstyled checkboxes using native operating system widgets (bright blue `#0075FF` on macOS and Windows), creating an unpolished visual clash against the dark atelier theme.
@@ -110,7 +110,7 @@ We adopt Option 1. We create a reusable, accessible custom checkbox component at
 ### 6.1 Positive Consequences
 - **Elevated Brand Cohesion**: Eliminates jarring blue OS controls in favor of warm, luxurious amber/gold atelier styling.
 - **Flawless a11y & Performance**: 100% compliant with WCAG AA accessibility while maintaining zero runtime overhead and zero third-party dependencies.
-- **Future-Proof Reusability**: Provides a standardized primitive for all future public and administrative forms across FRG Parfume.
+- **Future-Proof Reusability**: Provides a standardized primitive for all future public and administrative forms across FGR Parfums.
 
 ### 6.2 Accepted Trade-Offs
 - Tri-state / indeterminate checkboxes are not supported out of the box (unnecessary for current binary boolean toggles).

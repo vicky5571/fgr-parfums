@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-This specification defines the unified client-side recipient identity and shipping address capture workflow across all three WhatsApp checkout entry points in FRG Parfume (`/cart`, `/products/[slug]`, and `/bespoke` Stage 05), without introducing server-side databases, customer accounts, or runtime npm dependencies.
+This specification defines the unified client-side recipient identity and shipping address capture workflow across all three WhatsApp checkout entry points in FGR Parfums (`/cart`, `/products/[slug]`, and `/bespoke` Stage 05), without introducing server-side databases, customer accounts, or runtime npm dependencies.
 
 By introducing a shared SSOT recipient contract (`src/types/checkout.ts` re-exported from `src/types/index.ts`), a `sessionStorage`-backed draft store with explicit validation (`src/lib/recipient-store.ts`), one dual-theme form primitive (`RecipientDetailsForm.tsx`), a focused direct-order sheet on Product Detail (`DirectOrderModal.tsx`), and uniform WhatsApp message serialization (`src/lib/whatsapp.ts`), Customer Service receives complete buyer name, delivery destination, and order notes on the initial WhatsApp handoff regardless of checkout entry point.
 
@@ -111,7 +111,7 @@ All string fields preserve single newlines in `shippingAddress` on serialization
 
 ### 4.1 Pure Validation & Draft Store (`src/lib/recipient-store.ts`, < 120 LOC)
 ```typescript
-export const RECIPIENT_STORAGE_KEY = 'frg_perfume_recipient_v1';
+export const RECIPIENT_STORAGE_KEY = 'fgr_perfums_recipient_v1';
 
 export function sanitizeRecipientInput(value: string, maxLength: number): string;
 export function validateRecipientDetails(details: RecipientDetails): RecipientValidationResult;
@@ -123,7 +123,7 @@ export function useRecipientDetails(): {
   clearRecipient: () => void;
 };
 ```
-- Uses `useSyncExternalStore` paired with `window.sessionStorage` (`'frg_perfume_recipient_v1'`) so SSR initial markup matches `'EMPTY_RECIPIENT'` without React hydration mismatches.
+- Uses `useSyncExternalStore` paired with `window.sessionStorage` (`'fgr_perfums_recipient_v1'`) so SSR initial markup matches `'EMPTY_RECIPIENT'` without React hydration mismatches.
 - Dispatches `'recipient-updated'` custom event on writes so `/cart`, `/products/[slug]`, and `/bespoke` remain synchronized.
 
 ### 4.2 Shared Recipient UI Primitive (`src/components/common/RecipientDetailsForm.tsx`, < 140 LOC)
@@ -184,7 +184,7 @@ export interface DirectOrderModalProps {
    export function generateBespokeOrderText(
      formula: BespokeFormula,
      pricing: BespokePriceBreakdown,
-     storeName: string = 'FRG Parfume',
+     storeName: string = 'FGR Parfums',
      recipient?: RecipientDetails
    ): string;
 
@@ -213,7 +213,7 @@ export interface DirectOrderModalProps {
 | User clicks WhatsApp order CTA with empty/short `Nama` or `Alamat` | Click handler calls `e.preventDefault()`, sets inline validation error banner/message beneath missing field(s), and moves focus to the first invalid input (`customerName` or `shippingAddress`). No WA navigation occurs. |
 | User opens `/products/[slug]` `DirectOrderModal`, closes it via `Escape` / backdrop / `Batal`, then reopens | Modal closes cleanly without navigating; typed values remain preserved in `useRecipientDetails()` (`sessionStorage` + in-memory fallback). |
 | Browser blocks `sessionStorage` (Safari Private / strict privacy sandbox) | `try/catch` wrapper in `recipient-store.ts` falls back transparently to `memoryRecipient` in-memory store for the active tab lifecycle without throwing runtime errors. |
-| Corrupted JSON inside `sessionStorage` under `frg_perfume_recipient_v1` | `JSON.parse` failure returns `EMPTY_RECIPIENT` cleanly and overwrites cleanly on next edit. |
+| Corrupted JSON inside `sessionStorage` under `fgr_perfums_recipient_v1` | `JSON.parse` failure returns `EMPTY_RECIPIENT` cleanly and overwrites cleanly on next edit. |
 | SSR prerender vs client hydration mismatch | `useSyncExternalStore` supplies `getServerSnapshot()` returning `EMPTY_RECIPIENT`; `isHydrated` flag prevents DOM mismatch across Next.js 16 PPR static shells. |
 | Mobile Instagram/TikTok in-app WebView popup restriction | Primary WhatsApp dispatch uses an actual reactive `<a href={whatsappUrl} target="_blank" rel="noopener noreferrer">` element rather than imperative `window.open()`, preventing blocked redirects. |
 | User refreshes or navigates `/bespoke` $\leftrightarrow$ `/cart` $\leftrightarrow$ `/products` | Recipient draft fields persist via `sessionStorage` + `'recipient-updated'` sync listener until browser session closes. |

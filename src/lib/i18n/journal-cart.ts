@@ -108,7 +108,7 @@ export const JOURNAL_CART_DICTIONARY: Record<AppLanguage, JournalCartMessages> =
       orderAllWhatsapp: 'Order All via WhatsApp',
       clearCart: 'Empty Shopping Bag',
       footerNote:
-        'Fragrance stock, official bank transfer / QRIS details, and shipping costs are confirmed directly by the FRG Parfume team via WhatsApp.',
+        'Fragrance stock, official bank transfer / QRIS details, and shipping costs are confirmed directly by the FGR Parfums team via WhatsApp.',
     },
   },
   id: {
@@ -156,7 +156,7 @@ export const JOURNAL_CART_DICTIONARY: Record<AppLanguage, JournalCartMessages> =
       orderAllWhatsapp: 'Pesan Semua lewat WhatsApp',
       clearCart: 'Kosongkan Keranjang',
       footerNote:
-        'Stok wewangian, nomor rekening resmi, dan total ongkos kirim akan dikonfirmasi langsung oleh tim official FRG Parfume via WhatsApp.',
+        'Stok wewangian, nomor rekening resmi, dan total ongkos kirim akan dikonfirmasi langsung oleh tim official FGR Parfums via WhatsApp.',
     },
   },
 };

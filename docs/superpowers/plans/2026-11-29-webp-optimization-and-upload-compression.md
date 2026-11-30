@@ -21,9 +21,9 @@
 | `src/components/admin/form/ImageUploader.tsx` | **Modify** | Consume `compressImageForUpload()`, widen `accept` (incl. `.jpg,.jpeg`), upload `.webp` `Blob` with `contentType`, pass compressed `Blob` to offline `FileReader` | `196 -> ~192 LOC` |
 | `src/components/admin/journal/JournalCoverImageField.tsx` | **Modify** | Widen `<input accept>` to `image/jpeg,image/png,image/webp,image/svg+xml,.jpg,.jpeg`, switch placeholder URL to `.webp` | `59 LOC` |
 | `src/components/admin/journal/JournalFormCoordinator.tsx` | **Modify** | Consume `compressImageForUpload()`, upload `.webp` `Blob` with `contentType`, switch default cover image to `.webp` | `237 -> ~235 LOC` (`< 250`) |
-| `public/images/{products,brand,hero}/*` | **Replace** | Convert `17` product JPEGs + `frg-logo.jpeg` + `wax-seal.png` + `hero-poster.jpg` -> `.webp`; delete superseded masters | `20` image files |
+| `public/images/{products,brand,hero}/*` | **Replace** | Convert `17` product JPEGs + `fgr-logo.jpeg` + `wax-seal.png` + `hero-poster.jpg` -> `.webp`; delete superseded masters | `20` image files |
 | `src/lib/{mock-data,mock-journal,highlight-data,journal-mutations}.ts` | **Modify** | Update `/images/...` extensions to `.webp` | `80–192 LOC` |
-| `src/components/common/Header.tsx`, `src/components/bespoke/LiveBottleMockup.tsx`, `src/components/home/HeroVideoCanvas.tsx`, `src/components/product/ProductGallery.tsx`, `src/components/admin/form/ProductFormCoordinator.tsx`, `src/components/admin/journal/JournalTable.tsx` | **Modify** | Update static/fallback asset paths (`frg-logo.webp`, `wax-seal.webp`, `hero-poster.webp`, `sello-cendana-01.webp`) | `< 240 LOC` each |
+| `src/components/common/Header.tsx`, `src/components/bespoke/LiveBottleMockup.tsx`, `src/components/home/HeroVideoCanvas.tsx`, `src/components/product/ProductGallery.tsx`, `src/components/admin/form/ProductFormCoordinator.tsx`, `src/components/admin/journal/JournalTable.tsx` | **Modify** | Update static/fallback asset paths (`fgr-logo.webp`, `wax-seal.webp`, `hero-poster.webp`, `sello-cendana-01.webp`) | `< 240 LOC` each |
 | `supabase/migrations/20261129000004_migrate_seeded_images_to_webp.sql` | **Create** | Idempotent SQL migration updating `/images/...` URLs on `public.product_images` and `public.journal_articles` to `.webp` | `~15 LOC` |
 | `supabase/seed.sql` & `supabase/dashboard-bootstrap.sql` | **Modify** | Update seeded product image & journal cover URLs to `.webp` | `234 / 596 LOC` |
 
@@ -41,7 +41,7 @@
 - **Verification Gate 2:** `npx eslint` on modified files (`0` errors), `npm run drift:check`, and `npm test`.
 
 ### Phase 3: Static Asset Conversion, Code Reference Migration & SQL Migration
-- [x] Run one-off local EXIF-aware WebP conversion on all 20 bundled assets in `public/images/` (`17` products `<= 1600px` @ `q=0.82`, `frg-logo.webp` `<= 256px` @ `q=0.85`, `wax-seal.webp` `553x601` RGBA preserving alpha, `hero-poster.webp` `1280x720` @ `q=0.82`).
+- [x] Run one-off local EXIF-aware WebP conversion on all 20 bundled assets in `public/images/` (`17` products `<= 1600px` @ `q=0.82`, `fgr-logo.webp` `<= 256px` @ `q=0.85`, `wax-seal.webp` `553x601` RGBA preserving alpha, `hero-poster.webp` `1280x720` @ `q=0.82`).
 - [x] Verify dimensions and upright orientation on `public/images/products/akar-bumi-03.webp` (`900x1600`) and alpha channel on `public/images/brand/wax-seal.webp` (`553x601 RGBA`), then delete the 20 raw `.jpeg`/`.png`/`.jpg` masters.
 - [x] Update all `/images/...` references in `src/` (`mock-data.ts`, `mock-journal.ts`, `highlight-data.ts`, `journal-mutations.ts`, `Header.tsx`, `LiveBottleMockup.tsx`, `HeroVideoCanvas.tsx`, `ProductGallery.tsx`, `ProductFormCoordinator.tsx`, `JournalTable.tsx`, `JournalCoverImageField.tsx`, `JournalFormCoordinator.tsx`).
 - [x] Update `supabase/seed.sql`, `supabase/dashboard-bootstrap.sql`, and create `supabase/migrations/20261129000004_migrate_seeded_images_to_webp.sql`.

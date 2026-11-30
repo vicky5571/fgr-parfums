@@ -98,7 +98,7 @@ export const ADMIN_HERO_DICTIONARY: Record<AppLanguage, AdminHeroMessages> = {
     preview: {
       eyebrow: 'Live Storefront Preview',
       subtitle: 'Switch preview language to verify EN & ID before publishing:',
-      brandTitle: 'FRG PARFUME',
+      brandTitle: 'FGR PARFUMS',
       signInLabel: 'SIGN IN',
       scrollPrompt: 'SCROLL TO CONTINUE',
       pauseLabel: 'PAUSE VIDEO ||',
@@ -156,7 +156,7 @@ export const ADMIN_HERO_DICTIONARY: Record<AppLanguage, AdminHeroMessages> = {
     preview: {
       eyebrow: 'Pratinjau Etalase Langsung',
       subtitle: 'Ganti bahasa pratinjau untuk memeriksa EN & ID sebelum publikasi:',
-      brandTitle: 'FRG PARFUME',
+      brandTitle: 'FGR PARFUMS',
       signInLabel: 'MASUK',
       scrollPrompt: 'GULIR UNTUK MELANJUTKAN',
       pauseLabel: 'JEDA VIDEO ||',

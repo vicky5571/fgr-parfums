@@ -95,7 +95,7 @@ export const PRODUCT_DICTIONARY: Record<AppLanguage, ProductMessages> = {
       decreaseQtyAria: 'Decrease quantity',
       increaseQtyAria: 'Increase quantity',
       addToBag: 'Add to Bag',
-      whatsappFootnote: 'Orders are confirmed directly with the official FRG Parfume concierge via WhatsApp.',
+      whatsappFootnote: 'Orders are confirmed directly with the official FGR Parfums concierge via WhatsApp.',
       addedToast: (qty: number, name: string) => `${qty}x ${name} added to bag`,
     },
     orderButton: {
@@ -150,7 +150,7 @@ export const PRODUCT_DICTIONARY: Record<AppLanguage, ProductMessages> = {
       decreaseQtyAria: 'Kurangi kuantitas',
       increaseQtyAria: 'Tambah kuantitas',
       addToBag: 'Tambah ke Keranjang',
-      whatsappFootnote: 'Pemesanan diproses langsung oleh tim official FRG Parfume via WhatsApp.',
+      whatsappFootnote: 'Pemesanan diproses langsung oleh tim official FGR Parfums via WhatsApp.',
       addedToast: (qty: number, name: string) => `${qty}x ${name} dimasukkan ke keranjang`,
     },
     orderButton: {

@@ -72,7 +72,7 @@ export function AdminNavButton({
           if (isMounted) setIsAdmin(false);
         }
       } else {
-        const hasDevCookie = document.cookie.includes('frg_admin_session=authenticated');
+        const hasDevCookie = document.cookie.includes('fgr_admin_session=authenticated');
         if (isMounted) setIsAdmin(hasDevCookie);
       }
     }
@@ -97,7 +97,7 @@ export function AdminNavButton({
         href="/admin"
         className="font-mono text-xs uppercase tracking-wider py-2 flex items-center justify-between text-amber-500 hover:text-amber-400 border-t border-[var(--line)] pt-3 transition-colors"
       >
-        <span>FRG Backoffice</span>
+        <span>FGR Backoffice</span>
         <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-400">
           Admin ↗
         </span>
@@ -113,7 +113,7 @@ export function AdminNavButton({
           ? 'border border-white/20 bg-white/10 text-white hover:border-white/40 hover:bg-white/20'
           : 'border border-amber-500/30 bg-amber-500/10 text-amber-400 hover:border-amber-400 hover:bg-amber-500/20'
       }`}
-      title="Akses FRG Backoffice"
+      title="Akses FGR Backoffice"
     >
       <span>Admin</span>
       <span aria-hidden="true">↗</span>

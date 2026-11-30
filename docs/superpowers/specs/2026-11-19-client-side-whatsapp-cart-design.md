@@ -7,7 +7,7 @@
 ---
 
 ## 1. Executive Summary
-This specification defines the architecture, data contracts, and user experience for the **Client-Side WhatsApp Bundle Cart** on FRG Parfume. The cart allows visitors to collect multiple fragrance bottles across different sizes/variants, adjust quantities, provide optional delivery details, and dispatch a unified order to Customer Service in a single formatted WhatsApp message.
+This specification defines the architecture, data contracts, and user experience for the **Client-Side WhatsApp Bundle Cart** on FGR Parfums. The cart allows visitors to collect multiple fragrance bottles across different sizes/variants, adjust quantities, provide optional delivery details, and dispatch a unified order to Customer Service in a single formatted WhatsApp message.
 
 ---
 

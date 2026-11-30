@@ -46,7 +46,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
               aria-hidden="true"
             >
               <Image
-                src="/images/brand/frg-logo.webp"
+                src="/images/brand/fgr-logo.webp"
                 alt=""
                 fill
                 sizes="36px"
@@ -54,7 +54,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
                 className="object-cover object-[50%_52%] scale-[1.5]"
               />
             </span>
-            <span>FRG PARFUME</span>
+            <span>FGR PARFUMS</span>
           </Link>
           <span className="hidden lg:inline-block font-mono text-[9px] uppercase tracking-[0.2em] border-l border-[var(--line)] pl-6 text-[var(--muted)]">
             {t.common.nav.brandTagline}

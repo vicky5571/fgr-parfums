@@ -69,7 +69,7 @@ export function ProductCard({ product }: ProductCardProps) {
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-[var(--muted)] font-serif text-2xl">
-            FRG
+            FGR
           </div>
         )}
       </div>

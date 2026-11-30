@@ -28,9 +28,9 @@ test('generateWhatsAppOrderText: creates properly structured order message', () 
     isPreOrder: false,
   };
 
-  const text = generateWhatsAppOrderText(payload, 'FRG Parfume');
+  const text = generateWhatsAppOrderText(payload, 'FGR Parfums');
 
-  assert.ok(text.includes('Halo FRG Parfume'));
+  assert.ok(text.includes('Halo FGR Parfums'));
   assert.ok(text.includes('• Produk: Santal Royal'));
   assert.ok(text.includes('• Varian: 50ml'));
   assert.ok(text.includes('• Jumlah: 1 botol'));
@@ -65,7 +65,7 @@ test('generateWhatsAppOrderUrl: generates clean wa.me URL with encoded payload a
 
   const config: WhatsAppConfig = {
     phoneNumber: '+62 812-3456-7890',
-    storeName: 'FRG Parfume Official',
+    storeName: 'FGR Parfums Official',
   };
 
   const url = generateWhatsAppOrderUrl(payload, config);
@@ -82,12 +82,12 @@ test('generateWhatsAppOrderUrl: generates clean wa.me URL with encoded payload a
 test('generateBespokeInquiryUrl: creates tailored wa.me inquiry link for bespoke consultation', () => {
   const config: WhatsAppConfig = {
     phoneNumber: '+62 899-8888-7777',
-    storeName: 'FRG Parfume Atelier',
+    storeName: 'FGR Parfums Atelier',
   };
 
   const basicUrl = generateBespokeInquiryUrl(config);
   assert.ok(basicUrl.startsWith('https://wa.me/6289988887777?text='));
-  assert.ok(decodeURIComponent(basicUrl).includes('Halo FRG Parfume Atelier, saya ingin berkonsultasi mengenai layanan Bespoke Perfumery'));
+  assert.ok(decodeURIComponent(basicUrl).includes('Halo FGR Parfums Atelier, saya ingin berkonsultasi mengenai layanan Bespoke Perfumery'));
 
   const payload: BespokeInquiryPayload = {
     preferredAccords: ['Woody', 'Incense', 'Amber'],
@@ -102,7 +102,7 @@ test('generateBespokeInquiryUrl: creates tailored wa.me inquiry link for bespoke
 test('generateMultiItemWhatsAppOrderText: creates itemized list with subtotal and customer info', () => {
   const config: WhatsAppConfig = {
     phoneNumber: '+62 812-9999-0000',
-    storeName: 'FRG Parfume',
+    storeName: 'FGR Parfums',
   };
 
   const payload: MultiItemWhatsAppOrderPayload = {
@@ -136,7 +136,7 @@ test('generateMultiItemWhatsAppOrderText: creates itemized list with subtotal an
 
   const text = generateMultiItemWhatsAppOrderText(config, payload);
 
-  assert.ok(text.includes('Halo FRG Parfume, saya ingin memesan:'));
+  assert.ok(text.includes('Halo FGR Parfums, saya ingin memesan:'));
   assert.ok(text.includes(`1. Santal Royal · 50ml (2x) — ${formatRupiah(578000)}`));
   assert.ok(text.includes(`2. Solivagant · 30ml (1x) — ${formatRupiah(199000)} [PRE-ORDER]`));
   assert.ok(text.includes(`Total (3 botol): ${formatRupiah(777000)}`));
@@ -148,17 +148,17 @@ test('generateMultiItemWhatsAppOrderText: creates itemized list with subtotal an
 test('generateMultiItemWhatsAppOrderText: handles empty items gracefully', () => {
   const config: WhatsAppConfig = {
     phoneNumber: '+62 812-9999-0000',
-    storeName: 'FRG Parfume',
+    storeName: 'FGR Parfums',
   };
 
   const text = generateMultiItemWhatsAppOrderText(config, { items: [] });
-  assert.ok(text.includes('Halo FRG Parfume, saya ingin menanyakan koleksi parfum.'));
+  assert.ok(text.includes('Halo FGR Parfums, saya ingin menanyakan koleksi parfum.'));
 });
 
 test('generateMultiItemWhatsAppOrderUrl: generates clean wa.me URL for multi-item cart', () => {
   const config: WhatsAppConfig = {
     phoneNumber: '+62 812-9999-0000',
-    storeName: 'FRG Parfume',
+    storeName: 'FGR Parfums',
   };
 
   const payload: MultiItemWhatsAppOrderPayload = {

@@ -27,7 +27,7 @@ This plan details the phased execution to introduce an isolated, client-side adm
   - Manage `isAdmin` state initialized to `false`.
   - In `useEffect`:
     - Check if Supabase client env vars are present; dynamically call `supabase.auth.getSession()` and subscribe to `onAuthStateChange`.
-    - Fallback: check `document.cookie.includes('frg_admin_session=authenticated')`.
+    - Fallback: check `document.cookie.includes('fgr_admin_session=authenticated')`.
   - Render desktop variant:
     - Pill styling with amber accent (`border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20`).
     - Dynamic hero glass styling when `isHeroActive` is `true` (`border-white/20 bg-white/10 text-white hover:bg-white/20`).
