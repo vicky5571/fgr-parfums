@@ -217,18 +217,37 @@ VALUES
     true,
     ARRAY['dharma-surya', 'akar-bumi']
   ),
-  (
-    'memilih-edp-vs-extrait',
-    'Eau de Parfum atau Extrait? Memahami Konsentrasi Aroma',
-    'Panduan memilih kepadatan minyak esensial sesuai ritme keseharian Anda',
-    'Memahami perbedaan struktur Eau de Parfum (20%) dan Extrait de Parfum (35%) dalam proyeksi udara, daya tahan di kulit, dan karakter keintiman wewangian.',
-    E'Saat memilih botol parfum pertama atau merancang formula privat di atelier FRG Parfume, istilah Eau de Parfum dan Extrait de Parfum sering menjadi pertanyaan paling awal. Perbedaan keduanya bukan semata soal harga atau intensitas semprotan, melainkan proporsi konsentrasi minyak esensial murni yang dilarutkan dalam pelarut berkelas tinggi.\n\nEau de Parfum dengan kepadatan sekitar 20% menawarkan proyeksi udara yang lapang dan segar. Karakter volatilitasnya terasa seimbang untuk penggunaan sepanjang hari kerja maupun aktivitas di ruang terbuka, bertahan anggun sekitar 6 hingga 8 jam pada kulit lembap.\n\nSementara itu, Extrait de Parfum berada pada puncak keahlian haute parfumerie dengan konsentrasi 35%. Kandungan minyak aromatik yang lebih pekat membuat aroma menempel lebih intim di kulit, bertransisi lebih perlahan dari top notes ke base notes, dan meninggalkan jejak keharuman melebihi 12 jam.',
-    '/images/products/dharma-surya-01.webp',
-    'OLFACTIVE_GUIDE',
-    'Dewan Kurator Aroma FRG',
-    '4 min baca',
-    '2026-03-02',
-    true,
-    ARRAY['dharma-surya', 'noir-mystique']
-  )
+    ('memilih-edp-vs-extrait', 'Eau de Parfum atau Extrait? Memahami Konsentrasi Aroma', 'Panduan memilih kepadatan minyak esensial sesuai ritme keseharian Anda', 'Memahami perbedaan struktur Eau de Parfum (20%) dan Extrait de Parfum (35%) dalam proyeksi udara, daya tahan di kulit, dan karakter keintiman wewangian.', E'Saat memilih botol parfum pertama atau merancang formula privat di atelier FRG Parfume, istilah Eau de Parfum dan Extrait de Parfum sering menjadi pertanyaan paling awal. Perbedaan keduanya bukan semata soal harga atau intensitas semprotan, melainkan proporsi konsentrasi minyak esensial murni yang dilarutkan dalam pelarut berkelas tinggi.\n\nEau de Parfum dengan kepadatan sekitar 20% menawarkan proyeksi udara yang lapang dan segar. Karakter volatilitasnya terasa seimbang untuk penggunaan sepanjang hari kerja maupun aktivitas di ruang terbuka, bertahan anggun sekitar 6 hingga 8 jam pada kulit lembap.\n\nSementara itu, Extrait de Parfum berada pada puncak keahlian haute parfumerie dengan konsentrasi 35%. Kandungan minyak aromatik yang lebih pekat membuat aroma menempel lebih intim di kulit, bertransisi lebih perlahan dari top notes ke base notes, dan meninggalkan jejak keharuman melebihi 12 jam.', '/images/products/dharma-surya-01.webp', 'OLFACTIVE_GUIDE', 'Dewan Kurator Aroma FRG', '4 min baca', '2026-03-02', true, ARRAY['dharma-surya', 'noir-mystique'])
 ON CONFLICT (slug) DO NOTHING;
+
+-- 7. Seed 3 Editable Homepage Hero Acts (idempotent)
+INSERT INTO public.hero_acts (
+  id, eyebrow_en, eyebrow_id, title_en, title_id, spec_en, spec_id,
+  body_en, body_id, primary_cta_label_en, primary_cta_label_id, primary_cta_href,
+  secondary_cta_label_en, secondary_cta_label_id, secondary_cta_href,
+  pyramid_rows_en, pyramid_rows_id
+)
+VALUES
+  (
+    1, '', '', 'Scents that hold memory.', 'Wangi yang menyimpan ingatan.', '', '',
+    'FRG Parfume crafts fragrances from quiet Indonesian moments worth keeping. Each bottle preserves one enduring memory.',
+    'FRG Parfume meracik wewangian dari momen-momen kecil Nusantara yang ingin kita simpan. Setiap botol membawa satu memori abadi.',
+    'Explore Full Collection', 'Jelajahi Seluruh Koleksi', '/catalog', '', '', '',
+    '[]'::jsonb, '[]'::jsonb
+  ),
+  (
+    2, 'Memory Line 01', 'Memory Line 01', 'After Sunrise', 'After Sunrise',
+    'Eau de Parfum, 50 ml', 'Eau de Parfum, 50 ml',
+    'One morning in the blue hour, from crisp air before sunrise to lingering warmth that settles into skin.',
+    'Satu pagi di blue hour, dari udara dingin sebelum matahari muncul sampai hangat yang menetap di kulit.',
+    'Explore Full Collection', 'Jelajahi Seluruh Koleksi', '/catalog', '', '', '',
+    '[]'::jsonb, '[]'::jsonb
+  ),
+  (
+    3, '', '', 'From chilled citrus to warm musk.', 'Dari citrus dingin sampai musk.', '', '',
+    '', '', 'Explore Full Collection', 'Jelajahi Seluruh Koleksi', '/catalog',
+    'Trace the Scent Journey', 'Lihat Perjalanan Wanginya', '/journal',
+    '[{"level":"Top","notes":"Frosted Citrus, Bergamot"},{"level":"Heart","notes":"White Floral, Rose Petal"},{"level":"Base","notes":"Sandalwood, Tonka Bean, Musk"}]'::jsonb,
+    '[{"level":"Top","notes":"Frosted Citrus, Bergamot"},{"level":"Heart","notes":"White Floral, Rose Petal"},{"level":"Base","notes":"Sandalwood, Tonka Bean, Musk"}]'::jsonb
+  )
+ON CONFLICT (id) DO NOTHING;

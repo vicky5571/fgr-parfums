@@ -1,0 +1,233 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  HERO_FIELD_LIMITS,
+  buildDefaultHeroActs,
+  resolveHeroActCopy,
+  sanitizeHeroHref,
+} from '../src/lib/hero-utils.ts';
+import { mapDbRowToHeroAct, normalizeHeroActUpdateInput } from '../src/lib/hero-validation.ts';
+import { translateHeroCopyWithMyMemory } from '../src/lib/hero-translate.ts';
+import { getHeroActs, resetMemoryHeroActs, saveHeroActInDatabase } from '../src/lib/hero-data.ts';
+import type { HeroActId, HeroLocaleCopy } from '../src/types/index.ts';
+
+test('buildDefaultHeroActs: derives 3 bilingual acts matching HOME_DICTIONARY defaults', () => {
+  const acts = buildDefaultHeroActs();
+  assert.equal(acts.length, 3);
+  assert.deepEqual(
+    acts.map((a) => a.id),
+    [1, 2, 3]
+  );
+  assert.equal(acts[0].locales.en.title, 'Scents that hold memory.');
+  assert.equal(acts[0].locales.id.title, 'Wangi yang menyimpan ingatan.');
+  assert.equal(acts[1].locales.en.title, 'After Sunrise');
+  assert.equal(acts[2].locales.en.pyramidNotes.length, 3);
+  assert.equal(acts[2].locales.id.pyramidNotes[0].level, 'Top');
+  assert.equal(acts[2].primaryCtaHref, '/catalog');
+  assert.equal(acts[2].secondaryCtaHref, '/journal');
+});
+
+test('sanitizeHeroHref: allows safe internal paths and rejects open redirects or scripts', () => {
+  assert.deepEqual(sanitizeHeroHref('  /catalog  '), { valid: true, value: '/catalog' });
+  assert.deepEqual(sanitizeHeroHref('/journal?tab=edp'), { valid: true, value: '/journal?tab=edp' });
+
+  for (const unsafe of ['', 'catalog', '//evil.com', 'https://evil.com', 'javascript:alert(1)', '/bad path']) {
+    assert.equal(sanitizeHeroHref(unsafe).valid, false, `Expected invalid href for "${unsafe}"`);
+  }
+});
+
+test('normalizeHeroActUpdateInput: rejects out-of-range lengths, bad routes, or invalid Act 3 rows', () => {
+  const defaults = buildDefaultHeroActs();
+  const tooLongTitle = 'A'.repeat(HERO_FIELD_LIMITS.title + 1);
+
+  const badTitle = normalizeHeroActUpdateInput({
+    id: 1,
+    locales: { ...defaults[0].locales, en: { ...defaults[0].locales.en, title: tooLongTitle } },
+    primaryCtaHref: '/catalog',
+    secondaryCtaHref: '',
+  });
+  assert.equal(badTitle.valid, false);
+
+  const badHref = normalizeHeroActUpdateInput({
+    id: 1,
+    locales: defaults[0].locales,
+    primaryCtaHref: 'https://google.com',
+    secondaryCtaHref: '',
+  });
+  assert.equal(badHref.valid, false);
+
+  const badActId = normalizeHeroActUpdateInput({
+    id: 4 as unknown as HeroActId,
+    locales: defaults[0].locales,
+    primaryCtaHref: '/catalog',
+    secondaryCtaHref: '',
+  });
+  assert.equal(badActId.valid, false);
+
+  const missingRowAct3 = normalizeHeroActUpdateInput({
+    id: 3,
+    locales: {
+      ...defaults[2].locales,
+      en: { ...defaults[2].locales.en, pyramidNotes: defaults[2].locales.en.pyramidNotes.slice(0, 2) },
+    },
+    primaryCtaHref: '/catalog',
+    secondaryCtaHref: '/journal',
+  });
+  assert.equal(missingRowAct3.valid, false);
+
+  const validAct2 = normalizeHeroActUpdateInput({
+    id: 2,
+    locales: {
+      en: { ...defaults[1].locales.en, title: '  Dusk in Java  ', secondaryCtaLabel: 'Should strip' },
+      id: { ...defaults[1].locales.id, title: '  Senja di Jawa  ' },
+    },
+    primaryCtaHref: ' /bespoke ',
+    secondaryCtaHref: 'https://ignored-on-act2.com',
+  });
+  assert.equal(validAct2.valid, true);
+  if (validAct2.valid) {
+    assert.equal(validAct2.data.locales.en.title, 'Dusk in Java');
+    assert.equal(validAct2.data.locales.en.secondaryCtaLabel, '');
+    assert.equal(validAct2.data.secondaryCtaHref, '');
+    assert.equal(validAct2.data.primaryCtaHref, '/bespoke');
+  }
+});
+
+test('mapDbRowToHeroAct & resolveHeroActCopy: safely recover partial rows', () => {
+  const mapped = mapDbRowToHeroAct({
+    id: 3,
+    title_en: 'Custom Citrus Title',
+    pyramid_rows_en: 'corrupt-json',
+  });
+  assert.equal(mapped.id, 3);
+  assert.equal(mapped.locales.en.title, 'Custom Citrus Title');
+  assert.equal(mapped.locales.en.pyramidNotes.length, 3);
+
+  const resolved = resolveHeroActCopy([mapped], 3, 'en');
+  assert.equal(resolved.title, 'Custom Citrus Title');
+});
+
+test('translateHeroCopyWithMyMemory: translates active Act fields, decodes entities, and skips empty values', async () => {
+  const calls: string[] = [];
+  const fakeFetch: typeof fetch = async (input) => {
+    const url = String(input);
+    calls.push(url);
+    const q = new URL(url).searchParams.get('q') || '';
+    const mockMap: Record<string, string> = {
+      'Kehangatan senja': 'Evening warmth &amp; glow',
+      "Diracik dari cendana's heart.": 'Crafted from sandalwood&#39;s heart.',
+      'Jelajahi Koleksi': 'Explore Collection',
+    };
+    const translated = mockMap[q] ?? `EN(${q})`;
+    return new Response(
+      JSON.stringify({ responseStatus: 200, responseData: { translatedText: translated } }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  };
+
+  const source: HeroLocaleCopy = {
+    eyebrow: 'Should be skipped on Act 1',
+    title: 'Kehangatan senja',
+    spec: 'Should be skipped on Act 1',
+    body: "Diracik dari cendana's heart.",
+    primaryCtaLabel: 'Jelajahi Koleksi',
+    secondaryCtaLabel: '',
+    pyramidNotes: [],
+  };
+
+  const res = await translateHeroCopyWithMyMemory(
+    { actId: 1, from: 'id', to: 'en', copy: source },
+    fakeFetch
+  );
+  assert.equal(res.success, true);
+  assert.equal(calls.length, 3);
+  assert.equal(res.translated?.title, 'Evening warmth & glow');
+  assert.equal(res.translated?.body, "Crafted from sandalwood's heart.");
+  assert.equal(res.translated?.eyebrow, '');
+});
+
+test('translateHeroCopyWithMyMemory: fails cleanly on MYMEMORY WARNING quota strings, 429, and timeouts', async () => {
+  const baseCopy = buildDefaultHeroActs()[0].locales.id;
+
+  const warningFetch: typeof fetch = async () =>
+    new Response(
+      JSON.stringify({
+        responseStatus: 200,
+        responseData: {
+          translatedText: 'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY.',
+        },
+      }),
+      { status: 200 }
+    );
+  const warningRes = await translateHeroCopyWithMyMemory(
+    { actId: 1, from: 'id', to: 'en', copy: baseCopy },
+    warningFetch
+  );
+  assert.equal(warningRes.success, false);
+  assert.equal(warningRes.rateLimited, true);
+
+  const error429Fetch: typeof fetch = async () => new Response('Too many requests', { status: 429 });
+  const rateRes = await translateHeroCopyWithMyMemory(
+    { actId: 1, from: 'id', to: 'en', copy: baseCopy },
+    error429Fetch
+  );
+  assert.equal(rateRes.success, false);
+  assert.equal(rateRes.rateLimited, true);
+
+  const networkFailFetch: typeof fetch = async () => {
+    throw new DOMException('Timed out', 'TimeoutError');
+  };
+  const netRes = await translateHeroCopyWithMyMemory(
+    { actId: 1, from: 'id', to: 'en', copy: baseCopy },
+    networkFailFetch
+  );
+  assert.equal(netRes.success, false);
+});
+
+test('hero-data offline memory store: reads defaults and saves validated Act updates', async () => {
+  resetMemoryHeroActs();
+  const initial = await getHeroActs();
+  assert.equal(initial.length, 3);
+
+  const saved = await saveHeroActInDatabase({
+    id: 1,
+    locales: {
+      en: { ...initial[0].locales.en, title: 'Timor Twilight.' },
+      id: { ...initial[0].locales.id, title: 'Senja di Timor.' },
+    },
+    primaryCtaHref: '/bespoke',
+    secondaryCtaHref: '',
+  });
+  assert.equal(saved.success, true);
+
+  const updated = await getHeroActs();
+  assert.equal(updated[0].locales.en.title, 'Timor Twilight.');
+  assert.equal(updated[0].primaryCtaHref, '/bespoke');
+  resetMemoryHeroActs();
+});
+
+test('translateHeroCopyWithMyMemory: translates Act 3 pyramid rows and rejects same-language pairs', async () => {
+  const act3Id = buildDefaultHeroActs()[2].locales.id;
+  const sameLang = await translateHeroCopyWithMyMemory({
+    actId: 3,
+    from: 'en',
+    to: 'en',
+    copy: buildDefaultHeroActs()[2].locales.en,
+  });
+  assert.equal(sameLang.success, false);
+
+  const mockFetch: typeof fetch = async (input) => {
+    const q = new URL(String(input)).searchParams.get('q') || '';
+    return new Response(
+      JSON.stringify({ responseStatus: 200, responseData: { translatedText: `EN:${q}` } }),
+      { status: 200 }
+    );
+  };
+  const act3Res = await translateHeroCopyWithMyMemory(
+    { actId: 3, from: 'id', to: 'en', copy: act3Id },
+    mockFetch
+  );
+  assert.equal(act3Res.success, true);
+  assert.equal(act3Res.translated?.pyramidNotes.length, 3);
+  assert.equal(act3Res.translated?.pyramidNotes[0].level, 'EN:Top');
+});

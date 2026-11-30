@@ -75,6 +75,10 @@ test('i18n dictionary: enforces deep structural parity across all storefront and
   assert.equal(idDict.auth.forgotPassword.linkBtn, 'Lupa password?');
   assert.equal(enDict.auth.resetPassword.submitBtn, 'Update Password');
   assert.equal(idDict.auth.resetPassword.submitBtn, 'Simpan Password Baru');
+  assert.equal(enDict.admin.header.tabs.hero, 'Homepage Hero');
+  assert.equal(idDict.admin.header.tabs.hero, 'Hero Beranda');
+  assert.equal(enDict.admin.ops.hero.autoTranslateIdToEn, 'Auto-Translate ID -> EN');
+  assert.equal(idDict.admin.ops.hero.autoTranslateIdToEn, 'Terjemah Otomatis ID -> EN');
 });
 
 test('i18n formatters: note usage summary formats in both en and id', () => {

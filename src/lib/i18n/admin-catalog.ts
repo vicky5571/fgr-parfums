@@ -16,6 +16,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
         vessels: 'Bespoke Vessels',
         journal: 'Journal & Essays',
         users: 'Users',
+        hero: 'Homepage Hero',
       },
     },
     pages: {
@@ -40,6 +41,10 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
       users: {
         title: 'Users & Access Roles',
         subtitle: 'Provision customer and staff accounts, inspect directory roles, and issue one-time temporary passwords.',
+      },
+      hero: {
+        title: 'Homepage Hero Narrative',
+        subtitle: 'Edit Act 1–3 bilingual copy, Act 3 pyramid notes, and CTA routes without touching video or poster assets.',
       },
       login: {
         badge: 'Backoffice Access',
@@ -118,6 +123,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
         vessels: 'Bejana Bespoke',
         journal: 'Jurnal & Esai',
         users: 'Pengguna',
+        hero: 'Hero Beranda',
       },
     },
     pages: {
@@ -142,6 +148,10 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
       users: {
         title: 'Pengguna & Hak Akses',
         subtitle: 'Kelola akun pelanggan dan staf backoffice, peran RBAC, serta penerbitan kata sandi sementara.',
+      },
+      hero: {
+        title: 'Narasi Hero Beranda',
+        subtitle: 'Kelola teks bilingual Babak 1–3, baris piramida Babak 3, serta rute CTA tanpa mengubah aset video maupun poster.',
       },
       login: {
         badge: 'Backoffice Access',

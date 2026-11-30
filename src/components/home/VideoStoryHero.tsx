@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { InteractiveHoverButton } from '../ui/InteractiveHoverButton.tsx';
 import { HeroVideoCanvas } from './HeroVideoCanvas.tsx';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { resolveHeroActCopy } from '../../lib/hero-utils.ts';
+import type { HeroActConfig } from '../../types/index.ts';
 
 const applyActStyle = (el: HTMLDivElement | null, opacity: number, translateY: number) => {
   if (!el) return;
@@ -15,9 +17,12 @@ const applyActStyle = (el: HTMLDivElement | null, opacity: number, translateY: n
   el.setAttribute('aria-hidden', opacity <= 0.5 ? 'true' : 'false');
 };
 
-export function VideoStoryHero() {
-  const { t } = useLanguage();
-  const hero = t.home.hero;
+export function VideoStoryHero({ acts }: { acts?: HeroActConfig[] }) {
+  const { t, lang } = useLanguage();
+  const heroChrome = t.home.hero;
+  const act1 = resolveHeroActCopy(acts, 1, lang);
+  const act2 = resolveHeroActCopy(acts, 2, lang);
+  const act3 = resolveHeroActCopy(acts, 3, lang);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const act1Ref = useRef<HTMLDivElement | null>(null);
   const act2Ref = useRef<HTMLDivElement | null>(null);
@@ -142,14 +147,14 @@ export function VideoStoryHero() {
               className="col-start-1 row-start-1 flex flex-col items-start justify-center will-change-transform"
             >
               <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.05] tracking-tight">
-                {hero.act1Title}
+                {act1.title}
               </h1>
               <p className="mt-6 font-sans text-base sm:text-lg text-white/80 max-w-lg leading-relaxed font-light">
-                {hero.act1Body}
+                {act1.body}
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-4">
-                <InteractiveHoverButton href="/catalog" variant="amber">
-                  {hero.exploreCollectionCta}
+                <InteractiveHoverButton href={act1.primaryCtaHref} variant="amber">
+                  {act1.primaryCtaLabel}
                 </InteractiveHoverButton>
               </div>
             </div>
@@ -162,20 +167,20 @@ export function VideoStoryHero() {
               aria-hidden="true"
             >
               <span className="font-mono text-xs uppercase tracking-[0.25em] text-white/60 mb-2">
-                {hero.act2Eyebrow}
+                {act2.eyebrow}
               </span>
               <h2 className="font-serif text-6xl sm:text-8xl lg:text-9xl font-normal leading-[1.02] tracking-tight">
-                {hero.act2Title}
+                {act2.title}
               </h2>
               <span className="mt-2 font-mono text-xs uppercase tracking-widest text-white/70">
-                {hero.act2Spec}
+                {act2.spec}
               </span>
               <p className="mt-6 font-sans text-base sm:text-lg text-white/80 max-w-md leading-relaxed font-light">
-                {hero.act2Body}
+                {act2.body}
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-4">
-                <InteractiveHoverButton href="/catalog" variant="amber">
-                  {hero.exploreCollectionCta}
+                <InteractiveHoverButton href={act2.primaryCtaHref} variant="amber">
+                  {act2.primaryCtaLabel}
                 </InteractiveHoverButton>
               </div>
             </div>
@@ -188,25 +193,25 @@ export function VideoStoryHero() {
               aria-hidden="true"
             >
               <h2 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.08] tracking-tight max-w-[14ch]">
-                {hero.act3Title}
+                {act3.title}
               </h2>
               <div className="mt-8 w-full max-w-sm flex flex-col font-mono text-xs tracking-wider">
-                {hero.pyramidNotes.map((row) => (
-                  <div key={row.level} className="flex justify-between py-2 border-b border-white/15">
+                {act3.pyramidNotes.map((row, idx) => (
+                  <div key={`${row.level}-${idx}`} className="flex justify-between py-2 border-b border-white/15">
                     <span className="text-white/50 uppercase">{row.level}</span>
                     <span className="text-white/90">{row.notes}</span>
                   </div>
                 ))}
               </div>
               <div className="mt-10 flex flex-wrap items-center gap-4">
-                <InteractiveHoverButton href="/catalog" variant="amber">
-                  {hero.exploreCollectionCta}
+                <InteractiveHoverButton href={act3.primaryCtaHref} variant="amber">
+                  {act3.primaryCtaLabel}
                 </InteractiveHoverButton>
                 <Link
-                  href="/journal"
+                  href={act3.secondaryCtaHref}
                   className="rounded-full border border-white/30 px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-white hover:border-white hover:bg-white/10 transition"
                 >
-                  {hero.followJourneyCta}
+                  {act3.secondaryCtaLabel}
                 </Link>
               </div>
             </div>
@@ -219,16 +224,16 @@ export function VideoStoryHero() {
               onClick={scrollToNext}
               className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-white/60 hover:text-white transition cursor-pointer"
             >
-              <span>{hero.scrollToContinue}</span>
+              <span>{heroChrome.scrollToContinue}</span>
               <span>&darr;</span>
             </button>
             <button
               type="button"
               onClick={togglePlayback}
               className="flex items-center gap-2 rounded-full border border-white/20 bg-black/40 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-white/80 hover:border-white/60 hover:text-white transition cursor-pointer"
-              aria-label={isPlaying ? hero.pauseVideo : hero.playVideo}
+              aria-label={isPlaying ? heroChrome.pauseVideo : heroChrome.playVideo}
             >
-              <span>{isPlaying ? hero.pauseVideo : hero.playVideo}</span>
+              <span>{isPlaying ? heroChrome.pauseVideo : heroChrome.playVideo}</span>
               <span className="text-xs">{isPlaying ? '||' : '▶'}</span>
             </button>
           </div>

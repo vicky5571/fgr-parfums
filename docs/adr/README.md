@@ -51,5 +51,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0044](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0044-webp-asset-optimization-and-client-upload-compression.md) | WebP Static Asset Optimization and Client-Side Admin Upload Compression | Accepted |
 | [0045](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0045-unified-login-and-self-service-change-password.md) | Unified Single Login (`/login`) and Self-Service Change Password Across All User Levels | Accepted |
 | [0046](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0046-forgot-password-email-recovery-flow.md) | Forgot Password Email Recovery Flow (`/login` -> `/auth/callback` -> `/reset-password`) | Accepted |
+| [0047](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0047-editable-bilingual-hero-admin.md) | Admin-Managed Bilingual Scrollytelling Hero (`/admin/hero` + Zero-Key MyMemory Draft Translation) | Accepted |
 
 

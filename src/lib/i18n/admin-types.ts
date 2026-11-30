@@ -11,6 +11,7 @@ export type AdminPageSection =
   | 'vessels'
   | 'journal'
   | 'users'
+  | 'hero'
   | 'login'
   | 'newProduct'
   | 'editProduct'
@@ -156,6 +157,7 @@ export interface AdminMessages {
       vessels: string;
       journal: string;
       users: string;
+      hero: string;
     };
   };
   pages: Record<AdminPageSection, AdminPageHeadingSpec>;

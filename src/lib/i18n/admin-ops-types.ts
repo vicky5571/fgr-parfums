@@ -1,4 +1,7 @@
 import type { JournalCategory, NoteCategoryCode } from '../../types/index.ts';
+import type { AdminHeroMessages } from './admin-hero.ts';
+
+export type { AdminHeroMessages };
 
 export interface AdminOpsMessages {
   notes: {
@@ -135,4 +138,5 @@ export interface AdminOpsMessages {
     saveFailedFallback: string;
     categories: Record<JournalCategory, string>;
   };
+  hero: AdminHeroMessages;
 }

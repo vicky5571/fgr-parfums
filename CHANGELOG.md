@@ -2,6 +2,15 @@
 
 All notable architectural and feature updates to FRG Parfume are documented here with Spec/Plan/ADR traceability.
 
+## [2026-11-30]
+### Added
+- **Admin-Managed Bilingual Scrollytelling Hero (`/admin/hero` + Zero-Key MyMemory Draft Translation, `/`, SQL):**
+  - Added fixed 3-slot SQL migration `supabase/migrations/20261130000001_create_hero_acts.sql` (`public.hero_acts` `id IN (1, 2, 3)` with `en`/`id` bilingual fields, relative CTA hrefs, Act 3 `pyramid_rows_en`/`id` `JSONB`, hardened `admin`/`superadmin` RLS, and idempotent seeded copy matching `HOME_DICTIONARY`) and synced `supabase/seed.sql` + `supabase/dashboard-bootstrap.sql`.
+  - Added SSOT contracts (`src/types/hero.ts`, re-exported via `src/types/index.ts`), derived defaults & route sanitizer (`src/lib/hero-utils.ts`), validation & DB mapper (`src/lib/hero-validation.ts`), key-less per-field MyMemory translator with `429` / `MYMEMORY WARNING` / timeout guards (`src/lib/hero-translate.ts`), dual-mode persistence (`src/lib/hero-data.ts`), and backoffice-gated Server Actions (`src/actions/hero.ts`: `saveHeroActAction`, `translateHeroCopyAction`).
+  - Built `/admin/hero` tab (`AdminHeaderTabs.tsx`), `<Suspense>` backoffice page (`src/app/admin/hero/page.tsx`), and `< 250 LOC` Strangler components (`HeroEditorClient.tsx`, `HeroActionToolbar.tsx`, `HeroLocaleColumn.tsx`, `HeroRoutesCard.tsx`, `HeroLivePreview.tsx`) with `Auto-Translate ID <-> EN`, Undo, Restore Seed, no non-translating Copy buttons, and EN/ID admin copy (`src/lib/i18n/admin-hero.ts`, `admin-catalog.ts`, `admin-types.ts`, `admin-ops-types.ts`, `admin.ts`).
+  - Wired dynamic EN/ID Hero Acts into `src/components/home/VideoStoryHero.tsx` and `src/app/page.tsx` (`'use cache'` + `cacheTag('hero-acts')` inside `<Suspense>`) while keeping `.mp4` dual-video and poster assets untouched; added unit & parity coverage in `tests/hero.test.ts` and `tests/i18n.test.ts`.
+  - Spec: `docs/superpowers/specs/2026-11-30-editable-bilingual-hero-design.md`, Plan: `docs/superpowers/plans/2026-11-30-editable-bilingual-hero.md`, Refs: `ADR-0047`.
+
 ## [2026-11-29]
 ### Added
 - **Forgot Password Email Recovery Flow (`/login` -> `/auth/callback` -> `/reset-password`, `superadmin` / `admin` / `customer`):**
