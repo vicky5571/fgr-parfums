@@ -224,7 +224,7 @@ html, body {
   }
   @media (min-width: 360px) {
     .touch-target::after {
-      inset: -6px -4px;
+      inset: -6px -3px;
     }
   }
 }
