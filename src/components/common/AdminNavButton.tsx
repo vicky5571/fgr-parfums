@@ -1,12 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { parseRoleFromCookieString } from '../../lib/auth-state.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
-import { isSupabaseConfigured } from '../../lib/supabase/env.ts';
-import { isAdminAuthUser, isBackofficeRole } from '../../lib/supabase/roles.ts';
+import { useIsBackofficeUser } from '../../lib/use-backoffice-auth.ts';
 
 export interface AdminNavButtonProps {
   isMobileDrawer?: boolean;
@@ -17,57 +14,8 @@ export function AdminNavButton({
   isMobileDrawer = false,
   onNavigate,
 }: AdminNavButtonProps) {
-  const pathname = usePathname();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const isAdmin = useIsBackofficeUser();
   const { t } = useLanguage();
-
-  useEffect(() => {
-    let isMounted = true;
-    let unsubAuth: (() => void) | undefined;
-
-    async function checkAuth() {
-      if (isSupabaseConfigured()) {
-        try {
-          const { createClient } = await import('../../lib/supabase/client.ts');
-          const supabase = createClient();
-          const {
-            data: { session },
-          } = await supabase.auth.getSession();
-
-          if (isMounted) {
-            setIsAdmin(isAdminAuthUser(session?.user));
-          }
-
-          if (!unsubAuth) {
-            const {
-              data: { subscription },
-            } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-              if (isMounted) {
-                setIsAdmin(isAdminAuthUser(nextSession?.user));
-              }
-            });
-            unsubAuth = () => subscription.unsubscribe();
-          }
-        } catch {
-          if (isMounted) setIsAdmin(false);
-        }
-      } else if (isMounted) {
-        setIsAdmin(isBackofficeRole(parseRoleFromCookieString(document.cookie)));
-      }
-    }
-
-    checkAuth();
-    const onAuthChanged = () => {
-      checkAuth();
-    };
-    window.addEventListener('fgr-auth-changed', onAuthChanged);
-
-    return () => {
-      isMounted = false;
-      window.removeEventListener('fgr-auth-changed', onAuthChanged);
-      unsubAuth?.();
-    };
-  }, [pathname]);
 
   if (!isAdmin) {
     return null;

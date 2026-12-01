@@ -4,6 +4,10 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-01]
 ### Changed
+- **Product Detail Admin Edit Quick-Access Button & Shared Backoffice Auth Hook (`/products/[slug]`):**
+  - Extracted client-side backoffice session/cookie detection (`onAuthStateChange`, `fgr_ui_role`, `fgr-auth-changed`) from `AdminNavButton.tsx` into shared hook `src/lib/use-backoffice-auth.ts` (`useIsBackofficeUser`), eliminating duplication while keeping storefront product pages statically prerendered (`ADR-0019`).
+  - Added `src/components/product/AdminProductEditButton.tsx` (`target="_blank" rel="noopener noreferrer"`, inline Pencil SVG, `.touch-target`, EN/ID `editProductAria` copy in `src/lib/i18n/catalog.ts`), mounted beside `<h1>` inside `ProductDetailHeader.tsx`, and added contract tests in `tests/product-edit-button.test.ts`.
+  - Spec: `docs/superpowers/specs/2026-12-01-product-detail-admin-edit-quick-access-design.md`, Plan: `docs/superpowers/plans/2026-12-01-product-detail-admin-edit-quick-access.md`, Refs: `ADR-0052`.
 - **Persistent Storefront Shell Layout, Native Pending Route Feedback & Layered Caching (`(storefront)` Route Group, `src/lib/storefront-cache.ts`, `next.config.ts`):**
   - Migrated all 10 public storefront routes (`/`, `/catalog`, `/products/[slug]`, `/bespoke`, `/journal`, `/journal/[slug]`, `/cart`, `/login`, `/account`, `/reset-password`) into `src/app/(storefront)/` sharing `StorefrontSurface` (`StorefrontLayout`) so `<Header />`, `<MobileBottomDock />`, and `<SiteFooter />` remain mounted across navigations while `/admin/*` and `/auth/callback` stay completely isolated.
   - Created `src/components/common/NavLinkPending.tsx` using Next.js `useLinkStatus()` (`delay-100` fade preventing cached-switch flashes) in `<MobileBottomDock />` (`dock`) and `<Header />` (`underline`), wired route-aware default `isFixed` and `showBackLink` in `Header.tsx`, and added Atelier skeleton fallbacks (`(storefront)/loading.tsx`, `catalog/loading.tsx`, `products/[slug]/loading.tsx`, `journal/loading.tsx`, `bespoke/loading.tsx`).

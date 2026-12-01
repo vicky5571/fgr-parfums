@@ -43,6 +43,7 @@ export interface CatalogMessages {
     viewProduct: string;
     preOrderFlag: string;
     outOfStockFlag: string;
+    editProductAria: (name: string) => string;
   };
 }
 
@@ -78,6 +79,7 @@ export const CATALOG_DICTIONARY: Record<AppLanguage, CatalogMessages> = {
       viewProduct: 'View product',
       preOrderFlag: '[PO]',
       outOfStockFlag: '[Out of Stock]',
+      editProductAria: (name: string) => `Edit ${name} in backoffice`,
     },
   },
   id: {
@@ -111,6 +113,7 @@ export const CATALOG_DICTIONARY: Record<AppLanguage, CatalogMessages> = {
       viewProduct: 'Lihat produk',
       preOrderFlag: '[PO]',
       outOfStockFlag: '[Habis]',
+      editProductAria: (name: string) => `Edit ${name} di backoffice`,
     },
   },
 };

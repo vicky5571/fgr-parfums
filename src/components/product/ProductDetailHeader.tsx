@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import type { Product } from '../../types/index.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { AdminProductEditButton } from './AdminProductEditButton.tsx';
 
 interface ProductDetailHeaderProps {
   product: Product;
@@ -51,9 +52,12 @@ export function ProductDetailHeader({ product }: ProductDetailHeaderProps) {
         {genderLabel} &middot; Eau de Parfum &middot; {product.variants?.[0]?.name ?? '30 ml'}
       </p>
 
-      <h1 className="mt-4 font-serif type-page-display font-normal tracking-tight text-[var(--ink)]">
-        {product.name}
-      </h1>
+      <div className="mt-4 flex items-start justify-between gap-4">
+        <h1 className="min-w-0 font-serif type-page-display font-normal tracking-tight text-[var(--ink)]">
+          {product.name}
+        </h1>
+        <AdminProductEditButton productId={product.id} productName={product.name} />
+      </div>
 
       {product.tagline && (
         <p className="mt-4 font-serif text-lg font-normal italic text-[var(--muted)]">

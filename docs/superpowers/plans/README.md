@@ -33,4 +33,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Restored Mobile Brand Masthead & Persistent Floating Bottom Navigation Dock](handover-mobile-masthead-and-floating-bottom-dock.md)
 - [2026-12-01: Persistent Storefront Shell Layout, Native Pending Route Feedback & Layered Caching](2026-12-01-persistent-storefront-shell-and-caching.md)
 - [Handover: Persistent Storefront Shell Layout, Native Pending Route Feedback & Layered Caching](handover-persistent-storefront-shell-and-caching.md)
+- [2026-12-01: Product Detail Admin Edit Quick-Access Button](2026-12-01-product-detail-admin-edit-quick-access.md)
+- [Handover: Product Detail Admin Edit Quick-Access Button](handover-product-detail-admin-edit-quick-access.md)
 
