@@ -1,45 +1,33 @@
-# Handover: Product Detail Admin Edit Quick-Access Button
+# Handover: Storefront Product Detail & Catalog Admin Edit Quick-Access Button
 
-- **Status:** Execution-Ready (`Planning-Only Session Complete`)
+- **Status:** Completed & Synchronized (Product Detail + Catalog Card Implementation)
 - **Date:** 2026-12-01
 - **ADR:** `docs/adr/0052-product-detail-admin-edit-quick-access.md`
 - **Spec:** `docs/superpowers/specs/2026-12-01-product-detail-admin-edit-quick-access-design.md`
 - **Plan:** `docs/superpowers/plans/2026-12-01-product-detail-admin-edit-quick-access.md`
-- **Refs:** ADR-0014, ADR-0019, ADR-0041, ADR-0045, ADR-0052
+- **Refs:** ADR-0005, ADR-0006, ADR-0014, ADR-0019, ADR-0041, ADR-0045, ADR-0052
 
 ---
 
-<!-- Sections added incrementally per Planning-Only file-first protocol -->
+## 1. File Manifest & Architectural Guardrails
+1. `src/lib/use-backoffice-auth.ts` — Module-level `useSyncExternalStore` singleton exporting `useIsBackofficeUser(): boolean` (`getServerSnapshot() => false`).
+2. `src/components/common/AdminNavButton.tsx` — Consumes `useIsBackofficeUser()`.
+3. `src/lib/i18n/catalog.ts` — Defines `editProductAria` (`EN`: `Edit ${name} in backoffice`, `ID`: `Edit ${name} di backoffice`).
+4. `src/components/product/AdminProductEditButton.tsx` — Pencil icon `<a target="_blank" rel="noopener noreferrer">` with `variant?: 'detail' | 'card'`.
+5. `src/components/product/ProductDetailHeader.tsx` — Flex row beside `<h1>` (`variant="detail"` default).
+6. `src/components/catalog/ProductCard.tsx` — `<article>` root, stretched overlay `<Link>` inside `<h3>` (`after:z-10`), and sibling `<AdminProductEditButton variant="card" />` (`z-20`).
+7. `tests/product-edit-button.test.ts` — Pure-Node contract + React `renderToString` SSR verification.
 
-## 1. File Manifest & Do-Not-Touch List
-1. `src/lib/use-backoffice-auth.ts` *(Create)* — Shared `useIsBackofficeUser()` hook.
-2. `src/components/common/AdminNavButton.tsx` *(Modify)* — Replace inline `useEffect` with `useIsBackofficeUser()`.
-3. `src/lib/i18n/catalog.ts` *(Modify)* — Add `editProductAria` (`EN`: `Edit ${name} in backoffice`, `ID`: `Edit ${name} di backoffice`).
-4. `src/components/product/AdminProductEditButton.tsx` *(Create)* — Pencil icon `<a target="_blank" rel="noopener noreferrer">`.
-5. `src/components/product/ProductDetailHeader.tsx` *(Modify)* — Flex row beside `<h1>`.
-6. `tests/product-edit-button.test.ts` *(Create)* — Pure Node contract tests.
+**Do Not Regress (Critical Invariants):**
+- **No `cookies()` in storefront routes:** Keep `src/app/(storefront)/products/[slug]/page.tsx` and `src/app/(storefront)/catalog/page.tsx` free of dynamic headers/cookies (`○` static).
+- **No extensionless `'next/navigation'` inside `use-backoffice-auth.ts`:** Pure-Node `--experimental-strip-types` SSR tests import `useIsBackofficeUser` directly.
+- **No `relative` / `z-*` on `ProductCard`'s outer text wrapper `<div className="flex flex-col pt-3.5 pb-2 gap-1">`:** The title link's `after:absolute after:inset-0` must anchor to `<article>` so clicking the bottle photo still navigates to `/products/[slug]`.
+- **No `isolate` on `<article>` inside `ProductCard.tsx`:** Grid-level `isolate` on `CatalogViewer.tsx` keeps `.pcard-glow` (`z-0`) stacked behind neighboring cards (`ADR-0006`).
+- **Keep `/admin/products/[id]/edit/page.tsx`, `src/middleware.ts`, and `supabase/` protected:** UI shortcut never weakens server RBAC/RLS.
 
-**Do Not Touch:** `src/app/(storefront)/products/[slug]/page.tsx` (must stay `○` static without `cookies()`), `src/app/admin/products/[id]/edit/page.tsx`, `src/middleware.ts`, `supabase/`.
+## 2. Shipped Integration Summary
 
-## 2. Exact Change Instructions
-
-### Step 1 — Create `src/lib/use-backoffice-auth.ts`
-Move `AdminNavButton.tsx:21-70` into `export function useIsBackofficeUser(): boolean`.
-
-### Step 2 — Refactor `src/components/common/AdminNavButton.tsx`
-Replace `const [isAdmin, setIsAdmin] = useState(false);` + `useEffect(...)` (`lines 21-70`) with `const isAdmin = useIsBackofficeUser();`.
-
-### Step 3 — Create `src/components/product/AdminProductEditButton.tsx`
-Render `null` when `!useIsBackofficeUser()`. Otherwise render `<a href={`/admin/products/${productId}/edit`} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="touch-target mt-1 inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] transition-colors hover:border-[var(--gold-border)] hover:bg-[var(--gold-soft)] hover:text-[var(--gold-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">` with an inline 16×16 Pencil SVG (`aria-hidden="true"`).
-
-### Step 4 — Update `src/components/product/ProductDetailHeader.tsx`
-Current (`lines 54-56`):
-```tsx
-      <h1 className="mt-4 font-serif type-page-display font-normal tracking-tight text-[var(--ink)]">
-        {product.name}
-      </h1>
-```
-Replace with:
+### Product Detail (`src/components/product/ProductDetailHeader.tsx`)
 ```tsx
       <div className="mt-4 flex items-start justify-between gap-4">
         <h1 className="min-w-0 font-serif type-page-display font-normal tracking-tight text-[var(--ink)]">
@@ -48,7 +36,33 @@ Replace with:
         <AdminProductEditButton productId={product.id} productName={product.name} />
       </div>
 ```
+- Uses `variant = 'detail'` (`mt-1.5 sm:mt-3 lg:mt-4 h-9 w-9 sm:h-10 sm:w-10`, `h-4 w-4` SVG).
 
-### Step 5 — Verify
-Run `npm run drift:check`, `npm test`, and `npm run build:check`.
+### Catalog Grid Cards (`src/components/catalog/ProductCard.tsx`)
+```tsx
+      <div className="flex flex-col pt-3.5 pb-2 gap-1">
+        <p className="relative z-[1] ...">...</p>
+
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="min-w-0 font-serif text-xl sm:text-2xl font-normal text-[var(--ink)] tracking-tight leading-snug group-hover:text-[var(--accent)] transition-colors">
+            <Link
+              href={`/products/${product.slug}`}
+              className="after:content-[''] after:absolute after:inset-0 after:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            >
+              {product.name}
+            </Link>
+          </h3>
+          <AdminProductEditButton
+            productId={product.id}
+            productName={product.name}
+            variant="card"
+          />
+        </div>
+```
+- Uses `variant = 'card'` (`relative z-20 mt-0.5 h-8 w-8`, `h-3.5 w-3.5` SVG).
+
+## 3. Verification Gates
+- `npm run drift:check` — zero drift (`< 250` LOC, zero emojis).
+- `npm test` — `128/128` passing.
+- `npm run build:check` — TypeScript + Next.js production build clean.
 
