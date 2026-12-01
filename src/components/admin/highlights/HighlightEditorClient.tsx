@@ -189,12 +189,6 @@ export function HighlightEditorClient({ initialSlots, initialSlotId = 1, product
           ))}
         </div>
 
-        {status && (
-          <div role="status" className="rounded-xl border px-3.5 py-2.5 text-xs" style={{ backgroundColor: `var(--${status.kind}-bg)`, color: `var(--${status.kind}-text)`, borderColor: `var(--${status.kind}-border)` }}>
-            {status.msg}
-          </div>
-        )}
-
         <div className="pt-3 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs text-[var(--muted)]">{h.notices.saveFooterHint}</span>
           <button type="submit" disabled={isSaving || isTranslating} className="rounded-xl bg-[var(--gold)] px-5 py-2.5 text-xs font-semibold text-[var(--gold-ink)] transition hover:bg-[var(--gold-strong)] disabled:opacity-50 cursor-pointer">
