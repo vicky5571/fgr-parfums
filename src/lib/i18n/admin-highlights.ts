@@ -11,11 +11,14 @@ export interface AdminHighlightsMessages {
   };
   archivedWarning: string;
   draftJournalWarning: string;
+  migrationMissingWarning: string;
   autoTranslateIdToEn: string;
   autoTranslateEnToId: string;
   translatingBtn: string;
   undoDraftBtn: string;
   restoreSeedBtn: string;
+  resetToProductDefaultBtn: string;
+  resetToProductDefaultTitle: string;
   saveBtn: string;
   savingBtn: string;
   colIndonesian: string;
@@ -54,6 +57,7 @@ export interface AdminHighlightsMessages {
   notices: {
     translatedOk: (from: string, to: string) => string;
     undoneOk: string;
+    resetToProductOk: (lang: string) => string;
     restoredSeed: (slotId: HighlightSlotId) => string;
     savedOk: (slotId: HighlightSlotId) => string;
     saveFooterHint: string;
@@ -79,11 +83,15 @@ export const ADMIN_HIGHLIGHTS_DICTIONARY: Record<AppLanguage, AdminHighlightsMes
       'This slot links to an archived fragrance. Visitors will not see it on the homepage until you activate the fragrance or choose an active one.',
     draftJournalWarning:
       'The linked journal essay is currently a draft. "Read its story" will stay hidden until the essay is published.',
+    migrationMissingWarning:
+      'Supabase table public.highlight_slots has not been created yet. Run supabase/migrations/20261201000001_create_highlight_slots.sql in your Supabase SQL Editor so slot assignments and journal links can be saved.',
     autoTranslateIdToEn: 'Auto-Translate ID -> EN',
     autoTranslateEnToId: 'Auto-Translate EN -> ID',
     translatingBtn: 'Translating...',
     undoDraftBtn: 'Undo Auto-Translate',
     restoreSeedBtn: 'Restore Seed Default',
+    resetToProductDefaultBtn: 'Reset to Default',
+    resetToProductDefaultTitle: 'Reset Short Tagline & Full Description to selected product detail',
     saveBtn: 'Save Slot & Publish',
     savingBtn: 'Publishing...',
     colIndonesian: 'Bahasa Indonesia (ID)',
@@ -108,10 +116,10 @@ export const ADMIN_HIGHLIGHTS_DICTIONARY: Record<AppLanguage, AdminHighlightsMes
     fields: {
       chapterBadge: 'Chapter Badge Label',
       chapterBadgePlaceholder: 'Leave blank to use default chapter label',
-      tagline: 'Editorial Tagline',
-      taglinePlaceholder: 'Leave blank to inherit product tagline',
-      storyProse: 'Story Narrative',
-      storyProsePlaceholder: 'Leave blank to inherit full product description',
+      tagline: 'Short Tagline',
+      taglinePlaceholder: 'Leave blank to inherit product short tagline',
+      storyProse: 'Full Description',
+      storyProsePlaceholder: 'Leave blank to inherit product full description',
     },
     preview: {
       eyebrow: 'Live Storefront Preview',
@@ -124,6 +132,7 @@ export const ADMIN_HIGHLIGHTS_DICTIONARY: Record<AppLanguage, AdminHighlightsMes
       translatedOk: (from, to) =>
         `Draft translated ${from.toUpperCase()} -> ${to.toUpperCase()} via MyMemory ($0). Review tone before saving.`,
       undoneOk: 'Restored pre-translation draft copy.',
+      resetToProductOk: (lang) => `Reset ${lang.toUpperCase()} Short Tagline & Full Description to product default.`,
       restoredSeed: (slotId) => `Loaded seeded default copy for Slot 0${slotId}. Click Save to publish changes.`,
       savedOk: (slotId) => `Saved Highlight Slot 0${slotId} and revalidated homepage (/).`,
       saveFooterHint: 'Changes sync live pricing, imagery, and EN/ID narrative on `/` once saved.',
@@ -147,11 +156,15 @@ export const ADMIN_HIGHLIGHTS_DICTIONARY: Record<AppLanguage, AdminHighlightsMes
       'Slot ini terhubung ke parfum berstatus Arsip. Pengunjung tidak akan melihatnya di beranda sampai parfum diaktifkan atau Anda memilih parfum aktif.',
     draftJournalWarning:
       'Esai jurnal tertaut masih berstatus Draf. Tautan "Baca ceritanya" disembunyikan hingga artikel diterbitkan.',
+    migrationMissingWarning:
+      'Tabel Supabase public.highlight_slots belum dibuat. Jalankan supabase/migrations/20261201000001_create_highlight_slots.sql di Supabase SQL Editor agar penetapan slot dan tautan jurnal bisa disimpan.',
     autoTranslateIdToEn: 'Terjemah Otomatis ID -> EN',
     autoTranslateEnToId: 'Terjemah Otomatis EN -> ID',
     translatingBtn: 'Menerjemahkan...',
     undoDraftBtn: 'Batalkan Terjemahan',
     restoreSeedBtn: 'Kembalikan Bawaan',
+    resetToProductDefaultBtn: 'Reset ke Default',
+    resetToProductDefaultTitle: 'Kembalikan Tagline Singkat & Deskripsi Lengkap ke bawaan detail produk',
     saveBtn: 'Simpan & Publikasikan',
     savingBtn: 'Menyimpan...',
     colIndonesian: 'Bahasa Indonesia (ID)',
@@ -176,10 +189,10 @@ export const ADMIN_HIGHLIGHTS_DICTIONARY: Record<AppLanguage, AdminHighlightsMes
     fields: {
       chapterBadge: 'Label Babak',
       chapterBadgePlaceholder: 'Kosongkan untuk label babak bawaan',
-      tagline: 'Tagline Editorial',
-      taglinePlaceholder: 'Kosongkan untuk memakai tagline parfum',
-      storyProse: 'Narasi Cerita',
-      storyProsePlaceholder: 'Kosongkan untuk memakai deskripsi produk',
+      tagline: 'Tagline Singkat',
+      taglinePlaceholder: 'Kosongkan untuk memakai tagline singkat produk',
+      storyProse: 'Deskripsi Lengkap',
+      storyProsePlaceholder: 'Kosongkan untuk memakai deskripsi lengkap produk',
     },
     preview: {
       eyebrow: 'Pratinjau Etalase Langsung',
@@ -192,6 +205,7 @@ export const ADMIN_HIGHLIGHTS_DICTIONARY: Record<AppLanguage, AdminHighlightsMes
       translatedOk: (from, to) =>
         `Draf diterjemahkan ${from.toUpperCase()} -> ${to.toUpperCase()} via MyMemory ($0). Tinjau redaksi sebelum menyimpan.`,
       undoneOk: 'Mengembalikan teks draf sebelum terjemahan otomatis.',
+      resetToProductOk: (lang) => `Tagline Singkat & Deskripsi Lengkap (${lang.toUpperCase()}) dikembalikan ke default produk.`,
       restoredSeed: (slotId) => `Teks bawaan awal dimuat untuk Slot 0${slotId}. Klik Simpan untuk mempublikasikan.`,
       savedOk: (slotId) => `Highlight Slot 0${slotId} tersimpan dan halaman utama (/) diperbarui.`,
       saveFooterHint: 'Perubahan menyinkronkan harga langsung, foto, dan narasi EN/ID di `/` setelah disimpan.',

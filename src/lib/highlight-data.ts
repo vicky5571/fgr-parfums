@@ -2,6 +2,8 @@ import type {
   HighlightSlotConfig,
   HighlightSlotUpdateInput,
   HighlightSaveResult,
+  JournalArticle,
+  Product,
   ProductHighlightStory,
 } from '../types/index.ts';
 import { HIGHLIGHT_STORIES, SEED_SLOT_LINKS, buildSeedHighlightSlots } from './highlight-defaults.ts';
@@ -28,9 +30,36 @@ export function resetMemoryHighlightSlots(): void {
   memoryHighlightStore = buildSeedHighlightSlots();
 }
 
-async function loadHighlightSlotsWithMeta(): Promise<{ slots: HighlightSlotConfig[]; fromFallback: boolean }> {
+export function isMissingHighlightTableError(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  if (error.code === '42P01' || error.code === 'PGRST205') return true;
+  const msg = error.message || '';
+  return /highlight_slots/i.test(msg) && /schema cache|does not exist/i.test(msg);
+}
+
+export function remapFallbackSlotsToEntities(
+  slots: ReadonlyArray<HighlightSlotConfig>,
+  products: ReadonlyArray<Product>,
+  articles: ReadonlyArray<JournalArticle>
+): HighlightSlotConfig[] {
+  const productBySlug = new Map(products.map((p) => [p.slug, p]));
+  const articleBySlug = new Map(articles.map((a) => [a.slug, a]));
+  return slots.map((slot) => {
+    const link = SEED_SLOT_LINKS[slot.id];
+    const liveProd = productBySlug.get(link.productSlug);
+    const liveArt = articleBySlug.get(link.journalSlug);
+    return {
+      ...cloneHighlightSlot(slot),
+      productId: liveProd?.id ?? null,
+      journalId: liveArt?.id ?? null,
+      isEnabled: Boolean(liveProd?.id && slot.isEnabled),
+    };
+  });
+}
+
+async function loadHighlightSlotsWithMeta(): Promise<{ slots: HighlightSlotConfig[]; fromFallback: boolean; migrationMissing: boolean }> {
   if (!isSupabaseConfigured()) {
-    return { slots: memoryHighlightStore.map(cloneHighlightSlot), fromFallback: false };
+    return { slots: memoryHighlightStore.map(cloneHighlightSlot), fromFallback: false, migrationMissing: false };
   }
 
   try {
@@ -43,13 +72,24 @@ async function loadHighlightSlotsWithMeta(): Promise<{ slots: HighlightSlotConfi
         const found = mapped.find((s) => s.id === def.id);
         return found ? cloneHighlightSlot(found) : { ...cloneHighlightSlot(def), productId: null, journalId: null, isEnabled: false };
       });
-      return { slots: merged, fromFallback: false };
+      return { slots: merged, fromFallback: false, migrationMissing: false };
     }
-    if (error) console.warn('highlight_slots query fallback:', error.message);
+    if (error) {
+      console.warn('highlight_slots query fallback:', error.message);
+      return {
+        slots: memoryHighlightStore.map(cloneHighlightSlot),
+        fromFallback: true,
+        migrationMissing: isMissingHighlightTableError(error),
+      };
+    }
   } catch (err) {
     console.warn('highlight_slots connection fallback:', err);
   }
-  return { slots: memoryHighlightStore.map(cloneHighlightSlot), fromFallback: true };
+  return { slots: memoryHighlightStore.map(cloneHighlightSlot), fromFallback: true, migrationMissing: false };
+}
+
+export async function getHighlightSlotConfigsWithStatus(): Promise<{ slots: HighlightSlotConfig[]; fromFallback: boolean; migrationMissing: boolean }> {
+  return loadHighlightSlotsWithMeta();
 }
 
 export async function getHighlightSlotConfigs(): Promise<HighlightSlotConfig[]> {
@@ -70,14 +110,7 @@ export async function fetchLiveHighlightStories(): Promise<ProductHighlightStory
     return resolveLiveHighlightStories({ slots, products, articles });
   }
 
-  const productBySlug = new Map(products.map((p) => [p.slug, p]));
-  const articleBySlug = new Map(articles.map((a) => [a.slug, a]));
-  const slugRemapped = slots.map((slot) => {
-    const link = SEED_SLOT_LINKS[slot.id];
-    const liveProd = productBySlug.get(link.productSlug);
-    const liveArt = articleBySlug.get(link.journalSlug);
-    return { ...slot, productId: liveProd?.id ?? slot.productId, journalId: liveArt?.id ?? slot.journalId };
-  });
+  const slugRemapped = remapFallbackSlotsToEntities(slots, products, articles);
   return resolveLiveHighlightStories({ slots: slugRemapped, products, articles });
 }
 
@@ -115,8 +148,8 @@ export async function saveHighlightSlotInDatabase(input: HighlightSlotUpdateInpu
         .single();
 
       if (error || !data) {
-        const msg = error?.code === '42P01'
-          ? 'Highlight slots table is missing. Run 20261201000001_create_highlight_slots.sql in Supabase first.'
+        const msg = isMissingHighlightTableError(error)
+          ? 'Table public.highlight_slots is missing in Supabase. Run supabase/migrations/20261201000001_create_highlight_slots.sql in your Supabase SQL Editor first.'
           : error?.message || 'Failed to save highlight slot.';
         return { success: false, error: msg };
       }

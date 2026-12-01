@@ -73,7 +73,7 @@ SELECT
   s.id,
   (SELECT p.id FROM public.products p WHERE p.slug = s.product_slug LIMIT 1),
   (SELECT j.id FROM public.journal_articles j WHERE j.slug = s.journal_slug LIMIT 1),
-  true,
+  EXISTS (SELECT 1 FROM public.products p WHERE p.slug = s.product_slug),
   s.chapter_badge_en,
   s.chapter_badge_id,
   s.tagline_en,

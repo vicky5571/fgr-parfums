@@ -3,7 +3,11 @@
 import React from 'react';
 import type { AppLanguage, HighlightLocaleCopy, HighlightSlotId, Product } from '../../../types/index.ts';
 import type { AdminHighlightsMessages } from '../../../lib/i18n/admin-highlights.ts';
-import { DEFAULT_CHAPTER_BADGES, HIGHLIGHT_FIELD_LIMITS } from '../../../lib/highlight-validation.ts';
+import {
+  DEFAULT_CHAPTER_BADGES,
+  HIGHLIGHT_FIELD_LIMITS,
+  deriveProductDefaultCopy,
+} from '../../../lib/highlight-validation.ts';
 
 interface HighlightLocaleColumnProps {
   slotId: HighlightSlotId;
@@ -14,6 +18,7 @@ interface HighlightLocaleColumnProps {
   isDirty: boolean;
   labels: AdminHighlightsMessages;
   onChangeField: (lang: AppLanguage, field: keyof HighlightLocaleCopy, value: string) => void;
+  onResetToDefault: (lang: AppLanguage) => void;
 }
 
 const INPUT_CLS =
@@ -30,6 +35,7 @@ export function HighlightLocaleColumn({
   isDirty,
   labels,
   onChangeField,
+  onResetToDefault,
 }: HighlightLocaleColumnProps) {
   const columnTitle = lang === 'id' ? labels.colIndonesian : labels.colEnglish;
   const badgeText = isDraftTranslated
@@ -44,18 +50,35 @@ export function HighlightLocaleColumn({
       : 'border-[var(--line)] text-[var(--muted)]';
 
   const badgeFallback = DEFAULT_CHAPTER_BADGES[slotId][lang];
-  const taglineFallback = selectedProduct?.tagline?.trim() || labels.fields.taglinePlaceholder;
-  const proseFallback = selectedProduct?.description?.trim() || labels.fields.storyProsePlaceholder;
+  const productDefaults = deriveProductDefaultCopy(selectedProduct);
+  const taglineFallback = productDefaults.tagline || labels.fields.taglinePlaceholder;
+  const proseFallback = productDefaults.storyProse || labels.fields.storyProsePlaceholder;
+  const isAtProductDefault = Boolean(
+    selectedProduct && copy.tagline === productDefaults.tagline && copy.storyProse === productDefaults.storyProse
+  );
 
   return (
     <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-3">
-      <div className="flex items-center justify-between border-b border-[var(--line)] pb-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] pb-2.5">
         <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink)]">
           {columnTitle}
         </span>
-        <span className={`font-mono text-[10px] px-2 py-0.5 rounded border ${badgeStyle}`}>
-          {badgeText}
-        </span>
+        <div className="flex items-center gap-2">
+          {selectedProduct && (
+            <button
+              type="button"
+              disabled={isAtProductDefault}
+              title={labels.resetToProductDefaultTitle}
+              onClick={() => onResetToDefault(lang)}
+              className="rounded border border-[var(--control-line)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[10px] text-[var(--muted)] transition hover:border-[var(--gold)] hover:text-[var(--gold-strong)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              {labels.resetToProductDefaultBtn}
+            </button>
+          )}
+          <span className={`font-mono text-[10px] px-2 py-0.5 rounded border ${badgeStyle}`}>
+            {badgeText}
+          </span>
+        </div>
       </div>
 
       <div>

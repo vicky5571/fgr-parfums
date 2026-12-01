@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   HIGHLIGHT_FIELD_LIMITS,
+  applyProductCopyToSlot,
   deriveDarkCanvasFromAccent,
+  deriveProductDefaultCopy,
   mapDbRowToHighlightSlot,
   normalizeHighlightSlotUpdateInput,
   parseHighlightSlotParam,
@@ -10,6 +12,8 @@ import {
 import {
   buildSeedHighlightSlots,
   getHighlightSlotConfigs,
+  isMissingHighlightTableError,
+  remapFallbackSlotsToEntities,
   resetMemoryHighlightSlots,
   resolveLiveHighlightStories,
   saveHighlightSlotInDatabase,
@@ -290,7 +294,53 @@ test('translateHighlightCopyWithMyMemory: translates fields, decodes entities, a
   assert.equal(res429.rateLimited, true);
 });
 
-test('highlight i18n ARIA copy: localizes slot quick-edit labels', () => {
+test('highlight i18n ARIA & studio labels: localizes slot quick-edit and product-synced fields', () => {
   assert.equal(getDictionary('en').home.highlights.editHighlightAria(3), 'Edit Highlight Slot 3 in backoffice');
   assert.equal(getDictionary('id').home.highlights.editHighlightAria(3), 'Edit Highlight Slot 3 di backoffice');
+  assert.equal(getDictionary('en').admin.ops.highlights.fields.tagline, 'Short Tagline');
+  assert.equal(getDictionary('en').admin.ops.highlights.fields.storyProse, 'Full Description');
+  assert.equal(getDictionary('id').admin.ops.highlights.fields.tagline, 'Tagline Singkat');
+  assert.equal(getDictionary('id').admin.ops.highlights.fields.storyProse, 'Deskripsi Lengkap');
+  assert.equal(getDictionary('en').admin.ops.highlights.resetToProductDefaultBtn, 'Reset to Default');
+});
+
+test('deriveProductDefaultCopy & applyProductCopyToSlot: auto-populates Short Tagline & Full Description while keeping chapter badge', () => {
+  const seedSlot = buildSeedHighlightSlots()[0];
+  const targetProd = MOCK_PRODUCTS[5];
+
+  const synced = applyProductCopyToSlot(seedSlot, targetProd);
+  assert.equal(synced.productId, targetProd.id);
+  assert.equal(synced.locales.en.chapterBadge, seedSlot.locales.en.chapterBadge);
+  assert.equal(synced.locales.id.chapterBadge, seedSlot.locales.id.chapterBadge);
+  assert.equal(synced.locales.en.tagline, targetProd.tagline);
+  assert.equal(synced.locales.id.tagline, targetProd.tagline);
+  assert.equal(synced.locales.en.storyProse, targetProd.description);
+  assert.equal(synced.locales.id.storyProse, targetProd.description);
+
+  const oversized = deriveProductDefaultCopy({
+    tagline: 'T'.repeat(HIGHLIGHT_FIELD_LIMITS.tagline + 25),
+    description: 'D'.repeat(HIGHLIGHT_FIELD_LIMITS.storyProse + 50),
+  });
+  assert.equal(oversized.tagline.length, HIGHLIGHT_FIELD_LIMITS.tagline);
+  assert.equal(oversized.storyProse.length, HIGHLIGHT_FIELD_LIMITS.storyProse);
+
+  const cleared = applyProductCopyToSlot(synced, null);
+  assert.equal(cleared.productId, null);
+  assert.equal(cleared.locales.en.tagline, '');
+  assert.equal(cleared.locales.id.storyProse, '');
+});
+
+test('isMissingHighlightTableError & remapFallbackSlotsToEntities: detect PGRST205/42P01 and avoid stale mock IDs', () => {
+  assert.equal(isMissingHighlightTableError({ code: 'PGRST205', message: 'schema cache' }), true);
+  assert.equal(isMissingHighlightTableError({ code: '42P01', message: 'relation does not exist' }), true);
+  assert.equal(isMissingHighlightTableError({ code: '23505', message: 'duplicate key' }), false);
+
+  const seedSlots = buildSeedHighlightSlots();
+  const liveProductOnly: Product = { ...MOCK_PRODUCTS[0], id: 'uuid-live-only', slug: 'solo-imperial-wedding' };
+  const liveArticle = { ...MOCK_JOURNAL_ARTICLES[2], id: 'uuid-ritual-article' };
+
+  const remapped = remapFallbackSlotsToEntities(seedSlots, [liveProductOnly], [liveArticle]);
+  assert.equal(remapped[0].productId, null);
+  assert.equal(remapped[0].isEnabled, false);
+  assert.equal(remapped[2].journalId, 'uuid-ritual-article');
 });

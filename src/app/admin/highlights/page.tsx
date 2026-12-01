@@ -1,6 +1,9 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { getHighlightSlotConfigs } from '../../../lib/highlight-data.ts';
+import {
+  getHighlightSlotConfigsWithStatus,
+  remapFallbackSlotsToEntities,
+} from '../../../lib/highlight-data.ts';
 import { parseHighlightSlotParam } from '../../../lib/highlight-validation.ts';
 import { fetchAdminProducts } from '../../../lib/catalog.ts';
 import { fetchLiveArticles } from '../../../lib/journal.ts';
@@ -18,19 +21,21 @@ interface AdminHighlightsPageProps {
 }
 
 async function AdminHighlightsContent({ searchParams }: AdminHighlightsPageProps) {
-  const [slots, products, articles, resolvedSearchParams] = await Promise.all([
-    getHighlightSlotConfigs(),
+  const [{ slots, fromFallback, migrationMissing }, products, articles, resolvedSearchParams] = await Promise.all([
+    getHighlightSlotConfigsWithStatus(),
     fetchAdminProducts(),
     fetchLiveArticles({ includeDrafts: true }),
     searchParams,
   ]);
+  const initialSlots = fromFallback ? remapFallbackSlotsToEntities(slots, products, articles) : slots;
   const initialSlotId = parseHighlightSlotParam(resolvedSearchParams.slot);
   return (
     <HighlightEditorClient
-      initialSlots={slots}
+      initialSlots={initialSlots}
       initialSlotId={initialSlotId}
       products={products}
       articles={articles}
+      migrationMissing={migrationMissing}
     />
   );
 }

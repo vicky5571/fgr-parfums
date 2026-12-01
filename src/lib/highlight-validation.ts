@@ -8,8 +8,8 @@ import type {
 
 export const HIGHLIGHT_FIELD_LIMITS = {
   chapterBadge: 48,
-  tagline: 120,
-  storyProse: 360,
+  tagline: 160,
+  storyProse: 600,
 } as const;
 
 export const DEFAULT_CHAPTER_BADGES: Record<HighlightSlotId, Record<AppLanguage, string>> = {
@@ -171,6 +171,34 @@ export function normalizeHighlightSlotUpdateInput(
       journalId,
       isEnabled,
       locales: { en: enRes.data, id: idRes.data },
+    },
+  };
+}
+
+export function deriveProductDefaultCopy(
+  product?: { tagline?: string | null; description?: string | null } | null
+): Pick<HighlightLocaleCopy, 'tagline' | 'storyProse'> {
+  if (!product) {
+    return { tagline: '', storyProse: '' };
+  }
+  return {
+    tagline: cleanStr(product.tagline).slice(0, HIGHLIGHT_FIELD_LIMITS.tagline),
+    storyProse: cleanStr(product.description).slice(0, HIGHLIGHT_FIELD_LIMITS.storyProse),
+  };
+}
+
+export function applyProductCopyToSlot(
+  slot: HighlightSlotConfig,
+  product?: { id: string; tagline?: string | null; description?: string | null } | null
+): HighlightSlotConfig {
+  const defaults = deriveProductDefaultCopy(product);
+  const cloned = cloneHighlightSlot(slot);
+  return {
+    ...cloned,
+    productId: product?.id ?? null,
+    locales: {
+      en: { ...cloned.locales.en, ...defaults },
+      id: { ...cloned.locales.id, ...defaults },
     },
   };
 }
