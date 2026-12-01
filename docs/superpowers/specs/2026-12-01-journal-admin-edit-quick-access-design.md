@@ -83,7 +83,7 @@ export interface AdminQuickEditButtonProps {
 - **Stacking & Overlay Rules (Both Featured & Archive):**
   - Cover image wrappers keep `relative z-[1]` so `group-hover:scale-[1.03]` still fires smoothly on card hover beneath the stretched overlay.
   - Enclosing text column divs (`lg:col-span-5` and `sm:col-span-8`) MUST NOT have `position: relative` or any `z-*` class, ensuring the stretched `<Link>` pseudo-element covers the entire `<article>` area.
-  - Eyebrow/date metadata row, excerpt `<p>`, and bottom `Read essay ↗` `<span>` sit at `relative z-[1]`.
+  - Eyebrow/date metadata row, excerpt `<p>`, and bottom `Read article ↗` (`readEssay` label, `6b6abd6`) `<span>` sit at `relative z-[1]`.
   - Title row uses `<div className="mt-4 flex items-start justify-between gap-3">` (Featured `<h2>`) and `<div className="mt-3 flex items-start justify-between gap-3">` (Archive `<h3>`):
     - Heading carries `min-w-0` (`h2` / `h3`) containing `<Link href={`/journal/${article.slug}`} className="after:content-[''] after:absolute after:inset-0 after:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">...</Link>`.
     - `<AdminQuickEditButton href={`/admin/journal/${article.id}/edit`} ariaLabel={j.editArticleAria(article.title)} variant="card" />` renders strictly after `</h2>`/`</h3>` (outside `</Link>`) at `z-20`.

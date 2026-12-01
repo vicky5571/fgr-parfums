@@ -148,11 +148,11 @@ src/
   │           ├── JournalTable.tsx (~160 LOC) -> Article list, status toggles, delete dialog
   │           ├── JournalFormCoordinator.tsx (~180 LOC) -> Form state, submit, and error handling
   │           ├── JournalBasicInfoFields.tsx (~110 LOC) -> Title, slug, subtitle, category, author
-  │           └── JournalContentEditorFields.tsx (~120 LOC) -> Excerpt, "Naskah Narasi Esai" textarea with atelier narrative prompts, and related products
+  │           └── JournalContentEditorFields.tsx (~120 LOC) -> Excerpt, "Naskah Narasi Artikel" textarea with atelier narrative prompts, and related products
 ```
 
 ### 4.3 Editorial Input UX Contract (`JournalContentEditorFields.tsx`)
-- **Field Label:** `"Naskah Narasi Esai *"` (replaces technical/robotic "Naskah Paragraf Esai").
+- **Field Label:** `"Naskah Narasi Artikel *"` (updated from `"Naskah Narasi Esai *"` in `6b6abd6` to unify `Journal`/`Article` nomenclature).
 - **Companion Helper:** `"Pisahkan tiap bagian narasi dengan baris kosong ganda (tekan Enter dua kali). Bagian pembuka akan otomatis mendapatkan styling drop-cap editorial."`
 - **Atelier Narrative Placeholder:** Guides natural structural storytelling without mentioning the word "paragraf":
   1. *Block 1 (Origin):* `"Mulai naskah dengan latar belakang, filosofi, atau asal-usul bahan mentah..."`

@@ -50,7 +50,7 @@
 ### Phase 4: Admin Article Form & Supabase Storage Integration
 - [x] Task 4.1: Create atomic subcomponents under `src/components/admin/journal/`:
   - `JournalBasicInfoFields.tsx` (< 120 LOC): Title, auto-slug generator, subtitle, category select, author, reading time.
-  - `JournalContentEditorFields.tsx` (< 120 LOC): Excerpt, "Naskah Narasi Esai" textarea with curated atelier narrative prompt placeholder (no mechanical "paragraf" mentions), real-time counter, related product selector.
+  - `JournalContentEditorFields.tsx` (< 120 LOC): Excerpt, `"Naskah Narasi Artikel"` / `"Article Body Copy"` textarea with curated atelier narrative prompt placeholder (no mechanical "paragraf" mentions; standardized from `"Naskah Narasi Esai"` in `6b6abd6`), real-time counter, related product selector.
 - [x] Task 4.2: Create form coordinator `src/components/admin/journal/JournalFormCoordinator.tsx` (< 190 LOC):
   - Manages form state, validation, cover image upload to Supabase Storage, and save mutations.
   - Implements explicit `isSaving` state paired with native `pageshow` (`event.persisted`) lifecycle observer to prevent bfcache button deadlock on browser back navigation.
