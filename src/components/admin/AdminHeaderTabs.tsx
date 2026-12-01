@@ -33,7 +33,7 @@ export function AdminHeaderTabs() {
         <Link
           key={tab.href}
           href={tab.href}
-          className={`rounded-lg px-4 py-2 transition-colors ${
+          className={`rounded-lg px-3 py-1.5 sm:px-4 sm:py-2 transition-colors ${
             tab.active
               ? 'bg-[var(--surface-hover)] text-[var(--gold-strong)] font-semibold border border-[var(--line)]'
               : 'text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)]'

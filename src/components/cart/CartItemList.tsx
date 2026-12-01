@@ -22,7 +22,7 @@ export function CartItemList({
   const c = t.journalCart.cart;
 
   return (
-    <div className="flex flex-col divide-y divide-[var(--line)] rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
+    <div className="flex flex-col divide-y divide-[var(--line)] rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-8">
       {items.map((item) => {
         const lineTotal = item.unitPrice * item.quantity;
         const sizeLabel = item.sizeMl ? `${item.sizeMl}ml` : item.variantName;
@@ -33,7 +33,7 @@ export function CartItemList({
             className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-5 first:pt-0 last:pb-0"
           >
             {/* Thumbnail + Details */}
-            <div className="flex items-center gap-4">
+            <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
               <div className="relative h-20 w-16 sm:h-24 sm:w-20 flex-shrink-0 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--bg)]">
                 {item.imageUrl ? (
                   <Image
@@ -50,7 +50,7 @@ export function CartItemList({
                 )}
               </div>
 
-              <div className="flex flex-col">
+              <div className="flex min-w-0 flex-col">
                 <Link
                   href={`/products/${item.productSlug}`}
                   className="font-serif text-lg font-medium text-[var(--ink)] hover:text-[var(--accent)] transition-colors"
@@ -76,13 +76,13 @@ export function CartItemList({
             </div>
 
             {/* Stepper + Subtotal + Remove */}
-            <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto mt-2 sm:mt-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--line)]">
+            <div className="flex flex-wrap items-center justify-between sm:flex-nowrap sm:justify-end gap-3 sm:gap-6 w-full sm:w-auto mt-2 sm:mt-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--line)]">
               {/* Stepper */}
               <div className="flex items-center rounded-xl border border-[var(--line)] bg-[var(--bg)] p-1">
                 <button
                   type="button"
                   onClick={() => onUpdateQuantity(item.variantId, item.quantity - 1)}
-                  className="h-7 w-7 rounded-lg flex items-center justify-center font-mono text-sm text-[var(--ink)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+                  className="touch-target h-7 w-7 rounded-lg flex items-center justify-center font-mono text-sm text-[var(--ink)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
                   aria-label={c.decreaseQtyAria}
                 >
                   −
@@ -93,7 +93,7 @@ export function CartItemList({
                 <button
                   type="button"
                   onClick={() => onUpdateQuantity(item.variantId, item.quantity + 1)}
-                  className="h-7 w-7 rounded-lg flex items-center justify-center font-mono text-sm text-[var(--ink)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+                  className="touch-target h-7 w-7 rounded-lg flex items-center justify-center font-mono text-sm text-[var(--ink)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
                   aria-label={c.increaseQtyAria}
                 >
                   +
@@ -101,7 +101,7 @@ export function CartItemList({
               </div>
 
               {/* Line Total */}
-              <div className="text-right min-w-[90px]">
+              <div className="text-right min-w-0 sm:min-w-[90px]">
                 <div className="font-mono text-sm font-semibold text-[var(--accent)]">
                   {formatRupiah(lineTotal)}
                 </div>
@@ -111,7 +111,7 @@ export function CartItemList({
               <button
                 type="button"
                 onClick={() => onRemoveItem(item.variantId)}
-                className="text-[var(--muted)] hover:text-red-500 transition-colors p-1"
+                className="touch-target text-[var(--muted)] hover:text-red-500 transition-colors p-1 cursor-pointer"
                 aria-label={c.removeAria(item.productName)}
                 title={c.removeTitle}
               >

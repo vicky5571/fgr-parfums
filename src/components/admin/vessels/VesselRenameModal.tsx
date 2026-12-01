@@ -90,7 +90,7 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
         if (e.target === e.currentTarget && !isSaving) onClose();
       }}
     >
-      <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] [box-shadow:var(--panel-shadow)]">
+      <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] [box-shadow:var(--panel-shadow)]">
         <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
           <div>
             <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
@@ -104,7 +104,7 @@ export function VesselRenameModal({ vessel, onClose, onSuccess }: VesselRenameMo
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="rounded p-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer disabled:opacity-50"
+            className="touch-target rounded p-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer disabled:opacity-50"
             aria-label={m.closeAria}
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

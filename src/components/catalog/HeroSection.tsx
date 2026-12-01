@@ -16,7 +16,7 @@ export function HeroSection() {
               </span>
             </div>
 
-            <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.05] tracking-tight text-[var(--ink)]">
+            <h1 className="font-serif type-page-display font-normal leading-[1.05] tracking-tight text-[var(--ink)]">
               Buat yang <br />
               jalan sendiri.
             </h1>

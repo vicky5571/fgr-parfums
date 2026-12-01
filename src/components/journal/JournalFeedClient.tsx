@@ -31,7 +31,7 @@ export function JournalFeedClient({ articles }: JournalFeedClientProps) {
               {j.eyebrow}
             </span>
           </div>
-          <h1 className="font-serif text-5xl font-normal tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="font-serif type-page-display font-normal tracking-tight">
             {j.title}
           </h1>
           <p className="mt-5 max-w-xl font-sans text-sm sm:text-base font-light leading-relaxed text-[var(--muted)]">

@@ -25,7 +25,7 @@ export function AdminHeaderControls() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 text-xs sm:text-sm">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm">
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
           <span className="h-4 w-px bg-[var(--line)]" aria-hidden="true" />

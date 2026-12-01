@@ -48,7 +48,7 @@ export function OneTimePasswordModal({
       aria-modal="true"
       aria-labelledby="one-time-password-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] [box-shadow:var(--panel-shadow)] space-y-4">
+      <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] [box-shadow:var(--panel-shadow)] space-y-4">
         <div className="border-b border-[var(--line)] pb-4">
           <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--gold-strong)]">
             {s.eyebrow}

@@ -48,28 +48,21 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
   const [active, setActive] = useState(0);
   const [sunProgress, setSunProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
-  // Desktop-first default keeps the prerendered markup identical to the
-  // primary layout; mobile switches to static panels after hydration.
-  const [isDesktop, setIsDesktop] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const desktop = window.matchMedia('(min-width: 1024px)');
     const update = () => {
       setReducedMotion(motion.matches);
-      setIsDesktop(desktop.matches);
     };
     update();
     motion.addEventListener('change', update);
-    desktop.addEventListener('change', update);
     return () => {
       motion.removeEventListener('change', update);
-      desktop.removeEventListener('change', update);
     };
   }, []);
 
-  const staticMode = reducedMotion || !isDesktop;
+  const staticMode = reducedMotion;
 
   useEffect(() => {
     if (staticMode || steps.length === 0) return;
@@ -119,17 +112,17 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
 
   function renderRail(activeIndex: number) {
     return (
-      <div className="flex flex-col justify-center px-8 py-10 sm:px-12 lg:col-span-4 lg:px-12">
-        <h2 className="font-serif text-3xl leading-tight sm:text-4xl">
+      <div className="flex flex-col justify-center px-5 pt-5 pb-2 sm:px-8 sm:pt-7 lg:col-span-4 lg:px-12 lg:py-10">
+        <h2 className="font-serif text-2xl leading-tight sm:text-3xl lg:text-4xl">
           {sc.title}
         </h2>
-        <p className="mt-3 max-w-xs font-sans text-xs leading-relaxed opacity-70">
+        <p className="mt-1.5 sm:mt-3 max-w-xs font-sans text-xs leading-relaxed opacity-70">
           {sc.subtitle(product.name)}
         </p>
-        <ul className="mt-8 flex flex-col gap-3">
+        <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 lg:mt-8 lg:flex-col lg:gap-3">
           {steps.map((step, i) => (
-            <li key={`${step.layer}-${step.note}`} className="flex items-baseline gap-3">
-              <span className="w-10 font-mono text-[9px] uppercase tracking-wider opacity-50">
+            <li key={`${step.layer}-${step.note}`} className="flex items-baseline gap-2 lg:gap-3">
+              <span className="w-auto lg:w-10 shrink-0 font-mono text-[9px] uppercase tracking-wider opacity-50">
                 {LAYER_LABEL[step.layer]}
               </span>
               <span
@@ -154,13 +147,13 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
     return (
       <div
         suppressHydrationWarning
-        className="relative overflow-hidden rounded-2xl lg:h-[85vh]"
+        className="story-stage-compact relative h-[min(78dvh,640px)] overflow-hidden rounded-2xl sm:h-[82dvh] lg:h-[85vh]"
         style={{ backgroundColor: palette.background, color: palette.foreground }}
       >
         <NoteStorySky sunProgress={progress} />
-        <div className="relative grid min-h-[520px] grid-cols-1 lg:h-full lg:grid-cols-12">
+        <div className="relative grid h-full min-h-[400px] grid-cols-1 grid-rows-[auto_1fr] lg:min-h-[520px] lg:grid-cols-12 lg:grid-rows-none">
           {renderRail(activeIndex)}
-          <div className="flex items-center px-8 pb-24 sm:px-12 lg:col-span-8 lg:px-16 lg:pb-0">
+          <div className="flex items-center px-5 pb-16 sm:px-8 sm:pb-20 lg:col-span-8 lg:px-16 lg:pb-0">
             <NoteStoryStage story={step.story} />
           </div>
         </div>
@@ -184,18 +177,18 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
     <section className="relative mt-20" aria-label={sc.sectionAria(product.name)}>
       <div
         ref={containerRef}
-        className="relative lg:h-[calc(var(--story-steps)*100vh)]"
+        className="relative h-[calc(var(--story-steps)*100dvh)]"
         style={{ '--story-steps': steps.length } as React.CSSProperties}
       >
-        <div className="py-10 lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center lg:py-0">
+        <div className="sticky top-0 flex h-[100dvh] items-center pt-16 pb-3 sm:pt-20 sm:pb-4 lg:py-0">
           {renderPanel(active, sunProgress)}
         </div>
         {steps.map((_, i) => (
           <div
             key={i}
             data-story-step={i}
-            className="pointer-events-none absolute left-0 hidden h-screen w-px lg:block"
-            style={{ top: `${i * 100}vh` }}
+            className="pointer-events-none absolute left-0 block h-[100dvh] w-px"
+            style={{ top: `${i * 100}dvh` }}
           />
         ))}
       </div>

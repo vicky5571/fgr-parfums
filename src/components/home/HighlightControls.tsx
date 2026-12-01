@@ -32,7 +32,7 @@ export function HighlightControls({
   return (
     <div className="mt-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6">
       {/* Flat memory-line tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 flex-1">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 flex-1">
         {stories.map((story, index) => {
           const isActive = index === currentIndex;
           const currentProgress = isActive ? progress : index < currentIndex ? 100 : 0;
@@ -88,7 +88,7 @@ export function HighlightControls({
         <button
           type="button"
           onClick={onTogglePause}
-          className={`h-11 w-11 rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer ${
+          className={`touch-target h-11 w-11 rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer ${
             isPaused
               ? 'border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold)] shadow-sm'
               : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)]'
@@ -110,7 +110,7 @@ export function HighlightControls({
         <button
           type="button"
           onClick={onPrev}
-          className="h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
+          className="touch-target h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
           aria-label={hl.prevAria}
           title={hl.prevTitle}
         >
@@ -122,7 +122,7 @@ export function HighlightControls({
         <button
           type="button"
           onClick={onNext}
-          className="h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
+          className="touch-target h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
           aria-label={hl.nextAria}
           title={hl.nextTitle}
         >

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Atkinson_Hyperlegible } from "next/font/google";
 import { LanguageProvider } from "../lib/i18n/context.tsx";
 import "./globals.css";
@@ -18,6 +18,12 @@ const atkinsonHyperlegible = Atkinson_Hyperlegible({
   style: ["normal", "italic"],
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: "FGR Parfums — Official Store",

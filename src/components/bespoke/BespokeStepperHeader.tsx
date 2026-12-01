@@ -25,7 +25,7 @@ export const BespokeStepperHeader = React.memo(function BespokeStepperHeader({
 
   return (
     <nav aria-label={t.bespoke.stepper.ariaLabel} className="w-full border-b border-[var(--line)] bg-[var(--bg)]/90 transition-colors">
-      <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-4xl items-center justify-between px-3 py-2.5 sm:px-6 sm:py-3">
         {steps.map((step, idx) => {
           const isActive = step.id === currentStep;
           const isCompleted = step.id < currentStep;
@@ -37,7 +37,7 @@ export const BespokeStepperHeader = React.memo(function BespokeStepperHeader({
                 type="button"
                 onClick={() => isClickable && onSelectStep(step.id)}
                 disabled={!isClickable}
-                className={`group flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors ${
+                className={`touch-target group flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors ${
                   isClickable ? 'cursor-pointer' : 'cursor-default'
                 } ${
                   isActive
@@ -65,7 +65,9 @@ export const BespokeStepperHeader = React.memo(function BespokeStepperHeader({
                     step.number
                   )}
                 </span>
-                <span className="hidden sm:inline">{step.title}</span>
+                <span className={isActive ? 'inline truncate max-w-[11ch] sm:max-w-none' : 'hidden sm:inline'}>
+                  {step.title}
+                </span>
               </button>
 
               {idx < steps.length - 1 && (

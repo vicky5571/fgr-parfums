@@ -75,7 +75,7 @@ export function VariantManagerTable({
         </button>
       </div>
 
-      <div className="overflow-x-auto">
+      <div tabIndex={0} role="region" aria-label={vText.heading} className="overflow-x-auto">
         <table className="w-full text-left text-xs text-[var(--ink)]">
           <thead className="border-b border-[var(--line)] bg-[var(--bg)] uppercase tracking-wider text-[10px] text-[var(--muted)]">
             <tr>
@@ -126,6 +126,7 @@ export function VariantManagerTable({
                 </td>
                 <td className="px-3 py-2">
                   <Select
+                    portalMenu
                     size="sm"
                     value={v.status}
                     onChange={(val) =>

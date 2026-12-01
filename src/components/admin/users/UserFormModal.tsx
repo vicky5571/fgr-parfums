@@ -115,7 +115,7 @@ export function UserFormModal({
         if (e.target === e.currentTarget && !isSaving) onClose();
       }}
     >
-      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] [box-shadow:var(--panel-shadow)]">
+      <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] [box-shadow:var(--panel-shadow)]">
         <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
           <h3 id="user-form-modal-title" className="font-serif text-lg font-medium text-[var(--gold)]">
             {isEdit ? f.editTitle : f.addTitle}
@@ -125,7 +125,7 @@ export function UserFormModal({
             disabled={isSaving}
             onClick={onClose}
             aria-label={f.closeAria}
-            className="rounded p-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer disabled:opacity-50"
+            className="touch-target rounded p-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer disabled:opacity-50"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

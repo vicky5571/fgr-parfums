@@ -16,7 +16,7 @@ export function ProductDetailHeader({ product }: ProductDetailHeaderProps) {
 
   return (
     <>
-      <nav className="mb-8 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
+      <nav className="mb-8 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
         <Link href="/catalog" className="hover:text-[var(--ink)] transition-colors">
           {t.common.nav.catalog}
         </Link>
@@ -51,7 +51,7 @@ export function ProductDetailHeader({ product }: ProductDetailHeaderProps) {
         {genderLabel} &middot; Eau de Parfum &middot; {product.variants?.[0]?.name ?? '30 ml'}
       </p>
 
-      <h1 className="mt-4 font-serif text-5xl font-normal tracking-tight text-[var(--ink)] sm:text-6xl lg:text-7xl">
+      <h1 className="mt-4 font-serif type-page-display font-normal tracking-tight text-[var(--ink)]">
         {product.name}
       </h1>
 

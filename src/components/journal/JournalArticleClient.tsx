@@ -25,7 +25,7 @@ export function JournalArticleClient({
     <main className="w-full pb-24">
       {/* Article Breadcrumb & Header */}
       <article className="page-container py-12 sm:py-16 max-w-3xl">
-        <nav className="mb-8 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
+        <nav className="mb-8 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
           <Link href="/" className="hover:text-[var(--ink)] transition-colors">
             {j.breadcrumbHome}
           </Link>
@@ -38,7 +38,7 @@ export function JournalArticleClient({
         </nav>
 
         <header className="mb-12 border-b border-[var(--line)] pb-8">
-          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal leading-[1.1] tracking-tight text-[var(--ink)]">
+          <h1 className="font-serif type-section-display font-normal leading-[1.1] tracking-tight text-[var(--ink)]">
             {article.title}
           </h1>
           {article.subtitle && (

@@ -60,7 +60,7 @@ export function CatalogTable({ products }: CatalogTableProps) {
         </span>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)]/85 [box-shadow:var(--panel-shadow)] backdrop-blur-sm">
+      <div tabIndex={0} role="region" aria-label={t.admin.pages.dashboard.title} className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)]/85 [box-shadow:var(--panel-shadow)] backdrop-blur-sm">
         <table className="w-full text-left text-xs sm:text-sm text-[var(--ink)]/85">
           <thead className="border-b border-[var(--line)] bg-[var(--surface-hover)]/75 text-[11px] uppercase tracking-wider text-[var(--muted)]">
             <tr>

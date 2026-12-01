@@ -83,7 +83,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             disabled={isOutOfStock || quantity <= 1}
-            className="h-8 w-8 rounded-full flex items-center justify-center font-mono text-base text-[var(--ink)] hover:bg-[var(--surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="touch-target h-8 w-8 rounded-full flex items-center justify-center font-mono text-base text-[var(--ink)] hover:bg-[var(--surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
             aria-label={det.decreaseQtyAria}
           >
             &minus;
@@ -95,7 +95,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             type="button"
             onClick={() => setQuantity((q) => q + 1)}
             disabled={isOutOfStock}
-            className="h-8 w-8 rounded-full flex items-center justify-center font-mono text-base text-[var(--ink)] hover:bg-[var(--surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="touch-target h-8 w-8 rounded-full flex items-center justify-center font-mono text-base text-[var(--ink)] hover:bg-[var(--surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
             aria-label={det.increaseQtyAria}
           >
             +
@@ -142,7 +142,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       {toastVisible && (
         <div
           role="status"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-5 py-3.5 shadow-2xl backdrop-blur-md text-xs font-mono text-[var(--ink)] animate-in fade-in slide-in-from-bottom-2 duration-200"
+          className="fixed bottom-4 left-4 right-4 sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-md z-50 safe-bottom flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-5 py-3.5 shadow-2xl backdrop-blur-md text-xs font-mono text-[var(--ink)] animate-in fade-in slide-in-from-bottom-2 duration-200"
         >
           <svg className="w-4 h-4 text-emerald-500 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />

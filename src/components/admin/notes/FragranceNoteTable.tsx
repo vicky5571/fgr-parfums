@@ -81,7 +81,7 @@ export function FragranceNoteTable({
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--surface)]/85">
+      <div tabIndex={0} role="region" aria-label={t.admin.pages.notes.title} className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--surface)]/85">
         <table className="w-full text-left font-sans text-xs text-[var(--ink)]/85">
           <thead className="border-b border-[var(--line)] bg-[var(--surface-hover)]/75 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
             <tr>

@@ -21,7 +21,7 @@ export function BespokeHeroHeader() {
         <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-[var(--gold)]">
           {h.eyebrow}
         </span>
-        <h1 className="mt-3 font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-[var(--ink)]">
+        <h1 className="mt-3 font-serif type-section-display font-normal tracking-tight text-[var(--ink)]">
           {h.title}
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-xs sm:text-sm text-[var(--muted)] font-light leading-relaxed">

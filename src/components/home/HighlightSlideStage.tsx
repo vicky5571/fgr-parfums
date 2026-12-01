@@ -32,7 +32,7 @@ export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStag
 
       <div className="relative grid min-h-[560px] grid-cols-1 lg:min-h-[640px] lg:grid-cols-12">
         {/* Narrative column */}
-        <div className="z-10 flex flex-col justify-center px-8 py-14 sm:px-12 lg:col-span-6 lg:px-14 xl:px-20">
+        <div className="z-10 flex flex-col justify-center px-6 py-10 sm:px-10 sm:py-12 lg:col-span-6 lg:px-14 xl:px-20">
           <div className="mb-8 flex items-center gap-4">
             <span className="h-px w-9 bg-white/40" />
             <span
@@ -43,7 +43,7 @@ export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStag
             </span>
           </div>
 
-          <h3 className="max-w-[9ch] font-serif text-5xl font-normal leading-[0.95] tracking-tight text-white sm:text-6xl lg:text-7xl xl:text-[5.25rem]">
+          <h3 className="max-w-[9ch] font-serif type-page-display font-normal leading-[0.95] tracking-tight text-white">
             {story.name}
           </h3>
 
@@ -90,7 +90,7 @@ export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStag
         </div>
 
         {/* Product image column */}
-        <div className="relative min-h-[360px] lg:col-span-6 lg:min-h-full">
+        <div className="relative min-h-[280px] sm:min-h-[340px] lg:col-span-6 lg:min-h-full">
           <Image
             src={story.heroImage}
             alt={story.name}

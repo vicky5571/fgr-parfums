@@ -27,4 +27,5 @@ Format penamaan: `YYYY-MM-DD-<feature>-design.md`.
 - [2026-11-29: Forgot Password Email Recovery Flow (`/login` -> `/auth/callback` -> `/reset-password`)](2026-11-29-forgot-password-email-recovery-design.md)
 - [2026-11-30: Admin-Managed Bilingual Scrollytelling Hero (`/admin/hero` + Zero-Key MyMemory Translation)](2026-11-30-editable-bilingual-hero-design.md)
 - [2026-11-30: Full Deep Rebrand to FGR Parfums Across Codebase, Identifiers & Docs](2026-11-30-full-deep-rebrand-fgr-parfums-design.md)
+- [2026-12-01: Cross-Breakpoint Responsive Parity & Desktop-Identical Mobile Scrollytelling](2026-12-01-responsive-breakpoint-parity-design.md)
 

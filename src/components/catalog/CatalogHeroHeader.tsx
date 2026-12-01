@@ -16,7 +16,7 @@ export function CatalogHeroHeader() {
             {hero.eyebrow}
           </span>
         </div>
-        <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-[var(--ink)]">
+        <h1 className="font-serif type-section-display font-normal tracking-tight text-[var(--ink)]">
           {hero.title}
         </h1>
         <p className="mt-4 font-sans text-base sm:text-lg text-[var(--muted)] max-w-2xl font-light leading-relaxed">

@@ -115,6 +115,10 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+html {
+  scroll-padding-top: calc(5.5rem + env(safe-area-inset-top, 0px));
+}
+
 html, body {
   overflow-x: clip;
 }
@@ -164,6 +168,92 @@ html, body {
   margin-right: auto;
 }
 
+/* Fluid WCAG 1.4.4 display type scales (max <= 2.5x min for 200% zoom) */
+.type-hero-act1 {
+  font-size: clamp(2.25rem, 1.4rem + 4.2vw, 5.625rem);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.type-hero-act2 {
+  font-size: clamp(2.75rem, 1.6rem + 5.2vw, 6.875rem);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.type-page-display {
+  font-size: clamp(2rem, 1.35rem + 3vw, 4.75rem);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.type-section-display {
+  font-size: clamp(1.75rem, 1.25rem + 2.2vw, 3.75rem);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
+@media (pointer: coarse) {
+  .touch-target {
+    position: relative;
+  }
+  .touch-target::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
+
+@media (max-height: 580px) {
+  .hero-stage-shell {
+    padding-top: 4.25rem;
+    padding-bottom: 0.75rem;
+  }
+  .hero-stage-shell .type-hero-act1 {
+    font-size: clamp(1.75rem, 4.5dvh, 2.75rem);
+  }
+  .hero-stage-shell .type-hero-act2 {
+    font-size: clamp(2rem, 5.5dvh, 3.25rem);
+  }
+  .hero-stage-shell .hero-body-copy {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .hero-stage-shell .hero-cta-row {
+    margin-top: 0.85rem;
+  }
+  .hero-stage-shell .hero-pyramid {
+    margin-top: 0.65rem;
+  }
+  .hero-stage-shell .hero-footer-bar {
+    padding-top: 0.65rem;
+  }
+  .story-stage-compact h3 {
+    font-size: clamp(1.75rem, 5dvh, 2.75rem);
+  }
+  .story-stage-compact .story-stage-index {
+    margin-bottom: 0.5rem;
+  }
+  .story-stage-compact .story-stage-tagline {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+  }
+  .story-stage-compact .story-stage-body {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+}
+
 /* Rhen Atelier Atmospheric Chromatic Hover Glow (zero filter:blur) */
 .pcard-glow {
   position: absolute;
@@ -194,9 +284,18 @@ html, body {
 
 /* Brand Manifesto: Offscreen containment & compositor-only Scroll-Driven Animations */
 .manifesto-section {
+  --manifesto-travel: 14px;
+  --manifesto-meta-travel: 12px;
   overflow: clip;
   content-visibility: auto;
   contain-intrinsic-block-size: auto 85vh;
+}
+
+@media (min-width: 1024px) {
+  .manifesto-section {
+    --manifesto-travel: 38vh;
+    --manifesto-meta-travel: 30px;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -223,19 +322,19 @@ html, body {
     }
     @keyframes manifesto-card-down {
       from { transform: translate3d(0, 0, 0); }
-      to { transform: translate3d(0, 38vh, 0); }
+      to { transform: translate3d(0, var(--manifesto-travel, 38vh), 0); }
     }
     @keyframes manifesto-card-up {
       from { transform: translate3d(0, 0, 0); }
-      to { transform: translate3d(0, -38vh, 0); }
+      to { transform: translate3d(0, calc(var(--manifesto-travel, 38vh) * -1), 0); }
     }
     @keyframes manifesto-meta-up {
-      from { transform: translate3d(0, 30px, 0); }
-      to { transform: translate3d(0, -30px, 0); }
+      from { transform: translate3d(0, var(--manifesto-meta-travel, 30px), 0); }
+      to { transform: translate3d(0, calc(var(--manifesto-meta-travel, 30px) * -1), 0); }
     }
     @keyframes manifesto-meta-down {
-      from { transform: translate3d(0, -30px, 0); }
-      to { transform: translate3d(0, 30px, 0); }
+      from { transform: translate3d(0, calc(var(--manifesto-meta-travel, 30px) * -1), 0); }
+      to { transform: translate3d(0, var(--manifesto-meta-travel, 30px), 0); }
     }
     @keyframes manifesto-progress {
       from { transform: scaleX(0); }
@@ -322,6 +421,14 @@ html, body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .manifesto-glow,
+  .manifesto-rings,
+  .manifesto-watermark,
+  .manifesto-card-down,
+  .manifesto-card-up,
+  .manifesto-meta-up,
+  .manifesto-meta-down,
+  .manifesto-progress,
   .manifesto-line-1,
   .manifesto-line-2,
   .manifesto-line-3,

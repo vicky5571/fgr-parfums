@@ -208,7 +208,7 @@ export function ProductFormCoordinator({
           onChange={setImages}
         />
 
-        <div className="sticky bottom-6 z-20 flex items-center justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-4 backdrop-blur-md [box-shadow:var(--panel-shadow)]">
+        <div className="sticky bottom-6 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-3 sm:p-4 safe-bottom backdrop-blur-md [box-shadow:var(--panel-shadow)]">
           <Link
             href="/admin"
             className="text-xs font-semibold text-[var(--muted)] hover:text-[var(--ink)] transition"

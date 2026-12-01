@@ -88,7 +88,7 @@ export function AdminNavButton({
   return (
     <Link
       href="/admin"
-      className="relative inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-400 transition-all hover:border-amber-400 hover:bg-amber-500/20 active:scale-95"
+      className="relative hidden md:inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-400 transition-all hover:border-amber-400 hover:bg-amber-500/20 active:scale-95"
       title={t.common.adminAccessTitle}
     >
       <span>{t.common.adminBadge}</span>

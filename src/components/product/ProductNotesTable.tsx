@@ -33,12 +33,12 @@ export function ProductNotesTable({ notes, noteStories, longevity, sillage }: Pr
             {rows.map((row) => (
               <div
                 key={row.label}
-                className="flex items-baseline justify-between gap-6 border-b border-[var(--accent)]/25 py-4"
+                className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-[var(--accent)]/25 py-4"
               >
                 <span className="w-14 shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
                   {row.label}
                 </span>
-                <span className="text-right font-serif text-lg font-normal text-[var(--ink)] sm:text-xl">
+                <span className="text-left sm:text-right font-serif text-lg font-normal text-[var(--ink)] sm:text-xl">
                   {row.values.map((note) => getDisplayedNoteName({ noteStories }, note, row.layer)).join(', ')}
                 </span>
               </div>

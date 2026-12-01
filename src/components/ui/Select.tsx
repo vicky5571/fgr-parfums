@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useId, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 
 export interface SelectOption {
   value: string;
@@ -21,6 +22,14 @@ export interface SelectProps {
   className?: string;
   size?: 'sm' | 'md';
   align?: 'bottom' | 'top';
+  portalMenu?: boolean;
+}
+
+interface PortalCoords {
+  top?: number;
+  bottom?: number;
+  left: number;
+  width: number;
 }
 
 export function Select({
@@ -36,9 +45,11 @@ export function Select({
   className = '',
   size = 'md',
   align = 'bottom',
+  portalMenu = false,
 }: SelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
+  const [portalCoords, setPortalCoords] = useState<PortalCoords | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listboxRef = useRef<HTMLUListElement>(null);
@@ -49,22 +60,54 @@ export function Select({
 
   const selectedOption = options.find((opt) => opt.value === value);
 
+  const measurePortal = useCallback((): PortalCoords | null => {
+    const rect = triggerRef.current?.getBoundingClientRect();
+    if (!rect) return null;
+    const openUp =
+      align === 'top' || (window.innerHeight - rect.bottom < 180 && rect.top > 180);
+    return openUp
+      ? { bottom: window.innerHeight - rect.top + 6, left: rect.left, width: rect.width }
+      : { top: rect.bottom + 6, left: rect.left, width: rect.width };
+  }, [align]);
+
   const handleClose = useCallback(() => {
     setIsOpen(false);
     setFocusedIndex(-1);
   }, []);
 
+  const openMenu = () => {
+    if (portalMenu) setPortalCoords(measurePortal());
+    setIsOpen(true);
+  };
+
   useEffect(() => {
+    if (!isOpen) return;
     function handleClickOutside(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (!containerRef.current?.contains(target) && !listboxRef.current?.contains(target)) {
         handleClose();
       }
     }
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
+    const syncOrClose = () => {
+      if (!portalMenu) return;
+      const rect = triggerRef.current?.getBoundingClientRect();
+      if (!rect || rect.right < 0 || rect.left > window.innerWidth) {
+        handleClose();
+        return;
+      }
+      setPortalCoords(measurePortal());
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    if (portalMenu) {
+      window.addEventListener('scroll', syncOrClose, true);
+      window.addEventListener('resize', syncOrClose);
     }
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isOpen, handleClose]);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('scroll', syncOrClose, true);
+      window.removeEventListener('resize', syncOrClose);
+    };
+  }, [isOpen, portalMenu, handleClose, measurePortal]);
 
   const handleSelect = (optValue: string, isDisabled?: boolean) => {
     if (disabled || isDisabled) return;
@@ -78,7 +121,7 @@ export function Select({
     if (!isOpen) {
       if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
         e.preventDefault();
-        setIsOpen(true);
+        openMenu();
         const idx = options.findIndex((o) => o.value === value);
         setFocusedIndex(idx >= 0 ? idx : 0);
       }
@@ -104,6 +147,47 @@ export function Select({
   };
 
   const isSm = size === 'sm';
+  const menuList = isOpen ? (
+    <ul
+      ref={listboxRef}
+      id={listboxId}
+      role="listbox"
+      tabIndex={-1}
+      style={portalMenu && portalCoords ? { position: 'fixed', ...portalCoords } : undefined}
+      className={`${portalMenu ? 'z-50' : `absolute left-0 right-0 z-50 ${align === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'}`} rounded-xl border border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-md py-1.5 [box-shadow:var(--panel-shadow)] max-h-60 overflow-y-auto focus:outline-none`}
+    >
+      {options.map((option, idx) => {
+        const isSelected = option.value === value;
+        const isFocused = idx === focusedIndex;
+        return (
+          <li
+            key={option.value}
+            role="option"
+            aria-selected={isSelected}
+            aria-disabled={option.disabled}
+            onClick={() => handleSelect(option.value, option.disabled)}
+            onMouseEnter={() => setFocusedIndex(idx)}
+            className={`flex items-center justify-between px-3.5 py-2 cursor-pointer select-none transition-colors ${
+              isSm ? 'text-xs' : 'text-sm'
+            } ${
+              isSelected
+                ? 'bg-[var(--gold-soft)] text-[var(--gold-strong)] font-medium'
+                : isFocused
+                  ? 'bg-[var(--surface-hover)] text-[var(--ink)]'
+                  : 'text-[var(--ink)]/90'
+            } ${option.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
+          >
+            <span className="truncate">{option.label}</span>
+            {isSelected && (
+              <svg className="w-3.5 h-3.5 text-[var(--gold-strong)] shrink-0 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+              </svg>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  ) : null;
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
@@ -127,7 +211,11 @@ export function Select({
         aria-controls={listboxId}
         aria-labelledby={label ? `${selectId}-label` : undefined}
         disabled={disabled}
-        onClick={() => !disabled && setIsOpen((prev) => !prev)}
+        onClick={() => {
+          if (disabled) return;
+          if (isOpen) handleClose();
+          else openMenu();
+        }}
         onKeyDown={handleKeyDown}
         className={`w-full flex items-center justify-between rounded-xl border border-[var(--control-line)] bg-[var(--surface)] text-[var(--ink)] transition-colors focus:border-[var(--gold)] focus:outline-none cursor-pointer ${
           isSm ? 'px-2.5 py-1.5 text-xs' : 'px-4 py-2.5 text-sm'
@@ -146,48 +234,7 @@ export function Select({
         </svg>
       </button>
 
-      {isOpen && (
-        <ul
-          ref={listboxRef}
-          id={listboxId}
-          role="listbox"
-          tabIndex={-1}
-          className={`absolute left-0 right-0 z-50 rounded-xl border border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-md py-1.5 [box-shadow:var(--panel-shadow)] max-h-60 overflow-y-auto focus:outline-none ${
-            align === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-          }`}
-        >
-          {options.map((option, idx) => {
-            const isSelected = option.value === value;
-            const isFocused = idx === focusedIndex;
-            return (
-              <li
-                key={option.value}
-                role="option"
-                aria-selected={isSelected}
-                aria-disabled={option.disabled}
-                onClick={() => handleSelect(option.value, option.disabled)}
-                onMouseEnter={() => setFocusedIndex(idx)}
-                className={`flex items-center justify-between px-3.5 py-2 cursor-pointer select-none transition-colors ${
-                  isSm ? 'text-xs' : 'text-sm'
-                } ${
-                  isSelected
-                    ? 'bg-[var(--gold-soft)] text-[var(--gold-strong)] font-medium'
-                    : isFocused
-                      ? 'bg-[var(--surface-hover)] text-[var(--ink)]'
-                      : 'text-[var(--ink)]/90'
-                } ${option.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
-              >
-                <span className="truncate">{option.label}</span>
-                {isSelected && (
-                  <svg className="w-3.5 h-3.5 text-[var(--gold-strong)] shrink-0 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                  </svg>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {portalMenu && typeof document !== 'undefined' ? createPortal(menuList, document.body) : menuList}
     </div>
   );
 }

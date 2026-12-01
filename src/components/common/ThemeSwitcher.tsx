@@ -38,7 +38,7 @@ export function ThemeSwitcher() {
       type="button"
       onClick={toggleTheme}
       aria-label={switchLabel}
-      className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+      className="touch-target flex h-8 w-8 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
       title={switchLabel}
     >
       {theme === 'light' ? (

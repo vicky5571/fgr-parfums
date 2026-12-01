@@ -137,7 +137,7 @@ export function VideoStoryHero({ acts }: { acts?: HeroActConfig[] }) {
         <div className="absolute inset-0 bg-black/45 z-10 pointer-events-none" />
 
         {/* Storytelling Content Layer */}
-        <div className="page-container relative z-20 h-full flex flex-col justify-between pt-20 pb-8 sm:pb-12">
+        <div className="page-container hero-stage-shell safe-bottom relative z-20 h-full flex flex-col justify-between pt-20 pb-8 sm:pb-12">
 
           {/* Grid Stack: All acts occupy identical physical cell, centered vertically */}
           <div className="grid grid-cols-1 w-full max-w-2xl my-auto">
@@ -146,13 +146,13 @@ export function VideoStoryHero({ acts }: { acts?: HeroActConfig[] }) {
               ref={act1Ref}
               className="col-start-1 row-start-1 flex flex-col items-start justify-center will-change-transform"
             >
-              <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.05] tracking-tight">
+              <h1 className="font-serif type-hero-act1 font-normal leading-[1.05] tracking-tight">
                 {act1.title}
               </h1>
-              <p className="mt-6 font-sans text-base sm:text-lg text-white/80 max-w-lg leading-relaxed font-light">
+              <p className="hero-body-copy mt-6 font-sans text-base sm:text-lg text-white/80 max-w-lg leading-relaxed font-light">
                 {act1.body}
               </p>
-              <div className="mt-10 flex flex-wrap items-center gap-4">
+              <div className="hero-cta-row mt-10 flex flex-wrap items-center gap-4">
                 <InteractiveHoverButton href={act1.primaryCtaHref} variant="amber">
                   {act1.primaryCtaLabel}
                 </InteractiveHoverButton>
@@ -169,16 +169,16 @@ export function VideoStoryHero({ acts }: { acts?: HeroActConfig[] }) {
               <span className="font-mono text-xs uppercase tracking-[0.25em] text-white/60 mb-2">
                 {act2.eyebrow}
               </span>
-              <h2 className="font-serif text-6xl sm:text-8xl lg:text-9xl font-normal leading-[1.02] tracking-tight">
+              <h2 className="font-serif type-hero-act2 font-normal leading-[1.02] tracking-tight">
                 {act2.title}
               </h2>
               <span className="mt-2 font-mono text-xs uppercase tracking-widest text-white/70">
                 {act2.spec}
               </span>
-              <p className="mt-6 font-sans text-base sm:text-lg text-white/80 max-w-md leading-relaxed font-light">
+              <p className="hero-body-copy mt-6 font-sans text-base sm:text-lg text-white/80 max-w-md leading-relaxed font-light">
                 {act2.body}
               </p>
-              <div className="mt-10 flex flex-wrap items-center gap-4">
+              <div className="hero-cta-row mt-10 flex flex-wrap items-center gap-4">
                 <InteractiveHoverButton href={act2.primaryCtaHref} variant="amber">
                   {act2.primaryCtaLabel}
                 </InteractiveHoverButton>
@@ -192,18 +192,18 @@ export function VideoStoryHero({ acts }: { acts?: HeroActConfig[] }) {
               style={{ opacity: 0, visibility: 'hidden', pointerEvents: 'none' }}
               aria-hidden="true"
             >
-              <h2 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.08] tracking-tight max-w-[14ch]">
+              <h2 className="font-serif type-hero-act1 font-normal leading-[1.08] tracking-tight max-w-[16ch]">
                 {act3.title}
               </h2>
-              <div className="mt-8 w-full max-w-sm flex flex-col font-mono text-xs tracking-wider">
+              <div className="hero-pyramid mt-8 w-full max-w-sm flex flex-col font-mono text-xs tracking-wider">
                 {act3.pyramidNotes.map((row, idx) => (
-                  <div key={`${row.level}-${idx}`} className="flex justify-between py-2 border-b border-white/15">
+                  <div key={`${row.level}-${idx}`} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-1.5 sm:py-2 border-b border-white/15">
                     <span className="text-white/50 uppercase">{row.level}</span>
                     <span className="text-white/90">{row.notes}</span>
                   </div>
                 ))}
               </div>
-              <div className="mt-10 flex flex-wrap items-center gap-4">
+              <div className="hero-cta-row mt-10 flex flex-wrap items-center gap-4">
                 <InteractiveHoverButton href={act3.primaryCtaHref} variant="amber">
                   {act3.primaryCtaLabel}
                 </InteractiveHoverButton>
@@ -218,7 +218,7 @@ export function VideoStoryHero({ acts }: { acts?: HeroActConfig[] }) {
           </div>
 
           {/* Bottom Indicators & Controls */}
-          <div className="flex items-center justify-between pt-6 border-t border-white/15">
+          <div className="hero-footer-bar flex items-center justify-between gap-3 pt-6 border-t border-white/15">
             <button
               type="button"
               onClick={scrollToNext}

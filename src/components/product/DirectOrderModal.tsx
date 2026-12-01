@@ -77,7 +77,7 @@ export function DirectOrderModal({
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] shadow-2xl">
+      <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-[var(--line)] pb-4">
           <div>
             <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--accent)]">
@@ -91,7 +91,7 @@ export function DirectOrderModal({
             type="button"
             onClick={handleClose}
             aria-label={m.closeAria}
-            className="rounded-full p-1.5 text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+            className="touch-target rounded-full p-1.5 text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors cursor-pointer"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M6 18L18 6M6 6l12 12" />

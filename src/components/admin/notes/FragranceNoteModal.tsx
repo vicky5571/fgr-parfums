@@ -122,7 +122,7 @@ export function FragranceNoteModal({
 
   const modalContent = (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] [box-shadow:var(--panel-shadow)]">
+      <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--ink)] [box-shadow:var(--panel-shadow)]">
         <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
           <h3 className="font-serif text-lg font-medium text-[var(--gold)]">
             {note ? n.modalTitleEdit : n.modalTitleAdd}
@@ -130,7 +130,7 @@ export function FragranceNoteModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+            className="touch-target rounded p-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
             aria-label={n.closeAria}
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

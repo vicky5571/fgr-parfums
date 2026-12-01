@@ -2,6 +2,15 @@
 
 All notable architectural and feature updates to FGR Parfums are documented here with Spec/Plan/ADR traceability.
 
+## [2026-12-01]
+### Changed
+- **Cross-Breakpoint Responsive Parity & Desktop-Identical Mobile Scrollytelling (`/` Storefront, `/products/[slug]`, `/cart`, `/bespoke`, `/journal`, `/admin/*`):**
+  - Exported Next.js `viewport: Viewport` (`viewportFit: 'cover'`) in `src/app/layout.tsx` and added WCAG 1.4.4 fluid display typography classes (`.type-hero-act1`, `.type-hero-act2`, `.type-page-display`, `.type-section-display`), `.touch-target` (`@media (pointer: coarse)` extended hit zones), `.safe-top`/`.safe-bottom`, `html { scroll-padding-top }`, breakpoint-parameterized parallax travel (`--manifesto-travel` / `--manifesto-meta-travel`), and `@media (max-height: 580px)` landscape compaction rules inside `src/app/globals.css`.
+  - Refined navigation and homepage scroll parity across `Header.tsx`, `AdminNavButton.tsx` (`hidden md:inline-flex`), `LanguageSwitcher.tsx`, `ThemeSwitcher.tsx`, `VideoStoryHero.tsx` (preserving sticky 3-act choreography across portrait & short landscape viewports), `BrandManifesto.tsx` (all 4 cards & marginalia active across `< lg` with bounded parallax travel), `HighlightSlideStage.tsx`, and `HighlightControls.tsx` (`grid-cols-2 lg:grid-cols-4`).
+  - Removed the desktop-assumed `!isDesktop` flattening split in `NoteStoryScrollytelling.tsx` so `320px–1360px+` renders identical sticky orbital sky scrollytelling with compact `< lg` rail tags and zero hydration CLS, paired with responsive refinements across `NoteStoryStage.tsx`, `ProductDetailHeader.tsx`, `ProductNotesTable.tsx`, `ProductDetailClient.tsx`, `CartItemList.tsx`, `CartView.tsx`, `BespokeStepperHeader.tsx`, `HarmonizationStep.tsx` (`md:grid-cols-3`), and fluid display headings (`HeroSection.tsx`, `CatalogHeroHeader.tsx`, `BespokeHeroHeader.tsx`, `JournalFeedClient.tsx`, `JournalArticleClient.tsx`).
+  - Enforced `max-h-[90dvh] overflow-y-auto` and `.touch-target` close buttons across all 6 modal dialogs (`ChangePasswordModal.tsx`, `VesselRenameModal.tsx`, `OneTimePasswordModal.tsx`, `DirectOrderModal.tsx`, `FragranceNoteModal.tsx`, `UserFormModal.tsx`), refined `/admin/*` layout headers/tabs and `ProductFormCoordinator.tsx` bottom footer, added optional fixed-viewport `portalMenu` rendering to `Select.tsx` (`VariantManagerTable.tsx`), and added keyboard-accessible `tabIndex={0} role="region"` scroll wrappers across all 5 admin data tables.
+  - Spec: `docs/superpowers/specs/2026-12-01-responsive-breakpoint-parity-design.md`, Plan: `docs/superpowers/plans/2026-12-01-responsive-breakpoint-parity.md`, Refs: `ADR-0049`.
+
 ## [2026-11-30]
 ### Changed
 - **Full Deep Rebrand to `FGR Parfums` / `FGR` / `fgr_*` (`src/`, `public/`, `tests/`, `package*.json`, SQL, `docs/`):**
