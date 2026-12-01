@@ -13,7 +13,7 @@ import { HighlightEditorClient } from '../../../components/admin/highlights/High
 
 export const metadata: Metadata = {
   title: 'Homepage Highlights — FGR Backoffice',
-  description: 'Curate the 4 featured showcase slots, link catalog fragrances and essays, and edit EN/ID narrative copy.',
+  description: 'Curate the 4 featured showcase slots, link catalog fragrances and articles, and edit EN/ID narrative copy.',
 };
 
 interface AdminHighlightsPageProps {

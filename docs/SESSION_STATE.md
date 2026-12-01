@@ -1,14 +1,16 @@
 # Session State — FGR Parfums
 
 ## Current Status
-- **Active Phase:** Curated Highlight Collection Slots Studio (`ADR-0055`, Option 1) — Implemented & Verified
-- **Date:** 2026-12-01
-- **Status:** Implementasi penuh **ADR-0055 (`public.highlight_slots` + `/admin/highlights` Studio + sinkronisasi langsung Showcase `/` & `CatalogTable`)** telah selesai dan terverifikasi bersih (`drift:check`, `npm test`, `build:check`), menjaga `/` tetap `○` Static via cookie-less `'use cache'` (`highlights`, `products`, `journal`).
+- **Active Phase:** Editorial Terminology Unification (`Journal` / `Article`) + Curated Highlight Studio (`ADR-0055`)
+- **Date:** 2026-12-02
+- **Status:** Menyeleraskan seluruh salinan UI & pesan validasi di storefront (`/journal`, `/journal/[slug]`) dan backoffice (`/admin/journal`, `/admin/highlights`) agar memakai **`Journal` / `Jurnal`** sebagai nama rubrik/tab dan **`Article` / `Artikel`** secara konsisten (menghilangkan `& Essays` / `Esai`) tanpa mengubah kontrak data maupun merusak key i18n, membangun di atas **ADR-0055** (`484d60a`).
 - **Operator Next Action (Live Supabase):** Jalankan migrasi `supabase/migrations/20261201000001_create_highlight_slots.sql` (atau bagian `highlight_slots` dari `supabase/dashboard-bootstrap.sql`) di Supabase SQL Editor untuk mengaktifkan penyimpanan slot live di produksi.
 
 ---
 
 ## Completed This Session
+- [x] **Journal & Article Copy Unification (`src/lib/i18n/*`, `highlight-data.ts`, `/admin/highlights`, `tests/i18n.test.ts`):**
+  - Menghapus `& Essays` / `& Esai` dari tab dan heading admin (`Journal` / `Olfactory Journal` dan `Jurnal` / `Jurnal Olfaktori`) di [`admin-catalog.ts`](../src/lib/i18n/admin-catalog.ts), serta mengganti semua istilah `Essay` / `Esai` menjadi **`Article` / `Artikel`** di [`admin-catalog.ts`](../src/lib/i18n/admin-catalog.ts), [`admin-journal.ts`](../src/lib/i18n/admin-journal.ts), [`journal-cart.ts`](../src/lib/i18n/journal-cart.ts), [`admin-highlights.ts`](../src/lib/i18n/admin-highlights.ts), [`highlight-data.ts`](../src/lib/highlight-data.ts), & [`src/app/admin/highlights/page.tsx`](../src/app/admin/highlights/page.tsx), plus uji paritas di [`tests/i18n.test.ts`](../tests/i18n.test.ts).
 - [x] **Curated Highlight Collection Slots Studio Implementation (`ADR-0055`, Option 1):**
   - **Database & Seed Sync:** Membuat migrasi idempoten [`supabase/migrations/20261201000001_create_highlight_slots.sql`](../supabase/migrations/20261201000001_create_highlight_slots.sql) (`public.highlight_slots` slot `1..4`, FK `ON DELETE SET NULL` + indeks `product_id`/`journal_id`, trigger `updated_at`, RLS `('admin', 'superadmin')`, slug-resolved seed) dan menyinkronkan [`supabase/dashboard-bootstrap.sql`](../supabase/dashboard-bootstrap.sql) + [`supabase/seed.sql`](../supabase/seed.sql).
   - **SSOT Types, Shared Translation & Domain Logic:** Mengekstrak [`src/types/highlight.ts`](../src/types/highlight.ts) (`ProductHighlightStory` + `HighlightSlotConfig`, `src/types/index.ts` `236` LOC), mengekstrak helper MyMemory bersama [`src/lib/mymemory-translate.ts`](../src/lib/mymemory-translate.ts) (dipakai ulang oleh [`hero-translate.ts`](../src/lib/hero-translate.ts) & [`highlight-translate.ts`](../src/lib/highlight-translate.ts)), membuat [`highlight-validation.ts`](../src/lib/highlight-validation.ts) (`160`/`600` caps, `deriveProductDefaultCopy`, `applyProductCopyToSlot`), [`highlight-defaults.ts`](../src/lib/highlight-defaults.ts), & [`highlight-resolver.ts`](../src/lib/highlight-resolver.ts), meningkatkan [`highlight-data.ts`](../src/lib/highlight-data.ts) (`getHighlightSlotConfigsWithStatus`, `isMissingHighlightTableError` untuk `PGRST205`/`42P01`, `remapFallbackSlotsToEntities`, `fetchLiveHighlightStories`, `saveHighlightSlotInDatabase`), serta mengekstrak `fetchAdminProducts()` ke [`src/lib/catalog.ts`](../src/lib/catalog.ts).

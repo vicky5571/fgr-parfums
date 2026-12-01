@@ -121,7 +121,7 @@ export async function saveHighlightSlotInDatabase(input: HighlightSlotUpdateInpu
 
   if (isSupabaseConfigured()) {
     if ((next.productId && !isValidUuid(next.productId)) || (next.journalId && !isValidUuid(next.journalId))) {
-      return { success: false, error: 'Selected fragrance and journal essay must use valid database UUIDs.' };
+      return { success: false, error: 'Selected fragrance and journal article must use valid database UUIDs.' };
     }
     try {
       const { createServerSupabaseClient } = await import('./supabase/server.ts');

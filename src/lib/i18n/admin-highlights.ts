@@ -82,7 +82,7 @@ export const ADMIN_HIGHLIGHTS_DICTIONARY: Record<AppLanguage, AdminHighlightsMes
     archivedWarning:
       'This slot links to an archived fragrance. Visitors will not see it on the homepage until you activate the fragrance or choose an active one.',
     draftJournalWarning:
-      'The linked journal essay is currently a draft. "Read its story" will stay hidden until the essay is published.',
+      'The linked journal article is currently a draft. "Read its story" will stay hidden until the article is published.',
     migrationMissingWarning:
       'Supabase table public.highlight_slots has not been created yet. Run supabase/migrations/20261201000001_create_highlight_slots.sql in your Supabase SQL Editor so slot assignments and journal links can be saved.',
     autoTranslateIdToEn: 'Auto-Translate ID -> EN',
@@ -107,7 +107,7 @@ export const ADMIN_HIGHLIGHTS_DICTIONARY: Record<AppLanguage, AdminHighlightsMes
       productLabel: 'Featured Fragrance *',
       productPlaceholder: 'Select a fragrance...',
       archivedSuffix: '(Archived)',
-      journalLabel: 'Linked Journal Essay (Optional)',
+      journalLabel: 'Linked Journal Article (Optional)',
       journalNoneOption: 'None — hide "Read its story" link',
       journalDraftSuffix: '(Draft)',
       liveDerivedHint:
@@ -155,7 +155,7 @@ export const ADMIN_HIGHLIGHTS_DICTIONARY: Record<AppLanguage, AdminHighlightsMes
     archivedWarning:
       'Slot ini terhubung ke parfum berstatus Arsip. Pengunjung tidak akan melihatnya di beranda sampai parfum diaktifkan atau Anda memilih parfum aktif.',
     draftJournalWarning:
-      'Esai jurnal tertaut masih berstatus Draf. Tautan "Baca ceritanya" disembunyikan hingga artikel diterbitkan.',
+      'Artikel jurnal tertaut masih berstatus Draf. Tautan "Baca ceritanya" disembunyikan hingga artikel diterbitkan.',
     migrationMissingWarning:
       'Tabel Supabase public.highlight_slots belum dibuat. Jalankan supabase/migrations/20261201000001_create_highlight_slots.sql di Supabase SQL Editor agar penetapan slot dan tautan jurnal bisa disimpan.',
     autoTranslateIdToEn: 'Terjemah Otomatis ID -> EN',
@@ -180,7 +180,7 @@ export const ADMIN_HIGHLIGHTS_DICTIONARY: Record<AppLanguage, AdminHighlightsMes
       productLabel: 'Parfum Unggulan *',
       productPlaceholder: 'Pilih parfum...',
       archivedSuffix: '(Arsip)',
-      journalLabel: 'Esai Jurnal Terkait (Opsional)',
+      journalLabel: 'Artikel Jurnal Terkait (Opsional)',
       journalNoneOption: 'Tidak ada — sembunyikan tautan cerita',
       journalDraftSuffix: '(Draf)',
       liveDerivedHint:

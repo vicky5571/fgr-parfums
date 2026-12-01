@@ -83,6 +83,18 @@ test('i18n dictionary: enforces deep structural parity across all storefront and
   assert.equal(idDict.admin.header.tabs.highlights, 'Sorotan Koleksi');
   assert.equal(enDict.admin.ops.highlights.autoTranslateIdToEn, 'Auto-Translate ID -> EN');
   assert.equal(idDict.admin.ops.highlights.autoTranslateIdToEn, 'Terjemah Otomatis ID -> EN');
+  assert.equal(enDict.admin.header.tabs.journal, 'Journal');
+  assert.equal(idDict.admin.header.tabs.journal, 'Jurnal');
+  assert.equal(enDict.admin.pages.journal.title, 'Olfactory Journal');
+  assert.equal(idDict.admin.pages.journal.title, 'Jurnal Olfaktori');
+  assert.equal(enDict.journalCart.journal.readEssay, 'Read article');
+  assert.equal(idDict.journalCart.journal.readEssay, 'Baca artikel');
+  assert.equal(enDict.journalCart.journal.essayCount(2), '2 articles');
+  assert.equal(idDict.journalCart.journal.essayCount(2), '2 artikel');
+  assert.equal(enDict.admin.ops.journal.bodyLabel, 'Article Body Copy');
+  assert.equal(idDict.admin.ops.journal.bodyLabel, 'Naskah Narasi Artikel');
+  assert.equal(enDict.admin.ops.highlights.picker.journalLabel, 'Linked Journal Article (Optional)');
+  assert.equal(idDict.admin.ops.highlights.picker.journalLabel, 'Artikel Jurnal Terkait (Opsional)');
 });
 
 test('i18n formatters: note usage summary formats in both en and id', () => {

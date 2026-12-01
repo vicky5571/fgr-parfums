@@ -2,6 +2,11 @@
 
 All notable architectural and feature updates to FGR Parfums are documented here with Spec/Plan/ADR traceability.
 
+## [2026-12-02]
+### Changed
+- **Editorial Nomenclature Unification (`Journal` / `Article` across Storefront & Backoffice):**
+  - Unified all EN/ID UI copy across `src/lib/i18n/admin-catalog.ts`, `src/lib/i18n/admin-journal.ts`, `src/lib/i18n/journal-cart.ts`, `src/lib/i18n/admin-highlights.ts`, `src/lib/highlight-data.ts`, and `src/app/admin/highlights/page.tsx` so **`Journal` / `Jurnal`** designates the editorial section/tab (removing `& Essays` / `& Esai`) and **`Article` / `Artikel`** replaces every remaining `Essay` / `Esai` label across both storefront and backoffice views, verified in `tests/i18n.test.ts`.
+
 ## [2026-12-01]
 ### Changed
 - **Curated Highlight Collection Slots Schema, Live Sync & Backoffice Studio (`public.highlight_slots`, `/admin/highlights`, `/`):**
