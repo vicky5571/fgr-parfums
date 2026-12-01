@@ -8,7 +8,7 @@ import { LanguageSwitcher } from './LanguageSwitcher.tsx';
 import { ThemeSwitcher } from './ThemeSwitcher.tsx';
 import { AccountNavButton } from './AccountNavButton.tsx';
 import { AdminNavButton } from './AdminNavButton.tsx';
-import { MobileIconNav } from './MobileIconNav.tsx';
+import { MobileBottomDock } from './MobileBottomDock.tsx';
 import { useCart } from '../../lib/cart-store.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
 
@@ -31,6 +31,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
   ];
 
   return (
+    <>
     <header
       className={`${
         isFixed ? 'fixed left-0 right-0' : 'sticky'
@@ -40,7 +41,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
         <div className="flex shrink-0 items-center gap-4 lg:gap-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 sm:gap-3 whitespace-nowrap font-serif text-sm sm:text-xl font-normal tracking-[0.16em] sm:tracking-[0.2em] text-[var(--ink)] transition hover:opacity-80"
+            className="inline-flex items-center gap-2 sm:gap-3 whitespace-nowrap font-serif text-[13px] min-[360px]:text-sm sm:text-xl font-normal tracking-[0.14em] min-[360px]:tracking-[0.16em] sm:tracking-[0.2em] text-[var(--ink)] transition hover:opacity-80"
           >
             <span
               className="relative h-7 w-7 min-[360px]:h-8 min-[360px]:w-8 sm:h-9 sm:w-9 shrink-0 overflow-hidden rounded-md border border-[var(--line)] transition-colors"
@@ -55,15 +56,12 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
                 className="object-cover object-[50%_52%] scale-[1.5]"
               />
             </span>
-            <span className="sr-only md:not-sr-only">FGR PARFUMS</span>
+            <span>FGR PARFUMS</span>
           </Link>
           <span className="hidden xl:inline-block font-mono text-[9px] uppercase tracking-[0.2em] border-l border-[var(--line)] pl-6 text-[var(--muted)]">
             {t.common.nav.brandTagline}
           </span>
         </div>
-
-        {/* Mobile Quick Icon Navigation */}
-        <MobileIconNav links={navLinks} onNavigate={() => setMobileMenuOpen(false)} />
 
         {/* Desktop Navigation Links */}
         <nav className="hidden md:flex items-center md:gap-5 lg:gap-8 text-xs font-mono uppercase tracking-wider">
@@ -199,5 +197,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
         </div>
       )}
     </header>
+    {!mobileMenuOpen && <MobileBottomDock links={navLinks} />}
+    </>
   );
 }

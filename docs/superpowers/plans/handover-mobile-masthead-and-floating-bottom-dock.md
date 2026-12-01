@@ -370,9 +370,9 @@ Author a pure Node test (`node --experimental-strip-types --test`, matching `tes
 
 ## 3. Acceptance Criteria Checklist (Verification Before Claiming Done)
 
-- [ ] `npm run drift:check` exits `0` (`✅ No drift detected`; all TS/TSX `< 250 LOC`, zero emojis).
-- [ ] `npm test` exits `0` (`fail 0`, including `tests/mobile-nav.test.ts`).
-- [ ] `npm run build:check` exits `0` (`tsc --noEmit` + `next build` clean).
+- [x] `npm run drift:check` exits `0` (`✅ No drift detected`; all TS/TSX `< 250 LOC`, zero emojis).
+- [x] `npm test` exits `0` (`fail 0`, including `tests/mobile-nav.test.ts`).
+- [x] `npm run build:check` exits `0` (`tsc --noEmit` + `next build` clean).
 - [ ] Live responsive QA (Chrome DevTools / browser preview) verified across `320×568`, `375×812`, `667×375` (landscape `<= 500px`), `680×800` (`sm`–`< md`), `768×1024`, and `1280×800` (Light & Dark themes, EN & ID):
   - Top bar renders `[Logo] FGR PARFUMS ... [Theme] [Bag] [≡]` with zero wordmark hiding/wrap at `320px`.
   - Bottom dock renders in portrait `< 768px`, hides cleanly on `≡` drawer open & height `<= 500px` (landscape / keyboard), and clears Hero controls, Scrollytelling waves, Product `"Added to Bag"` toast, Cart/Bespoke CTAs, and `SiteFooter`.

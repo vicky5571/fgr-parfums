@@ -147,7 +147,7 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
     return (
       <div
         suppressHydrationWarning
-        className="story-stage-compact relative h-[min(80dvh,640px)] overflow-hidden rounded-2xl sm:h-[82dvh] lg:h-[85vh]"
+        className="story-stage-compact relative h-[min(74dvh,600px)] overflow-hidden rounded-2xl sm:h-[min(78dvh,620px)] md:h-[82dvh] lg:h-[85vh]"
         style={{ backgroundColor: palette.background, color: palette.foreground }}
       >
         <NoteStorySky sunProgress={progress} />
@@ -180,7 +180,7 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
         className="relative h-[calc(var(--story-steps)*100dvh)]"
         style={{ '--story-steps': steps.length } as React.CSSProperties}
       >
-        <div className="sticky top-0 flex h-[100dvh] items-center pt-16 pb-3 sm:pt-20 sm:pb-4 lg:py-0">
+        <div className="sticky top-0 flex h-[100dvh] items-center pt-16 pb-24 sm:pt-20 md:pb-4 lg:py-0">
           {renderPanel(active, sunProgress)}
         </div>
         {steps.map((_, i) => (

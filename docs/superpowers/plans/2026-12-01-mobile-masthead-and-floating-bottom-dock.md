@@ -31,22 +31,22 @@
 ## 2. Dependency-Ordered Engineering Phases
 
 ### Phase 1: Global CSS Dock Positioning & Clearances (`src/app/globals.css`)
-- [ ] Update `.hero-stage-shell` in `src/app/globals.css` (`< 768px` portrait `padding-bottom` above dock; `md+` `3rem`), ensuring `501px–580px` compact phones keep dock clearance until `@media (max-height: 500px) and (max-width: 767px)` hides the dock and compresses vertical padding.
-- [ ] Add `.mobile-bottom-dock`, `.mobile-footer-dock-pad`, and `@media (max-height: 500px) and (max-width: 767px)` suppression rules.
+- [x] Update `.hero-stage-shell` in `src/app/globals.css` (`< 768px` portrait `padding-bottom` above dock; `md+` `3rem`), ensuring `501px–580px` compact phones keep dock clearance until `@media (max-height: 500px) and (max-width: 767px)` hides the dock and compresses vertical padding.
+- [x] Add `.mobile-bottom-dock`, `.mobile-footer-dock-pad`, and `@media (max-height: 500px) and (max-width: 767px)` suppression rules.
 - **Verification Gate:** `npm run build:check` compiles `globals.css` cleanly without selector or specificity warnings.
 
 ### Phase 2: Restored Top Masthead & Sibling Bottom Dock Cutover (`MobileBottomDock.tsx`, `Header.tsx`, Delete `MobileIconNav.tsx`)
-- [ ] Create `src/components/common/MobileBottomDock.tsx` (`< 100` LOC) with explicit `MobileNavItem` contract, inline SVGs (`aria-hidden="true"`), `min-h-[48px]` touch tiles, `max-w-full truncate`, and `--gold-strong` on `--gold-soft` active styling.
-- [ ] Refactor `src/components/common/Header.tsx`: restore `"FGR PARFUMS"` wordmark visibility `< 768px` (`text-[13px] min-[360px]:text-sm sm:text-xl`), remove top-bar `<MobileIconNav />`, wrap `<header>` and `{!mobileMenuOpen && <MobileBottomDock links={navLinks} />}` in a React Fragment (`<>...</>`).
-- [ ] Delete unused `src/components/common/MobileIconNav.tsx`.
+- [x] Create `src/components/common/MobileBottomDock.tsx` (`< 100` LOC) with explicit `MobileNavItem` contract, inline SVGs (`aria-hidden="true"`), `min-h-[48px]` touch tiles, `max-w-full truncate`, and `--gold-strong` on `--gold-soft` active styling.
+- [x] Refactor `src/components/common/Header.tsx`: restore `"FGR PARFUMS"` wordmark visibility `< 768px` (`text-[13px] min-[360px]:text-sm sm:text-xl`), remove top-bar `<MobileIconNav />`, wrap `<header>` and `{!mobileMenuOpen && <MobileBottomDock links={navLinks} />}` in a React Fragment (`<>...</>`).
+- [x] Delete unused `src/components/common/MobileIconNav.tsx`.
 - **Verification Gate:** `npm run drift:check` + `npm run build:check` confirm zero missing imports, `< 250 LOC`, and zero emojis.
 
 ### Phase 3: Storefront Clearances, Tests & Final Quality Gates (`SiteFooter.tsx`, `NoteStoryScrollytelling.tsx`, `ProductDetailClient.tsx`, `tests/`)
-- [ ] Update `src/components/common/SiteFooter.tsx` (`py-10` -> `pt-10 mobile-footer-dock-pad`).
-- [ ] Update `src/components/product/NoteStoryScrollytelling.tsx` panel mobile height & outer sticky `pb-24 md:pb-4 lg:py-0`.
-- [ ] Update `src/components/product/ProductDetailClient.tsx` toast offset from `bottom-4 ... sm:bottom-6` to `bottom-24 ... md:bottom-6`.
-- [ ] Author `tests/mobile-nav.test.ts` validating `Header.tsx` Fragment sibling boundary, `!mobileMenuOpen` guard, `z-30`, restored wordmark, `globals.css` `max-height: 500px` suppression & `.hero-stage-shell`, `SiteFooter`, `NoteStoryScrollytelling`, and `ProductDetailClient` `md:bottom-6`.
-- [ ] Run final verification gates:
+- [x] Update `src/components/common/SiteFooter.tsx` (`py-10` -> `pt-10 mobile-footer-dock-pad`).
+- [x] Update `src/components/product/NoteStoryScrollytelling.tsx` panel mobile height & outer sticky `pb-24 md:pb-4 lg:py-0`.
+- [x] Update `src/components/product/ProductDetailClient.tsx` toast offset from `bottom-4 ... sm:bottom-6` to `bottom-24 ... md:bottom-6`.
+- [x] Author `tests/mobile-nav.test.ts` validating `Header.tsx` Fragment sibling boundary, `!mobileMenuOpen` guard, `z-30`, restored wordmark, `globals.css` `max-height: 500px` suppression & `.hero-stage-shell`, `SiteFooter`, `NoteStoryScrollytelling`, and `ProductDetailClient` `md:bottom-6`.
+- [x] Run final verification gates:
   - `npm run drift:check` (`✅ No drift detected`)
   - `npm test` (`fail 0`)
   - `npm run build:check` (`tsc --noEmit` + `next build` clean)
