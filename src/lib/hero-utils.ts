@@ -98,3 +98,12 @@ export function resolveHeroActCopy(
     secondaryCtaHref: matched.secondaryCtaHref,
   };
 }
+
+export function parseHeroActParam(raw?: string | string[]): HeroActId {
+  const first = Array.isArray(raw) ? raw[0] : raw;
+  const parsed = Number(first);
+  if (parsed === 1 || parsed === 2 || parsed === 3) {
+    return parsed;
+  }
+  return 1;
+}

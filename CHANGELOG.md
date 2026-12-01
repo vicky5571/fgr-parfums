@@ -4,6 +4,11 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-01]
 ### Changed
+- **Homepage Scrollytelling Hero Admin Quick-Edit & `?act=` Deep-Linking (`/` Hero & `/admin/hero`):**
+  - Extended `src/components/common/AdminQuickEditButton.tsx` with `variant="hero"` and `tone?: 'surface' | 'hero'` (default `'surface'`, dark-overlay scrim palette for `'hero'`), preserving existing Storefront Product & Journal button appearances.
+  - Refactored `VideoStoryHero.tsx` using the Strangler Pattern (`244` LOC -> `< 180` LOC), extracting the 3-Act headline stack into `src/components/home/HeroStoryActs.tsx` with right-aligned `<AdminQuickEditButton variant="hero" tone="hero" />` links targeting `/admin/hero?act=1|2|3` and bilingual `editHeroActAria` labels (`src/lib/i18n/home-highlights.ts`, `src/lib/i18n/home.ts`).
+  - Added pure `parseHeroActParam` (`src/lib/hero-utils.ts`), wired `searchParams.act` into `src/app/admin/hero/page.tsx` and `HeroEditorClient.tsx` (`initialActId`), and expanded `tests/hero.test.ts` + `tests/product-edit-button.test.ts` while keeping `/` `○` Static.
+  - Spec: `docs/superpowers/specs/2026-12-01-homepage-hero-admin-edit-quick-access-design.md`, Plan: `docs/superpowers/plans/2026-12-01-homepage-hero-admin-edit-quick-access.md`, Refs: `ADR-0054`.
 - **Journal Quick-Edit Admin Button & Shared Polymorphic Primitive (`/journal`, `/journal/[slug]`):**
   - Extracted polymorphic quick-edit link primitive into `src/components/common/AdminQuickEditButton.tsx` (`detail` | `section` | `card`, singleton `useIsBackofficeUser()`, `target="_blank" rel="noopener noreferrer"`, `.touch-target`) and simplified `AdminProductEditButton.tsx` into a thin product adapter.
   - Added EN/ID `editArticleAria` strings in `src/lib/i18n/journal-cart.ts`, mounted `variant="section"` beside `<h1>` in `JournalArticleClient.tsx`, converted Featured Essay (`<h2>`) and Archive List (`<h3>`) cards in `JournalFeedClient.tsx` to stretched-overlay `<article>` cards with sibling `variant="card"` at `z-20` (zero nested `<a>`), and expanded `tests/product-edit-button.test.ts`.

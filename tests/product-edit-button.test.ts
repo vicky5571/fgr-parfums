@@ -97,3 +97,24 @@ test('JournalArticleClient and JournalFeedClient mount shared AdminQuickEditButt
   assert.doesNotMatch(journalPage, /next\/headers/);
   assert.doesNotMatch(journalSlugPage, /next\/headers/);
 });
+
+test('HeroStoryActs mounts tone="hero" AdminQuickEditButton per Act while keeping VideoStoryHero lean and / static', () => {
+  const quickBtn = readRepoFile('src/components/common/AdminQuickEditButton.tsx');
+  const heroActs = readRepoFile('src/components/home/HeroStoryActs.tsx');
+  const videoHero = readRepoFile('src/components/home/VideoStoryHero.tsx');
+  const homePage = readRepoFile('src/app/(storefront)/page.tsx');
+
+  assert.match(quickBtn, /hero:\s*\{/);
+  assert.match(quickBtn, /tone\s*=\s*'surface'/);
+  assert.match(quickBtn, /TONE_CLASSES[\s\S]*border-white\/25 bg-black\/45/);
+
+  for (const actNum of [1, 2, 3]) {
+    assert.match(heroActs, new RegExp(`href="/admin/hero\\?act=${actNum}"[\\s\\S]*variant="hero"[\\s\\S]*tone="hero"`));
+  }
+  assert.match(heroActs, /flex w-full items-start justify-between gap-4[\s\S]*min-w-0/);
+
+  assert.match(videoHero, /<HeroStoryActs/);
+  assert.match(videoHero, /opacity\s*>\s*0\.5\s*\?\s*'auto'\s*:\s*'none'/);
+  assert.ok(videoHero.split('\n').length < 250);
+  assert.doesNotMatch(homePage, /next\/headers|searchParams/);
+});

@@ -32,4 +32,5 @@ Format penamaan: `YYYY-MM-DD-<feature>-design.md`.
 - [2026-12-01: Persistent Storefront Shell Layout, Native Pending Route Feedback & Layered Caching](2026-12-01-persistent-storefront-shell-and-caching-design.md)
 - [2026-12-01: Storefront Product Detail & Catalog Admin Edit Quick-Access Button](2026-12-01-product-detail-admin-edit-quick-access-design.md)
 - [2026-12-01: Journal Quick-Edit Admin Button & Shared Polymorphic Primitive](2026-12-01-journal-admin-edit-quick-access-design.md)
+- [2026-12-01: Homepage Scrollytelling Hero Admin Quick-Edit Button & Act Deep-Linking](2026-12-01-homepage-hero-admin-edit-quick-access-design.md)
 

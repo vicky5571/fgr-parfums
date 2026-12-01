@@ -19,6 +19,7 @@ import { HeroLivePreview } from './HeroLivePreview.tsx';
 
 interface HeroEditorClientProps {
   initialActs: HeroActConfig[];
+  initialActId?: HeroActId;
 }
 
 type DraftFlagMap = Record<HeroActId, { en: boolean; id: boolean }>;
@@ -33,14 +34,14 @@ const EMPTY_FLAGS = (): DraftFlagMap => ({
 const serializeAct = (act: HeroActConfig) =>
   JSON.stringify({ locales: act.locales, primaryCtaHref: act.primaryCtaHref, secondaryCtaHref: act.secondaryCtaHref });
 
-export function HeroEditorClient({ initialActs }: HeroEditorClientProps) {
+export function HeroEditorClient({ initialActs, initialActId = 1 }: HeroEditorClientProps) {
   const router = useRouter();
   const { t } = useLanguage();
   const h = t.admin.ops.hero;
 
   const [savedActs, setSavedActs] = useState<HeroActConfig[]>(() => initialActs.map(cloneHeroAct));
   const [drafts, setDrafts] = useState<HeroActConfig[]>(() => initialActs.map(cloneHeroAct));
-  const [activeActId, setActiveActId] = useState<HeroActId>(1);
+  const [activeActId, setActiveActId] = useState<HeroActId>(initialActId);
   const [previewLang, setPreviewLang] = useState<AppLanguage>('en');
   const [draftTranslated, setDraftTranslated] = useState<DraftFlagMap>(EMPTY_FLAGS);
   const [undoSnapshots, setUndoSnapshots] = useState<UndoMap>({});

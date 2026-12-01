@@ -1,4 +1,4 @@
-import type { AppLanguage, JournalCategory } from '../../types/index.ts';
+import type { AppLanguage, HeroActId, JournalCategory } from '../../types/index.ts';
 
 export type HighlightStoryTranslationMap = Record<
   string,
@@ -20,6 +20,7 @@ export interface HomeMessages {
     scrollToContinue: string;
     pauseVideo: string;
     playVideo: string;
+    editHeroActAria: (actNumber: HeroActId) => string;
   };
   highlights: {
     sectionAria: string;

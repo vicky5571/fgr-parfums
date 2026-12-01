@@ -28,6 +28,7 @@ export const HOME_DICTIONARY: Record<AppLanguage, HomeMessages> = {
       scrollToContinue: 'Scroll to continue',
       pauseVideo: 'Pause video',
       playVideo: 'Play video',
+      editHeroActAria: (actNumber) => `Edit Hero Act ${actNumber} in backoffice`,
     },
     highlights: {
       sectionAria: 'Product Highlights — Memory Chapters',
@@ -114,6 +115,7 @@ export const HOME_DICTIONARY: Record<AppLanguage, HomeMessages> = {
       scrollToContinue: 'Gulir untuk melanjutkan',
       pauseVideo: 'Jeda video',
       playVideo: 'Putar video',
+      editHeroActAria: (actNumber) => `Edit Hero Act ${actNumber} di backoffice`,
     },
     highlights: {
       sectionAria: 'Highlight Produk — Babak Ingatan',

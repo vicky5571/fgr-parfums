@@ -37,4 +37,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Storefront Product Detail & Catalog Admin Edit Quick-Access Button](handover-product-detail-admin-edit-quick-access.md)
 - [2026-12-01: Journal Quick-Edit Admin Button & Shared Polymorphic Primitive](2026-12-01-journal-admin-edit-quick-access.md)
 - [Handover: Journal Quick-Edit Admin Button & Shared Polymorphic Primitive](handover-journal-admin-edit-quick-access.md)
+- [2026-12-01: Homepage Scrollytelling Hero Admin Quick-Edit Button & Act Deep-Linking](2026-12-01-homepage-hero-admin-edit-quick-access.md)
+- [Handover: Homepage Scrollytelling Hero Admin Quick-Edit Button & Act Deep-Linking](handover-homepage-hero-admin-edit-quick-access.md)
 

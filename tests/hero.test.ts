@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import {
   HERO_FIELD_LIMITS,
   buildDefaultHeroActs,
+  parseHeroActParam,
   resolveHeroActCopy,
   sanitizeHeroHref,
 } from '../src/lib/hero-utils.ts';
+import { getDictionary } from '../src/lib/i18n/index.ts';
 import { mapDbRowToHeroAct, normalizeHeroActUpdateInput } from '../src/lib/hero-validation.ts';
 import { translateHeroCopyWithMyMemory } from '../src/lib/hero-translate.ts';
 import { getHeroActs, resetMemoryHeroActs, saveHeroActInDatabase } from '../src/lib/hero-data.ts';
@@ -230,4 +232,18 @@ test('translateHeroCopyWithMyMemory: translates Act 3 pyramid rows and rejects s
   assert.equal(act3Res.success, true);
   assert.equal(act3Res.translated?.pyramidNotes.length, 3);
   assert.equal(act3Res.translated?.pyramidNotes[0].level, 'EN:Top');
+});
+
+test('parseHeroActParam & editHeroActAria: parse ?act= deep-links safely and localize ARIA copy', () => {
+  assert.equal(parseHeroActParam('1'), 1);
+  assert.equal(parseHeroActParam('2'), 2);
+  assert.equal(parseHeroActParam('3'), 3);
+  assert.equal(parseHeroActParam(['3', '1']), 3);
+
+  for (const invalid of [undefined, '', '0', '99', 'invalid', '2.5']) {
+    assert.equal(parseHeroActParam(invalid), 1);
+  }
+
+  assert.equal(getDictionary('en').home.hero.editHeroActAria(2), 'Edit Hero Act 2 in backoffice');
+  assert.equal(getDictionary('id').home.hero.editHeroActAria(2), 'Edit Hero Act 2 di backoffice');
 });
