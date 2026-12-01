@@ -12,7 +12,7 @@ export function HeroSection() {
             <div className="flex items-center gap-3 mb-6">
               <span className="h-px w-8 bg-amber-500" />
               <span className="font-mono text-xs uppercase tracking-[0.25em] text-amber-500 font-medium">
-                Haute Parfumerie Indonesia
+                Parfumerie Indonesia
               </span>
             </div>
 

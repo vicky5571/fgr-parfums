@@ -50,7 +50,7 @@ export interface CatalogMessages {
 export const CATALOG_DICTIONARY: Record<AppLanguage, CatalogMessages> = {
   en: {
     hero: {
-      eyebrow: 'Haute Parfumerie · Fragrance Catalog',
+      eyebrow: 'Parfumerie · Fragrance Catalog',
       title: 'Explore Every Composition',
       description:
         'Artisanal fragrances composed from curated botanical raw materials across the archipelago and beyond. Each flacon is produced in small batches in pure Eau de Parfum concentration.',
@@ -84,7 +84,7 @@ export const CATALOG_DICTIONARY: Record<AppLanguage, CatalogMessages> = {
   },
   id: {
     hero: {
-      eyebrow: 'Haute Parfumerie · Katalog Wewangian',
+      eyebrow: 'Parfumerie · Katalog Wewangian',
       title: 'Eksplorasi Seluruh Formula',
       description:
         'Wewangian artisanal yang diracik dari bahan baku terpilih Nusantara dan dunia. Setiap botol diproduksi dalam jumlah terbatas dengan konsentrasi Eau de Parfum murni.',

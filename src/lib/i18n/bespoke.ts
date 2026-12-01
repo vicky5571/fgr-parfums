@@ -6,7 +6,7 @@ export type { BespokeMessages };
 export const BESPOKE_DICTIONARY: Record<AppLanguage, BespokeMessages> = {
   en: {
     hero: {
-      eyebrow: 'Private Compounding Atelier · Haute Parfumerie',
+      eyebrow: 'Private Compounding Atelier · Parfumerie',
       title: 'Compose Private Formula',
       description:
         'An original liquid work crafted exclusively for you. Curate your vessel, olfactory pyramid, and personal accord balance.',
@@ -45,7 +45,7 @@ export const BESPOKE_DICTIONARY: Record<AppLanguage, BespokeMessages> = {
       edpDesc: 'Balanced projection with 6–8 hours longevity. Effortless for daily rhythm.',
       extraitTitle: 'Extrait de Parfum',
       extraitBadge: '35% Concentration',
-      extraitDesc: 'Peak Haute Parfumerie extract density lasting 12+ hours with intimate resonance.',
+      extraitDesc: 'Peak Parfumerie extract density lasting 12+ hours with intimate resonance.',
       nextCta: 'Continue to Olfactory Pyramid',
     },
     pyramid: {
@@ -81,7 +81,7 @@ export const BESPOKE_DICTIONARY: Record<AppLanguage, BespokeMessages> = {
       intro: 'Choose a curated preset or adjust each tier slider freely. The system keeps the total balanced at 100%.',
       presets: {
         FRESH_FORWARD: { name: 'Fresh-Forward', ratiosText: '40% / 35% / 25%', description: 'Bright opening energy led by luminous top facets.' },
-        BALANCED_HARMONY: { name: 'Balanced Harmony', ratiosText: '25% / 45% / 30%', description: 'Classic Haute Parfumerie equilibrium with seamless transitions.' },
+        BALANCED_HARMONY: { name: 'Balanced Harmony', ratiosText: '25% / 45% / 30%', description: 'Classic Parfumerie equilibrium with seamless transitions.' },
         DEEP_RESINOUS: { name: 'Deep-Resinous', ratiosText: '15% / 35% / 50%', description: 'Intense, resinous depth anchored in lingering warmth on skin.' },
       },
       sliderHeading: 'Custom Accord Sliders',
@@ -122,7 +122,7 @@ export const BESPOKE_DICTIONARY: Record<AppLanguage, BespokeMessages> = {
   },
   id: {
     hero: {
-      eyebrow: 'Atelier Peracikan Kustom · Haute Parfumerie',
+      eyebrow: 'Atelier Peracikan Kustom · Parfumerie',
       title: 'Racik Formula Privat',
       description: 'Sebuah karya seni cair orisinal yang diciptakan eksklusif untuk Anda. Kurasi bejana, piramida aroma, serta harmonisasi rasio akor pribadi.',
     },
@@ -160,7 +160,7 @@ export const BESPOKE_DICTIONARY: Record<AppLanguage, BespokeMessages> = {
       edpDesc: 'Proyeksi udara seimbang dan daya tahan 6–8 jam. Sempurna untuk ritme keseharian elegan.',
       extraitTitle: 'Extrait de Parfum',
       extraitBadge: '35% Konsentrasi',
-      extraitDesc: 'Konsentrasi tertinggi Haute Parfumerie. Bertahan 12+ jam dengan jejak intim yang memikat.',
+      extraitDesc: 'Konsentrasi tertinggi Parfumerie. Bertahan 12+ jam dengan jejak intim yang memikat.',
       nextCta: 'Lanjut ke Piramida Olfaktori',
     },
     pyramid: {
@@ -196,7 +196,7 @@ export const BESPOKE_DICTIONARY: Record<AppLanguage, BespokeMessages> = {
       intro: 'Pilih kurasi profil akor atau sesuaikan persentase tiap tingkatan secara bebas. Sistem menyeimbangkan total rasio tepat 100%.',
       presets: {
         FRESH_FORWARD: { name: 'Fresh-Forward', ratiosText: '40% / 35% / 25%', description: 'Aura cerah dan berenergi di menit-menit awal dengan kesegaran dominan.' },
-        BALANCED_HARMONY: { name: 'Balanced Harmony', ratiosText: '25% / 45% / 30%', description: 'Keseimbangan klasik Haute Parfumerie, transisi lembut dan berkesinambungan.' },
+        BALANCED_HARMONY: { name: 'Balanced Harmony', ratiosText: '25% / 45% / 30%', description: 'Keseimbangan klasik Parfumerie, transisi lembut dan berkesinambungan.' },
         DEEP_RESINOUS: { name: 'Deep-Resinous', ratiosText: '15% / 35% / 50%', description: 'Karakter pekat, misterius, berpusat pada resin kayu dan kehangatan kulit.' },
       },
       sliderHeading: 'Penyesuaian Akor Bebas',

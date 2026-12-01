@@ -125,7 +125,7 @@ export function BrandManifesto() {
 
       <div ref={watermarkRef} className="manifesto-watermark pointer-events-none absolute inset-0 flex items-center justify-center whitespace-nowrap opacity-[0.12]" aria-hidden="true">
         <span className="font-serif text-7xl sm:text-9xl tracking-[0.3em] uppercase text-[var(--gold)] opacity-35 select-none">
-          HAUTE PARFUMERIE
+          PARFUMERIE
         </span>
       </div>
 

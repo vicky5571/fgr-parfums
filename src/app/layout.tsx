@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "FGR Parfums — Official Store",
-  description: "Artisanal Haute Parfumerie fragrance collection from FGR Parfums",
+  description: "Artisanal Parfumerie fragrance collection from FGR Parfums",
 };
 
 export default function RootLayout({
