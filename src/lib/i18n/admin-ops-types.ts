@@ -1,7 +1,8 @@
 import type { JournalCategory, NoteCategoryCode } from '../../types/index.ts';
 import type { AdminHeroMessages } from './admin-hero.ts';
+import type { AdminHighlightsMessages } from './admin-highlights.ts';
 
-export type { AdminHeroMessages };
+export type { AdminHeroMessages, AdminHighlightsMessages };
 
 export interface AdminOpsMessages {
   notes: {
@@ -139,4 +140,5 @@ export interface AdminOpsMessages {
     categories: Record<JournalCategory, string>;
   };
   hero: AdminHeroMessages;
+  highlights: AdminHighlightsMessages;
 }

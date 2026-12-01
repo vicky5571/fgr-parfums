@@ -49,14 +49,20 @@ export function HighlightControls({
               aria-current={isActive ? 'true' : undefined}
             >
               <div className="flex items-center gap-3">
-                <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-sm border border-[var(--line)] bg-[var(--surface)]">
-                  <Image
-                    src={story.thumbnailImage}
-                    alt={story.name}
-                    fill
-                    sizes="56px"
-                    className="object-cover"
-                  />
+                <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-sm border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center">
+                  {story.thumbnailImage ? (
+                    <Image
+                      src={story.thumbnailImage}
+                      alt={story.name}
+                      fill
+                      sizes="56px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span className="font-serif text-[10px] tracking-widest text-[var(--muted)]">
+                      FGR
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--muted)]">

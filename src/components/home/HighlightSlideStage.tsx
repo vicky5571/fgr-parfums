@@ -5,16 +5,22 @@ import Link from 'next/link';
 import Image from 'next/image';
 import type { ProductHighlightStory } from '../../types/index.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { AdminQuickEditButton } from '../common/AdminQuickEditButton.tsx';
 
 interface HighlightSlideStageProps {
   story: ProductHighlightStory;
   onButtonHover?: (hovered: boolean) => void;
+  hideQuickEdit?: boolean;
 }
 
-export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStageProps) {
-  const { t } = useLanguage();
+export function HighlightSlideStage({
+  story,
+  onButtonHover,
+  hideQuickEdit = false,
+}: HighlightSlideStageProps) {
+  const { lang, t } = useLanguage();
   const hl = t.home.highlights;
-  const localized = hl.stories[story.id];
+  const localized = story.locales?.[lang] ?? hl.stories[story.id];
   const [chapterIndex, chapterTotal] = story.chapterNumber.split('/').map((part) => part.trim());
 
   return (
@@ -43,9 +49,19 @@ export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStag
             </span>
           </div>
 
-          <h3 className="max-w-[9ch] font-serif type-page-display font-normal leading-[0.95] tracking-tight text-white">
-            {story.name}
-          </h3>
+          <div className="flex items-start justify-between gap-4">
+            <h3 className="min-w-0 max-w-[9ch] font-serif type-page-display font-normal leading-[0.95] tracking-tight text-white">
+              {story.name}
+            </h3>
+            {!hideQuickEdit && story.slotId && (
+              <AdminQuickEditButton
+                href={`/admin/highlights?slot=${story.slotId}`}
+                ariaLabel={hl.editHighlightAria(story.slotId)}
+                variant="detail"
+                tone="hero"
+              />
+            )}
+          </div>
 
           <p className="mt-5 max-w-md font-serif text-xl font-normal leading-snug text-white/85 italic sm:text-2xl">
             {localized?.tagline ?? story.tagline}
@@ -55,12 +71,14 @@ export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStag
             {localized?.storyProse ?? story.storyProse}
           </p>
 
-          <span
-            className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em]"
-            style={{ color: story.ambientAccent }}
-          >
-            {story.accords}
-          </span>
+          {story.accords && (
+            <span
+              className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em]"
+              style={{ color: story.ambientAccent }}
+            >
+              {story.accords}
+            </span>
+          )}
 
           <p className="mt-8 font-sans text-lg font-light tracking-wide text-white">
             {story.priceFormatted}
@@ -91,14 +109,22 @@ export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStag
 
         {/* Product image column */}
         <div className="relative min-h-[280px] sm:min-h-[340px] lg:col-span-6 lg:min-h-full">
-          <Image
-            src={story.heroImage}
-            alt={story.name}
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-cover object-center brightness-[0.78] transition-all duration-700"
-          />
+          {story.heroImage ? (
+            <Image
+              src={story.heroImage}
+              alt={story.name}
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover object-center brightness-[0.78] transition-all duration-700"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="font-serif text-4xl tracking-[0.35em] text-white/25 uppercase">
+                FGR
+              </span>
+            </div>
+          )}
 
           {/* Chromatic glow layered over the photograph */}
           <div

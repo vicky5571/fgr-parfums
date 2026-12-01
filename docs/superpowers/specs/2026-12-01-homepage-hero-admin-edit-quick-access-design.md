@@ -25,7 +25,7 @@
 - No dynamic `cookies()` / `searchParams` inside public `/` ([src/app/(storefront)/page.tsx](../../../src/app/(storefront)/page.tsx)).
 
 ### End-to-End UX Flow
-- **Signed-In Staff (`isBackofficeUser === true`):** On Homepage `/`, beside whichever Hero Act headline is currently faded in (`opacity > 0.5`), a translucent dark circular outline Pencil button appears right-aligned inside the `max-w-2xl` column. Clicking it opens `/admin/hero?act=1|2|3` in a new tab directly on the matching Act editor (`Act 01`, `Act 02`, or `Act 03`).
+- **Signed-In Staff (`isBackofficeUser === true`):** On Homepage `/`, beside whichever Hero Act headline is currently faded in (`opacity > 0.5`), a translucent dark circular outline Pencil button appears right-aligned at the edge of `.page-container`. Clicking it opens `/admin/hero?act=1|2|3` in a new tab directly on the matching Act editor (`Act 01`, `Act 02`, or `Act 03`).
 - **Retail Buyer / Anonymous (`isBackofficeUser === false`):** Returns `null` during SSR and client mount; Hero typography, alignment, and video stage render identically with zero layout shift.
 
 ---
@@ -67,11 +67,11 @@ export interface AdminQuickEditButtonProps {
     editLabel: (actNumber: 1 | 2 | 3) => string;
   }
   ```
-- Keeps `div.grid.grid-cols-1.w-full.max-w-2xl.my-auto` and identical initial `style` / `aria-hidden="true"` attributes on `act2Ref` & `act3Ref` so `VideoStoryHero`'s scroll choreography (`applyActStyle`) behaves identically.
-- Headline rows inside `max-w-2xl`:
-  - **Act 1:** `<div className="flex w-full items-start justify-between gap-4">` wrapping `<h1 className="min-w-0 font-serif type-hero-act1 font-normal leading-[1.05] tracking-tight">{act1.title}</h1>` and `<AdminQuickEditButton href="/admin/hero?act=1" ariaLabel={editLabel(1)} variant="hero" tone="hero" />`.
-  - **Act 2:** Keeps `<span className="font-mono text-xs uppercase tracking-[0.25em] text-white/60 mb-2">{act2.eyebrow}</span>` above `<div className="flex w-full items-start justify-between gap-4">` wrapping `<h2 className="min-w-0 font-serif type-hero-act2 font-normal leading-[1.02] tracking-tight">{act2.title}</h2>` and `<AdminQuickEditButton href="/admin/hero?act=2" ariaLabel={editLabel(2)} variant="hero" tone="hero" />`.
-  - **Act 3:** `<div className="flex w-full items-start justify-between gap-4">` wrapping `<h2 className="min-w-0 font-serif type-hero-act1 font-normal leading-[1.08] tracking-tight max-w-[16ch]">{act3.title}</h2>` and `<AdminQuickEditButton href="/admin/hero?act=3" ariaLabel={editLabel(3)} variant="hero" tone="hero" />`.
+- Keeps `div.grid.grid-cols-1.w-full.my-auto` and identical initial `style` / `aria-hidden="true"` attributes on `act2Ref` & `act3Ref` so `VideoStoryHero`'s scroll choreography (`applyActStyle`) behaves identically.
+- Headline rows (`flex w-full items-start justify-between gap-4`):
+  - **Act 1:** `<h1 className="min-w-0 max-w-2xl font-serif type-hero-act1 font-normal leading-[1.05] tracking-tight">{act1.title}</h1>` + `<AdminQuickEditButton href="/admin/hero?act=1" ariaLabel={editLabel(1)} variant="hero" tone="hero" />`.
+  - **Act 2:** Keeps `<span className="font-mono text-xs uppercase tracking-[0.25em] text-white/60 mb-2">{act2.eyebrow}</span>` above `<h2 className="min-w-0 max-w-2xl font-serif type-hero-act2 font-normal leading-[1.02] tracking-tight">{act2.title}</h2>` + `<AdminQuickEditButton href="/admin/hero?act=2" ariaLabel={editLabel(2)} variant="hero" tone="hero" />`.
+  - **Act 3:** `<h2 className="min-w-0 font-serif type-hero-act1 font-normal leading-[1.08] tracking-tight max-w-[16ch]">{act3.title}</h2>` + `<AdminQuickEditButton href="/admin/hero?act=3" ariaLabel={editLabel(3)} variant="hero" tone="hero" />`.
 
 ### 2.3 VideoStoryHero Coordinator — `src/components/home/VideoStoryHero.tsx` (`< 160` LOC)
 - Replaces inline Acts 1–3 block (`lines 143–218`) with `<HeroStoryActs act1={act1} act2={act2} act3={act3} act1Ref={act1Ref} act2Ref={act2Ref} act3Ref={act3Ref} editLabel={heroChrome.editHeroActAria} />`.

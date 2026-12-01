@@ -3,21 +3,30 @@
 import React, { useState, useTransition } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import type { Gender, Product } from '../../types/index.ts';
+import type { Gender, HighlightSlotConfig, HighlightSlotId, Product } from '../../types/index.ts';
 import { QuickStockToggle } from './QuickStockToggle.tsx';
 import { toggleProductActiveAction, deleteProductAction } from '../../actions/catalog.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface CatalogTableProps {
   products: Product[];
+  highlightSlots?: HighlightSlotConfig[];
 }
 
-export function CatalogTable({ products }: CatalogTableProps) {
+export function CatalogTable({ products, highlightSlots = [] }: CatalogTableProps) {
   const { t } = useLanguage();
   const c = t.admin.catalog;
   const genders = t.common.gender;
   const [searchTerm, setSearchTerm] = useState('');
   const [isPending, startTransition] = useTransition();
+
+  const slotMap = new Map<string, HighlightSlotId[]>();
+  for (const slot of highlightSlots) {
+    if (!slot.isEnabled || !slot.productId) continue;
+    const existing = slotMap.get(slot.productId) ?? [];
+    existing.push(slot.id);
+    slotMap.set(slot.productId, existing);
+  }
 
   const filteredProducts = products.filter((p) => {
     const term = searchTerm.toLowerCase();
@@ -92,7 +101,18 @@ export function CatalogTable({ products }: CatalogTableProps) {
                         )}
                       </div>
                       <div>
-                        <div className="font-serif font-bold text-[var(--ink)]">{p.name}</div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-serif font-bold text-[var(--ink)]">{p.name}</span>
+                          {(slotMap.get(p.id) ?? []).map((slotId) => (
+                            <Link
+                              key={slotId}
+                              href={`/admin/highlights?slot=${slotId}`}
+                              className="rounded-full border border-[var(--gold-border)] bg-[var(--gold-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--gold-strong)] hover:opacity-85 transition"
+                            >
+                              {c.highlightSlotBadge(slotId)}
+                            </Link>
+                          ))}
+                        </div>
                         {p.tagline && (
                           <div className="line-clamp-1 text-[11px] text-[var(--muted)] font-light">
                             {p.tagline}

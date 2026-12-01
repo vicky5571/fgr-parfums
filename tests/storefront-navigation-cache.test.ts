@@ -91,5 +91,6 @@ test('Storefront shell keeps pure lib modules free of next/cache and uses useLin
   assert.match(pendingComp, /useLinkStatus/);
   assert.match(dock, /<NavLinkPending\s+variant="dock"\s*\/>/);
   assert.match(header, /<NavLinkPending\s+variant="underline"\s*\/>/);
+  assert.doesNotMatch(header, /<nav[^>]*>[\s\S]*?<NavLinkPending[\s\S]*?<\/nav>/);
   assert.doesNotMatch(pendingComp, /[\u{1F300}-\u{1FAFF}]/u);
 });

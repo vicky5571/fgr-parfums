@@ -17,7 +17,9 @@ export type { AdminProductInput };
 function revalidateAllCatalogPaths() {
   updateTag('products');
   updateTag('notes');
+  updateTag('highlights');
   revalidatePath('/admin');
+  revalidatePath('/admin/highlights');
   revalidatePath('/admin/notes');
   revalidatePath('/');
   revalidatePath('/catalog');

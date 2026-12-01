@@ -1,5 +1,6 @@
 import { cacheTag } from 'next/cache';
 import { getHeroActs } from './hero-data.ts';
+import { fetchLiveHighlightStories } from './highlight-data.ts';
 import { fetchLiveProducts, fetchLiveProductBySlug } from './catalog.ts';
 import { fetchLiveArticles, fetchLiveArticleBySlug } from './journal.ts';
 import { getAllNotesWithUsage } from './notes-data.ts';
@@ -10,6 +11,13 @@ export async function getCachedHeroActs() {
   'use cache';
   cacheTag('hero-acts');
   return getHeroActs();
+}
+
+/** Cached cookie-less curated highlight stories reader for storefront homepage. */
+export async function getCachedHighlightStories() {
+  'use cache';
+  cacheTag('highlights', 'products', 'journal');
+  return fetchLiveHighlightStories();
 }
 
 /** Cached cookie-less live product catalog reader for storefront routes. */

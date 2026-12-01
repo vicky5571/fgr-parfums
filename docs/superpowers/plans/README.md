@@ -39,4 +39,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Journal Quick-Edit Admin Button & Shared Polymorphic Primitive](handover-journal-admin-edit-quick-access.md)
 - [2026-12-01: Homepage Scrollytelling Hero Admin Quick-Edit Button & Act Deep-Linking](2026-12-01-homepage-hero-admin-edit-quick-access.md)
 - [Handover: Homepage Scrollytelling Hero Admin Quick-Edit Button & Act Deep-Linking](handover-homepage-hero-admin-edit-quick-access.md)
+- [2026-12-01: Curated Highlight Collection Slots Schema & Backoffice Studio](2026-12-01-highlight-collection-slots-studio.md)
+- [Handover: Curated Highlight Collection Slots Schema & Backoffice Studio](handover-highlight-collection-slots-studio.md)
 

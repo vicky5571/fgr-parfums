@@ -21,7 +21,9 @@ export const ADMIN_PRODUCT_FORM_DICTIONARY: Record<AppLanguage, AdminProductForm
       longevityPlaceholder: 'e.g. 8-12 Hours',
       sillageLabel: 'Sillage',
       sillagePlaceholder: 'e.g. Moderate to Strong',
-      featuredCheckbox: 'Feature in Highlight Collection',
+      highlightManagedTitle: 'Homepage Highlight Collection',
+      highlightManagedHint: 'Featured chapters (Slot 01–04) and bilingual narratives are managed centrally in the Highlights Studio.',
+      highlightManagedLink: 'Manage Highlights Studio ->',
       activeCheckbox: 'Visible on Public Storefront (Active)',
     },
     pyramid: {
@@ -111,7 +113,9 @@ export const ADMIN_PRODUCT_FORM_DICTIONARY: Record<AppLanguage, AdminProductForm
       longevityPlaceholder: 'e.g. 8-12 Jam',
       sillageLabel: 'Sillage (Jejak Aroma)',
       sillagePlaceholder: 'e.g. Moderate to Strong',
-      featuredCheckbox: 'Jadikan Koleksi Unggulan (Featured)',
+      highlightManagedTitle: 'Koleksi Sorotan Beranda',
+      highlightManagedHint: 'Penentuan babak unggulan (Slot 01–04) dan narasi bilingual dikelola terpusat di Studio Sorotan.',
+      highlightManagedLink: 'Kelola Studio Sorotan ->',
       activeCheckbox: 'Tampilkan di Etalase Publik (Aktif)',
     },
     pyramid: {

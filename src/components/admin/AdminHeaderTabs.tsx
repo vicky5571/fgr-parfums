@@ -17,6 +17,7 @@ export function AdminHeaderTabs() {
   const isJournal = pathname.startsWith('/admin/journal');
   const isUsers = pathname.startsWith('/admin/users');
   const isHero = pathname.startsWith('/admin/hero');
+  const isHighlights = pathname.startsWith('/admin/highlights');
 
   const tabs = [
     { href: '/admin', label: labels.catalog, active: isCatalog },
@@ -25,6 +26,7 @@ export function AdminHeaderTabs() {
     { href: '/admin/journal', label: labels.journal, active: isJournal },
     { href: '/admin/users', label: labels.users, active: isUsers },
     { href: '/admin/hero', label: labels.hero, active: isHero },
+    { href: '/admin/highlights', label: labels.highlights, active: isHighlights },
   ];
 
   return (

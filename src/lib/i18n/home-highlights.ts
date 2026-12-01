@@ -1,4 +1,4 @@
-import type { AppLanguage, HeroActId, JournalCategory } from '../../types/index.ts';
+import type { AppLanguage, HeroActId, HighlightSlotId, JournalCategory } from '../../types/index.ts';
 
 export type HighlightStoryTranslationMap = Record<
   string,
@@ -36,6 +36,7 @@ export interface HomeMessages {
     prevTitle: string;
     nextAria: string;
     nextTitle: string;
+    editHighlightAria: (slotNumber: HighlightSlotId) => string;
     stories: HighlightStoryTranslationMap;
   };
   manifesto: {

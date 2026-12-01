@@ -1,34 +1,17 @@
 import React, { Suspense } from 'react';
-import { MOCK_PRODUCTS } from '../../lib/mock-data.ts';
-import { isSupabaseConfigured } from '../../lib/supabase/env.ts';
-import { PRODUCT_SELECT_FIELDS, mapSupabaseRowToProduct, type SupabaseProductRow } from '../../lib/catalog-mapper.ts';
+import { fetchAdminProducts } from '../../lib/catalog.ts';
+import { getHighlightSlotConfigs } from '../../lib/highlight-data.ts';
 import { CatalogTable } from '../../components/admin/CatalogTable.tsx';
 import { AdminHeaderTabs } from '../../components/admin/AdminHeaderTabs.tsx';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader.tsx';
-import type { Product } from '../../types/index.ts';
 
 async function AdminCatalogContent() {
-  let products: Product[] = MOCK_PRODUCTS;
+  const [products, highlightSlots] = await Promise.all([
+    fetchAdminProducts(),
+    getHighlightSlotConfigs(),
+  ]);
 
-  if (isSupabaseConfigured()) {
-    const { createServerSupabaseClient, rethrowNextError } = await import('../../lib/supabase/server.ts');
-    try {
-      const supabase = await createServerSupabaseClient();
-      const { data, error } = await supabase
-        .from('products')
-        .select(PRODUCT_SELECT_FIELDS)
-        .order('created_at', { ascending: false });
-
-      if (!error && data) {
-        products = (data as unknown as SupabaseProductRow[]).map(mapSupabaseRowToProduct);
-      }
-    } catch (err) {
-      rethrowNextError(err);
-      // Fallback to MOCK_PRODUCTS on transport failure
-    }
-  }
-
-  return <CatalogTable products={products} />;
+  return <CatalogTable products={products} highlightSlots={highlightSlots} />;
 }
 
 export default function AdminDashboardPage() {

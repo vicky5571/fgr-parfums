@@ -17,6 +17,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
         journal: 'Journal & Essays',
         users: 'Users',
         hero: 'Homepage Hero',
+        highlights: 'Highlights',
       },
     },
     pages: {
@@ -45,6 +46,10 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
       hero: {
         title: 'Homepage Hero Narrative',
         subtitle: 'Edit Act 1–3 bilingual copy, Act 3 pyramid notes, and CTA routes without touching video or poster assets.',
+      },
+      highlights: {
+        title: 'Homepage Highlight Collection',
+        subtitle: 'Curate up to 4 homepage showcase chapters with live catalog pricing, journal links, and bilingual copy.',
       },
       login: {
         badge: 'Backoffice Access',
@@ -109,6 +114,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
         OUT_OF_STOCK: 'Out of Stock',
       },
       stockUpdateFailed: 'Failed to update stock status.',
+      highlightSlotBadge: (slot: number) => `Slot 0${slot}`,
     },
   },
   id: {
@@ -124,6 +130,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
         journal: 'Jurnal & Esai',
         users: 'Pengguna',
         hero: 'Hero Beranda',
+        highlights: 'Sorotan Koleksi',
       },
     },
     pages: {
@@ -152,6 +159,10 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
       hero: {
         title: 'Narasi Hero Beranda',
         subtitle: 'Kelola teks bilingual Babak 1–3, baris piramida Babak 3, serta rute CTA tanpa mengubah aset video maupun poster.',
+      },
+      highlights: {
+        title: 'Koleksi Sorotan Beranda',
+        subtitle: 'Atur hingga 4 babak unggulan di beranda dengan harga katalog langsung, tautan jurnal, dan narasi bilingual.',
       },
       login: {
         badge: 'Backoffice Access',
@@ -216,6 +227,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
         OUT_OF_STOCK: 'Habis',
       },
       stockUpdateFailed: 'Gagal memperbarui status.',
+      highlightSlotBadge: (slot: number) => `Slot 0${slot}`,
     },
   },
 };

@@ -1,6 +1,6 @@
 import type { Product, WhatsAppConfig } from '../types/index.ts';
 import { MOCK_NOTE_STORIES } from './mock-note-stories.ts';
-export { HIGHLIGHT_STORIES } from './highlight-data.ts';
+export { HIGHLIGHT_STORIES } from './highlight-defaults.ts';
 
 export const DEFAULT_STORE_CONFIG: WhatsAppConfig = {
   phoneNumber: '6283144995745',

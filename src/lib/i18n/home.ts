@@ -44,6 +44,7 @@ export const HOME_DICTIONARY: Record<AppLanguage, HomeMessages> = {
       prevTitle: 'Previous',
       nextAria: 'Next chapter',
       nextTitle: 'Next',
+      editHighlightAria: (slotNumber) => `Edit Highlight Slot ${slotNumber} in backoffice`,
       stories: HIGHLIGHT_STORY_TRANSLATIONS.en,
     },
     manifesto: {
@@ -131,6 +132,7 @@ export const HOME_DICTIONARY: Record<AppLanguage, HomeMessages> = {
       prevTitle: 'Sebelumnya',
       nextAria: 'Babak selanjutnya',
       nextTitle: 'Selanjutnya',
+      editHighlightAria: (slotNumber) => `Edit Highlight Slot ${slotNumber} di backoffice`,
       stories: HIGHLIGHT_STORY_TRANSLATIONS.id,
     },
     manifesto: {

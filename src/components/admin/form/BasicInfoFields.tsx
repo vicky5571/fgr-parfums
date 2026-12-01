@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import type { Gender, GenderCategory } from '../../../types/index.ts';
 import { Checkbox } from '../../ui/Checkbox.tsx';
 import { Select } from '../../ui/Select.tsx';
@@ -40,7 +41,6 @@ export function BasicInfoFields({
   category,
   longevity,
   sillage,
-  isFeatured,
   isActive,
   onChange,
 }: BasicInfoFieldsProps) {
@@ -160,20 +160,26 @@ export function BasicInfoFields({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-6 pt-2">
-        <Checkbox
-          label={b.featuredCheckbox}
-          checked={isFeatured}
-          onChange={(e) => onChange({ isFeatured: e.target.checked })}
-          accentColor="amber"
-        />
-
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-[var(--line)]">
         <Checkbox
           label={b.activeCheckbox}
           checked={isActive}
           onChange={(e) => onChange({ isActive: e.target.checked })}
           accentColor="emerald"
         />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-xs">
+          <div className="min-w-0">
+            <p className="font-semibold text-[var(--ink)]">{b.highlightManagedTitle}</p>
+            <p className="text-[11px] text-[var(--muted)]">{b.highlightManagedHint}</p>
+          </div>
+          <Link
+            href="/admin/highlights"
+            className="shrink-0 rounded-lg border border-[var(--gold-border)] bg-[var(--gold-soft)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--gold-strong)] hover:opacity-85 transition"
+          >
+            {b.highlightManagedLink}
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -79,6 +79,10 @@ test('i18n dictionary: enforces deep structural parity across all storefront and
   assert.equal(idDict.admin.header.tabs.hero, 'Hero Beranda');
   assert.equal(enDict.admin.ops.hero.autoTranslateIdToEn, 'Auto-Translate ID -> EN');
   assert.equal(idDict.admin.ops.hero.autoTranslateIdToEn, 'Terjemah Otomatis ID -> EN');
+  assert.equal(enDict.admin.header.tabs.highlights, 'Highlights');
+  assert.equal(idDict.admin.header.tabs.highlights, 'Sorotan Koleksi');
+  assert.equal(enDict.admin.ops.highlights.autoTranslateIdToEn, 'Auto-Translate ID -> EN');
+  assert.equal(idDict.admin.ops.highlights.autoTranslateIdToEn, 'Terjemah Otomatis ID -> EN');
 });
 
 test('i18n formatters: note usage summary formats in both en and id', () => {

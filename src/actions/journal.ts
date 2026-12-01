@@ -10,7 +10,9 @@ import {
 
 function revalidateAllJournalPaths() {
   updateTag('journal');
+  updateTag('highlights');
   revalidatePath('/admin/journal');
+  revalidatePath('/admin/highlights');
   revalidatePath('/journal');
   revalidatePath('/journal/[slug]', 'page');
   revalidatePath('/');

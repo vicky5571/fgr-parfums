@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { HIGHLIGHT_STORIES } from '../../lib/highlight-data.ts';
+import React, { useState, useEffect, useCallback } from 'react';
+import { HIGHLIGHT_STORIES } from '../../lib/highlight-defaults.ts';
 import type { ProductHighlightStory } from '../../types/index.ts';
 import { HighlightSlideStage } from './HighlightSlideStage.tsx';
 import { HighlightControls } from './HighlightControls.tsx';
@@ -18,20 +18,23 @@ export function ProductHighlightShowcase({
   stories: propStories,
 }: ProductHighlightShowcaseProps = {}) {
   const { t } = useLanguage();
-  const stories = propStories && propStories.length > 0 ? propStories : HIGHLIGHT_STORIES;
+  const stories = propStories !== undefined ? propStories : HIGHLIGHT_STORIES;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  const activeStory = stories[currentIndex] || stories[0];
+  const safeIndex = stories.length > 0 && currentIndex < stories.length ? currentIndex : 0;
+  const activeStory = stories[safeIndex];
 
   const handleNext = useCallback(() => {
+    if (stories.length === 0) return;
     setCurrentIndex((prev) => (prev + 1) % stories.length);
     setProgress(0);
   }, [stories.length]);
 
   const handlePrev = useCallback(() => {
+    if (stories.length === 0) return;
     setCurrentIndex((prev) => (prev - 1 + stories.length) % stories.length);
     setProgress(0);
   }, [stories.length]);
@@ -47,7 +50,7 @@ export function ProductHighlightShowcase({
 
   // Progress ticker: pure state advancement without side effects inside setter
   useEffect(() => {
-    if (isPaused || isHovered) return;
+    if (isPaused || isHovered || stories.length <= 1) return;
 
     const interval = setInterval(() => {
       setProgress((prev) => {
@@ -57,7 +60,7 @@ export function ProductHighlightShowcase({
     }, TICK_INTERVAL);
 
     return () => clearInterval(interval);
-  }, [isPaused, isHovered]);
+  }, [isPaused, isHovered, stories.length]);
 
   // Slide transition: decoupled effect that triggers when progress reaches 100
   useEffect(() => {
@@ -66,6 +69,10 @@ export function ProductHighlightShowcase({
     }
   }, [progress, handleNext]);
 
+  if (stories.length === 0 || !activeStory) {
+    return null;
+  }
+
   return (
     <section
       id="highlight-showcase"
@@ -73,15 +80,12 @@ export function ProductHighlightShowcase({
       aria-label={t.home.highlights.sectionAria}
     >
       <div className="page-container">
-        {/* Stage and Controls Track */}
         <div>
-          {/* Cinematic Slide Stage — the section hero */}
           <HighlightSlideStage story={activeStory} onButtonHover={setIsHovered} />
 
-          {/* Thumbnail Tabs & Controls Track */}
           <HighlightControls
             stories={stories}
-            currentIndex={currentIndex}
+            currentIndex={safeIndex}
             isPaused={isPaused}
             progress={progress}
             onSelect={handleSelect}

@@ -119,3 +119,23 @@ test('HeroStoryActs mounts tone="hero" AdminQuickEditButton per Act while keepin
   assert.ok(videoHero.split('\n').length < 250);
   assert.doesNotMatch(homePage, /next\/headers|searchParams/);
 });
+
+test('HighlightSlideStage mounts AdminQuickEditButton for live slots and ProductHighlightShowcase hides cleanly when empty', () => {
+  const stage = readRepoFile('src/components/home/HighlightSlideStage.tsx');
+  const showcase = readRepoFile('src/components/home/ProductHighlightShowcase.tsx');
+  const homePage = readRepoFile('src/app/(storefront)/page.tsx');
+
+  assert.match(stage, /hideQuickEdit\s*=\s*false/);
+  assert.match(stage, /!hideQuickEdit && story\.slotId/);
+  assert.match(stage, /href=\{`\/admin\/highlights\?slot=\$\{story\.slotId\}`\}/);
+  assert.match(stage, /variant="detail"[\s\S]*tone="hero"/);
+  assert.match(stage, /flex items-start justify-between gap-4[\s\S]*min-w-0/);
+  assert.match(stage, /story\.heroImage\s*\?/);
+
+  assert.match(showcase, /propStories !== undefined \? propStories : HIGHLIGHT_STORIES/);
+  assert.match(showcase, /if \(stories\.length === 0 \|\| !activeStory\)\s*\{\s*return null;/);
+
+  assert.match(homePage, /getCachedHighlightStories\(/);
+  assert.match(homePage, /<HomeHighlightsSection \/>/);
+  assert.doesNotMatch(homePage, /next\/headers|searchParams/);
+});

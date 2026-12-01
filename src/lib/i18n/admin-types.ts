@@ -12,6 +12,7 @@ export type AdminPageSection =
   | 'journal'
   | 'users'
   | 'hero'
+  | 'highlights'
   | 'login'
   | 'newProduct'
   | 'editProduct'
@@ -45,6 +46,7 @@ export interface AdminCatalogMessages {
   stockShort: Record<AvailabilityStatus, string>;
   stockFull: Record<AvailabilityStatus, string>;
   stockUpdateFailed: string;
+  highlightSlotBadge: (slot: number) => string;
 }
 
 export interface AdminAuthMessages {
@@ -74,7 +76,9 @@ export interface AdminProductFormMessages {
     longevityPlaceholder: string;
     sillageLabel: string;
     sillagePlaceholder: string;
-    featuredCheckbox: string;
+    highlightManagedTitle: string;
+    highlightManagedHint: string;
+    highlightManagedLink: string;
     activeCheckbox: string;
   };
   pyramid: {
@@ -158,6 +162,7 @@ export interface AdminMessages {
       journal: string;
       users: string;
       hero: string;
+      highlights: string;
     };
   };
   pages: Record<AdminPageSection, AdminPageHeadingSpec>;

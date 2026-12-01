@@ -180,24 +180,6 @@ export interface MultiItemWhatsAppOrderPayload {
   notes?: string;
 }
 
-export interface ProductHighlightStory {
-  id: string;
-  slug: string;
-  chapterNumber: string;
-  chapterBadge: string;
-  name: string;
-  tagline: string;
-  storyProse: string;
-  accords: string;
-  priceFormatted: string;
-  volumeLabel: string;
-  heroImage: string;
-  thumbnailImage: string;
-  ambientBg: string;
-  ambientAccent: string;
-  journalSlug?: string;
-}
-
 // Bespoke Perfumery Domain Models
 export type BespokeVesselId = 1 | 2;
 export type BespokeVesselSize = number;
@@ -241,3 +223,14 @@ export { USER_ROLES } from './users.ts';
 export type { UserRole, UserProfile, CreateUserInput, UpdateUserInput, UserMutationResult, AuthenticatedActor, ChangePasswordInput, ChangePasswordResult, LoginActionResult, PasswordResetRequestResult, CompletePasswordResetInput, CompletePasswordResetResult } from './users.ts';
 export { HERO_ACT_IDS } from './hero.ts';
 export type { HeroActId, HeroPyramidRow, HeroLocaleCopy, HeroActConfig, HeroActUpdateInput, HeroSaveResult, HeroTranslateInput, HeroTranslateResult } from './hero.ts';
+export { HIGHLIGHT_SLOT_IDS } from './highlight.ts';
+export type {
+  HighlightSlotId,
+  HighlightLocaleCopy,
+  HighlightSlotConfig,
+  HighlightSlotUpdateInput,
+  HighlightSaveResult,
+  HighlightTranslateInput,
+  HighlightTranslateResult,
+  ProductHighlightStory,
+} from './highlight.ts';

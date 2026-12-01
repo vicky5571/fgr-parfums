@@ -116,3 +116,29 @@ export async function fetchLiveProductBySlug(slug: string): Promise<Product | un
     return getProductBySlug(slug);
   }
 }
+
+/**
+ * Dual-Mode Admin Product Fetcher:
+ * Loads both active and archived products for backoffice management.
+ */
+export async function fetchAdminProducts(): Promise<Product[]> {
+  if (!isSupabaseConfigured()) {
+    return MOCK_PRODUCTS;
+  }
+
+  const { createServerSupabaseClient, rethrowNextError } = await import('./supabase/server.ts');
+  try {
+    const supabase = await createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from('products')
+      .select(PRODUCT_SELECT_FIELDS)
+      .order('created_at', { ascending: false });
+
+    if (!error && data) {
+      return (data as unknown as SupabaseProductRow[]).map(mapSupabaseRowToProduct);
+    }
+  } catch (err) {
+    rethrowNextError(err);
+  }
+  return MOCK_PRODUCTS;
+}

@@ -73,14 +73,13 @@ export function Header({ showBackLink, isFixed }: HeaderProps) {
             <Link
               key={link.href}
               href={link.href}
-              className={`group relative inline-flex items-center py-1 transition-colors ${
+              className={`group relative py-1 transition-colors ${
                 link.active
                   ? 'text-[var(--gold)] font-medium'
                   : 'text-[var(--muted)] hover:text-[var(--ink)]'
               }`}
             >
-              <span>{link.label}</span>
-              <NavLinkPending variant="underline" />
+              {link.label}
               <span
                 className={`absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[var(--gold)] origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
                   link.active
@@ -183,12 +182,11 @@ export function Header({ showBackLink, isFixed }: HeaderProps) {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`inline-flex items-center font-mono text-xs uppercase tracking-wider py-2 transition-colors ${
+                className={`font-mono text-xs uppercase tracking-wider py-2 transition-colors ${
                   link.active ? 'text-[var(--gold)] font-semibold' : 'text-[var(--muted)]'
                 }`}
               >
-                <span>{link.label}</span>
-                <NavLinkPending variant="underline" />
+                {link.label}
               </Link>
             ))}
             <div className="flex items-center justify-between border-t border-[var(--line)] pt-3">
