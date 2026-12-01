@@ -6,6 +6,7 @@ import Image from 'next/image';
 import type { JournalArticle } from '../../types/index.ts';
 import { formatArticleDate, formatArticleReadingTime } from '../../lib/journal-utils.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { AdminQuickEditButton } from '../common/AdminQuickEditButton.tsx';
 
 interface JournalFeedClientProps {
   articles: JournalArticle[];
@@ -44,11 +45,8 @@ export function JournalFeedClient({ articles }: JournalFeedClientProps) {
       {featuredArticle && (
         <section className="py-14 sm:py-20">
           <div className="page-container">
-            <Link
-              href={`/journal/${featuredArticle.slug}`}
-              className="group grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center"
-            >
-              <div className="relative aspect-16/10 overflow-hidden lg:col-span-7">
+            <article className="group relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="relative z-[1] aspect-16/10 overflow-hidden lg:col-span-7">
                 <Image
                   src={featuredArticle.coverImage}
                   alt={featuredArticle.title}
@@ -60,29 +58,41 @@ export function JournalFeedClient({ articles }: JournalFeedClientProps) {
               </div>
 
               <div className="lg:col-span-5">
-                <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                <div className="relative z-[1] flex items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
                   <span className="text-[var(--accent)]">
                     {getCategoryLabel(featuredArticle.category)}
                   </span>
                   <span>·</span>
                   <span>{formatArticleDate(featuredArticle.publishedAt, lang)}</span>
                 </div>
-                <h2 className="mt-4 font-serif text-3xl font-normal leading-tight sm:text-4xl">
-                  {featuredArticle.title}
-                </h2>
+                <div className="mt-4 flex items-start justify-between gap-3">
+                  <h2 className="min-w-0 font-serif text-3xl font-normal leading-tight sm:text-4xl">
+                    <Link
+                      href={`/journal/${featuredArticle.slug}`}
+                      className="after:content-[''] after:absolute after:inset-0 after:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                    >
+                      {featuredArticle.title}
+                    </Link>
+                  </h2>
+                  <AdminQuickEditButton
+                    href={`/admin/journal/${featuredArticle.id}/edit`}
+                    ariaLabel={j.editArticleAria(featuredArticle.title)}
+                    variant="card"
+                  />
+                </div>
                 {featuredArticle.subtitle && (
-                  <p className="mt-3 font-serif text-base italic text-[var(--muted)]">
+                  <p className="relative z-[1] mt-3 font-serif text-base italic text-[var(--muted)]">
                     {featuredArticle.subtitle}
                   </p>
                 )}
-                <p className="mt-5 font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)] line-clamp-4">
+                <p className="relative z-[1] mt-5 font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)] line-clamp-4">
                   {featuredArticle.excerpt}
                 </p>
-                <span className="mt-7 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent)] group-hover:underline">
+                <span className="relative z-[1] mt-7 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent)] group-hover:underline">
                   {j.readEssay} <span aria-hidden="true">↗</span>
                 </span>
               </div>
-            </Link>
+            </article>
           </div>
         </section>
       )}
@@ -100,12 +110,11 @@ export function JournalFeedClient({ articles }: JournalFeedClientProps) {
           </div>
 
           {secondaryArticles.map((article) => (
-            <Link
+            <article
               key={article.id}
-              href={`/journal/${article.slug}`}
-              className="group grid grid-cols-1 gap-5 border-b border-[var(--line)] py-8 sm:grid-cols-12 sm:items-center"
+              className="group relative grid grid-cols-1 gap-5 border-b border-[var(--line)] py-8 sm:grid-cols-12 sm:items-center"
             >
-              <div className="relative aspect-16/10 overflow-hidden sm:col-span-4">
+              <div className="relative z-[1] aspect-16/10 overflow-hidden sm:col-span-4">
                 <Image
                   src={article.coverImage}
                   alt={article.title}
@@ -116,24 +125,36 @@ export function JournalFeedClient({ articles }: JournalFeedClientProps) {
               </div>
 
               <div className="sm:col-span-8">
-                <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                <div className="relative z-[1] flex items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
                   <span className="text-[var(--accent)]">{getCategoryLabel(article.category)}</span>
                   <span>·</span>
                   <span>{formatArticleDate(article.publishedAt, lang)}</span>
                   <span>·</span>
                   <span>{formatArticleReadingTime(article.readingTime, lang)}</span>
                 </div>
-                <h3 className="mt-3 font-serif text-2xl font-normal leading-snug group-hover:text-[var(--accent)] sm:text-3xl">
-                  {article.title}
-                </h3>
-                <p className="mt-3 font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)] line-clamp-2">
+                <div className="mt-3 flex items-start justify-between gap-3">
+                  <h3 className="min-w-0 font-serif text-2xl font-normal leading-snug group-hover:text-[var(--accent)] sm:text-3xl">
+                    <Link
+                      href={`/journal/${article.slug}`}
+                      className="after:content-[''] after:absolute after:inset-0 after:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                    >
+                      {article.title}
+                    </Link>
+                  </h3>
+                  <AdminQuickEditButton
+                    href={`/admin/journal/${article.id}/edit`}
+                    ariaLabel={j.editArticleAria(article.title)}
+                    variant="card"
+                  />
+                </div>
+                <p className="relative z-[1] mt-3 font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)] line-clamp-2">
                   {article.excerpt}
                 </p>
-                <span className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent)] group-hover:underline">
+                <span className="relative z-[1] mt-5 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent)] group-hover:underline">
                   {j.readEssay} <span aria-hidden="true">↗</span>
                 </span>
               </div>
-            </Link>
+            </article>
           ))}
         </div>
       </section>

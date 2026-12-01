@@ -6,6 +6,7 @@ import Image from 'next/image';
 import type { Gender, JournalArticle, Product } from '../../types/index.ts';
 import { formatArticleDate, formatArticleReadingTime } from '../../lib/journal-utils.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { AdminQuickEditButton } from '../common/AdminQuickEditButton.tsx';
 
 interface JournalArticleClientProps {
   article: JournalArticle;
@@ -38,9 +39,16 @@ export function JournalArticleClient({
         </nav>
 
         <header className="mb-12 border-b border-[var(--line)] pb-8">
-          <h1 className="font-serif type-section-display font-normal leading-[1.1] tracking-tight text-[var(--ink)]">
-            {article.title}
-          </h1>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="min-w-0 font-serif type-section-display font-normal leading-[1.1] tracking-tight text-[var(--ink)]">
+              {article.title}
+            </h1>
+            <AdminQuickEditButton
+              href={`/admin/journal/${article.id}/edit`}
+              ariaLabel={j.editArticleAria(article.title)}
+              variant="section"
+            />
+          </div>
           {article.subtitle && (
             <p className="mt-4 font-serif italic text-lg sm:text-xl text-[var(--muted)] font-normal">
               {article.subtitle}

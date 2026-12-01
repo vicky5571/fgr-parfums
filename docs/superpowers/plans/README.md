@@ -35,4 +35,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Persistent Storefront Shell Layout, Native Pending Route Feedback & Layered Caching](handover-persistent-storefront-shell-and-caching.md)
 - [2026-12-01: Storefront Product Detail & Catalog Admin Edit Quick-Access Button](2026-12-01-product-detail-admin-edit-quick-access.md)
 - [Handover: Storefront Product Detail & Catalog Admin Edit Quick-Access Button](handover-product-detail-admin-edit-quick-access.md)
+- [2026-12-01: Journal Quick-Edit Admin Button & Shared Polymorphic Primitive](2026-12-01-journal-admin-edit-quick-access.md)
+- [Handover: Journal Quick-Edit Admin Button & Shared Polymorphic Primitive](handover-journal-admin-edit-quick-access.md)
 

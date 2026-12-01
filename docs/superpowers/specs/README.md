@@ -31,4 +31,5 @@ Format penamaan: `YYYY-MM-DD-<feature>-design.md`.
 - [2026-12-01: Restored Mobile Brand Masthead & Persistent Floating Bottom Navigation Dock](2026-12-01-mobile-masthead-and-floating-bottom-dock-design.md)
 - [2026-12-01: Persistent Storefront Shell Layout, Native Pending Route Feedback & Layered Caching](2026-12-01-persistent-storefront-shell-and-caching-design.md)
 - [2026-12-01: Storefront Product Detail & Catalog Admin Edit Quick-Access Button](2026-12-01-product-detail-admin-edit-quick-access-design.md)
+- [2026-12-01: Journal Quick-Edit Admin Button & Shared Polymorphic Primitive](2026-12-01-journal-admin-edit-quick-access-design.md)
 

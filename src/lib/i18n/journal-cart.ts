@@ -34,6 +34,7 @@ export interface JournalCartMessages {
     relatedPerfumes: string;
     exploreCta: string;
     backToAll: string;
+    editArticleAria: (title: string) => string;
     categories: Record<JournalCategory, string>;
   };
   cart: {
@@ -78,6 +79,7 @@ export const JOURNAL_CART_DICTIONARY: Record<AppLanguage, JournalCartMessages> =
       relatedPerfumes: 'Fragrances Featured in This Essay',
       exploreCta: 'Explore',
       backToAll: 'Back to All Essays',
+      editArticleAria: (title: string) => `Edit ${title} in backoffice`,
       categories: {
         OLFACTIVE_GUIDE: 'OLFACTIVE GUIDE',
         RITUAL: 'RITUAL',
@@ -126,6 +128,7 @@ export const JOURNAL_CART_DICTIONARY: Record<AppLanguage, JournalCartMessages> =
       relatedPerfumes: 'Wewangian Terkait Esai Ini',
       exploreCta: 'Eksplorasi',
       backToAll: 'Kembali ke Seluruh Jurnal',
+      editArticleAria: (title: string) => `Edit ${title} di backoffice`,
       categories: {
         OLFACTIVE_GUIDE: 'PANDUAN OLFAKTORI',
         RITUAL: 'RITUAL',

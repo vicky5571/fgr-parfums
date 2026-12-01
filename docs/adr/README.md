@@ -57,5 +57,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0050](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0050-mobile-masthead-and-floating-bottom-dock.md) | Restored Mobile Brand Masthead & Persistent Floating Bottom Navigation Dock | Accepted |
 | [0051](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0051-persistent-storefront-shell-pending-feedback-and-router-caching.md) | Persistent Storefront Shell Layout, Native Pending Route Feedback & Layered Next.js Caching | Accepted |
 | [0052](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0052-product-detail-admin-edit-quick-access.md) | Storefront Product Detail & Catalog Admin Edit Quick-Access Button & Shared Backoffice Auth Singleton | Accepted & Implemented |
+| [0053](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0053-journal-admin-edit-quick-access.md) | Journal Quick-Edit Admin Button & Shared Polymorphic Quick-Edit Primitive | Accepted (`Checkpoint 1`) |
 
 
