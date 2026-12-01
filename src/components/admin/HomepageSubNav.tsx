@@ -21,7 +21,7 @@ export function HomepageSubNav({ active }: HomepageSubNavProps) {
   return (
     <nav
       aria-label={t.admin.header.tabs.homepage}
-      className="flex flex-wrap items-center gap-6 border-b border-[var(--line)] font-mono text-xs"
+      className="mb-4 flex flex-wrap items-center gap-6 border-b border-[var(--line)] font-mono text-xs"
     >
       {items.map((item) => {
         const isActive = item.key === active;
