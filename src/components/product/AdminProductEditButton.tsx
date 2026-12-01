@@ -7,10 +7,15 @@ import { useIsBackofficeUser } from '../../lib/use-backoffice-auth.ts';
 interface AdminProductEditButtonProps {
   productId: string;
   productName: string;
+  variant?: 'detail' | 'card';
 }
 
 /** Backoffice shortcut opening the product editor in a new tab without altering static storefront prerendering. */
-export function AdminProductEditButton({ productId, productName }: AdminProductEditButtonProps) {
+export function AdminProductEditButton({
+  productId,
+  productName,
+  variant = 'detail',
+}: AdminProductEditButtonProps) {
   const isBackofficeUser = useIsBackofficeUser();
   const { t } = useLanguage();
 
@@ -19,6 +24,11 @@ export function AdminProductEditButton({ productId, productName }: AdminProductE
   }
 
   const label = t.catalog.card.editProductAria(productName);
+  const sizeClasses =
+    variant === 'card'
+      ? 'relative z-20 mt-0.5 h-8 w-8'
+      : 'mt-1.5 sm:mt-3 lg:mt-4 h-9 w-9 sm:h-10 sm:w-10';
+  const iconSizeClasses = variant === 'card' ? 'h-3.5 w-3.5' : 'h-4 w-4';
 
   return (
     <a
@@ -27,10 +37,10 @@ export function AdminProductEditButton({ productId, productName }: AdminProductE
       rel="noopener noreferrer"
       aria-label={label}
       title={label}
-      className="touch-target mt-1.5 sm:mt-3 lg:mt-4 inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] transition-colors hover:border-[var(--gold-border)] hover:bg-[var(--gold-soft)] hover:text-[var(--gold-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      className={`touch-target ${sizeClasses} inline-flex shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] transition-colors hover:border-[var(--gold-border)] hover:bg-[var(--gold-soft)] hover:text-[var(--gold-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]`}
     >
       <svg
-        className="h-4 w-4 stroke-current"
+        className={`${iconSizeClasses} stroke-current`}
         viewBox="0 0 24 24"
         fill="none"
         strokeWidth="1.6"

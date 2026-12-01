@@ -1,14 +1,17 @@
 # Session State — FGR Parfums
 
 ## Current Status
-- **Active Phase:** Implementation Complete — Product Detail Admin Edit Quick-Access Button (`ADR-0052`, Option 1)
+- **Active Phase:** Implementation Complete — Product Detail & Catalog Admin Edit Quick-Access Button (`ADR-0052`, Option 1)
 - **Date:** 2026-12-01
-- **Status:** Implementasi **ADR-0052 (Option 1)** selesai penuh: mengekstrak `useIsBackofficeUser()` ke [`src/lib/use-backoffice-auth.ts`](../src/lib/use-backoffice-auth.ts), merefaktor [`AdminNavButton.tsx`](../src/components/common/AdminNavButton.tsx), menambahkan tombol pensil baru [`AdminProductEditButton.tsx`](../src/components/product/AdminProductEditButton.tsx) (`target="_blank"`, EN/ID `editProductAria` di [`src/lib/i18n/catalog.ts`](../src/lib/i18n/catalog.ts)) di sebelah judul [`ProductDetailHeader.tsx`](../src/components/product/ProductDetailHeader.tsx) sambil mempertahankan `/products/[slug]` tetap statis (`○`), serta menambahkan [`tests/product-edit-button.test.ts`](../tests/product-edit-button.test.ts).
-- **Pickup Instructions:** Siap untuk verifikasi visual login staff -> `/products/[slug]` (ikon pensil membuka `/admin/products/[id]/edit` di tab baru, anonim tersembunyi) serta QA produksi lanjutan `ADR-0051` sebelum deploy.
+- **Status:** Implementasi **ADR-0052 (Option 1)** diperluas dari `/products/[slug]` ke setiap kartu produk di `/catalog`: mengubah [`use-backoffice-auth.ts`](../src/lib/use-backoffice-auth.ts) menjadi singleton `useSyncExternalStore` bersama (bebas `next/navigation` & duplikasi listener di banyak kartu), menambahkan prop `variant?: 'detail' | 'card'` pada [`AdminProductEditButton.tsx`](../src/components/product/AdminProductEditButton.tsx) (`relative z-20`, `target="_blank"`), memodifikasi [`ProductCard.tsx`](../src/components/catalog/ProductCard.tsx) menjadi `<article>` + stretched-link `<Link>` (`after:absolute after:inset-0 after:z-10`) tanpa nested `<a>`, serta menambah uji regresi SSR/DOM di [`tests/product-edit-button.test.ts`](../tests/product-edit-button.test.ts).
+- **Pickup Instructions:** Siap untuk verifikasi visual login staff -> `/catalog` & `/products/[slug]` (ikon pensil membuka `/admin/products/[id]/edit` di tab baru, anonim tersembunyi) serta QA produksi lanjutan `ADR-0051` sebelum deploy.
 
 ---
 
 ## Completed This Session
+- [x] **Catalog Card Admin Edit Quick-Access Extension (`ADR-0052`, `/catalog`):**
+  - Merefaktor [`src/lib/use-backoffice-auth.ts`](../src/lib/use-backoffice-auth.ts) menjadi modul singleton berbasis `useSyncExternalStore` agar seluruh kartu di `/catalog` berbagi satu `getSession()` + satu listener `onAuthStateChange` / `fgr-auth-changed` tanpa impor `next/navigation`.
+  - Menambahkan `variant?: 'detail' | 'card'` (`'detail'` default di [`ProductDetailHeader.tsx`](../src/components/product/ProductDetailHeader.tsx), `'card'` ringkas `h-8 w-8` dengan `relative z-20`) di [`AdminProductEditButton.tsx`](../src/components/product/AdminProductEditButton.tsx) dan memindahkan elemen akar [`ProductCard.tsx`](../src/components/catalog/ProductCard.tsx) ke `<article>` dengan stretched `<Link>` di `<h3>` agar klik kartu & tombol edit terpisah tanpa nested `<a>`.
 - [x] **Product Detail Admin Edit Quick-Access Implementation (`ADR-0052`, Option 1):**
   - Mengekstrak deteksi sesi/cookie backoffice client-side menjadi `useIsBackofficeUser()` di [`src/lib/use-backoffice-auth.ts`](../src/lib/use-backoffice-auth.ts) dan memperbarui [`AdminNavButton.tsx`](../src/components/common/AdminNavButton.tsx) & [`AdminProductEditButton.tsx`](../src/components/product/AdminProductEditButton.tsx) agar berbagi satu sumber logika.
   - Menambahkan `editProductAria` di [`src/lib/i18n/catalog.ts`](../src/lib/i18n/catalog.ts), memasang `<AdminProductEditButton />` sejajar dengan `<h1>` (`min-w-0`) pada [`ProductDetailHeader.tsx`](../src/components/product/ProductDetailHeader.tsx), dan menambahkan uji kontrak di [`tests/product-edit-button.test.ts`](../tests/product-edit-button.test.ts).

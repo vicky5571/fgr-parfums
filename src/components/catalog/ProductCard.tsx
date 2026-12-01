@@ -6,6 +6,7 @@ import Image from 'next/image';
 import type { Product, FragrancePyramid } from '../../types/index.ts';
 import { formatRupiah, getStartingPrice, getOverallProductStatus, getProductThemeColor } from '../../lib/formatters.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { AdminProductEditButton } from '../product/AdminProductEditButton.tsx';
 
 interface ProductCardProps {
   product: Product;
@@ -42,10 +43,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const themeColor = getProductThemeColor(product);
 
   return (
-    <Link
-      href={`/products/${product.slug}`}
-      className="group relative flex flex-col h-full transition-all duration-300"
-    >
+    <article className="group relative flex flex-col h-full transition-all duration-300">
       {/* Atmospheric Chromatic Glow Orb — Stays in background layer */}
       <span
         className="pcard-glow"
@@ -53,9 +51,9 @@ export function ProductCard({ product }: ProductCardProps) {
         aria-hidden="true"
       />
 
-      {/* 4:5 Portrait Image Container — Foreground z-10 ensures it is always above all ambient glows */}
+      {/* 4:5 Portrait Image Container — z-[1] sits above glow and beneath stretched card link */}
       <div
-        className="relative z-10 aspect-4/5 w-full overflow-hidden bg-[var(--surface)]"
+        className="relative z-[1] aspect-4/5 w-full overflow-hidden bg-[var(--surface)]"
         style={{ background: getMoodSpotlight(product.notes) }}
       >
         {primaryImage ? (
@@ -74,10 +72,10 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
       </div>
 
-      {/* 4-Line Rhen Atelier Clean Typography Hierarchy — Foreground z-10 */}
-      <div className="relative z-10 flex flex-col pt-3.5 pb-2 gap-1">
+      {/* 4-Line Rhen Atelier Clean Typography Hierarchy */}
+      <div className="flex flex-col pt-3.5 pb-2 gap-1">
         {/* Line 1: Category & Gender (+ Status Flag) */}
-        <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)] font-light">
+        <p className="relative z-[1] font-mono text-[11px] uppercase tracking-wider text-[var(--muted)] font-light">
           Eau de Parfum &middot; {t.common.gender[genderKey] ?? genderKey}
           {status === 'PRE_ORDER' && (
             <span className="ml-1.5 text-amber-500 font-semibold">{t.catalog.card.preOrderFlag}</span>
@@ -87,23 +85,35 @@ export function ProductCard({ product }: ProductCardProps) {
           )}
         </p>
 
-        {/* Line 2: Product Name Serif */}
-        <h3 className="font-serif text-xl sm:text-2xl font-normal text-[var(--ink)] tracking-tight leading-snug group-hover:text-[var(--accent)] transition-colors">
-          {product.name}
-        </h3>
+        {/* Line 2: Product Name Serif + Admin Quick Edit */}
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="min-w-0 font-serif text-xl sm:text-2xl font-normal text-[var(--ink)] tracking-tight leading-snug group-hover:text-[var(--accent)] transition-colors">
+            <Link
+              href={`/products/${product.slug}`}
+              className="after:content-[''] after:absolute after:inset-0 after:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            >
+              {product.name}
+            </Link>
+          </h3>
+          <AdminProductEditButton
+            productId={product.id}
+            productName={product.name}
+            variant="card"
+          />
+        </div>
 
         {/* Line 3: Format & Price Inline */}
-        <p className="font-sans text-xs text-[var(--muted)] font-light">
+        <p className="relative z-[1] font-sans text-xs text-[var(--muted)] font-light">
           Eau de Parfum {displaySize} &middot; {hasMultipleVariants ? t.catalog.card.fromPrefix : ''}{formatRupiah(startingPrice)}
         </p>
 
         {/* Line 4: Signature Atelier Blue Link */}
-        <div className="pt-0.5">
+        <div className="relative z-[1] pt-0.5">
           <span className="inline-block font-sans text-xs font-medium text-[var(--accent)] group-hover:underline transition-all">
             {t.catalog.card.viewProduct}
           </span>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

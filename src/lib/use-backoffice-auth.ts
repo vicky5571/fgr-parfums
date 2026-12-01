@@ -1,63 +1,76 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useSyncExternalStore } from 'react';
 import { parseRoleFromCookieString } from './auth-state.ts';
 import { isSupabaseConfigured } from './supabase/env.ts';
 import { isAdminAuthUser, isBackofficeRole } from './supabase/roles.ts';
 
-/** Client-only backoffice session detector keeping public storefront routes statically prerenderable. */
-export function useIsBackofficeUser(): boolean {
-  const pathname = usePathname();
-  const [isBackoffice, setIsBackoffice] = useState(false);
+let memoryIsBackoffice = false;
+let listeners: Array<() => void> = [];
+let initialized = false;
+let supabaseSubscribed = false;
 
-  useEffect(() => {
-    let isMounted = true;
-    let unsubAuth: (() => void) | undefined;
+function notify() {
+  listeners.forEach((listener) => listener());
+}
 
-    async function checkAuth() {
-      if (isSupabaseConfigured()) {
-        try {
-          const { createClient } = await import('./supabase/client.ts');
-          const supabase = createClient();
-          const {
-            data: { session },
-          } = await supabase.auth.getSession();
+function setBackofficeState(next: boolean) {
+  if (memoryIsBackoffice === next) return;
+  memoryIsBackoffice = next;
+  notify();
+}
 
-          if (isMounted) {
-            setIsBackoffice(isAdminAuthUser(session?.user));
-          }
+function checkAuthState() {
+  if (typeof window === 'undefined') return;
 
-          if (!unsubAuth) {
-            const {
-              data: { subscription },
-            } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-              if (isMounted) {
-                setIsBackoffice(isAdminAuthUser(nextSession?.user));
-              }
-            });
-            unsubAuth = () => subscription.unsubscribe();
-          }
-        } catch {
-          if (isMounted) setIsBackoffice(false);
+  if (isSupabaseConfigured()) {
+    import('./supabase/client.ts')
+      .then(async ({ createClient }) => {
+        const supabase = createClient();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        setBackofficeState(isAdminAuthUser(session?.user));
+
+        if (!supabaseSubscribed) {
+          supabaseSubscribed = true;
+          supabase.auth.onAuthStateChange((_event, nextSession) => {
+            setBackofficeState(isAdminAuthUser(nextSession?.user));
+          });
         }
-      } else if (isMounted) {
-        setIsBackoffice(isBackofficeRole(parseRoleFromCookieString(document.cookie)));
-      }
-    }
+      })
+      .catch(() => setBackofficeState(false));
+    return;
+  }
 
-    checkAuth();
-    const onAuthChanged = () => {
-      checkAuth();
-    };
-    window.addEventListener('fgr-auth-changed', onAuthChanged);
+  setBackofficeState(isBackofficeRole(parseRoleFromCookieString(document.cookie)));
+}
 
-    return () => {
-      isMounted = false;
-      window.removeEventListener('fgr-auth-changed', onAuthChanged);
-      unsubAuth?.();
-    };
-  }, [pathname]);
+function ensureInitialized() {
+  if (initialized || typeof window === 'undefined') return;
+  initialized = true;
+  window.addEventListener('fgr-auth-changed', checkAuthState);
+  checkAuthState();
+}
 
-  return isBackoffice;
+function subscribe(listener: () => void) {
+  listeners.push(listener);
+  ensureInitialized();
+  return () => {
+    listeners = listeners.filter((l) => l !== listener);
+  };
+}
+
+function getSnapshot(): boolean {
+  return memoryIsBackoffice;
+}
+
+function getServerSnapshot(): boolean {
+  return false;
+}
+
+/** Client-only shared backoffice session detector keeping public storefront routes statically prerenderable. */
+export function useIsBackofficeUser(): boolean {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
