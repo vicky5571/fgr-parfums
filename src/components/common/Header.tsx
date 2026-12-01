@@ -138,8 +138,10 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="touch-target md:hidden flex h-8 w-8 min-[400px]:h-9 min-[400px]:w-9 items-center justify-center rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+            className="touch-target md:hidden flex h-8 w-8 min-[400px]:h-9 min-[400px]:w-9 items-center justify-center rounded-lg border border-[var(--line)] text-[var(--muted)] transition-colors hover:text-[var(--ink)] cursor-pointer"
             aria-label={t.common.nav.openMenuAria}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               {mobileMenuOpen ? (
@@ -153,51 +155,66 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
       </div>
 
       {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto safe-bottom border-t border-[var(--line)] bg-[var(--surface)] px-6 py-4 flex flex-col gap-3">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className={`font-mono text-xs uppercase tracking-wider py-2 transition-colors ${
-                link.active ? 'text-[var(--gold)] font-semibold' : 'text-[var(--muted)]'
-              }`}
-            >
-              {link.label}
-            </Link>
-          ))}
-          <div className="flex items-center justify-between border-t border-[var(--line)] pt-3">
-            <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
-              {t.common.languageLabel}
-            </span>
-            <LanguageSwitcher />
-          </div>
-          <AccountNavButton isMobileDrawer onNavigate={() => setMobileMenuOpen(false)} />
-          <AdminNavButton isMobileDrawer onNavigate={() => setMobileMenuOpen(false)} />
-          <Link
-            href="/cart"
-            onClick={() => setMobileMenuOpen(false)}
-            className="font-mono text-xs uppercase tracking-wider py-2 flex items-center justify-between text-[var(--ink)] border-t border-[var(--line)] pt-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      <div
+        id="mobile-nav-drawer"
+        aria-hidden={!mobileMenuOpen}
+        inert={!mobileMenuOpen}
+        className={`md:hidden grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+          mobileMenuOpen
+            ? 'grid-rows-[1fr] opacity-100 visible'
+            : 'grid-rows-[0fr] opacity-0 pointer-events-none invisible'
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div
+            className={`max-h-[calc(100dvh-4rem)] overflow-y-auto safe-bottom border-t border-[var(--line)] bg-[var(--surface)] px-6 py-4 flex flex-col gap-3 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+              mobileMenuOpen ? 'translate-y-0' : '-translate-y-2'
+            }`}
           >
-            <span>{t.common.cartLabel}</span>
-            <span className="rounded-full bg-[var(--accent)]/15 px-2 py-0.5 text-[10px] font-bold text-[var(--accent)]">
-              {t.common.itemsCount(isHydrated ? totalCount : 0)}
-            </span>
-          </Link>
-          {showBackLink && (
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`font-mono text-xs uppercase tracking-wider py-2 transition-colors ${
+                  link.active ? 'text-[var(--gold)] font-semibold' : 'text-[var(--muted)]'
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <div className="flex items-center justify-between border-t border-[var(--line)] pt-3">
+              <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+                {t.common.languageLabel}
+              </span>
+              <LanguageSwitcher />
+            </div>
+            <AccountNavButton isMobileDrawer onNavigate={() => setMobileMenuOpen(false)} />
+            <AdminNavButton isMobileDrawer onNavigate={() => setMobileMenuOpen(false)} />
             <Link
-              href="/catalog"
+              href="/cart"
               onClick={() => setMobileMenuOpen(false)}
-              className="font-mono text-xs uppercase tracking-wider py-2 text-[var(--muted)] border-t border-[var(--line)] pt-3"
+              className="font-mono text-xs uppercase tracking-wider py-2 flex items-center justify-between text-[var(--ink)] border-t border-[var(--line)] pt-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
-              &larr; {t.common.nav.backToCatalog}
+              <span>{t.common.cartLabel}</span>
+              <span className="rounded-full bg-[var(--accent)]/15 px-2 py-0.5 text-[10px] font-bold text-[var(--accent)]">
+                {t.common.itemsCount(isHydrated ? totalCount : 0)}
+              </span>
             </Link>
-          )}
+            {showBackLink && (
+              <Link
+                href="/catalog"
+                onClick={() => setMobileMenuOpen(false)}
+                className="font-mono text-xs uppercase tracking-wider py-2 text-[var(--muted)] border-t border-[var(--line)] pt-3"
+              >
+                &larr; {t.common.nav.backToCatalog}
+              </Link>
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </header>
-    {!mobileMenuOpen && <MobileBottomDock links={navLinks} />}
+    <MobileBottomDock links={navLinks} hidden={mobileMenuOpen} />
     </>
   );
 }

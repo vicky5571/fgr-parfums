@@ -25,10 +25,14 @@ test('Header restores mobile brand wordmark and renders MobileBottomDock as a si
   const dockMountIndex = header.indexOf('<MobileBottomDock');
   assert.ok(headerCloseIndex !== -1, 'Header must close </header>');
   assert.ok(dockMountIndex > headerCloseIndex, 'MobileBottomDock must mount outside </header> to avoid backdrop-filter fixed containment');
-  assert.match(header, /\{!mobileMenuOpen\s*&&\s*<MobileBottomDock\s+links=\{navLinks\}\s*\/>\}/);
+  assert.match(header, /<MobileBottomDock\s+links=\{navLinks\}\s+hidden=\{mobileMenuOpen\}\s*\/>/);
+  assert.match(header, /aria-expanded=\{mobileMenuOpen\}/);
+  assert.match(header, /aria-controls="mobile-nav-drawer"/);
+  assert.match(header, /grid-rows-\[1fr\][\s\S]*grid-rows-\[0fr\]/);
+  assert.match(header, /motion-reduce:transition-none/);
 });
 
-test('MobileBottomDock enforces layer, tap-target, landmark, and <250 LOC invariants', () => {
+test('MobileBottomDock enforces layer, tap-target, landmark, animation, and <250 LOC invariants', () => {
   const dock = readRepoFile('src/components/common/MobileBottomDock.tsx');
   const lines = dock.split('\n').length;
 
@@ -38,6 +42,9 @@ test('MobileBottomDock enforces layer, tap-target, landmark, and <250 LOC invari
   assert.match(dock, /\bgrid-cols-4\b/);
   assert.match(dock, /min-h-\[48px\]/);
   assert.match(dock, /aria-current=/);
+  assert.match(dock, /inert=\{hidden\}/);
+  assert.match(dock, /translate-y-6 opacity-0 pointer-events-none invisible/);
+  assert.match(dock, /motion-reduce:transition-none/);
   assert.doesNotMatch(dock, /[\u{1F300}-\u{1FAFF}]/u);
 });
 

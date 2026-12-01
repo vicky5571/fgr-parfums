@@ -11,6 +11,7 @@ export interface MobileNavItem {
 
 interface MobileBottomDockProps {
   links: MobileNavItem[];
+  hidden?: boolean;
 }
 
 function DockRouteIcon({ href }: { href: string }) {
@@ -49,11 +50,15 @@ function DockRouteIcon({ href }: { href: string }) {
 }
 
 /** Persistent portrait mobile dock rendered as a Header sibling to avoid backdrop-filter fixed containment. */
-export function MobileBottomDock({ links }: MobileBottomDockProps) {
+export function MobileBottomDock({ links, hidden = false }: MobileBottomDockProps) {
   return (
     <nav
       aria-label="Mobile quick navigation"
-      className="mobile-bottom-dock fixed left-3 right-3 z-30 mx-auto max-w-[420px] grid grid-cols-4 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/92 px-2 py-1.5 backdrop-blur-md [box-shadow:var(--panel-shadow)] md:hidden"
+      aria-hidden={hidden || undefined}
+      inert={hidden}
+      className={`mobile-bottom-dock fixed left-3 right-3 z-30 mx-auto max-w-[420px] grid grid-cols-4 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/92 px-2 py-1.5 backdrop-blur-md [box-shadow:var(--panel-shadow)] transition-[transform,opacity,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none md:hidden ${
+        hidden ? 'translate-y-6 opacity-0 pointer-events-none invisible' : 'translate-y-0 opacity-100 visible'
+      }`}
     >
       {links.map((link) => (
         <Link
