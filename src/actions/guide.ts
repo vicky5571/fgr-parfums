@@ -44,7 +44,7 @@ export async function saveOlfactoryGuideAction(
       updateTag('olfactory-guide');
       revalidatePath('/');
       revalidatePath('/admin/journal');
-      revalidatePath('/admin/journal/guide');
+      revalidatePath('/admin/guide');
     }
     return res;
   } catch (err: unknown) {

@@ -1,9 +1,9 @@
 # ADR-0056: Homepage Olfactory Guide Curation & Bilingual Settings (`/admin/journal/guide`)
 
-- **Status:** Accepted & Implemented
+- **Status:** Accepted & Implemented *(Navigation placement `/admin/journal/guide` superseded by [ADR-0057](0057-unified-backoffice-homepage-navigation.md))*
 - **Date:** 2026-12-02
 - **Deciders:** User & Antigravity AI
-- **Refs:** ADR-0003, ADR-0016, ADR-0030, ADR-0041, ADR-0042, ADR-0043, ADR-0047, ADR-0051, ADR-0053, ADR-0055
+- **Refs:** ADR-0003, ADR-0016, ADR-0030, ADR-0041, ADR-0042, ADR-0043, ADR-0047, ADR-0051, ADR-0053, ADR-0055, ADR-0057
 
 ---
 

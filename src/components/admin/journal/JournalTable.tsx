@@ -104,7 +104,7 @@ export function JournalTable({ articles, guideSlots = {} }: JournalTableProps) {
                             </span>
                             {guideSlot && (
                               <Link
-                                href="/admin/journal/guide"
+                                href="/admin/guide"
                                 className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider transition hover:opacity-85 ${
                                   isPub
                                     ? 'border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold-strong)]'

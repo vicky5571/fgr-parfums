@@ -161,9 +161,13 @@ export interface AdminMessages {
       notes: string;
       vessels: string;
       journal: string;
+      homepage: string;
       users: string;
+    };
+    homepageSubNav: {
       hero: string;
       highlights: string;
+      guide: string;
     };
   };
   pages: Record<AdminPageSection, AdminPageHeadingSpec>;

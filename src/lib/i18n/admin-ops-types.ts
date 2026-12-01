@@ -138,8 +138,6 @@ export interface AdminOpsMessages {
     fileTooLargeError: string;
     uploadFailed: (msg: string) => string;
     saveFailedFallback: string;
-    subNavAll: string;
-    subNavGuide: string;
     guideBadge: (slot: number) => string;
     guideDraftBadge: (slot: number) => string;
     deleteConfirmWithGuide: (title: string, slot: number) => string;

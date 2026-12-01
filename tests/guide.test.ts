@@ -213,7 +213,7 @@ test('translateGuideCopyWithMyMemory: translates intro fields, decodes entities,
   assert.equal(rateRes.rateLimited, true);
 });
 
-test('OlfactoryGuideSection & structural invariants: wires config copy, hides empty state, keeps / static, and preserves 7 tabs', () => {
+test('OlfactoryGuideSection & structural invariants: wires config copy, hides empty state, keeps / static, and preserves 6 tabs', () => {
   const customConfig: OlfactoryGuideConfig = {
     ...buildDefaultOlfactoryGuideConfig(),
     ctaHref: '/bespoke',
@@ -242,7 +242,7 @@ test('OlfactoryGuideSection & structural invariants: wires config copy, hides em
   assert.match(sectionSrc, /config\?\.ctaHref \|\| '\/journal'/);
   assert.match(sectionSrc, /!hideQuickEdit/);
   assert.match(sectionSrc, /<AdminQuickEditButton/);
-  assert.match(sectionSrc, /href="\/admin\/journal\/guide"/);
+  assert.match(sectionSrc, /href="\/admin\/guide"/);
   assert.match(sectionSrc, /variant="section"/);
 
   const pageSrc = fs.readFileSync(path.join(process.cwd(), 'src/app/(storefront)/page.tsx'), 'utf8');
@@ -251,5 +251,14 @@ test('OlfactoryGuideSection & structural invariants: wires config copy, hides em
 
   const tabsSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/admin/AdminHeaderTabs.tsx'), 'utf8');
   const tabMatches = tabsSrc.match(/href:\s*'\/admin/g) || [];
-  assert.equal(tabMatches.length, 7);
+  assert.equal(tabMatches.length, 6);
+  assert.match(tabsSrc, /\/admin\/guide/);
+
+  for (const rel of ['src/app/admin/hero/page.tsx', 'src/app/admin/highlights/page.tsx', 'src/app/admin/guide/page.tsx']) {
+    const src = fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+    assert.match(src, /<HomepageSubNav\s+active="/);
+  }
+
+  const legacyRedirectSrc = fs.readFileSync(path.join(process.cwd(), 'src/app/admin/journal/guide/page.tsx'), 'utf8');
+  assert.match(legacyRedirectSrc, /redirect\('\/admin\/guide'\)/);
 });

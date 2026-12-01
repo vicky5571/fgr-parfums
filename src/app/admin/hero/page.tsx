@@ -4,6 +4,7 @@ import { getHeroActs } from '../../../lib/hero-data.ts';
 import { parseHeroActParam } from '../../../lib/hero-utils.ts';
 import { AdminHeaderTabs } from '../../../components/admin/AdminHeaderTabs.tsx';
 import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.tsx';
+import { HomepageSubNav } from '../../../components/admin/HomepageSubNav.tsx';
 import { HeroEditorClient } from '../../../components/admin/hero/HeroEditorClient.tsx';
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function AdminHeroPage({ searchParams }: AdminHeroPageProps) {
   return (
     <div className="flex flex-col gap-6">
       <AdminHeaderTabs />
+      <HomepageSubNav active="hero" />
       <AdminPageHeader section="hero" />
       <Suspense fallback={<div className="h-96 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />}>
         <AdminHeroContent searchParams={searchParams} />

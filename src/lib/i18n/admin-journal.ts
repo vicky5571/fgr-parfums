@@ -53,8 +53,6 @@ export const ADMIN_JOURNAL_DICTIONARY: Record<AppLanguage, AdminOpsMessages['jou
     fileTooLargeError: 'Maximum image file size is 15MB (5MB after WebP compression).',
     uploadFailed: (msg: string) => `Image upload failed: ${msg}`,
     saveFailedFallback: 'An error occurred while saving the article.',
-    subNavAll: 'All Articles',
-    subNavGuide: 'Homepage Guide 01–03',
     guideBadge: (slot: number) => `Guide 0${slot}`,
     guideDraftBadge: (slot: number) => `Guide 0${slot} · Hidden (Draft)`,
     deleteConfirmWithGuide: (title: string, slot: number) =>
@@ -117,8 +115,6 @@ export const ADMIN_JOURNAL_DICTIONARY: Record<AppLanguage, AdminOpsMessages['jou
     fileTooLargeError: 'Ukuran file gambar maksimal 15MB (5MB setelah kompresi WebP).',
     uploadFailed: (msg: string) => `Gagal mengunggah gambar: ${msg}`,
     saveFailedFallback: 'Terjadi kesalahan saat menyimpan artikel.',
-    subNavAll: 'Semua Artikel',
-    subNavGuide: 'Panduan Beranda 01–03',
     guideBadge: (slot: number) => `Panduan 0${slot}`,
     guideDraftBadge: (slot: number) => `Panduan 0${slot} · Tersembunyi (Draf)`,
     deleteConfirmWithGuide: (title: string, slot: number) =>

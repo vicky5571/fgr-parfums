@@ -43,4 +43,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Curated Highlight Collection Slots Schema & Backoffice Studio](handover-highlight-collection-slots-studio.md)
 - [2026-12-02: Homepage Olfactory Guide Curation & Bilingual Settings](2026-12-02-olfactory-guide-admin-curation.md)
 - [Handover: Homepage Olfactory Guide Curation & Bilingual Settings](handover-olfactory-guide-admin-curation.md)
+- [2026-12-02: Unified Backoffice HOMEPAGE Tab Navigation](2026-12-02-unified-backoffice-homepage-navigation.md)
+- [Handover: Unified Backoffice HOMEPAGE Tab Navigation](handover-unified-backoffice-homepage-navigation.md)
 

@@ -75,7 +75,7 @@ export function OlfactoryGuideSection({
                 </div>
                 {!hideQuickEdit && (
                   <AdminQuickEditButton
-                    href="/admin/journal/guide"
+                    href="/admin/guide"
                     ariaLabel={guide.editSectionAria}
                     variant="section"
                     tone="surface"

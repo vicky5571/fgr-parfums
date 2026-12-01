@@ -13,7 +13,7 @@ function revalidateAllJournalPaths() {
   updateTag('highlights');
   updateTag('olfactory-guide');
   revalidatePath('/admin/journal');
-  revalidatePath('/admin/journal/guide');
+  revalidatePath('/admin/guide');
   revalidatePath('/admin/highlights');
   revalidatePath('/journal');
   revalidatePath('/journal/[slug]', 'page');
