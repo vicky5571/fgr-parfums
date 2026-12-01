@@ -130,7 +130,7 @@ export function BrandManifesto() {
       </div>
 
       <div className="page-container relative flex min-h-[85vh] flex-col items-center justify-center py-14 lg:py-24 text-center z-10 pointer-events-none">
-        <div className="mb-10 grid w-full grid-cols-1 gap-3 text-left sm:grid-cols-[auto_1fr] items-start lg:contents">
+        <div className="mb-10 hidden w-full grid-cols-[auto_1fr] items-start gap-3 text-left md:grid lg:contents">
           <div ref={card1Ref} className="manifesto-card-down w-full max-w-[208px] justify-self-start p-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 shadow-2xl z-20 lg:w-48 xl:w-52 lg:p-3.5 lg:absolute lg:left-6 xl:left-14 lg:top-14">
             <div className="h-24 sm:h-28 rounded-xl bg-[var(--bg)] border border-[var(--line)] flex flex-col justify-between p-3 relative overflow-hidden">
               <div className="flex items-center justify-between font-mono text-[8px] text-[var(--gold)]">
@@ -190,7 +190,7 @@ export function BrandManifesto() {
           />
         </div>
 
-        <div className="mt-10 grid w-full grid-cols-1 gap-3 text-left sm:grid-cols-[1fr_auto] items-end lg:contents">
+        <div className="mt-10 hidden w-full grid-cols-[1fr_auto] items-end gap-3 text-left md:grid lg:contents">
           <div ref={metaLeftRef} className="manifesto-meta-up justify-self-start font-mono text-[9px] text-[var(--gold)] uppercase tracking-widest z-10 lg:absolute lg:left-6 xl:left-14 lg:bottom-14">
             <div className="p-2 border-l border-[var(--gold-border)] bg-[var(--bg)]/95 rounded-r">
               <span className="block text-[var(--muted)] text-[8px]">{m.metaLeftLabel}</span>
