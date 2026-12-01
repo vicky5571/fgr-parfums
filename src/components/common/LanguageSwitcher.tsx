@@ -9,7 +9,7 @@ export function LanguageSwitcher() {
   if (!mounted) {
     return (
       <div
-        className="h-8 w-[42px] rounded-full border border-[var(--line)] opacity-0"
+        className="h-8 w-[32px] sm:w-[42px] rounded-full border border-[var(--line)] opacity-0"
         aria-hidden="true"
       />
     );
@@ -23,7 +23,7 @@ export function LanguageSwitcher() {
       onClick={toggleLanguage}
       aria-label={label}
       title={label}
-      className="touch-target flex h-8 min-w-[36px] sm:min-w-[42px] items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] px-2 sm:px-3 font-mono text-[11px] font-semibold tracking-wider text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+      className="touch-target flex h-8 min-w-[32px] sm:min-w-[42px] items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] px-1.5 sm:px-3 font-mono text-[10px] sm:text-[11px] font-semibold tracking-wider text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
     >
       {lang.toUpperCase()}
     </button>

@@ -169,36 +169,48 @@ html, body {
 }
 
 /* Fluid WCAG 1.4.4 display type scales (max <= 2.5x min for 200% zoom) */
-.type-hero-act1 {
-  font-size: clamp(2.25rem, 1.4rem + 4.2vw, 5.625rem);
-  text-wrap: balance;
-  overflow-wrap: break-word;
+@layer utilities {
+  .type-hero-act1 {
+    font-size: clamp(2.25rem, 1.4rem + 4.2vw, 5.625rem);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .type-hero-act2 {
+    font-size: clamp(2.75rem, 1.6rem + 5.2vw, 6.875rem);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .type-page-display {
+    font-size: clamp(2rem, 1.35rem + 3vw, 4.75rem);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .type-section-display {
+    font-size: clamp(1.75rem, 1.25rem + 2.2vw, 3.75rem);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  }
 }
 
-.type-hero-act2 {
-  font-size: clamp(2.75rem, 1.6rem + 5.2vw, 6.875rem);
-  text-wrap: balance;
-  overflow-wrap: break-word;
+.hero-stage-shell {
+  padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
 }
 
-.type-page-display {
-  font-size: clamp(2rem, 1.35rem + 3vw, 4.75rem);
-  text-wrap: balance;
-  overflow-wrap: break-word;
-}
-
-.type-section-display {
-  font-size: clamp(1.75rem, 1.25rem + 2.2vw, 3.75rem);
-  text-wrap: balance;
-  overflow-wrap: break-word;
-}
-
-.safe-top {
-  padding-top: env(safe-area-inset-top, 0px);
-}
-
-.safe-bottom {
-  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+@media (min-width: 640px) {
+  .hero-stage-shell {
+    padding-bottom: max(3rem, env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (pointer: coarse) {
@@ -208,14 +220,19 @@ html, body {
   .touch-target::after {
     content: "";
     position: absolute;
-    inset: -6px;
+    inset: -6px -2px;
+  }
+  @media (min-width: 360px) {
+    .touch-target::after {
+      inset: -6px -4px;
+    }
   }
 }
 
 @media (max-height: 580px) {
   .hero-stage-shell {
     padding-top: 4.25rem;
-    padding-bottom: 0.75rem;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
   }
   .hero-stage-shell .type-hero-act1 {
     font-size: clamp(1.75rem, 4.5dvh, 2.75rem);
@@ -237,6 +254,9 @@ html, body {
   .hero-stage-shell .hero-footer-bar {
     padding-top: 0.65rem;
   }
+  .story-stage-compact {
+    height: min(84dvh, 620px);
+  }
   .story-stage-compact h3 {
     font-size: clamp(1.75rem, 5dvh, 2.75rem);
   }
@@ -251,6 +271,22 @@ html, body {
     margin-top: 0.5rem;
     font-size: 0.875rem;
     line-height: 1.45;
+  }
+}
+
+@media (max-height: 580px) and (min-width: 560px) {
+  .story-stage-compact .story-panel-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+  .story-stage-compact .story-panel-rail {
+    grid-column: span 5 / span 5;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  .story-stage-compact .story-panel-stage {
+    grid-column: span 7 / span 7;
+    padding-bottom: 1rem;
   }
 }
 
@@ -428,7 +464,11 @@ html, body {
   .manifesto-card-up,
   .manifesto-meta-up,
   .manifesto-meta-down,
-  .manifesto-progress,
+  .manifesto-progress {
+    animation: none !important;
+    transform: none !important;
+  }
+
   .manifesto-line-1,
   .manifesto-line-2,
   .manifesto-line-3,

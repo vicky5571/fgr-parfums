@@ -88,7 +88,7 @@ export function HighlightControls({
         <button
           type="button"
           onClick={onTogglePause}
-          className={`touch-target h-11 w-11 rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer ${
+          className={`h-11 w-11 rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer ${
             isPaused
               ? 'border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold)] shadow-sm'
               : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)]'
@@ -110,7 +110,7 @@ export function HighlightControls({
         <button
           type="button"
           onClick={onPrev}
-          className="touch-target h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
+          className="h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
           aria-label={hl.prevAria}
           title={hl.prevTitle}
         >
@@ -122,7 +122,7 @@ export function HighlightControls({
         <button
           type="button"
           onClick={onNext}
-          className="touch-target h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
+          className="h-11 w-11 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
           aria-label={hl.nextAria}
           title={hl.nextTitle}
         >

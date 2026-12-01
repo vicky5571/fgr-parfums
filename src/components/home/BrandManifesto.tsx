@@ -131,7 +131,7 @@ export function BrandManifesto() {
 
       <div className="page-container relative flex min-h-[85vh] flex-col items-center justify-center py-14 lg:py-24 text-center z-10 pointer-events-none">
         <div className="mb-10 grid w-full grid-cols-1 gap-3 text-left sm:grid-cols-[auto_1fr] items-start lg:contents">
-          <div ref={card1Ref} className="manifesto-card-down w-full max-w-[208px] justify-self-start p-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 shadow-2xl z-20 lg:w-52 lg:p-3.5 lg:absolute lg:left-8 xl:left-14 lg:top-14">
+          <div ref={card1Ref} className="manifesto-card-down w-full max-w-[208px] justify-self-start p-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 shadow-2xl z-20 lg:w-48 xl:w-52 lg:p-3.5 lg:absolute lg:left-6 xl:left-14 lg:top-14">
             <div className="h-24 sm:h-28 rounded-xl bg-[var(--bg)] border border-[var(--line)] flex flex-col justify-between p-3 relative overflow-hidden">
               <div className="flex items-center justify-between font-mono text-[8px] text-[var(--gold)]">
                 <span>{m.card1Header}</span>
@@ -146,7 +146,7 @@ export function BrandManifesto() {
             </div>
           </div>
 
-          <div ref={metaRightRef} className="manifesto-meta-down justify-self-end font-mono text-[9px] text-[var(--gold)] uppercase tracking-widest z-10 text-right lg:absolute lg:right-8 xl:right-14 lg:top-14">
+          <div ref={metaRightRef} className="manifesto-meta-down justify-self-end font-mono text-[9px] text-[var(--gold)] uppercase tracking-widest z-10 text-right lg:absolute lg:right-6 xl:right-14 lg:top-14">
             <div className="p-2 border-r border-[var(--gold-border)] bg-[var(--bg)]/95 rounded-l">
               <span className="block text-[var(--muted)] text-[8px]">{m.metaRightLabel}</span>
               {m.metaRightValue}
@@ -160,7 +160,7 @@ export function BrandManifesto() {
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)]" />
         </span>
 
-        <blockquote className="mt-8 max-w-3xl lg:max-w-xl xl:max-w-2xl font-serif text-2xl leading-relaxed italic sm:text-3xl lg:text-4xl space-y-2 text-[var(--ink)]">
+        <blockquote className="mt-8 max-w-3xl lg:max-w-md xl:max-w-2xl font-serif text-2xl leading-relaxed italic sm:text-3xl lg:text-4xl space-y-2 text-[var(--ink)]">
           <span ref={line1Ref} className="manifesto-line-1 block">
             {m.quoteLine1}
           </span>
@@ -179,7 +179,7 @@ export function BrandManifesto() {
           </span>
         </blockquote>
 
-        <p className="mt-8 max-w-xl font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)]">
+        <p className="mt-8 max-w-xl lg:max-w-md xl:max-w-xl font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)]">
           {m.paragraph}
         </p>
 
@@ -191,14 +191,14 @@ export function BrandManifesto() {
         </div>
 
         <div className="mt-10 grid w-full grid-cols-1 gap-3 text-left sm:grid-cols-[1fr_auto] items-end lg:contents">
-          <div ref={metaLeftRef} className="manifesto-meta-up justify-self-start font-mono text-[9px] text-[var(--gold)] uppercase tracking-widest z-10 lg:absolute lg:left-8 xl:left-14 lg:bottom-14">
+          <div ref={metaLeftRef} className="manifesto-meta-up justify-self-start font-mono text-[9px] text-[var(--gold)] uppercase tracking-widest z-10 lg:absolute lg:left-6 xl:left-14 lg:bottom-14">
             <div className="p-2 border-l border-[var(--gold-border)] bg-[var(--bg)]/95 rounded-r">
               <span className="block text-[var(--muted)] text-[8px]">{m.metaLeftLabel}</span>
               {m.metaLeftValue}
             </div>
           </div>
 
-          <div ref={card2Ref} className="manifesto-card-up w-full max-w-[224px] justify-self-end p-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 shadow-2xl z-20 lg:w-56 lg:p-3.5 lg:absolute lg:right-8 xl:right-14 lg:bottom-14">
+          <div ref={card2Ref} className="manifesto-card-up w-full max-w-[224px] justify-self-end p-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 shadow-2xl z-20 lg:w-52 xl:w-56 lg:p-3.5 lg:absolute lg:right-6 xl:right-14 lg:bottom-14">
             <div className="h-24 sm:h-26 rounded-xl bg-[var(--bg)] border border-[var(--line)] flex flex-col justify-between p-3 relative overflow-hidden">
               <div className="flex justify-between items-center font-mono text-[8px] text-[var(--muted)]">
                 <span>{m.card2Header}</span>

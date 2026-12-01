@@ -112,14 +112,14 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
 
   function renderRail(activeIndex: number) {
     return (
-      <div className="flex flex-col justify-center px-5 pt-5 pb-2 sm:px-8 sm:pt-7 lg:col-span-4 lg:px-12 lg:py-10">
+      <div className="story-panel-rail flex flex-col justify-center px-5 pt-5 pb-2 sm:px-8 sm:pt-7 lg:col-span-4 lg:px-12 lg:py-10">
         <h2 className="font-serif text-2xl leading-tight sm:text-3xl lg:text-4xl">
           {sc.title}
         </h2>
         <p className="mt-1.5 sm:mt-3 max-w-xs font-sans text-xs leading-relaxed opacity-70">
           {sc.subtitle(product.name)}
         </p>
-        <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 lg:mt-8 lg:flex-col lg:gap-3">
+        <ul className="mt-3 sm:mt-4 max-h-20 overflow-y-auto lg:max-h-none lg:overflow-visible flex flex-wrap gap-x-4 gap-y-1.5 lg:mt-8 lg:flex-col lg:gap-3">
           {steps.map((step, i) => (
             <li key={`${step.layer}-${step.note}`} className="flex items-baseline gap-2 lg:gap-3">
               <span className="w-auto lg:w-10 shrink-0 font-mono text-[9px] uppercase tracking-wider opacity-50">
@@ -147,13 +147,13 @@ export function NoteStoryScrollytelling({ product }: NoteStoryScrollytellingProp
     return (
       <div
         suppressHydrationWarning
-        className="story-stage-compact relative h-[min(78dvh,640px)] overflow-hidden rounded-2xl sm:h-[82dvh] lg:h-[85vh]"
+        className="story-stage-compact relative h-[min(80dvh,640px)] overflow-hidden rounded-2xl sm:h-[82dvh] lg:h-[85vh]"
         style={{ backgroundColor: palette.background, color: palette.foreground }}
       >
         <NoteStorySky sunProgress={progress} />
-        <div className="relative grid h-full min-h-[400px] grid-cols-1 grid-rows-[auto_1fr] lg:min-h-[520px] lg:grid-cols-12 lg:grid-rows-none">
+        <div className="story-panel-grid relative grid h-full min-h-0 grid-cols-1 grid-rows-[auto_1fr] lg:min-h-[520px] lg:grid-cols-12 lg:grid-rows-none">
           {renderRail(activeIndex)}
-          <div className="flex items-center px-5 pb-16 sm:px-8 sm:pb-20 lg:col-span-8 lg:px-16 lg:pb-0">
+          <div className="story-panel-stage flex min-h-0 items-center overflow-y-auto px-5 pb-10 sm:px-8 sm:pb-14 lg:col-span-8 lg:overflow-visible lg:px-16 lg:pb-0">
             <NoteStoryStage story={step.story} />
           </div>
         </div>

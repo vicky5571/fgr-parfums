@@ -137,7 +137,7 @@ export function VideoStoryHero({ acts }: { acts?: HeroActConfig[] }) {
         <div className="absolute inset-0 bg-black/45 z-10 pointer-events-none" />
 
         {/* Storytelling Content Layer */}
-        <div className="page-container hero-stage-shell safe-bottom relative z-20 h-full flex flex-col justify-between pt-20 pb-8 sm:pb-12">
+        <div className="page-container hero-stage-shell relative z-20 h-full flex flex-col justify-between pt-20 pb-8 sm:pb-12">
 
           {/* Grid Stack: All acts occupy identical physical cell, centered vertically */}
           <div className="grid grid-cols-1 w-full max-w-2xl my-auto">
