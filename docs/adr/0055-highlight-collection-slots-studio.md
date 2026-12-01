@@ -1,6 +1,6 @@
 # ADR-0055: Curated Highlight Collection Slots Schema & Backoffice Studio (`/admin/highlights`)
 
-- **Status:** Accepted (`Checkpoint 1` Approved — Option 1 Selected)
+- **Status:** Accepted & Implemented (`Checkpoint 1` Approved — Option 1 Shipped `5159f20` + `6db2a34`)
 - **Date:** 2026-12-01
 - **Deciders:** User & Antigravity AI
 - **Refs:** ADR-0006, ADR-0009, ADR-0040, ADR-0041, ADR-0042, ADR-0043, ADR-0047, ADR-0051
@@ -58,14 +58,17 @@ We adopt **Option 1: Fixed 4-Slot `public.highlight_slots` Table + `/admin/highl
 1. **SSOT Domain Types (`src/types/highlight.ts` -> re-exported from [src/types/index.ts](../../src/types/index.ts)):**
    - Author slot configuration types (`HighlightSlotId = 1 | 2 | 3 | 4`, `HighlightLocaleCopy`, `HighlightSlotConfig`, `HighlightSlotUpdateInput`) in a dedicated type file so `src/types/index.ts` stays `< 250` LOC.
 2. **PostgreSQL `public.highlight_slots` Schema & RLS (`supabase/migrations/20261201000001_create_highlight_slots.sql` + [dashboard-bootstrap.sql](../../supabase/dashboard-bootstrap.sql)):**
-   - Fixed rows `id SMALLINT PRIMARY KEY CHECK (id BETWEEN 1 AND 4)` with nullable FK `product_id UUID REFERENCES public.products(id) ON DELETE SET NULL`, `journal_id UUID REFERENCES public.journal_articles(id) ON DELETE SET NULL`, `is_enabled BOOLEAN`, optional `hero_image_override TEXT` / `ambient_accent TEXT`, EN/ID text fields (`chapter_badge_*`, `tagline_*`, `story_prose_*`), `updated_at` trigger, and indexes `idx_highlight_slots_product_id` / `idx_highlight_slots_journal_id`.
+   - Fixed rows `id SMALLINT PRIMARY KEY CHECK (id BETWEEN 1 AND 4)` with nullable FK `product_id UUID REFERENCES public.products(id) ON DELETE SET NULL`, `journal_id UUID REFERENCES public.journal_articles(id) ON DELETE SET NULL`, `is_enabled BOOLEAN`, EN/ID text fields (`chapter_badge_*`, `tagline_*`, `story_prose_*`), `updated_at` trigger, and indexes `idx_highlight_slots_product_id` / `idx_highlight_slots_journal_id`.
+   - Idempotent slug-resolved seed sets `is_enabled` dynamically via `EXISTS (SELECT 1 FROM public.products p WHERE p.slug = s.product_slug)` so missing demo products start cleanly disabled (`product_id = NULL, is_enabled = false`).
    - RLS: public `SELECT` (`TO anon, authenticated` `USING (true)`), backoffice `INSERT` / `UPDATE` (`TO authenticated` requiring `COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin')`), `REVOKE DELETE`.
-3. **Storefront Live Resolution & Caching ([src/lib/highlight-data.ts](../../src/lib/highlight-data.ts) & [storefront-cache.ts](../../src/lib/storefront-cache.ts)):**
-   - Expose pure resolver combining slot config + active catalog products (`products.is_active = true`) + published journal essays (`is_published = true`) with `'use cache'` (`cacheTag('highlights')`, `'products'`, `'journal'`).
+3. **Client/Server Module Split, Storefront Live Resolution & Caching (`src/lib/highlight-{defaults,validation,resolver,data}.ts` & [storefront-cache.ts](../../src/lib/storefront-cache.ts)):**
+   - Isolate client-safe seeded constants (`highlight-defaults.ts`) and pure live join resolution (`highlight-resolver.ts`) from server/Supabase CRUD (`highlight-data.ts`) so client bundles (`ProductHighlightShowcase.tsx`, `HighlightPreviewPane.tsx`, `mock-data.ts`) never pull `supabase/server.ts` (`next/headers`).
+   - Detect both Postgres `42P01` and PostgREST `PGRST205` missing-table responses (`isMissingHighlightTableError`), remap pre-migration fallback slots onto real DB UUIDs (`remapFallbackSlotsToEntities`), and expose `getCachedHighlightStories()` (`'use cache'`, `cacheTag('highlights', 'products', 'journal')`).
    - Save/delete/toggle actions across highlights (`saveHighlightSlotAction`), catalog (`src/actions/catalog.ts`), and journal (`src/actions/journal.ts`) call `updateTag('highlights')` alongside existing tags so `/` stays `○` Static while syncing immediately on product price/image/status edits.
-4. **Backoffice Studio (`/admin/highlights`) & SSOT De-Duplication:**
-   - Add `HIGHLIGHTS` tab in `AdminHeaderTabs.tsx`, backed by modular UI components (`< 250` LOC each) reusing `HighlightSlideStage` for instant preview and zero-key MyMemory draft auto-translate.
-   - Replace the disconnected `"Feature in Highlight Collection"` placebo checkbox UX in [BasicInfoFields.tsx](../../src/components/admin/form/BasicInfoFields.tsx) cleanly (exact transition UX to be locked at Checkpoint 2 Spec review) and display active slot indicators inside [CatalogTable.tsx](../../src/components/admin/CatalogTable.tsx).
+4. **Backoffice Studio (`/admin/highlights`) & Product-Detail Copy Sync:**
+   - Add `HIGHLIGHTS` tab in `AdminHeaderTabs.tsx`, backed by modular `< 220` LOC components (`HighlightEditorClient`, `HighlightSlotSelector`, `HighlightActionToolbar`, `HighlightPickerCard`, `HighlightLocaleColumn`, `HighlightPreviewPane`) with zero-key MyMemory draft translation (`mymemory-translate.ts`) and full-width `HighlightSlideStage` preview (`LanguageContext.Provider` override).
+   - Map `tagline_*` / `story_prose_*` UI fields to **Short Tagline** & **Full Description** (`160` / `600` char caps), automatically syncing from selected `Product` detail (`applyProductCopyToSlot`) while preserving `chapterBadge` and providing a per-locale **Reset to Default** button (`deriveProductDefaultCopy`).
+   - Replace the disconnected `"Feature in Highlight Collection"` checkbox in [BasicInfoFields.tsx](../../src/components/admin/form/BasicInfoFields.tsx) with a Studio action link (retaining `isFeatured` pass-through in `ProductFormCoordinator.tsx`) and display clickable `Slot 01..04` pills inside [CatalogTable.tsx](../../src/components/admin/CatalogTable.tsx).
 
 ---
 

@@ -1,7 +1,7 @@
 # Specification: Curated Highlight Collection Slots Schema & Backoffice Studio
 
 - **Date:** 2026-12-01
-- **Status:** Approved Scope (`Checkpoint 2`) — Locked Contract
+- **Status:** Implemented & Verified (`5159f20` + `6db2a34`) — Locked Contract
 - **ADR:** [ADR-0055](../../adr/0055-highlight-collection-slots-studio.md)
 - **Specs Directory:** [README.md](README.md)
 
@@ -72,7 +72,7 @@ CREATE POLICY "Backoffice updates highlight slots"
 REVOKE DELETE ON public.highlight_slots FROM anon, authenticated;
 GRANT ALL ON public.highlight_slots TO service_role;
 ```
-- **Idempotent Seed Lookup:** Inserts 4 initial slots resolving `product_id` and `journal_id` by existing `slug` (`sello-cendana`, `noir-mystique`, `crimson-amber`, `priyayi-heritage` -> `NULL` safely if product slug absent in fresh DB) with `ON CONFLICT (id) DO NOTHING`.
+- **Idempotent Seed Lookup:** Inserts 4 initial slots resolving `product_id` and `journal_id` by existing `slug` (`sello-cendana`, `noir-mystique`, `crimson-amber`, `priyayi-heritage` -> `NULL` safely if product slug absent in fresh DB), setting `is_enabled` dynamically via `EXISTS (SELECT 1 FROM public.products p WHERE p.slug = s.product_slug)` with `ON CONFLICT (id) DO NOTHING`.
 
 ---
 
@@ -115,22 +115,23 @@ export interface HighlightSaveResult {
 ```
 Extend `ProductHighlightStory` in `src/types/index.ts` (or move + re-export if needed so `src/types/index.ts` stays `< 250` LOC) with optional `slotId?: HighlightSlotId` and `locales?: Record<AppLanguage, HighlightLocaleCopy>`.
 
-### 2.2 Pure Validation & Resolver (`src/lib/highlight-validation.ts` & `src/lib/highlight-data.ts`)
-- **`HIGHLIGHT_FIELD_LIMITS`:** `chapterBadge: 48`, `tagline: 120`, `storyProse: 360`.
+### 2.2 Pure Validation, Product Copy Sync & Resolver (`highlight-validation.ts`, `highlight-resolver.ts`, `highlight-defaults.ts`, `highlight-data.ts`)
+- **`HIGHLIGHT_FIELD_LIMITS`:** `chapterBadge: 48`, `tagline: 160`, `storyProse: 600`.
 - **`parseHighlightSlotParam(raw?: string | string[]): HighlightSlotId`:** Safely parses `?slot=1..4`, defaulting to `1`.
+- **`deriveProductDefaultCopy(product)` & `applyProductCopyToSlot(slot, product)`:** Extracts trimmed/capped `Short Tagline` (`product.tagline`) and `Full Description` (`product.description`) so choosing a fragrance automatically fills both `EN` & `ID` slot copy while preserving `chapterBadge` (or resets per-locale copy via **Reset to Default**).
 - **`normalizeHighlightSlotUpdateInput(input)`:**
   - Enforces valid `id IN (1, 2, 3, 4)` and trims `chapterBadge`, `tagline`, `storyProse` per `AppLanguage` within character caps.
   - Validates `productId` / `journalId` as trimmed non-empty IDs or `null` (when live Supabase mode is configured, `saveHighlightSlotInDatabase` also requires valid UUIDs or `null`).
   - Rejects `isEnabled === true && productId === null` (`"Select an active fragrance before enabling this showcase slot."`).
-- **`resolveLiveHighlightStories(slots, products, articles)`:**
+- **`resolveLiveHighlightStories(slots, products, articles)` (in `src/lib/highlight-resolver.ts`):**
   - Keeps only slots with `slot.isEnabled === true` whose linked `productId` matches a live active product (`product.isActive === true`), ordered by `slot.id ASC`.
   - Sets `chapterNumber: \`0${visibleIndex + 1} / 0${visibleCount}\`` (dynamic denominator `N`!).
   - Derives live values from `product`: `slug`, `name`, `priceFormatted` (`formatRupiah(getStartingPrice(product.variants))`), `volumeLabel` (`Eau de Parfum · ${primarySize}`), `heroImage` / `thumbnailImage` (primary `product.images`), `accords` (`top + middle + base` first 3 unique notes joined by ` · `, or empty), and `ambientAccent = getProductThemeColor(product)` + paired dark canvas `ambientBg` derived deterministically via `deriveDarkCanvasFromAccent(ambientAccent)`.
-  - Links `journalSlug` only if `slot.journalId` matches a `journal_articles` entry where `isPublished === true`.
-  - Resolves localized text per `en` and `id`: prefers trimmed `slot.locales[lang].chapterBadge` (defaulting to `'CHAPTER ONE' .. 'CHAPTER FOUR'` / `'BABAK SATU' .. 'BABAK EMPAT'`), `tagline` (fallback `product.tagline || ''`), and `storyProse` (fallback `product.description`).
-- **Backwards Compatibility & Dual-Mode Data (`highlight-data.ts`):**
-  - Keep synchronous `HIGHLIGHT_STORIES` + `getHighlightStories()` intact for offline seed & `tests/catalog.test.ts`.
-  - Add `getHighlightSlotConfigs(): Promise<HighlightSlotConfig[]>`, `fetchLiveHighlightStories(): Promise<ProductHighlightStory[]>`, and `saveHighlightSlotInDatabase(input)` with `memoryHighlightStore` fallback when Supabase is unconfigured (when Supabase IS configured and `0` active enabled slots resolve, `fetchLiveHighlightStories()` returns `[]` so `#highlight-showcase` hides instead of showing stale mock slugs!).
+  - Links `journalSlug` only if `slot.journalId` matches a `journal_articles` entry where `isPublished !== false`.
+  - Resolves localized text per `en` and `id`: prefers trimmed `slot.locales[lang].chapterBadge` (defaulting to `CHAPTER ONE .. CHAPTER FOUR` / `BABAK SATU .. BABAK EMPAT`), `tagline` (fallback `product.tagline || ''`), and `storyProse` (fallback `product.description`).
+- **Client/Server Isolation, Pre-Migration Detection & Dual-Mode Data (`highlight-defaults.ts`, `highlight-data.ts`):**
+  - Keep synchronous `HIGHLIGHT_STORIES` (exported from `src/lib/highlight-defaults.ts` and re-exported by `highlight-data.ts` + `mock-data.ts` so client bundles avoid pulling `supabase/server.ts`) and `getHighlightStories()`.
+  - Add `isMissingHighlightTableError` (`PGRST205` & `42P01`), `remapFallbackSlotsToEntities`, `getHighlightSlotConfigsWithStatus`, `getHighlightSlotConfigs`, `fetchLiveHighlightStories`, and `saveHighlightSlotInDatabase` with `memoryHighlightStore` fallback when Supabase is unconfigured (when Supabase IS configured and live rows exist with `0` active enabled slots, `fetchLiveHighlightStories()` returns `[]` so `#highlight-showcase` hides instead of rendering stale mock slugs; when `public.highlight_slots` is missing pre-migration, fallback slots remap cleanly by slug onto real DB UUIDs so non-UUID mock IDs never leak into `/admin/highlights`).
 
 ### 2.3 Shared Translation & Server Actions
 - Extract `src/lib/mymemory-translate.ts` (`translateSegmentWithMyMemory`) from `src/lib/hero-translate.ts` so both `hero-translate.ts` and new `src/lib/highlight-translate.ts` share identical HTTP timeout, HTML entity decoding, and `MYMEMORY WARNING` / 429 guards.
@@ -152,9 +153,9 @@ Extend `ProductHighlightStory` in `src/types/index.ts` (or move + re-export if n
 
 ### 3.2 Backoffice Studio (`/admin/highlights` + Catalog Integration)
 - **`AdminHeaderTabs.tsx`:** Add 7th tab `{ href: '/admin/highlights', label: labels.highlights, active: pathname.startsWith('/admin/highlights') }`.
-- **Modular Admin Components (`< 250` LOC each, reusing `Hero` patterns):**
-  - `src/app/admin/highlights/page.tsx`: Reads `searchParams.slot` inside `<Suspense>` -> `parseHighlightSlotParam(...)`, loads `Promise.all([getHighlightSlotConfigs(), fetchLiveProductsAdmin(), fetchAllArticlesAdmin()])`, renders `HighlightEditorClient`.
-  - `src/components/admin/highlights/HighlightEditorClient.tsx`: Slot `01..04` selector pills, active status indicator (`Active / Disabled / Hidden: Archived Product / No Product`), product picker `<Select>` + optional journal essay `<Select>` (only published or currently assigned), enable switch, side-by-side ID/EN columns with `Auto-Translate ID -> EN` / `EN -> ID` + character limits + draft badge, Save button, and right-hand **Live Showcase Preview** wrapping `<HighlightSlideStage hideQuickEdit />` with EN/ID toggle.
+- **Modular Admin Components (`< 220` LOC each, reusing `Hero` patterns):**
+  - `src/app/admin/highlights/page.tsx`: Reads `searchParams.slot` inside `<Suspense>` -> `parseHighlightSlotParam(...)`, loads `Promise.all([getHighlightSlotConfigsWithStatus(), fetchAdminProducts(), fetchLiveArticles({ includeDrafts: true })])`, remaps pre-migration fallback slots via `remapFallbackSlotsToEntities`, and renders `HighlightEditorClient`.
+  - `src/components/admin/highlights/{HighlightEditorClient,HighlightSlotSelector,HighlightActionToolbar,HighlightPickerCard,HighlightLocaleColumn,HighlightPreviewPane}.tsx`: Slot `01..04` selector cards with active/archived/disabled indicators, top `migrationMissing` alert when `PGRST205` is active, product picker `<Select>` (auto-syncing `Short Tagline` & `Full Description` on selection change) + optional journal essay `<Select>`, enable toggle, side-by-side `ID`/`EN` columns with per-column **Reset to Default** buttons (`deriveProductDefaultCopy`), `Auto-Translate ID -> EN` / `EN -> ID`, bottom inline `role="status"` feedback above **Save Slot & Publish**, and full-width **Live Showcase Preview** wrapping `<HighlightSlideStage hideQuickEdit />` in a `LanguageContext.Provider` override for `EN`/`ID`.
 - **`CatalogTable.tsx` & `BasicInfoFields.tsx`:**
   - `AdminPage` passes highlight slots (`highlightSlots`) to `CatalogTable.tsx`, showing a gold pill badge (`Slot 01..04` clickable link to `/admin/highlights?slot=N`) alongside active products; removes zero-visibility guessing.
   - Replace the non-functional checkbox `"Feature in Highlight Collection"` in `BasicInfoFields.tsx` with a compact contextual notice / link (`"Manage Homepage Highlight Collection -> /admin/highlights"`) while preserving `isFeatured` field passthrough cleanly in `ProductFormCoordinator.tsx` (`catalog-mutations.ts`) so existing DB rows & `<Image priority>` behavior suffer zero regression.

@@ -59,6 +59,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0052](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0052-product-detail-admin-edit-quick-access.md) | Storefront Product Detail & Catalog Admin Edit Quick-Access Button & Shared Backoffice Auth Singleton | Accepted & Implemented |
 | [0053](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0053-journal-admin-edit-quick-access.md) | Journal Quick-Edit Admin Button & Shared Polymorphic Quick-Edit Primitive | Accepted (`Checkpoint 1`) |
 | [0054](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0054-homepage-hero-admin-edit-quick-access.md) | Homepage Scrollytelling Hero Admin Quick-Edit Button & Act Deep-Linking | Accepted (`Checkpoint 1`) |
-| [0055](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0055-highlight-collection-slots-studio.md) | Curated Highlight Collection Slots Schema & Backoffice Studio (`/admin/highlights`) | Accepted (`Checkpoint 1`) |
+| [0055](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0055-highlight-collection-slots-studio.md) | Curated Highlight Collection Slots Schema & Backoffice Studio (`/admin/highlights`) | Accepted & Implemented |
 
 

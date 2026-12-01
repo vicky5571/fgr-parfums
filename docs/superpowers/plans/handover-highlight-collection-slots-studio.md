@@ -1,6 +1,6 @@
 # Handover: Curated Highlight Collection Slots Schema & Backoffice Studio
 
-- **Status:** Execution-Ready (`Planning-Only Session Complete`)
+- **Status:** Implemented & Verified (`5159f20` + `6db2a34`)
 - **Date:** 2026-12-01
 - **ADR:** `docs/adr/0055-highlight-collection-slots-studio.md`
 - **Spec:** `docs/superpowers/specs/2026-12-01-highlight-collection-slots-studio-design.md`
@@ -185,9 +185,10 @@ Create `supabase/migrations/20261201000001_create_highlight_slots.sql` using sch
 ---
 
 ## 5. Acceptance Criteria Checklist
-- [ ] Editing product price, title, tagline, description, or photo in `/admin` immediately syncs on Homepage `#highlight-showcase` (no stale hardcoded `Rp 189.000` mock data).
-- [ ] Archiving a highlighted product (`is_active = false`) removes it from `/` with renumbered `01 / N` chapters and flags a warning in `/admin/highlights`.
-- [ ] `/admin/highlights` enforces `1–4` slots, lets curators reorder/assign products, link essays, translate EN/ID via zero-key MyMemory, and inspect live `<HighlightSlideStage hideQuickEdit />` preview.
-- [ ] `CatalogTable.tsx` displays `Slot 01..04` pills linking cleanly into `/admin/highlights?slot=N`; `BasicInfoFields.tsx` no longer shows a broken placebo checkbox.
-- [ ] Homepage `/` stays `○` Static; all files stay `< 250` LOC (`src/types/index.ts < 245` LOC); zero emojis.
-- [ ] `npm run drift:check`, `npm test`, and `npm run build:check` all pass cleanly.
+- [x] Editing product price, title, tagline, description, or photo in `/admin` immediately syncs on Homepage `#highlight-showcase` (no stale hardcoded `Rp 189.000` mock data).
+- [x] Choosing a fragrance in `/admin/highlights` auto-populates `Short Tagline` and `Full Description` from product detail with per-locale `Reset to Default` buttons.
+- [x] Archiving a highlighted product (`is_active = false`) removes it from `/` with renumbered `01 / N` chapters and flags a warning in `/admin/highlights`.
+- [x] `/admin/highlights` enforces `1–4` slots, lets curators reorder/assign products, link essays, translate EN/ID via zero-key MyMemory, surface `PGRST205` migration guidance cleanly, and inspect live `<HighlightSlideStage hideQuickEdit />` preview.
+- [x] `CatalogTable.tsx` displays `Slot 01..04` pills linking cleanly into `/admin/highlights?slot=N`; `BasicInfoFields.tsx` no longer shows a broken placebo checkbox.
+- [x] Homepage `/` stays `○` Static; all files stay `< 250` LOC (`src/types/index.ts` `236` LOC); zero emojis.
+- [x] `npm run drift:check`, `npm test` (`142/142`), and `npm run build:check` (`41/41` routes) all pass cleanly. *(Operator must still execute `supabase/migrations/20261201000001_create_highlight_slots.sql` on live Supabase before live writes persist.)*
