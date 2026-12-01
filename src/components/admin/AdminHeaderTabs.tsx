@@ -24,9 +24,9 @@ export function AdminHeaderTabs() {
     { href: '/admin/notes', label: labels.notes, active: isNotes },
     { href: '/admin/vessels', label: labels.vessels, active: isVessels },
     { href: '/admin/journal', label: labels.journal, active: isJournal },
-    { href: '/admin/users', label: labels.users, active: isUsers },
     { href: '/admin/hero', label: labels.hero, active: isHero },
     { href: '/admin/highlights', label: labels.highlights, active: isHighlights },
+    { href: '/admin/users', label: labels.users, active: isUsers },
   ];
 
   return (
