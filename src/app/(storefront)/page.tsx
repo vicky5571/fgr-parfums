@@ -1,9 +1,10 @@
 import React, { Suspense } from 'react';
-import { selectGuideArticles } from '../../lib/journal.ts';
+import { resolveGuideShowcaseArticles } from '../../lib/guide-resolver.ts';
 import {
   getCachedHeroActs,
   getCachedHighlightStories,
   getCachedLiveArticles,
+  getCachedOlfactoryGuideConfig,
 } from '../../lib/storefront-cache.ts';
 import { ApothecaryTicker } from '../../components/common/ApothecaryTicker.tsx';
 import { VideoStoryHero } from '../../components/home/VideoStoryHero.tsx';
@@ -23,14 +24,21 @@ async function HomeHighlightsSection() {
 }
 
 async function HomeEditorialSections() {
-  const articles = await getCachedLiveArticles();
-  const guideArticles = selectGuideArticles(articles, 3);
+  const [articles, guideMeta] = await Promise.all([
+    getCachedLiveArticles(),
+    getCachedOlfactoryGuideConfig(),
+  ]);
+  const guideArticles = resolveGuideShowcaseArticles({
+    config: guideMeta.config,
+    articles,
+    fromFallback: guideMeta.fromFallback,
+  });
   const latestArticle = articles[0];
 
   return (
     <>
       {/* Beginner Olfactory Guide Section (Rhen-Inspired Dual-Canvas) */}
-      <OlfactoryGuideSection articles={guideArticles} />
+      <OlfactoryGuideSection articles={guideArticles} config={guideMeta.config} />
 
       {/* Editorial Teasers: Journal & Bespoke */}
       <EditorialTeasers latestArticle={latestArticle} />

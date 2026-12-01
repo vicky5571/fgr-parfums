@@ -234,3 +234,15 @@ export type {
   HighlightTranslateResult,
   ProductHighlightStory,
 } from './highlight.ts';
+export { OLFACTORY_GUIDE_SLOT_NUMBERS } from './guide.ts';
+export type {
+  OlfactoryGuideSlotNumber,
+  OlfactoryGuideLocaleCopy,
+  OlfactoryGuideSlotIds,
+  OlfactoryGuideConfig,
+  OlfactoryGuideUpdateInput,
+  OlfactoryGuideSaveResult,
+  OlfactoryGuideTranslateInput,
+  OlfactoryGuideTranslateResult,
+  OlfactoryGuideLoadResult,
+} from './guide.ts';

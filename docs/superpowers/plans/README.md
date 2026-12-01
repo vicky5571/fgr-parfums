@@ -41,4 +41,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Homepage Scrollytelling Hero Admin Quick-Edit Button & Act Deep-Linking](handover-homepage-hero-admin-edit-quick-access.md)
 - [2026-12-01: Curated Highlight Collection Slots Schema & Backoffice Studio](2026-12-01-highlight-collection-slots-studio.md)
 - [Handover: Curated Highlight Collection Slots Schema & Backoffice Studio](handover-highlight-collection-slots-studio.md)
+- [2026-12-02: Homepage Olfactory Guide Curation & Bilingual Settings](2026-12-02-olfactory-guide-admin-curation.md)
+- [Handover: Homepage Olfactory Guide Curation & Bilingual Settings](handover-olfactory-guide-admin-curation.md)
 

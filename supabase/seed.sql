@@ -302,3 +302,25 @@ FROM (
   chapter_badge_en, chapter_badge_id, tagline_en, tagline_id, story_prose_en, story_prose_id
 )
 ON CONFLICT (id) DO NOTHING;
+
+-- 9. Seed Singleton Homepage Olfactory Guide Settings (id = 1)
+INSERT INTO public.olfactory_guide_settings (
+  id, eyebrow_en, eyebrow_id, heading_en, heading_id, body_en, body_id,
+  cta_label_en, cta_label_id, cta_href,
+  slot_1_article_id, slot_2_article_id, slot_3_article_id
+)
+SELECT
+  1,
+  'Olfactory Guide',
+  'Panduan Olfaktori',
+  'New to fine perfumery?',
+  'Baru mengenal dunia parfum?',
+  'Explore the difference between Eau de Parfum & Extrait, the fragrance pyramid structure, and the art of choosing a signature scent that melts seamlessly into your skin.',
+  'Pelajari perbedaan Eau de Parfum & Extrait, struktur piramida aroma, serta seni memilih wangi yang paling menyatu dengan kulitmu.',
+  'Open Fragrance Guide',
+  'Buka Panduan Parfum',
+  '/journal',
+  (SELECT id FROM public.journal_articles WHERE slug = 'memilih-edp-vs-extrait' LIMIT 1),
+  (SELECT id FROM public.journal_articles WHERE slug = 'arsitektur-piramida-wewangian' LIMIT 1),
+  (SELECT id FROM public.journal_articles WHERE slug = 'seni-ritual-aplikasi-parfum' LIMIT 1)
+ON CONFLICT (id) DO NOTHING;

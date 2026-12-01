@@ -3,7 +3,15 @@
 All notable architectural and feature updates to FGR Parfums are documented here with Spec/Plan/ADR traceability.
 
 ## [2026-12-02]
-### Changed
+### Added & Changed
+- **Homepage Olfactory Guide Curation & Bilingual Settings (`public.olfactory_guide_settings`, `/admin/journal/guide`, `/`):**
+  - Added singleton migration `supabase/migrations/20261202000001_create_olfactory_guide_settings.sql` (`id = 1`, EN/ID intro copy & CTA route columns, 3 indexed nullable FK columns `slot_1_article_id..slot_3_article_id` `ON DELETE SET NULL`, `updated_at` trigger, public read + `admin`/`superadmin` write RLS, slug-resolved seed) and synced `supabase/dashboard-bootstrap.sql` & `supabase/seed.sql`.
+  - Added `src/types/guide.ts` (re-exported via `src/types/index.ts`), `guide-validation.ts` (`40/90/280/40` caps, `sanitizeHeroHref`, uniqueness & UUID validation), `guide-translate.ts` (`translateSegmentWithMyMemory`), `guide-defaults.ts`, `guide-resolver.ts` (`Option A` sequential curation via `resolveGuideShowcaseArticles` without algorithmic backfill, keeping Draft/deleted slots hidden cleanly), and `guide-data.ts` (`PGRST205`/`42P01` fallback & memory store).
+  - Wired `getCachedOlfactoryGuideConfig()` (`'use cache'`, `cacheTag('olfactory-guide')`) in `storefront-cache.ts`, `saveOlfactoryGuideAction` (with `Published`-only check & `updateTag('olfactory-guide')`) + `translateGuideCopyAction` in `src/actions/guide.ts`, and `updateTag('olfactory-guide')` + `/admin/journal/guide` revalidation in `src/actions/journal.ts`.
+  - Updated `src/app/(storefront)/page.tsx` (`/` preserved `○` Static) and `OlfactoryGuideSection.tsx` (bilingual `resolveGuideCopy`, dynamic `ctaHref`, `hideQuickEdit`, `<AdminQuickEditButton variant="section" href="/admin/journal/guide" />`).
+  - Split `src/lib/i18n/admin-pages.ts` out of `admin-catalog.ts`, added `src/lib/i18n/admin-guide.ts` + extended `admin-journal.ts` & `home.ts`, built `/admin/journal/guide` (`OlfactoryGuideEditorClient`, `GuideIntroFieldsPanel`, `GuideSlotsPanel`, live EN/ID preview), and added `JournalSubNav.tsx` + `Guide 01..03` / `Hidden (Draft)` badges & slot delete warnings to `JournalTable.tsx` while keeping `AdminHeaderTabs.tsx` at 7 top-level tabs.
+  - Added `tests/guide.test.ts` & expanded `tests/i18n.test.ts` (`149/149` tests passing, `0` drift, `next build` exit `0`).
+  - Spec: `docs/superpowers/specs/2026-12-02-olfactory-guide-admin-curation-design.md`, Plan: `docs/superpowers/plans/2026-12-02-olfactory-guide-admin-curation.md`, Refs: `ADR-0056`.
 - **Editorial Nomenclature Unification (`Journal` / `Article` across Storefront & Backoffice):**
   - Unified all EN/ID UI copy across `src/lib/i18n/admin-catalog.ts`, `src/lib/i18n/admin-journal.ts`, `src/lib/i18n/journal-cart.ts`, `src/lib/i18n/admin-highlights.ts`, `src/lib/highlight-data.ts`, and `src/app/admin/highlights/page.tsx` so **`Journal` / `Jurnal`** designates the editorial section/tab (removing `& Essays` / `& Esai`) and **`Article` / `Artikel`** replaces every remaining `Essay` / `Esai` label across both storefront and backoffice views, verified in `tests/i18n.test.ts`.
 

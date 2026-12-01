@@ -95,6 +95,12 @@ test('i18n dictionary: enforces deep structural parity across all storefront and
   assert.equal(idDict.admin.ops.journal.bodyLabel, 'Naskah Narasi Artikel');
   assert.equal(enDict.admin.ops.highlights.picker.journalLabel, 'Linked Journal Article (Optional)');
   assert.equal(idDict.admin.ops.highlights.picker.journalLabel, 'Artikel Jurnal Terkait (Opsional)');
+  assert.equal(enDict.admin.pages.journalGuide.title, 'Homepage Olfactory Guide');
+  assert.equal(idDict.admin.pages.journalGuide.title, 'Panduan Olfaktori Beranda');
+  assert.equal(enDict.admin.ops.guide.saveBtn, 'Save Guide & Publish');
+  assert.equal(idDict.admin.ops.guide.saveBtn, 'Simpan & Publikasikan');
+  assert.equal(enDict.home.guide.editSectionAria, 'Edit Olfactory Guide section & curated articles');
+  assert.equal(idDict.home.guide.editSectionAria, 'Edit bagian Panduan Olfaktori & artikel pilihan');
 });
 
 test('i18n formatters: note usage summary formats in both en and id', () => {

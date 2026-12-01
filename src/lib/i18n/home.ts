@@ -75,6 +75,7 @@ export const HOME_DICTIONARY: Record<AppLanguage, HomeMessages> = {
       heading: 'New to fine perfumery?',
       body: 'Explore the difference between Eau de Parfum & Extrait, the fragrance pyramid structure, and the art of choosing a signature scent that melts seamlessly into your skin.',
       cta: 'Open Fragrance Guide',
+      editSectionAria: 'Edit Olfactory Guide section & curated articles',
       categories: {
         OLFACTIVE_GUIDE: 'OLFACTIVE GUIDE',
         RITUAL: 'RITUAL',
@@ -163,6 +164,7 @@ export const HOME_DICTIONARY: Record<AppLanguage, HomeMessages> = {
       heading: 'Baru mengenal dunia parfum?',
       body: 'Pelajari perbedaan Eau de Parfum & Extrait, struktur piramida aroma, serta seni memilih wangi yang paling menyatu dengan kulitmu.',
       cta: 'Buka Panduan Parfum',
+      editSectionAria: 'Edit bagian Panduan Olfaktori & artikel pilihan',
       categories: {
         OLFACTIVE_GUIDE: 'PANDUAN OLFAKTORI',
         RITUAL: 'RITUAL',

@@ -34,4 +34,5 @@ Format penamaan: `YYYY-MM-DD-<feature>-design.md`.
 - [2026-12-01: Journal Quick-Edit Admin Button & Shared Polymorphic Primitive](2026-12-01-journal-admin-edit-quick-access-design.md)
 - [2026-12-01: Homepage Scrollytelling Hero Admin Quick-Edit Button & Act Deep-Linking](2026-12-01-homepage-hero-admin-edit-quick-access-design.md)
 - [2026-12-01: Curated Highlight Collection Slots Schema & Backoffice Studio](2026-12-01-highlight-collection-slots-studio-design.md)
+- [2026-12-02: Homepage Olfactory Guide Curation & Bilingual Settings](2026-12-02-olfactory-guide-admin-curation-design.md)
 

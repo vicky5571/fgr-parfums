@@ -10,6 +10,7 @@ export type AdminPageSection =
   | 'notes'
   | 'vessels'
   | 'journal'
+  | 'journalGuide'
   | 'users'
   | 'hero'
   | 'highlights'

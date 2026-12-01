@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import type { JournalArticle } from '../../../types/index.ts';
+import type { JournalArticle, OlfactoryGuideSlotNumber } from '../../../types/index.ts';
 import { formatArticleDate } from '../../../lib/journal-utils.ts';
 import { formatReadingTime } from '../../../lib/i18n/journal-cart.ts';
 import { toggleArticlePublishedAction, deleteArticleAction } from '../../../actions/journal.ts';
@@ -11,9 +11,10 @@ import { useLanguage } from '../../../lib/i18n/language-context.ts';
 
 interface JournalTableProps {
   articles: JournalArticle[];
+  guideSlots?: Record<string, OlfactoryGuideSlotNumber>;
 }
 
-export function JournalTable({ articles }: JournalTableProps) {
+export function JournalTable({ articles, guideSlots = {} }: JournalTableProps) {
   const { lang, t } = useLanguage();
   const j = t.admin.ops.journal;
   const catLabels = t.journalCart.journal.categories;
@@ -34,7 +35,11 @@ export function JournalTable({ articles }: JournalTableProps) {
   }
 
   function handleDelete(articleId: string, title: string) {
-    if (!confirm(j.deleteConfirm(title))) {
+    const pinnedSlot = guideSlots[articleId];
+    const confirmMsg = pinnedSlot
+      ? j.deleteConfirmWithGuide(title, pinnedSlot)
+      : j.deleteConfirm(title);
+    if (!confirm(confirmMsg)) {
       return;
     }
     startTransition(async () => {
@@ -78,6 +83,7 @@ export function JournalTable({ articles }: JournalTableProps) {
             ) : (
               filteredArticles.map((article) => {
                 const isPub = article.isPublished !== false;
+                const guideSlot = guideSlots[article.id];
                 return (
                   <tr key={article.id} className="hover:bg-[var(--surface-hover)]/45 transition-colors">
                     <td className="px-5 py-4">
@@ -92,8 +98,22 @@ export function JournalTable({ articles }: JournalTableProps) {
                           />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-serif font-medium text-[var(--ink)] truncate max-w-xs sm:max-w-md">
-                            {article.title}
+                          <div className="flex flex-wrap items-center gap-1.5 max-w-xs sm:max-w-md">
+                            <span className="font-serif font-medium text-[var(--ink)] truncate">
+                              {article.title}
+                            </span>
+                            {guideSlot && (
+                              <Link
+                                href="/admin/journal/guide"
+                                className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider transition hover:opacity-85 ${
+                                  isPub
+                                    ? 'border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold-strong)]'
+                                    : 'border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-text)]'
+                                }`}
+                              >
+                                {isPub ? j.guideBadge(guideSlot) : j.guideDraftBadge(guideSlot)}
+                              </Link>
+                            )}
                           </div>
                           {article.subtitle && (
                             <div className="text-[11px] text-[var(--muted)] truncate max-w-xs sm:max-w-md">

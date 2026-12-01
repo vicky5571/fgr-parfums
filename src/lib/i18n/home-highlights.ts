@@ -66,6 +66,7 @@ export interface HomeMessages {
     heading: string;
     body: string;
     cta: string;
+    editSectionAria: string;
     categories: Record<JournalCategory, string>;
   };
   teasers: {

@@ -11,7 +11,9 @@ import {
 function revalidateAllJournalPaths() {
   updateTag('journal');
   updateTag('highlights');
+  updateTag('olfactory-guide');
   revalidatePath('/admin/journal');
+  revalidatePath('/admin/journal/guide');
   revalidatePath('/admin/highlights');
   revalidatePath('/journal');
   revalidatePath('/journal/[slug]', 'page');

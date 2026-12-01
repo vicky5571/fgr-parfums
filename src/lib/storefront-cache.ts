@@ -1,6 +1,7 @@
 import { cacheTag } from 'next/cache';
 import { getHeroActs } from './hero-data.ts';
 import { fetchLiveHighlightStories } from './highlight-data.ts';
+import { loadOlfactoryGuideWithMeta } from './guide-data.ts';
 import { fetchLiveProducts, fetchLiveProductBySlug } from './catalog.ts';
 import { fetchLiveArticles, fetchLiveArticleBySlug } from './journal.ts';
 import { getAllNotesWithUsage } from './notes-data.ts';
@@ -39,6 +40,13 @@ export async function getCachedLiveArticles() {
   'use cache';
   cacheTag('journal');
   return fetchLiveArticles();
+}
+
+/** Cached cookie-less Olfactory Guide curation & bilingual intro reader. */
+export async function getCachedOlfactoryGuideConfig() {
+  'use cache';
+  cacheTag('olfactory-guide');
+  return loadOlfactoryGuideWithMeta();
 }
 
 /** Cached cookie-less single journal article reader. */
