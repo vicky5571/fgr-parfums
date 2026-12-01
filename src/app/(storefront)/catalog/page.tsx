@@ -1,11 +1,10 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { fetchLiveProducts, getFragranceNotesFromProducts } from '../../lib/catalog.ts';
-import { Header } from '../../components/common/Header.tsx';
-import { ApothecaryTicker } from '../../components/common/ApothecaryTicker.tsx';
-import { SiteFooter } from '../../components/common/SiteFooter.tsx';
-import { CatalogHeroHeader } from '../../components/catalog/CatalogHeroHeader.tsx';
-import { CatalogViewer } from '../../components/catalog/CatalogViewer.tsx';
+import { getFragranceNotesFromProducts } from '../../../lib/catalog.ts';
+import { getCachedLiveProducts } from '../../../lib/storefront-cache.ts';
+import { ApothecaryTicker } from '../../../components/common/ApothecaryTicker.tsx';
+import { CatalogHeroHeader } from '../../../components/catalog/CatalogHeroHeader.tsx';
+import { CatalogViewer } from '../../../components/catalog/CatalogViewer.tsx';
 
 export const metadata: Metadata = {
   title: 'Fragrance Catalog — FGR Parfums',
@@ -13,16 +12,14 @@ export const metadata: Metadata = {
 };
 
 async function CatalogContent() {
-  const products = await fetchLiveProducts();
+  const products = await getCachedLiveProducts();
   const notes = getFragranceNotesFromProducts(products);
   return <CatalogViewer initialProducts={products} notes={notes} />;
 }
 
 export default function CatalogPage() {
-
   return (
-    <div className="min-h-screen bg-[var(--bg)] storefront-aurora storefront-aurora-catalog text-[var(--ink)] transition-colors">
-      <Header />
+    <>
       <ApothecaryTicker />
 
       <main className="w-full pb-24">
@@ -36,8 +33,6 @@ export default function CatalogPage() {
           </Suspense>
         </div>
       </main>
-
-      <SiteFooter />
-    </div>
+    </>
   );
 }

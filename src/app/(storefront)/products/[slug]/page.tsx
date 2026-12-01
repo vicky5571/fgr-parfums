@@ -1,14 +1,12 @@
 import React, { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { fetchLiveProducts, fetchLiveProductBySlug } from '../../../lib/catalog.ts';
-import { ProductGallery } from '../../../components/product/ProductGallery.tsx';
-import { ProductNotesTable } from '../../../components/product/ProductNotesTable.tsx';
-import { NoteStoryScrollytelling } from '../../../components/product/NoteStoryScrollytelling.tsx';
-import { ProductDetailClient } from '../../../components/product/ProductDetailClient.tsx';
-import { ProductDetailHeader } from '../../../components/product/ProductDetailHeader.tsx';
-import { Header } from '../../../components/common/Header.tsx';
-import { SiteFooter } from '../../../components/common/SiteFooter.tsx';
+import { getCachedLiveProducts, getCachedLiveProductBySlug } from '../../../../lib/storefront-cache.ts';
+import { ProductGallery } from '../../../../components/product/ProductGallery.tsx';
+import { ProductNotesTable } from '../../../../components/product/ProductNotesTable.tsx';
+import { NoteStoryScrollytelling } from '../../../../components/product/NoteStoryScrollytelling.tsx';
+import { ProductDetailClient } from '../../../../components/product/ProductDetailClient.tsx';
+import { ProductDetailHeader } from '../../../../components/product/ProductDetailHeader.tsx';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -16,7 +14,7 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = await fetchLiveProductBySlug(slug);
+  const product = await getCachedLiveProductBySlug(slug);
 
   if (!product) {
     return {
@@ -31,7 +29,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export async function generateStaticParams() {
-  const products = await fetchLiveProducts();
+  const products = await getCachedLiveProducts();
   return products.map((p) => ({ slug: p.slug }));
 }
 
@@ -57,7 +55,7 @@ function ProductDetailSkeleton() {
 
 async function ProductDetailContent({ params }: PageProps) {
   const { slug } = await params;
-  const product = await fetchLiveProductBySlug(slug);
+  const product = await getCachedLiveProductBySlug(slug);
 
   if (!product) {
     notFound();
@@ -97,16 +95,10 @@ async function ProductDetailContent({ params }: PageProps) {
 
 export default function ProductDetailPage({ params }: PageProps) {
   return (
-    <div className="min-h-screen bg-[var(--bg)] storefront-aurora storefront-aurora-product text-[var(--ink)] transition-colors">
-      <Header showBackLink />
-
-      <main className="page-container py-8 sm:py-12">
-        <Suspense fallback={<ProductDetailSkeleton />}>
-          <ProductDetailContent params={params} />
-        </Suspense>
-      </main>
-
-      <SiteFooter className="mt-20" />
-    </div>
+    <main className="page-container py-8 sm:py-12 mb-20">
+      <Suspense fallback={<ProductDetailSkeleton />}>
+        <ProductDetailContent params={params} />
+      </Suspense>
+    </main>
   );
 }

@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import type { FragranceNote } from '../types/index.ts';
 import {
   saveNoteToDatabase,
@@ -8,6 +8,8 @@ import {
 } from '../lib/notes-data.ts';
 
 function revalidateAllNotePaths() {
+  updateTag('notes');
+  updateTag('products');
   revalidatePath('/admin/notes');
   revalidatePath('/admin/products/new');
   revalidatePath('/admin/products/[id]/edit', 'page');

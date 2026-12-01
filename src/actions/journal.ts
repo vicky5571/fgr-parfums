@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import type { JournalArticle } from '../types/index.ts';
 import {
   mutateArticlePublishedStatus,
@@ -9,6 +9,7 @@ import {
 } from '../lib/journal.ts';
 
 function revalidateAllJournalPaths() {
+  updateTag('journal');
   revalidatePath('/admin/journal');
   revalidatePath('/journal');
   revalidatePath('/journal/[slug]', 'page');

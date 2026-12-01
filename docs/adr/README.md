@@ -55,5 +55,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0048](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0048-full-deep-rebrand-to-fgr-parfums.md) | Full Deep Rebrand to FGR Parfums Across Codebase, Internal Identifiers & Documentation | Accepted |
 | [0049](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0049-responsive-breakpoint-and-fluid-scale-architecture.md) | Hybrid Fluid Scale, CSS-Driven Responsive Breakpoints & Touch Adaptation | Accepted |
 | [0050](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0050-mobile-masthead-and-floating-bottom-dock.md) | Restored Mobile Brand Masthead & Persistent Floating Bottom Navigation Dock | Accepted |
+| [0051](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0051-persistent-storefront-shell-pending-feedback-and-router-caching.md) | Persistent Storefront Shell Layout, Native Pending Route Feedback & Layered Next.js Caching | Accepted |
 
 

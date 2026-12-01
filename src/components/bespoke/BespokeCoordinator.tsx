@@ -21,6 +21,7 @@ import {
   bespokeReducer,
   createInitialBespokeState,
 } from '../../lib/bespoke-reducer.ts';
+import { useBespokeDraftSync } from './useBespokeDraftSync.ts';
 import { useRecipientDetails } from '../../lib/recipient-store.ts';
 import { BespokeStepperHeader } from './BespokeStepperHeader.tsx';
 import { LiveBottleMockup } from './LiveBottleMockup.tsx';
@@ -42,6 +43,7 @@ export function BespokeCoordinator({
   const { t } = useLanguage();
   const c = t.bespoke.coordinator;
   const [state, dispatch] = useReducer(bespokeReducer, vessels, createInitialBespokeState);
+  useBespokeDraftSync(state, dispatch, activeNotes, vessels);
   const [showMobilePreview, setShowMobilePreview] = useState(false);
   const { recipient, setField } = useRecipientDetails();
 

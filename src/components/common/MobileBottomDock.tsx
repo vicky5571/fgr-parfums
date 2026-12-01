@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { NavLinkPending } from './NavLinkPending.tsx';
 
 export interface MobileNavItem {
   label: string;
@@ -65,12 +66,13 @@ export function MobileBottomDock({ links, hidden = false }: MobileBottomDockProp
           key={link.href}
           href={link.href}
           aria-current={link.active ? 'page' : undefined}
-          className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+          className={`relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
             link.active
               ? 'border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold-strong)] font-semibold'
               : 'border-transparent text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]'
           }`}
         >
+          <NavLinkPending variant="dock" />
           <DockRouteIcon href={link.href} />
           <span className="max-w-full truncate font-mono text-[9px] min-[360px]:text-[10px] uppercase tracking-[0.08em] leading-none">
             {link.label}

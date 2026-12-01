@@ -25,7 +25,8 @@ export type BespokeAction =
   | { type: 'TOGGLE_NOTE'; tier: 'top' | 'heart' | 'base'; noteName: string }
   | { type: 'SET_ACCORD_PROFILE'; profile: BespokeAccordProfile }
   | { type: 'ADJUST_RATIO'; tier: 'top' | 'heart' | 'base'; value: number }
-  | { type: 'SET_PACKAGING'; packaging: BespokePackaging };
+  | { type: 'SET_PACKAGING'; packaging: BespokePackaging }
+  | { type: 'RESTORE_STATE'; state: BespokeState };
 
 export const INITIAL_FORMULA: BespokeFormula = {
   vesselId: 2,
@@ -100,6 +101,8 @@ export function bespokeReducer(state: BespokeState, action: BespokeAction): Besp
       };
     case 'SET_PACKAGING':
       return { ...state, formula: { ...state.formula, boxPackaging: action.packaging } };
+    case 'RESTORE_STATE':
+      return action.state;
     default:
       return state;
   }

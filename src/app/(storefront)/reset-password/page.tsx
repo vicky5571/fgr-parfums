@@ -2,11 +2,9 @@ import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { Header } from '../../components/common/Header.tsx';
-import { SiteFooter } from '../../components/common/SiteFooter.tsx';
-import { ResetCardHeader, ResetPasswordForm } from '../../components/auth/ResetPasswordForm.tsx';
-import { isSupabaseConfigured } from '../../lib/supabase/env.ts';
-import { peekMemoryRecoveryTokenEmail, resolveAuthenticatedActor } from '../../lib/users-data.ts';
+import { ResetCardHeader, ResetPasswordForm } from '../../../components/auth/ResetPasswordForm.tsx';
+import { isSupabaseConfigured } from '../../../lib/supabase/env.ts';
+import { peekMemoryRecoveryTokenEmail, resolveAuthenticatedActor } from '../../../lib/users-data.ts';
 
 export const metadata: Metadata = {
   title: 'Reset Password — FGR Parfums',
@@ -42,19 +40,13 @@ export default function ResetPasswordPage({
   searchParams: Promise<{ token?: string }>;
 }) {
   return (
-    <div className="min-h-screen bg-[var(--bg)] storefront-aurora text-[var(--ink)] flex flex-col transition-colors">
-      <Header />
-
-      <main className="flex-1 flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-md rounded-3xl border border-[var(--line)] bg-[var(--surface)]/90 p-8 backdrop-blur-md [box-shadow:var(--panel-shadow)]">
-          <ResetCardHeader />
-          <Suspense fallback={<div className="h-52 rounded-xl bg-[var(--bg)]/50 animate-pulse" />}>
-            <ResetPasswordContent searchParams={searchParams} />
-          </Suspense>
-        </div>
-      </main>
-
-      <SiteFooter />
-    </div>
+    <main className="flex-1 flex items-center justify-center px-6 py-12">
+      <div className="w-full max-w-md rounded-3xl border border-[var(--line)] bg-[var(--surface)]/90 p-8 backdrop-blur-md [box-shadow:var(--panel-shadow)]">
+        <ResetCardHeader />
+        <Suspense fallback={<div className="h-52 rounded-xl bg-[var(--bg)]/50 animate-pulse" />}>
+          <ResetPasswordContent searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </main>
   );
 }

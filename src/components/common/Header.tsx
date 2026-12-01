@@ -9,6 +9,7 @@ import { ThemeSwitcher } from './ThemeSwitcher.tsx';
 import { AccountNavButton } from './AccountNavButton.tsx';
 import { AdminNavButton } from './AdminNavButton.tsx';
 import { MobileBottomDock } from './MobileBottomDock.tsx';
+import { NavLinkPending } from './NavLinkPending.tsx';
 import { useCart } from '../../lib/cart-store.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
 
@@ -17,8 +18,11 @@ interface HeaderProps {
   isFixed?: boolean;
 }
 
-export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
+export function Header({ showBackLink, isFixed }: HeaderProps) {
   const pathname = usePathname();
+  const resolvedIsFixed = isFixed ?? pathname === '/';
+  const resolvedShowBackLink =
+    showBackLink ?? (pathname.startsWith('/products/') || pathname === '/cart' || pathname === '/account');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { totalCount, isHydrated } = useCart();
   const { t } = useLanguage();
@@ -34,7 +38,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
     <>
     <header
       className={`${
-        isFixed ? 'fixed left-0 right-0' : 'sticky'
+        resolvedIsFixed ? 'fixed left-0 right-0' : 'sticky'
       } top-0 z-30 safe-top border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md text-[var(--ink)] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]`}
     >
       <div className="page-container flex items-center justify-between gap-1 min-[360px]:gap-2 py-3 sm:py-4">
@@ -69,13 +73,14 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
             <Link
               key={link.href}
               href={link.href}
-              className={`group relative py-1 transition-colors ${
+              className={`group relative inline-flex items-center py-1 transition-colors ${
                 link.active
                   ? 'text-[var(--gold)] font-medium'
                   : 'text-[var(--muted)] hover:text-[var(--ink)]'
               }`}
             >
-              {link.label}
+              <span>{link.label}</span>
+              <NavLinkPending variant="underline" />
               <span
                 className={`absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[var(--gold)] origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
                   link.active
@@ -89,7 +94,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1 min-[360px]:gap-1.5 sm:gap-3">
-          {showBackLink && (
+          {resolvedShowBackLink && (
             <Link
               href="/catalog"
               className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors font-medium text-xs hidden lg:inline-block"
@@ -176,11 +181,12 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`font-mono text-xs uppercase tracking-wider py-2 transition-colors ${
+                className={`inline-flex items-center font-mono text-xs uppercase tracking-wider py-2 transition-colors ${
                   link.active ? 'text-[var(--gold)] font-semibold' : 'text-[var(--muted)]'
                 }`}
               >
-                {link.label}
+                <span>{link.label}</span>
+                <NavLinkPending variant="underline" />
               </Link>
             ))}
             <div className="flex items-center justify-between border-t border-[var(--line)] pt-3">
@@ -201,7 +207,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
                 {t.common.itemsCount(isHydrated ? totalCount : 0)}
               </span>
             </Link>
-            {showBackLink && (
+            {resolvedShowBackLink && (
               <Link
                 href="/catalog"
                 onClick={() => setMobileMenuOpen(false)}

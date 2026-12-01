@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import type { BespokeVesselConfig, BespokeVesselUpdateInput } from '../types/index.ts';
 import { updateBespokeVesselInDatabase } from '../lib/bespoke-vessels.ts';
 
@@ -10,6 +10,7 @@ export async function updateBespokeVesselAction(
   try {
     const res = await updateBespokeVesselInDatabase(input);
     if (res.success) {
+      updateTag('bespoke-vessels');
       revalidatePath('/admin/vessels');
       revalidatePath('/bespoke');
     }

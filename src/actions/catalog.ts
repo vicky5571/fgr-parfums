@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import type { AvailabilityStatus } from '../types/index.ts';
 import { isSupabaseConfigured } from '../lib/supabase/env.ts';
 import { resolveDatabaseUuid } from '../lib/supabase/ids.ts';
@@ -15,6 +15,8 @@ import {
 export type { AdminProductInput };
 
 function revalidateAllCatalogPaths() {
+  updateTag('products');
+  updateTag('notes');
   revalidatePath('/admin');
   revalidatePath('/admin/notes');
   revalidatePath('/');

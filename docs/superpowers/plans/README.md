@@ -31,4 +31,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Cross-Breakpoint Responsive Parity & Desktop-Identical Mobile Scrollytelling](handover-responsive-breakpoint-parity.md)
 - [2026-12-01: Restored Mobile Brand Masthead & Persistent Floating Bottom Navigation Dock](2026-12-01-mobile-masthead-and-floating-bottom-dock.md)
 - [Handover: Restored Mobile Brand Masthead & Persistent Floating Bottom Navigation Dock](handover-mobile-masthead-and-floating-bottom-dock.md)
+- [2026-12-01: Persistent Storefront Shell Layout, Native Pending Route Feedback & Layered Caching](2026-12-01-persistent-storefront-shell-and-caching.md)
+- [Handover: Persistent Storefront Shell Layout, Native Pending Route Feedback & Layered Caching](handover-persistent-storefront-shell-and-caching.md)
 
