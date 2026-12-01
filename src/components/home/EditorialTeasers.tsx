@@ -51,7 +51,7 @@ export function EditorialTeasers({ latestArticle }: EditorialTeasersProps) {
               </div>
             </div>
             <Link href="/journal" className={LINK_CLASS}>
-              {teasers.journalCta} <span aria-hidden="true">&nearr;</span>
+              {teasers.journalCta} <span aria-hidden="true">&#8599;</span>
             </Link>
           </div>
 
@@ -73,7 +73,7 @@ export function EditorialTeasers({ latestArticle }: EditorialTeasersProps) {
               </p>
             </div>
             <Link href="/bespoke" className={LINK_CLASS}>
-              {teasers.bespokeCta} <span aria-hidden="true">&nearr;</span>
+              {teasers.bespokeCta} <span aria-hidden="true">&#8599;</span>
             </Link>
           </div>
         </div>

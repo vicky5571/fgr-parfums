@@ -35,14 +35,14 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
         isFixed ? 'fixed left-0 right-0' : 'sticky'
       } top-0 z-30 safe-top border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md text-[var(--ink)] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]`}
     >
-      <div className="page-container flex items-center justify-between gap-1.5 min-[360px]:gap-2 py-3 sm:py-4">
+      <div className="page-container flex items-center justify-between gap-2 py-3 sm:py-4">
         <div className="flex min-w-0 items-center gap-4 lg:gap-6">
           <Link
             href="/"
-            className="inline-flex min-w-0 items-center gap-1.5 min-[360px]:gap-2 sm:gap-3 whitespace-nowrap font-serif text-[11px] min-[360px]:text-sm sm:text-xl font-normal tracking-[0.05em] min-[360px]:tracking-[0.14em] sm:tracking-[0.2em] text-[var(--ink)] transition hover:opacity-80"
+            className="inline-flex min-w-0 items-center gap-2 sm:gap-3 whitespace-nowrap font-serif text-xs min-[360px]:text-sm sm:text-xl font-normal tracking-[0.12em] min-[360px]:tracking-[0.16em] sm:tracking-[0.2em] text-[var(--ink)] transition hover:opacity-80"
           >
             <span
-              className="relative h-6 w-6 min-[360px]:h-7 min-[360px]:w-7 sm:h-9 sm:w-9 shrink-0 overflow-hidden rounded-md border border-[var(--line)] transition-colors"
+              className="relative h-7 w-7 sm:h-9 sm:w-9 shrink-0 overflow-hidden rounded-md border border-[var(--line)] transition-colors"
               aria-hidden="true"
             >
               <Image
@@ -86,7 +86,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1 min-[360px]:gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {showBackLink && (
             <Link
               href="/catalog"
@@ -96,9 +96,11 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
             </Link>
           )}
 
-          <div className="flex items-center gap-1 min-[360px]:gap-2 sm:gap-2.5">
-            <LanguageSwitcher />
-            <span aria-hidden="true" className="h-4 w-px bg-[var(--line)] select-none" />
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="hidden md:flex items-center gap-2 sm:gap-2.5">
+              <LanguageSwitcher />
+              <span aria-hidden="true" className="h-4 w-px bg-[var(--line)] select-none" />
+            </div>
             <ThemeSwitcher />
           </div>
 
@@ -108,11 +110,11 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
           {/* Cart — primary commerce action */}
           <Link
             href="/cart"
-            className="touch-target relative flex h-8 w-8 min-[360px]:h-9 min-[360px]:w-9 sm:h-11 sm:w-11 flex-shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-all hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            className="touch-target relative flex h-9 w-9 sm:h-11 sm:w-11 flex-shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-all hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             aria-label={t.common.cartAria(isHydrated ? totalCount : 0)}
           >
             <svg
-              className="h-[16px] w-[16px] min-[360px]:h-[17px] min-[360px]:w-[17px] sm:h-[18px] sm:w-[18px] stroke-current"
+              className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px] stroke-current"
               viewBox="0 0 24 24"
               fill="none"
               strokeWidth="1.5"
@@ -134,7 +136,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="touch-target md:hidden flex h-8 w-8 min-[360px]:h-9 min-[360px]:w-9 items-center justify-center rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+            className="touch-target md:hidden flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
             aria-label={t.common.nav.openMenuAria}
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -170,7 +172,7 @@ export function Header({ showBackLink = false, isFixed = false }: HeaderProps) {
             <LanguageSwitcher />
           </div>
           <AccountNavButton isMobileDrawer onNavigate={() => setMobileMenuOpen(false)} />
-          <AdminNavButton isMobileDrawer />
+          <AdminNavButton isMobileDrawer onNavigate={() => setMobileMenuOpen(false)} />
           <Link
             href="/cart"
             onClick={() => setMobileMenuOpen(false)}

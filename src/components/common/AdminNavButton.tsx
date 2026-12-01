@@ -10,10 +10,12 @@ import { isAdminAuthUser, isBackofficeRole } from '../../lib/supabase/roles.ts';
 
 export interface AdminNavButtonProps {
   isMobileDrawer?: boolean;
+  onNavigate?: () => void;
 }
 
 export function AdminNavButton({
   isMobileDrawer = false,
+  onNavigate,
 }: AdminNavButtonProps) {
   const pathname = usePathname();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -75,11 +77,12 @@ export function AdminNavButton({
     return (
       <Link
         href="/admin"
+        onClick={onNavigate}
         className="font-mono text-xs uppercase tracking-wider py-2 flex items-center justify-between text-amber-500 hover:text-amber-400 border-t border-[var(--line)] pt-3 transition-colors"
       >
         <span>{t.common.adminBackoffice}</span>
         <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-400">
-          {t.common.adminBadge} &nearr;
+          {t.common.adminBadge} &#8599;
         </span>
       </Link>
     );
@@ -92,7 +95,7 @@ export function AdminNavButton({
       title={t.common.adminAccessTitle}
     >
       <span>{t.common.adminBadge}</span>
-      <span aria-hidden="true">&nearr;</span>
+      <span aria-hidden="true">&#8599;</span>
     </Link>
   );
 }

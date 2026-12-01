@@ -83,7 +83,7 @@ export function HighlightSlideStage({ story, onButtonHover }: HighlightSlideStag
                 className="inline-flex items-center gap-2 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-white/75 transition-colors hover:text-white"
               >
                 <span>{hl.readStory}</span>
-                <span aria-hidden="true" className="text-sm">&nearr;</span>
+                <span aria-hidden="true" className="text-sm">&#8599;</span>
               </Link>
             )}
           </div>
