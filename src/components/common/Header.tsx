@@ -117,9 +117,11 @@ export function Header({ showBackLink, isFixed }: HeaderProps) {
           {/* Cart — primary commerce action */}
           <Link
             href="/cart"
+            prefetch={true}
             className="touch-target relative flex h-8 w-8 min-[400px]:h-9 min-[400px]:w-9 sm:h-11 sm:w-11 flex-shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-all hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             aria-label={t.common.cartAria(isHydrated ? totalCount : 0)}
           >
+            <NavLinkPending variant="ring" />
             <svg
               className="h-[16px] w-[16px] min-[400px]:h-[17px] min-[400px]:w-[17px] sm:h-[18px] sm:w-[18px] stroke-current"
               viewBox="0 0 24 24"
@@ -199,10 +201,14 @@ export function Header({ showBackLink, isFixed }: HeaderProps) {
             <AdminNavButton isMobileDrawer onNavigate={() => setMobileMenuOpen(false)} />
             <Link
               href="/cart"
+              prefetch={true}
               onClick={() => setMobileMenuOpen(false)}
               className="font-mono text-xs uppercase tracking-wider py-2 flex items-center justify-between text-[var(--ink)] border-t border-[var(--line)] pt-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
-              <span>{t.common.cartLabel}</span>
+              <span className="inline-flex items-center">
+                <span>{t.common.cartLabel}</span>
+                <NavLinkPending variant="underline" />
+              </span>
               <span className="rounded-full bg-[var(--accent)]/15 px-2 py-0.5 text-[10px] font-bold text-[var(--accent)]">
                 {t.common.itemsCount(isHydrated ? totalCount : 0)}
               </span>

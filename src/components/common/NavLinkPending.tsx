@@ -4,7 +4,7 @@ import React from 'react';
 import { useLinkStatus } from 'next/link';
 
 interface NavLinkPendingProps {
-  variant?: 'dock' | 'underline';
+  variant?: 'dock' | 'underline' | 'ring';
 }
 
 /**
@@ -24,6 +24,17 @@ export function NavLinkPending({ variant = 'underline' }: NavLinkPendingProps) {
       >
         <span className="h-[2px] w-full rounded-full bg-[var(--gold)] animate-pulse motion-reduce:animate-none" />
       </span>
+    );
+  }
+
+  if (variant === 'ring') {
+    return (
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 rounded-full border-2 border-[var(--gold)] transition-opacity duration-150 motion-reduce:transition-none ${
+          pending ? 'delay-100 opacity-100 animate-pulse motion-reduce:animate-none' : 'opacity-0'
+        }`}
+      />
     );
   }
 

@@ -1,13 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import React from 'react';
+import { renderToString } from 'react-dom/server';
 import {
   addItemToCart,
   removeItemFromCart,
   updateCartItemQuantity,
   calculateCartSubtotal,
   calculateCartTotalCount,
+  useCart,
 } from '../src/lib/cart-store.ts';
 import type { CartItem } from '../src/types/index.ts';
+
+function readRepoFile(relPath: string): string {
+  return fs.readFileSync(path.join(process.cwd(), relPath), 'utf8');
+}
 
 test('addItemToCart: adds new item with default quantity 1', () => {
   const initial: CartItem[] = [];
@@ -148,4 +157,27 @@ test('calculateCartSubtotal & calculateCartTotalCount: correctly aggregates pric
 
   assert.equal(calculateCartSubtotal([]), 0);
   assert.equal(calculateCartTotalCount([]), 0);
+});
+
+function CartProbe() {
+  const { isHydrated, totalCount } = useCart();
+  return React.createElement('span', { 'data-hydrated': String(isHydrated) }, String(totalCount));
+}
+
+test('useCart preserves SSR snapshot safety without per-mount useState flicker and prefetches /cart links', () => {
+  const ssrHtml = renderToString(React.createElement(CartProbe));
+  assert.match(ssrHtml, /data-hydrated="false"/);
+  assert.match(ssrHtml, />0</);
+
+  const storeSource = readRepoFile('src/lib/cart-store.ts');
+  assert.doesNotMatch(storeSource, /useState\s*\(\s*false\s*\)/);
+  assert.match(storeSource, /useSyncExternalStore/);
+
+  const headerSource = readRepoFile('src/components/common/Header.tsx');
+  const cartLinkMatches = headerSource.match(/href="\/cart"[\s\S]*?prefetch=\{true\}/g) ?? [];
+  assert.equal(cartLinkMatches.length, 2, 'Both top bar and drawer /cart links must enable prefetch={true}');
+  assert.match(headerSource, /<NavLinkPending\s+variant="ring"\s*\/>/);
+
+  const pendingSource = readRepoFile('src/components/common/NavLinkPending.tsx');
+  assert.match(pendingSource, /variant === 'ring'/);
 });

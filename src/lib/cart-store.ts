@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import type { CartItem } from '../types/index.ts';
 
 export const CART_STORAGE_KEY = 'fgr_perfums_cart_v1';
@@ -127,16 +127,16 @@ function getServerSnapshot(): CartItem[] {
   return EMPTY_ITEMS;
 }
 
+const subscribeNoop = () => () => {};
+const getHydratedClient = () => true;
+const getHydratedServer = () => false;
+
 /**
- * React hook: Access and mutate shopping cart state
+ * React hook: Access and mutate shopping cart state without per-mount client hydration flash
  */
 export function useCart() {
-  const [isHydrated, setIsHydrated] = useState(false);
+  const isHydrated = useSyncExternalStore(subscribeNoop, getHydratedClient, getHydratedServer);
   const items = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
 
   const totalCount = calculateCartTotalCount(items);
   const subtotal = calculateCartSubtotal(items);
