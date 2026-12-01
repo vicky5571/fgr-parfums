@@ -111,7 +111,8 @@ test('HeroStoryActs mounts tone="hero" AdminQuickEditButton per Act while keepin
   for (const actNum of [1, 2, 3]) {
     assert.match(heroActs, new RegExp(`href="/admin/hero\\?act=${actNum}"[\\s\\S]*variant="hero"[\\s\\S]*tone="hero"`));
   }
-  assert.match(heroActs, /flex w-full items-start justify-between gap-4[\s\S]*min-w-0/);
+  assert.match(heroActs, /<div className="grid grid-cols-1 w-full my-auto">/);
+  assert.match(heroActs, /flex w-full items-start justify-between gap-4[\s\S]*min-w-0 max-w-2xl/);
 
   assert.match(videoHero, /<HeroStoryActs/);
   assert.match(videoHero, /opacity\s*>\s*0\.5\s*\?\s*'auto'\s*:\s*'none'/);

@@ -32,14 +32,14 @@ export function HeroStoryActs({
   editLabel,
 }: HeroStoryActsProps) {
   return (
-    <div className="grid grid-cols-1 w-full max-w-2xl my-auto">
+    <div className="grid grid-cols-1 w-full my-auto">
       {/* Act 1 */}
       <div
         ref={act1Ref}
         className="col-start-1 row-start-1 flex flex-col items-start justify-center will-change-transform"
       >
         <div className="flex w-full items-start justify-between gap-4">
-          <h1 className="min-w-0 font-serif type-hero-act1 font-normal leading-[1.05] tracking-tight">
+          <h1 className="min-w-0 max-w-2xl font-serif type-hero-act1 font-normal leading-[1.05] tracking-tight">
             {act1.title}
           </h1>
           <AdminQuickEditButton
@@ -70,7 +70,7 @@ export function HeroStoryActs({
           {act2.eyebrow}
         </span>
         <div className="flex w-full items-start justify-between gap-4">
-          <h2 className="min-w-0 font-serif type-hero-act2 font-normal leading-[1.02] tracking-tight">
+          <h2 className="min-w-0 max-w-2xl font-serif type-hero-act2 font-normal leading-[1.02] tracking-tight">
             {act2.title}
           </h2>
           <AdminQuickEditButton
