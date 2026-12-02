@@ -44,7 +44,7 @@ export function BespokeCoordinator({
   const c = t.bespoke.coordinator;
   const [state, dispatch] = useReducer(bespokeReducer, vessels, createInitialBespokeState);
   useBespokeDraftSync(state, dispatch, activeNotes, vessels);
-  const [showMobilePreview, setShowMobilePreview] = useState(false);
+  const [showMobilePreview, setShowMobilePreview] = useState(true);
   const { recipient, setField } = useRecipientDetails();
 
   const pricing = useMemo(
