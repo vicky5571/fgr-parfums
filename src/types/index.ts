@@ -224,25 +224,7 @@ export type { UserRole, UserProfile, CreateUserInput, UpdateUserInput, UserMutat
 export { HERO_ACT_IDS } from './hero.ts';
 export type { HeroActId, HeroPyramidRow, HeroLocaleCopy, HeroActConfig, HeroActUpdateInput, HeroSaveResult, HeroTranslateInput, HeroTranslateResult } from './hero.ts';
 export { HIGHLIGHT_SLOT_IDS } from './highlight.ts';
-export type {
-  HighlightSlotId,
-  HighlightLocaleCopy,
-  HighlightSlotConfig,
-  HighlightSlotUpdateInput,
-  HighlightSaveResult,
-  HighlightTranslateInput,
-  HighlightTranslateResult,
-  ProductHighlightStory,
-} from './highlight.ts';
+export type { HighlightSlotId, HighlightLocaleCopy, HighlightSlotConfig, HighlightSlotUpdateInput, HighlightSaveResult, HighlightTranslateInput, HighlightTranslateResult, ProductHighlightStory } from './highlight.ts';
 export { OLFACTORY_GUIDE_SLOT_NUMBERS } from './guide.ts';
-export type {
-  OlfactoryGuideSlotNumber,
-  OlfactoryGuideLocaleCopy,
-  OlfactoryGuideSlotIds,
-  OlfactoryGuideConfig,
-  OlfactoryGuideUpdateInput,
-  OlfactoryGuideSaveResult,
-  OlfactoryGuideTranslateInput,
-  OlfactoryGuideTranslateResult,
-  OlfactoryGuideLoadResult,
-} from './guide.ts';
+export type { OlfactoryGuideSlotNumber, OlfactoryGuideLocaleCopy, OlfactoryGuideSlotIds, OlfactoryGuideConfig, OlfactoryGuideUpdateInput, OlfactoryGuideSaveResult, OlfactoryGuideTranslateInput, OlfactoryGuideTranslateResult, OlfactoryGuideLoadResult } from './guide.ts';
+export type { EditorialTeaserJournalLocaleCopy, EditorialTeaserBespokeLocaleCopy, EditorialTeasersLocaleCopy, EditorialTeasersConfig, EditorialTeasersUpdateInput, EditorialTeasersSaveResult, EditorialTeasersTranslateInput, EditorialTeasersTranslateResult, EditorialTeasersLoadResult } from './teasers.ts';

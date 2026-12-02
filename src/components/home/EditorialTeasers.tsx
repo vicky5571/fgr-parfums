@@ -3,11 +3,15 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import type { JournalArticle } from '../../types/index.ts';
+import type { EditorialTeasersConfig, JournalArticle } from '../../types/index.ts';
+import { resolveTeasersCopy } from '../../lib/teasers-resolver.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { AdminQuickEditButton } from '../common/AdminQuickEditButton.tsx';
 
 interface EditorialTeasersProps {
   latestArticle?: JournalArticle;
+  config?: EditorialTeasersConfig;
+  hideQuickEdit?: boolean;
 }
 
 const LINK_CLASS =
@@ -16,9 +20,16 @@ const LINK_CLASS =
 const EYEBROW_CLASS =
   'block font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--accent)]';
 
-export function EditorialTeasers({ latestArticle }: EditorialTeasersProps) {
-  const { t } = useLanguage();
+export function EditorialTeasers({
+  latestArticle,
+  config,
+  hideQuickEdit = false,
+}: EditorialTeasersProps) {
+  const { lang, t } = useLanguage();
   const teasers = t.home.teasers;
+  const copy = resolveTeasersCopy(config, lang);
+  const journalHref = config?.journalCtaHref || '/journal';
+  const bespokeHref = config?.bespokeCtaHref || '/bespoke';
 
   return (
     <section className="py-20">
@@ -27,7 +38,17 @@ export function EditorialTeasers({ latestArticle }: EditorialTeasersProps) {
           {/* Journal */}
           <div className="flex flex-col justify-between gap-10 py-10 lg:py-14 lg:pr-12">
             <div>
-              <span className={EYEBROW_CLASS}>{teasers.journalEyebrow}</span>
+              <div className="flex items-start justify-between gap-4">
+                <span className={EYEBROW_CLASS}>{copy.journal.eyebrow}</span>
+                {!hideQuickEdit && (
+                  <AdminQuickEditButton
+                    href="/admin/teasers"
+                    ariaLabel={teasers.editSectionAria}
+                    variant="section"
+                    tone="surface"
+                  />
+                )}
+              </div>
               <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
                 {latestArticle && (
                   <div className="relative aspect-4/3 w-full shrink-0 overflow-hidden sm:w-40">
@@ -42,16 +63,16 @@ export function EditorialTeasers({ latestArticle }: EditorialTeasersProps) {
                 )}
                 <div>
                   <h3 className="font-serif text-2xl leading-snug sm:text-3xl">
-                    {latestArticle ? latestArticle.title : teasers.journalFallbackTitle}
+                    {latestArticle ? latestArticle.title : copy.journal.fallbackTitle}
                   </h3>
                   <p className="mt-3 font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)] line-clamp-3">
-                    {latestArticle ? latestArticle.excerpt : teasers.journalFallbackExcerpt}
+                    {latestArticle ? latestArticle.excerpt : copy.journal.fallbackExcerpt}
                   </p>
                 </div>
               </div>
             </div>
-            <Link href="/journal" className={LINK_CLASS}>
-              {teasers.journalCta} <span aria-hidden="true">&#8599;</span>
+            <Link href={journalHref} className={LINK_CLASS}>
+              {copy.journal.ctaLabel} <span aria-hidden="true">&#8599;</span>
             </Link>
           </div>
 
@@ -64,16 +85,16 @@ export function EditorialTeasers({ latestArticle }: EditorialTeasersProps) {
             }}
           >
             <div>
-              <span className={EYEBROW_CLASS}>{teasers.bespokeEyebrow}</span>
+              <span className={EYEBROW_CLASS}>{copy.bespoke.eyebrow}</span>
               <h3 className="mt-6 font-serif text-2xl leading-snug sm:text-3xl">
-                {teasers.bespokeTitle}
+                {copy.bespoke.title}
               </h3>
               <p className="mt-3 max-w-md font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)]">
-                {teasers.bespokeBody}
+                {copy.bespoke.body}
               </p>
             </div>
-            <Link href="/bespoke" className={LINK_CLASS}>
-              {teasers.bespokeCta} <span aria-hidden="true">&#8599;</span>
+            <Link href={bespokeHref} className={LINK_CLASS}>
+              {copy.bespoke.ctaLabel} <span aria-hidden="true">&#8599;</span>
             </Link>
           </div>
         </div>

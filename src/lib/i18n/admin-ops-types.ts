@@ -2,8 +2,9 @@ import type { JournalCategory, NoteCategoryCode } from '../../types/index.ts';
 import type { AdminHeroMessages } from './admin-hero.ts';
 import type { AdminHighlightsMessages } from './admin-highlights.ts';
 import type { AdminGuideMessages } from './admin-guide.ts';
+import type { AdminTeasersMessages } from './admin-teasers.ts';
 
-export type { AdminHeroMessages, AdminHighlightsMessages, AdminGuideMessages };
+export type { AdminHeroMessages, AdminHighlightsMessages, AdminGuideMessages, AdminTeasersMessages };
 
 export interface AdminOpsMessages {
   notes: {
@@ -141,9 +142,13 @@ export interface AdminOpsMessages {
     guideBadge: (slot: number) => string;
     guideDraftBadge: (slot: number) => string;
     deleteConfirmWithGuide: (title: string, slot: number) => string;
+    teaserBadge: string;
+    teaserDraftBadge: string;
+    deleteConfirmWithTeaser: (title: string) => string;
     categories: Record<JournalCategory, string>;
   };
   hero: AdminHeroMessages;
   highlights: AdminHighlightsMessages;
   guide: AdminGuideMessages;
+  teasers: AdminTeasersMessages;
 }

@@ -94,6 +94,7 @@ export const HOME_DICTIONARY: Record<AppLanguage, HomeMessages> = {
       bespokeBody:
         'Collaborate directly with our master perfumers to compose an original, small-batch signature scent crafted exclusively for you.',
       bespokeCta: 'Explore bespoke service',
+      editSectionAria: 'Edit Editorial Teasers section (Journal & Bespoke)',
     },
   },
   id: {
@@ -183,6 +184,7 @@ export const HOME_DICTIONARY: Record<AppLanguage, HomeMessages> = {
       bespokeBody:
         'Konsultasi eksklusif bersama master perfumer kami untuk merancang formula aroma pribadi yang diciptakan khusus hanya untuk Anda.',
       bespokeCta: 'Pelajari layanan bespoke',
+      editSectionAria: 'Edit bagian Sorotan Editorial (Jurnal & Bespoke)',
     },
   },
 };

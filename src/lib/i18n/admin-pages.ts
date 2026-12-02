@@ -25,6 +25,10 @@ export const ADMIN_PAGES_DICTIONARY: Record<AppLanguage, AdminMessages['pages']>
       title: 'Homepage Olfactory Guide',
       subtitle: 'Curate the 3 featured beginner guide articles and bilingual EN/ID intro copy on /.',
     },
+    editorialTeasers: {
+      title: 'Homepage Editorial Teasers',
+      subtitle: 'Manage bilingual copy, featured Journal pin, and CTA links for the Journal & Private Atelier footer section on /.',
+    },
     users: {
       title: 'Users & Access Roles',
       subtitle: 'Provision customer and staff accounts, inspect directory roles, and issue one-time temporary passwords.',
@@ -89,6 +93,10 @@ export const ADMIN_PAGES_DICTIONARY: Record<AppLanguage, AdminMessages['pages']>
     journalGuide: {
       title: 'Panduan Olfaktori Beranda',
       subtitle: 'Pilih hingga 3 artikel panduan utama dan kelola narasi bilingual EN/ID di halaman utama /.',
+    },
+    editorialTeasers: {
+      title: 'Sorotan Editorial Beranda',
+      subtitle: 'Kelola narasi bilingual, pin artikel Jurnal utama, serta rute CTA untuk bagian Jurnal & Layanan Privat di beranda /.',
     },
     users: {
       title: 'Pengguna & Hak Akses',

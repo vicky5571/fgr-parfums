@@ -1,6 +1,8 @@
 import React, { Suspense } from 'react';
 import { resolveGuideShowcaseArticles } from '../../lib/guide-resolver.ts';
+import { resolveTeaserJournalArticle } from '../../lib/teasers-resolver.ts';
 import {
+  getCachedEditorialTeasersConfig,
   getCachedHeroActs,
   getCachedHighlightStories,
   getCachedLiveArticles,
@@ -24,16 +26,21 @@ async function HomeHighlightsSection() {
 }
 
 async function HomeEditorialSections() {
-  const [articles, guideMeta] = await Promise.all([
+  const [articles, guideMeta, teasersMeta] = await Promise.all([
     getCachedLiveArticles(),
     getCachedOlfactoryGuideConfig(),
+    getCachedEditorialTeasersConfig(),
   ]);
   const guideArticles = resolveGuideShowcaseArticles({
     config: guideMeta.config,
     articles,
     fromFallback: guideMeta.fromFallback,
   });
-  const latestArticle = articles[0];
+  const featuredTeaserArticle = resolveTeaserJournalArticle({
+    config: teasersMeta.config,
+    articles,
+    fromFallback: teasersMeta.fromFallback,
+  });
 
   return (
     <>
@@ -41,7 +48,7 @@ async function HomeEditorialSections() {
       <OlfactoryGuideSection articles={guideArticles} config={guideMeta.config} />
 
       {/* Editorial Teasers: Journal & Bespoke */}
-      <EditorialTeasers latestArticle={latestArticle} />
+      <EditorialTeasers latestArticle={featuredTeaserArticle} config={teasersMeta.config} />
     </>
   );
 }

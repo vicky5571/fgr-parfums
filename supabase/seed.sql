@@ -324,3 +324,38 @@ SELECT
   (SELECT id FROM public.journal_articles WHERE slug = 'arsitektur-piramida-wewangian' LIMIT 1),
   (SELECT id FROM public.journal_articles WHERE slug = 'seni-ritual-aplikasi-parfum' LIMIT 1)
 ON CONFLICT (id) DO NOTHING;
+
+-- 10. Seed Singleton Homepage Editorial Teasers Settings (id = 1)
+INSERT INTO public.editorial_teasers_settings (
+  id, featured_article_id,
+  journal_eyebrow_en, journal_eyebrow_id,
+  journal_fallback_title_en, journal_fallback_title_id,
+  journal_fallback_excerpt_en, journal_fallback_excerpt_id,
+  journal_cta_label_en, journal_cta_label_id, journal_cta_href,
+  bespoke_eyebrow_en, bespoke_eyebrow_id,
+  bespoke_title_en, bespoke_title_id,
+  bespoke_body_en, bespoke_body_id,
+  bespoke_cta_label_en, bespoke_cta_label_id, bespoke_cta_href
+)
+SELECT
+  1,
+  NULL,
+  'Olfactory Journal',
+  'Jurnal Olfaktori',
+  'Botanical Stories of the Archipelago',
+  'Narasi Bahan Mentah Nusantara',
+  'Deep explorations into heirloom sandalwood sourcing, aged patchouli maceration, and the architecture of scent pyramids.',
+  'Eksplorasi mendalam mengenai asal-usul kayu cendana, maserasi minyak nilam, dan panduan piramida wewangian.',
+  'Open journal archive',
+  'Buka arsip jurnal',
+  '/journal',
+  'Private Atelier',
+  'Layanan Privat',
+  'Bespoke Perfumery',
+  'Bespoke Perfumery',
+  'Collaborate directly with our master perfumers to compose an original, small-batch signature scent crafted exclusively for you.',
+  'Konsultasi eksklusif bersama master perfumer kami untuk merancang formula aroma pribadi yang diciptakan khusus hanya untuk Anda.',
+  'Explore bespoke service',
+  'Pelajari layanan bespoke',
+  '/bespoke'
+ON CONFLICT (id) DO NOTHING;

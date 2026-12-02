@@ -12,9 +12,14 @@ import { useLanguage } from '../../../lib/i18n/language-context.ts';
 interface JournalTableProps {
   articles: JournalArticle[];
   guideSlots?: Record<string, OlfactoryGuideSlotNumber>;
+  pinnedTeaserArticleId?: string | null;
 }
 
-export function JournalTable({ articles, guideSlots = {} }: JournalTableProps) {
+export function JournalTable({
+  articles,
+  guideSlots = {},
+  pinnedTeaserArticleId = null,
+}: JournalTableProps) {
   const { lang, t } = useLanguage();
   const j = t.admin.ops.journal;
   const catLabels = t.journalCart.journal.categories;
@@ -36,9 +41,12 @@ export function JournalTable({ articles, guideSlots = {} }: JournalTableProps) {
 
   function handleDelete(articleId: string, title: string) {
     const pinnedSlot = guideSlots[articleId];
+    const isPinnedTeaser = Boolean(pinnedTeaserArticleId && pinnedTeaserArticleId === articleId);
     const confirmMsg = pinnedSlot
       ? j.deleteConfirmWithGuide(title, pinnedSlot)
-      : j.deleteConfirm(title);
+      : isPinnedTeaser
+        ? j.deleteConfirmWithTeaser(title)
+        : j.deleteConfirm(title);
     if (!confirm(confirmMsg)) {
       return;
     }
@@ -84,6 +92,7 @@ export function JournalTable({ articles, guideSlots = {} }: JournalTableProps) {
               filteredArticles.map((article) => {
                 const isPub = article.isPublished !== false;
                 const guideSlot = guideSlots[article.id];
+                const isPinnedTeaser = Boolean(pinnedTeaserArticleId && pinnedTeaserArticleId === article.id);
                 return (
                   <tr key={article.id} className="hover:bg-[var(--surface-hover)]/45 transition-colors">
                     <td className="px-5 py-4">
@@ -112,6 +121,18 @@ export function JournalTable({ articles, guideSlots = {} }: JournalTableProps) {
                                 }`}
                               >
                                 {isPub ? j.guideBadge(guideSlot) : j.guideDraftBadge(guideSlot)}
+                              </Link>
+                            )}
+                            {isPinnedTeaser && (
+                              <Link
+                                href="/admin/teasers"
+                                className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider transition hover:opacity-85 ${
+                                  isPub
+                                    ? 'border-[var(--control-line)] bg-[var(--surface)] text-[var(--ink)]'
+                                    : 'border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-text)]'
+                                }`}
+                              >
+                                {isPub ? j.teaserBadge : j.teaserDraftBadge}
                               </Link>
                             )}
                           </div>

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface HomepageSubNavProps {
-  active: 'hero' | 'highlights' | 'guide';
+  active: 'hero' | 'highlights' | 'guide' | 'teasers';
 }
 
 export function HomepageSubNav({ active }: HomepageSubNavProps) {
@@ -16,6 +16,7 @@ export function HomepageSubNav({ active }: HomepageSubNavProps) {
     { key: 'hero' as const, href: '/admin/hero', label: labels.hero },
     { key: 'highlights' as const, href: '/admin/highlights', label: labels.highlights },
     { key: 'guide' as const, href: '/admin/guide', label: labels.guide },
+    { key: 'teasers' as const, href: '/admin/teasers', label: labels.teasers },
   ];
 
   return (

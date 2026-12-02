@@ -78,6 +78,7 @@ export interface HomeMessages {
     bespokeTitle: string;
     bespokeBody: string;
     bespokeCta: string;
+    editSectionAria: string;
   };
 }
 

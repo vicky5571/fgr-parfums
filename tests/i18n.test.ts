@@ -83,6 +83,8 @@ test('i18n dictionary: enforces deep structural parity across all storefront and
   assert.equal(idDict.admin.header.homepageSubNav.highlights, 'Sorotan Koleksi');
   assert.equal(enDict.admin.header.homepageSubNav.guide, 'Olfactory Guide');
   assert.equal(idDict.admin.header.homepageSubNav.guide, 'Panduan Olfaktori');
+  assert.equal(enDict.admin.header.homepageSubNav.teasers, 'Editorial Teasers');
+  assert.equal(idDict.admin.header.homepageSubNav.teasers, 'Sorotan Editorial');
   assert.equal(enDict.admin.ops.hero.autoTranslateIdToEn, 'Auto-Translate ID -> EN');
   assert.equal(idDict.admin.ops.hero.autoTranslateIdToEn, 'Terjemah Otomatis ID -> EN');
   assert.equal(enDict.admin.ops.highlights.autoTranslateIdToEn, 'Auto-Translate ID -> EN');
@@ -105,6 +107,12 @@ test('i18n dictionary: enforces deep structural parity across all storefront and
   assert.equal(idDict.admin.ops.guide.saveBtn, 'Simpan & Publikasikan');
   assert.equal(enDict.home.guide.editSectionAria, 'Edit Olfactory Guide section & curated articles');
   assert.equal(idDict.home.guide.editSectionAria, 'Edit bagian Panduan Olfaktori & artikel pilihan');
+  assert.equal(enDict.admin.pages.editorialTeasers.title, 'Homepage Editorial Teasers');
+  assert.equal(idDict.admin.pages.editorialTeasers.title, 'Sorotan Editorial Beranda');
+  assert.equal(enDict.admin.ops.teasers.saveBtn, 'Save & Publish');
+  assert.equal(idDict.admin.ops.teasers.saveBtn, 'Simpan & Publikasikan');
+  assert.equal(enDict.home.teasers.editSectionAria, 'Edit Editorial Teasers section (Journal & Bespoke)');
+  assert.equal(idDict.home.teasers.editSectionAria, 'Edit bagian Sorotan Editorial (Jurnal & Bespoke)');
 });
 
 test('i18n formatters: note usage summary formats in both en and id', () => {

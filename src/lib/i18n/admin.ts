@@ -8,6 +8,7 @@ import { ADMIN_USERS_DICTIONARY } from './admin-users.ts';
 import { ADMIN_HERO_DICTIONARY } from './admin-hero.ts';
 import { ADMIN_HIGHLIGHTS_DICTIONARY } from './admin-highlights.ts';
 import { ADMIN_GUIDE_DICTIONARY } from './admin-guide.ts';
+import { ADMIN_TEASERS_DICTIONARY } from './admin-teasers.ts';
 
 export type { AdminMessages, AdminPageSection } from './admin-types.ts';
 
@@ -21,6 +22,7 @@ export const ADMIN_DICTIONARY: Record<AppLanguage, AdminMessages> = {
       hero: ADMIN_HERO_DICTIONARY.en,
       highlights: ADMIN_HIGHLIGHTS_DICTIONARY.en,
       guide: ADMIN_GUIDE_DICTIONARY.en,
+      teasers: ADMIN_TEASERS_DICTIONARY.en,
     },
     users: ADMIN_USERS_DICTIONARY.en,
   },
@@ -33,6 +35,7 @@ export const ADMIN_DICTIONARY: Record<AppLanguage, AdminMessages> = {
       hero: ADMIN_HERO_DICTIONARY.id,
       highlights: ADMIN_HIGHLIGHTS_DICTIONARY.id,
       guide: ADMIN_GUIDE_DICTIONARY.id,
+      teasers: ADMIN_TEASERS_DICTIONARY.id,
     },
     users: ADMIN_USERS_DICTIONARY.id,
   },

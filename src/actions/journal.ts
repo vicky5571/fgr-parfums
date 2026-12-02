@@ -12,8 +12,10 @@ function revalidateAllJournalPaths() {
   updateTag('journal');
   updateTag('highlights');
   updateTag('olfactory-guide');
+  updateTag('editorial-teasers');
   revalidatePath('/admin/journal');
   revalidatePath('/admin/guide');
+  revalidatePath('/admin/teasers');
   revalidatePath('/admin/highlights');
   revalidatePath('/journal');
   revalidatePath('/journal/[slug]', 'page');

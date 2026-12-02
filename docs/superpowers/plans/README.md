@@ -45,4 +45,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Homepage Olfactory Guide Curation & Bilingual Settings](handover-olfactory-guide-admin-curation.md)
 - [2026-12-02: Unified Backoffice HOMEPAGE Tab Navigation](2026-12-02-unified-backoffice-homepage-navigation.md)
 - [Handover: Unified Backoffice HOMEPAGE Tab Navigation](handover-unified-backoffice-homepage-navigation.md)
+- [2026-12-02: Editorial Teasers Curation & Bilingual Settings](2026-12-02-editorial-teasers-admin-curation.md)
+- [Handover: Editorial Teasers Curation & Bilingual Settings](handover-editorial-teasers-admin-curation.md)
 

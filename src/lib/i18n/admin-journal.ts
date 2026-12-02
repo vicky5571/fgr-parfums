@@ -57,6 +57,10 @@ export const ADMIN_JOURNAL_DICTIONARY: Record<AppLanguage, AdminOpsMessages['jou
     guideDraftBadge: (slot: number) => `Guide 0${slot} · Hidden (Draft)`,
     deleteConfirmWithGuide: (title: string, slot: number) =>
       `Are you sure you want to delete article "${title}"? It is currently pinned in Homepage Guide Slot 0${slot} and deleting it will clear that slot.`,
+    teaserBadge: 'Teaser',
+    teaserDraftBadge: 'Teaser · Hidden (Draft)',
+    deleteConfirmWithTeaser: (title: string) =>
+      `Are you sure you want to delete article "${title}"? It is currently pinned to Homepage Editorial Teasers and deleting it will revert the homepage to Auto Latest.`,
     categories: {
       PROVENANCE: 'Provenance (Raw Ingredient Origins)',
       OLFACTIVE_GUIDE: 'Olfactive Guide (Scent Taxonomy)',
@@ -119,6 +123,10 @@ export const ADMIN_JOURNAL_DICTIONARY: Record<AppLanguage, AdminOpsMessages['jou
     guideDraftBadge: (slot: number) => `Panduan 0${slot} · Tersembunyi (Draf)`,
     deleteConfirmWithGuide: (title: string, slot: number) =>
       `Yakin ingin menghapus artikel "${title}"? Artikel ini terpasang pada Panduan Beranda Slot 0${slot} dan penghapusan akan mengosongkan slot tersebut.`,
+    teaserBadge: 'Sorotan Bawah',
+    teaserDraftBadge: 'Sorotan · Tersembunyi (Draf)',
+    deleteConfirmWithTeaser: (title: string) =>
+      `Yakin ingin menghapus artikel "${title}"? Artikel ini terpasang pada Sorotan Editorial Beranda dan penghapusan akan mengembalikan beranda ke Otomatis Terbaru.`,
     categories: {
       PROVENANCE: 'Provenance (Asal-Usul Bahan Mentah)',
       OLFACTIVE_GUIDE: 'Olfactive Guide (Panduan Aroma)',

@@ -18,7 +18,8 @@ export function AdminHeaderTabs() {
   const isHomepage =
     pathname.startsWith('/admin/hero') ||
     pathname.startsWith('/admin/highlights') ||
-    pathname.startsWith('/admin/guide');
+    pathname.startsWith('/admin/guide') ||
+    pathname.startsWith('/admin/teasers');
   const isUsers = pathname.startsWith('/admin/users');
 
   const tabs = [
