@@ -57,7 +57,7 @@ test('mapDbRowToStoreCheckoutSettings: sanitizes malformed or partial rows back 
   assert.equal(mapped.preOrderLeadTime, '3-7 Hari');
 
   const invalidPhone = mapDbRowToStoreCheckoutSettings({ whatsapp_phone: 'bad' });
-  assert.equal(invalidPhone.phoneNumber, '6283144995745');
+  assert.equal(invalidPhone.phoneNumber, '6282313307542');
 });
 
 import fs from 'node:fs';
@@ -82,7 +82,7 @@ test('store-settings-data & layout/checkout wiring: fallback detection, memory s
   try {
     const initial = await loadStoreCheckoutSettingsWithMeta();
     assert.equal(initial.fromFallback, true);
-    assert.equal(initial.config.phoneNumber, '6283144995745');
+    assert.equal(initial.config.phoneNumber, '6282313307542');
 
     const base = buildDefaultStoreCheckoutSettings();
     const saved = await saveStoreCheckoutSettingsInDatabase({

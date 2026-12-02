@@ -2,7 +2,7 @@ import type { StoreCheckoutSettings } from '../types/index.ts';
 
 export function buildDefaultStoreCheckoutSettings(): StoreCheckoutSettings {
   return {
-    phoneNumber: '6283144995745',
+    phoneNumber: '6282313307542',
     storeName: 'FGR Parfums Official',
     preOrderLeadTime: '3-7 Hari',
     bespokeLeadTime: '3-7 Hari Kerja',

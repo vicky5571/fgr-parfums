@@ -1,5 +1,5 @@
 export interface WhatsAppConfig {
-  phoneNumber: string; // International digits e.g. "6283144995745"
+  phoneNumber: string; // International digits e.g. "6282313307542"
   storeName: string;
   preOrderLeadTime?: string;
   bespokeLeadTime?: string;

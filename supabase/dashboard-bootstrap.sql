@@ -291,7 +291,7 @@ CREATE TRIGGER trg_editorial_teasers_settings_updated_at
 
 CREATE TABLE IF NOT EXISTS public.store_checkout_settings (
   id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  whatsapp_phone TEXT NOT NULL DEFAULT '6283144995745'
+  whatsapp_phone TEXT NOT NULL DEFAULT '6282313307542'
     CHECK (whatsapp_phone ~ '^[1-9][0-9]{9,14}$'),
   store_name TEXT NOT NULL DEFAULT 'FGR Parfums Official',
   pre_order_lead_time TEXT NOT NULL DEFAULT '3-7 Hari',

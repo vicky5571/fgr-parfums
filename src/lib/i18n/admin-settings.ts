@@ -77,7 +77,7 @@ export const ADMIN_SETTINGS_DICTIONARY: Record<AppLanguage, AdminSettingsMessage
     },
     fields: {
       phoneLabel: 'WhatsApp CS Phone Number',
-      phonePlaceholder: 'e.g. 6283144995745 or 083144995745',
+      phonePlaceholder: 'e.g. 6282313307542 or 082313307542',
       phoneNormalizedPreview: 'Normalized URL Target:',
       phoneInvalidHint: 'Enter 10–15 numeric digits (local 08... automatically converts to 628...).',
       storeNameLabel: 'Store Display Name',
@@ -129,7 +129,7 @@ export const ADMIN_SETTINGS_DICTIONARY: Record<AppLanguage, AdminSettingsMessage
     },
     fields: {
       phoneLabel: 'Nomor WhatsApp CS Toko',
-      phonePlaceholder: 'mis. 6283144995745 atau 083144995745',
+      phonePlaceholder: 'mis. 6282313307542 atau 082313307542',
       phoneNormalizedPreview: 'Target URL Ternormalisasi:',
       phoneInvalidHint: 'Masukkan 10–15 digit angka (awalan 08... otomatis dikonversi ke 628...).',
       storeNameLabel: 'Nama Tampilan Toko',
