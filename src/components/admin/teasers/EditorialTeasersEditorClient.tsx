@@ -6,18 +6,17 @@ import type {
   AppLanguage,
   EditorialTeaserBespokeLocaleCopy,
   EditorialTeaserJournalLocaleCopy,
+  EditorialTeaserSectionSide,
   EditorialTeasersConfig,
-  EditorialTeasersLocaleCopy,
   JournalArticle,
 } from '../../../types/index.ts';
 import { buildDefaultEditorialTeasersConfig } from '../../../lib/teasers-defaults.ts';
-import { cloneTeasersConfig, cloneTeasersLocaleCopy } from '../../../lib/teasers-validation.ts';
+import { cloneTeasersConfig } from '../../../lib/teasers-validation.ts';
 import { resolveTeaserJournalArticle } from '../../../lib/teasers-resolver.ts';
 import { saveEditorialTeasersAction, translateTeasersCopyAction } from '../../../actions/teasers.ts';
 import { LanguageContext, useLanguage } from '../../../lib/i18n/language-context.ts';
 import { getDictionary } from '../../../lib/i18n/index.ts';
 import { EditorialTeasers } from '../../home/EditorialTeasers.tsx';
-import { TeasersPinRoutesCard } from './TeasersPinRoutesCard.tsx';
 import { TeasersColumnsForm } from './TeasersColumnsForm.tsx';
 
 interface EditorialTeasersEditorClientProps {
@@ -25,6 +24,16 @@ interface EditorialTeasersEditorClientProps {
   articles: JournalArticle[];
   migrationMissing?: boolean;
 }
+
+type UndoSnapshotMap = {
+  journal?: { targetLang: AppLanguage; copy: EditorialTeaserJournalLocaleCopy };
+  bespoke?: { targetLang: AppLanguage; copy: EditorialTeaserBespokeLocaleCopy };
+};
+
+const EMPTY_DRAFT_FLAGS = (): Record<EditorialTeaserSectionSide, Record<AppLanguage, boolean>> => ({
+  journal: { en: false, id: false },
+  bespoke: { en: false, id: false },
+});
 
 const serializeConfig = (c: EditorialTeasersConfig) =>
   JSON.stringify({
@@ -46,9 +55,9 @@ export function EditorialTeasersEditorClient({
   const [savedConfig, setSavedConfig] = useState<EditorialTeasersConfig>(() => cloneTeasersConfig(initialConfig));
   const [draftConfig, setDraftConfig] = useState<EditorialTeasersConfig>(() => cloneTeasersConfig(initialConfig));
   const [previewLang, setPreviewLang] = useState<AppLanguage>(uiLang);
-  const [draftTranslated, setDraftTranslated] = useState<Record<AppLanguage, boolean>>({ en: false, id: false });
-  const [undoSnapshot, setUndoSnapshot] = useState<{ targetLang: AppLanguage; prev: EditorialTeasersLocaleCopy } | null>(null);
-  const [isTranslating, setIsTranslating] = useState(false);
+  const [draftTranslated, setDraftTranslated] = useState(EMPTY_DRAFT_FLAGS);
+  const [undoSnapshots, setUndoSnapshots] = useState<UndoSnapshotMap>({});
+  const [translatingSection, setTranslatingSection] = useState<EditorialTeaserSectionSide | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [status, setStatus] = useState<{ kind: 'ok' | 'danger' | 'info'; msg: string } | null>(null);
 
@@ -69,7 +78,7 @@ export function EditorialTeasersEditorClient({
         [lang]: { ...prev.locales[lang], journal: { ...prev.locales[lang].journal, [field]: value } },
       },
     }));
-    setDraftTranslated((prev) => ({ ...prev, [lang]: false }));
+    setDraftTranslated((prev) => ({ ...prev, journal: { ...prev.journal, [lang]: false } }));
   };
 
   const handleBespokeField = (lang: AppLanguage, field: keyof EditorialTeaserBespokeLocaleCopy, value: string) => {
@@ -80,15 +89,15 @@ export function EditorialTeasersEditorClient({
         [lang]: { ...prev.locales[lang], bespoke: { ...prev.locales[lang].bespoke, [field]: value } },
       },
     }));
-    setDraftTranslated((prev) => ({ ...prev, [lang]: false }));
+    setDraftTranslated((prev) => ({ ...prev, bespoke: { ...prev.bespoke, [lang]: false } }));
   };
 
-  const handleTranslate = async (from: AppLanguage, to: AppLanguage) => {
-    if (isTranslating || isSaving) return;
-    setIsTranslating(true);
+  const handleTranslate = async (section: EditorialTeaserSectionSide, from: AppLanguage, to: AppLanguage) => {
+    if (translatingSection || isSaving) return;
+    setTranslatingSection(section);
     setStatus(null);
-    const res = await translateTeasersCopyAction({ from, to, copy: draftConfig.locales[from] });
-    setIsTranslating(false);
+    const res = await translateTeasersCopyAction({ from, to, copy: draftConfig.locales[from], section });
+    setTranslatingSection(null);
 
     if (!res.success || !res.translated) {
       setStatus({ kind: 'danger', msg: res.error || 'Translation unavailable. Edit manually.' });
@@ -96,36 +105,48 @@ export function EditorialTeasersEditorClient({
     }
 
     const translatedCopy = res.translated;
-    setUndoSnapshot({ targetLang: to, prev: cloneTeasersLocaleCopy(draftConfig.locales[to]) });
-    setDraftConfig((prev) => ({
-      ...cloneTeasersConfig(prev),
-      locales: { ...prev.locales, [to]: cloneTeasersLocaleCopy(translatedCopy) },
-    }));
-    setDraftTranslated((prev) => ({ ...prev, [to]: true }));
+    if (section === 'journal') {
+      setUndoSnapshots((prev) => ({ ...prev, journal: { targetLang: to, copy: { ...draftConfig.locales[to].journal } } }));
+      setDraftConfig((prev) => ({
+        ...cloneTeasersConfig(prev),
+        locales: { ...prev.locales, [to]: { ...prev.locales[to], journal: { ...translatedCopy.journal } } },
+      }));
+    } else {
+      setUndoSnapshots((prev) => ({ ...prev, bespoke: { targetLang: to, copy: { ...draftConfig.locales[to].bespoke } } }));
+      setDraftConfig((prev) => ({
+        ...cloneTeasersConfig(prev),
+        locales: { ...prev.locales, [to]: { ...prev.locales[to], bespoke: { ...translatedCopy.bespoke } } },
+      }));
+    }
+    setDraftTranslated((prev) => ({ ...prev, [section]: { ...prev[section], [to]: true } }));
     setStatus({ kind: 'ok', msg: labels.notices.translatedOk(from, to) });
   };
 
-  const handleUndo = () => {
-    if (!undoSnapshot) return;
+  const handleUndo = (section: EditorialTeaserSectionSide) => {
+    const snap = undoSnapshots[section];
+    if (!snap) return;
     setDraftConfig((prev) => ({
       ...cloneTeasersConfig(prev),
-      locales: { ...prev.locales, [undoSnapshot.targetLang]: cloneTeasersLocaleCopy(undoSnapshot.prev) },
+      locales: {
+        ...prev.locales,
+        [snap.targetLang]: { ...prev.locales[snap.targetLang], [section]: { ...snap.copy } },
+      },
     }));
-    setDraftTranslated({ en: false, id: false });
-    setUndoSnapshot(null);
+    setDraftTranslated((prev) => ({ ...prev, [section]: { en: false, id: false } }));
+    setUndoSnapshots((prev) => ({ ...prev, [section]: undefined }));
     setStatus({ kind: 'info', msg: labels.notices.undoneOk });
   };
 
   const handleRestoreDefaults = () => {
     setDraftConfig(buildDefaultEditorialTeasersConfig());
-    setDraftTranslated({ en: false, id: false });
-    setUndoSnapshot(null);
+    setDraftTranslated(EMPTY_DRAFT_FLAGS());
+    setUndoSnapshots({});
     setStatus({ kind: 'info', msg: labels.notices.restoredSeed });
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSaving || isTranslating) return;
+    if (isSaving || translatingSection) return;
     setIsSaving(true);
     setStatus(null);
     const { featuredArticleId, journalCtaHref, bespokeCtaHref, locales } = draftConfig;
@@ -140,8 +161,8 @@ export function EditorialTeasersEditorClient({
     const updated = cloneTeasersConfig(res.data);
     setSavedConfig(updated);
     setDraftConfig(cloneTeasersConfig(updated));
-    setDraftTranslated({ en: false, id: false });
-    setUndoSnapshot(null);
+    setDraftTranslated(EMPTY_DRAFT_FLAGS());
+    setUndoSnapshots({});
     setStatus({ kind: 'ok', msg: labels.notices.savedOk });
     router.refresh();
   };
@@ -161,25 +182,21 @@ export function EditorialTeasersEditorClient({
       )}
 
       <form onSubmit={handleSave} className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-5 space-y-5">
-        <TeasersPinRoutesCard
+        <TeasersColumnsForm
           featuredArticleId={draftConfig.featuredArticleId}
           journalCtaHref={draftConfig.journalCtaHref}
           bespokeCtaHref={draftConfig.bespokeCtaHref}
           articles={articles}
+          locales={draftConfig.locales}
+          draftTranslated={draftTranslated}
+          isDirty={isDirty}
+          undoSections={{ journal: Boolean(undoSnapshots.journal), bespoke: Boolean(undoSnapshots.bespoke) }}
+          translatingSection={translatingSection}
+          isSaving={isSaving}
           labels={labels}
           onChangeFeaturedArticle={(featuredArticleId) => setDraftConfig((prev) => ({ ...cloneTeasersConfig(prev), featuredArticleId }))}
           onChangeJournalHref={(journalCtaHref) => setDraftConfig((prev) => ({ ...cloneTeasersConfig(prev), journalCtaHref }))}
           onChangeBespokeHref={(bespokeCtaHref) => setDraftConfig((prev) => ({ ...cloneTeasersConfig(prev), bespokeCtaHref }))}
-        />
-
-        <TeasersColumnsForm
-          locales={draftConfig.locales}
-          draftTranslated={draftTranslated}
-          isDirty={isDirty}
-          hasUndoSnapshot={Boolean(undoSnapshot)}
-          isTranslating={isTranslating}
-          isSaving={isSaving}
-          labels={labels}
           onChangeJournal={handleJournalField}
           onChangeBespoke={handleBespokeField}
           onTranslate={handleTranslate}
@@ -198,7 +215,7 @@ export function EditorialTeasersEditorClient({
 
         <div className="pt-3 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs text-[var(--muted)]">{labels.notices.saveFooterHint}</span>
-          <button type="submit" disabled={isSaving || isTranslating} className="rounded-xl bg-[var(--gold)] px-5 py-2.5 text-xs font-semibold text-[var(--gold-ink)] transition hover:bg-[var(--gold-strong)] disabled:opacity-50 cursor-pointer">
+          <button type="submit" disabled={isSaving || Boolean(translatingSection)} className="rounded-xl bg-[var(--gold)] px-5 py-2.5 text-xs font-semibold text-[var(--gold-ink)] transition hover:bg-[var(--gold-strong)] disabled:opacity-50 cursor-pointer">
             {isSaving ? labels.savingBtn : labels.saveBtn}
           </button>
         </div>

@@ -35,10 +35,13 @@ export interface EditorialTeasersSaveResult {
   error?: string;
 }
 
+export type EditorialTeaserSectionSide = 'journal' | 'bespoke';
+
 export interface EditorialTeasersTranslateInput {
   from: AppLanguage;
   to: AppLanguage;
   copy: EditorialTeasersLocaleCopy;
+  section?: EditorialTeaserSectionSide;
 }
 
 export interface EditorialTeasersTranslateResult {

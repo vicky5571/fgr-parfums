@@ -169,6 +169,29 @@ test('teasers-data & translateTeasersCopyWithMyMemory: detect PGRST205/42P01, pe
   );
   assert.equal(rateRes.success, false);
   assert.equal(rateRes.rateLimited, true);
+
+  let journalOnlyCalls = 0;
+  const scopedFetch: typeof fetch = async (url) => {
+    journalOnlyCalls += 1;
+    const rawQ = new URL(String(url)).searchParams.get('q') || '';
+    return new Response(JSON.stringify({ responseStatus: 200, responseData: { translatedText: `EN:${rawQ}` } }), { status: 200 });
+  };
+  const scopedRes = await translateTeasersCopyWithMyMemory(
+    {
+      from: 'id',
+      to: 'en',
+      section: 'journal',
+      copy: {
+        journal: { eyebrow: 'Jurnal', fallbackTitle: 'Judul', fallbackExcerpt: 'Ringkas', ctaLabel: 'Buka' },
+        bespoke: { eyebrow: 'Privat', title: 'Bespoke', body: 'Narasi', ctaLabel: 'Lihat' },
+      },
+    },
+    scopedFetch
+  );
+  assert.equal(scopedRes.success, true);
+  assert.equal(journalOnlyCalls, 4);
+  assert.equal(scopedRes.translated?.journal.eyebrow, 'EN:Jurnal');
+  assert.equal(scopedRes.translated?.bespoke.eyebrow, 'Privat');
 });
 
 test('EditorialTeasers structural invariants & Option 3 strict isolation from Olfactory Guide', () => {
@@ -205,4 +228,8 @@ test('EditorialTeasers structural invariants & Option 3 strict isolation from Ol
   const quickBtnSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/common/AdminQuickEditButton.tsx'), 'utf8');
   assert.doesNotMatch(guideSrc, /teasers/i);
   assert.doesNotMatch(quickBtnSrc, /teasers/i);
+
+  const formSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/admin/teasers/TeasersColumnsForm.tsx'), 'utf8');
+  assert.match(formSrc, /grid-cols-1 lg:grid-cols-2/);
+  assert.match(formSrc, /labels\.leftCardHeading[\s\S]*SectionTranslateToolbar[\s\S]*onTranslate\('journal',[\s\S]*\['id', 'en'\][\s\S]*labels\.journalCtaHrefLabel[\s\S]*labels\.rightCardHeading[\s\S]*SectionTranslateToolbar[\s\S]*onTranslate\('bespoke',[\s\S]*\['id', 'en'\][\s\S]*labels\.bespokeCtaHrefLabel/);
 });

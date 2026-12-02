@@ -21,7 +21,7 @@
 7. `src/components/admin/AdminHeaderTabs.tsx` & `src/components/admin/HomepageSubNav.tsx` *(Modify)* — Include `/admin/teasers` under `HOMEPAGE` tab & add 4th switcher tab.
 8. `src/app/(storefront)/page.tsx` & `src/components/home/EditorialTeasers.tsx` *(Modify)* — Wire `getCachedEditorialTeasersConfig()`, dynamic EN/ID copy & routes, `hideQuickEdit`, & `<AdminQuickEditButton variant="section" tone="surface" />`.
 9. `src/app/admin/journal/page.tsx` & `src/components/admin/journal/JournalTable.tsx` *(Modify)* — Surface read-only `Teaser` / `Hidden (Draft)` badge pill & delete confirmation warning.
-10. `src/app/admin/teasers/page.tsx` & `src/components/admin/teasers/{EditorialTeasersEditorClient,TeasersColumnsForm}.tsx` *(Create)* — Dedicated studio UI with Live EN/ID Preview.
+10. `src/app/admin/teasers/page.tsx` & `src/components/admin/teasers/{EditorialTeasersEditorClient,TeasersColumnsForm,TeasersSectionFields}.tsx` *(Create)* — Section-first studio UI (`Left Card` | `Right Card`, `ID` then `EN`, card-local MyMemory translate/undo, Live EN/ID Preview).
 11. `tests/teasers.test.ts` *(Create)* + `tests/i18n.test.ts` *(Modify)* — Full verification & strict non-interference assertions.
 
 ### Explicit Do-Not-Touch List (`ADR-0058` Option 3 Isolation Guarantee)
@@ -57,7 +57,7 @@
 2. Sync DDL, index, trigger, RLS, REVOKE/GRANT lines (mirroring `olfactory_guide_settings` blocks in `supabase/dashboard-bootstrap.sql` at `lines 232–255`, `357`, `421–505`, `573–618`, `808+`), and `INSERT ... ON CONFLICT (id) DO NOTHING` into `supabase/seed.sql` (after `line 326`).
 
 ### Step 2 — Create `src/types/teasers.ts` & Compact `src/types/index.ts`
-1. Create `src/types/teasers.ts` with the interfaces from Spec §2.1 (`EditorialTeaserJournalLocaleCopy`, `EditorialTeaserBespokeLocaleCopy`, `EditorialTeasersLocaleCopy`, `EditorialTeasersConfig`, `EditorialTeasersUpdateInput`, `EditorialTeasersSaveResult`, `EditorialTeasersTranslateInput`, `EditorialTeasersTranslateResult`, `EditorialTeasersLoadResult`).
+1. Create `src/types/teasers.ts` with the interfaces from Spec §2.1 (`EditorialTeaserSectionSide`, `EditorialTeaserJournalLocaleCopy`, `EditorialTeaserBespokeLocaleCopy`, `EditorialTeasersLocaleCopy`, `EditorialTeasersConfig`, `EditorialTeasersUpdateInput`, `EditorialTeasersSaveResult`, `EditorialTeasersTranslateInput`, `EditorialTeasersTranslateResult`, `EditorialTeasersLoadResult`).
 2. **In `src/types/index.ts` (`lines 226–248`, currently `248/250` LOC) — Current tail:**
    ```ts
    export { HIGHLIGHT_SLOT_IDS } from './highlight.ts';
@@ -98,7 +98,7 @@
    - `TEASER_FIELD_LIMITS = { eyebrow: 40, title: 90, body: 280, ctaLabel: 40 } as const`.
    - Reuse `sanitizeHeroHref` (`hero-utils.ts`) for both `journalCtaHref` and `bespokeCtaHref`, and `isValidUuid` (`supabase/ids.ts`) for non-null `featuredArticleId`.
    - Export `normalizeEditorialTeasersInput` & `mapDbRowToEditorialTeasers`.
-2. **`src/lib/teasers-translate.ts`:** Translate all 8 text fields (`journal` + `bespoke`) cleanly using `translateSegmentWithMyMemory` (`mymemory-translate.ts`), returning `{ success: false, rateLimited }` without touching other fields on HTTP 429 or timeout.
+2. **`src/lib/teasers-translate.ts`:** Translate via shared `translateSegmentWithMyMemory` (`mymemory-translate.ts`) supporting optional `section?: 'journal' | 'bespoke'` (4 fields strictly for that card while keeping the opposite side unchanged, or all 8 if omitted), returning `{ success: false, rateLimited }` without touching other fields on HTTP 429 or timeout.
 3. **`src/lib/teasers-defaults.ts` & `src/lib/teasers-resolver.ts`:**
    - `buildDefaultEditorialTeasersConfig()` reads EN/ID strings from `HOME_DICTIONARY.{en,id}.teasers`, `featuredArticleId: null`, `journalCtaHref: '/journal'`, `bespokeCtaHref: '/bespoke'`.
    - `resolveTeaserJournalArticle({ config, articles, fromFallback })` filters `isPublished !== false`, returns pinned article if found (`!fromFallback && config.featuredArticleId`), else returns `articles[0]`.
@@ -215,7 +215,7 @@
 ### Step 6 — Backoffice Studio `/admin/teasers` & `JournalTable` Teaser Pill
 1. **In `src/app/admin/journal/page.tsx` (`lines 9–19`):** Load `teasersMeta = getEditorialTeasersWithStatus()` in `Promise.all` alongside `[articles, guideMeta]`, compute `pinnedTeaserArticleId = teasersMeta.fromFallback ? null : teasersMeta.config.featuredArticleId`, and pass `pinnedTeaserArticleId={pinnedTeaserArticleId}` to `<JournalTable />`.
 2. **In `src/components/admin/journal/JournalTable.tsx` (`lines 12–17`, `37–44`, `105–116`):** Accept optional `pinnedTeaserArticleId?: string | null`. Leave `guideSlot` rendering completely intact; when `pinnedTeaserArticleId === article.id`, render a second clickable pill `<Link href="/admin/teasers">` displaying `j.teaserBadge` (or `j.teaserDraftBadge` when `!isPub`), and include teaser notice in `handleDelete` when `isPinnedTeaser`.
-3. **Create `src/app/admin/teasers/page.tsx`, `src/components/admin/teasers/EditorialTeasersEditorClient.tsx`, & `src/components/admin/teasers/TeasersColumnsForm.tsx`:** Keep each file strictly `< 220` LOC, reusing `<EditorialTeasers latestArticle={previewArticle} config={draftConfig} hideQuickEdit />` wrapped in a `LanguageContext.Provider` EN/ID live preview panel.
+3. **Create `src/app/admin/teasers/page.tsx`, `src/components/admin/teasers/EditorialTeasersEditorClient.tsx`, `src/components/admin/teasers/TeasersColumnsForm.tsx`, & `src/components/admin/teasers/TeasersSectionFields.tsx`:** Keep each file `<= 250` LOC (`EditorialTeasersEditorClient` `247`, `TeasersColumnsForm` `228`, `TeasersSectionFields` `184`), arranged side-by-side (`lg:grid-cols-2`) by Left Card (`Journal` pin + translate/undo + `ID` then `EN` + route) vs Right Card (`Bespoke` translate/undo + `ID` then `EN` + route), reusing `<EditorialTeasers latestArticle={previewArticle} config={draftConfig} hideQuickEdit />` inside Live EN/ID Preview.
 
 ### Step 7 — Automated Tests & Docs Sync
 1. **Create `tests/teasers.test.ts`:**

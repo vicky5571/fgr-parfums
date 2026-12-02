@@ -26,7 +26,7 @@ Make the Homepage bottom **Editorial Teasers** split block (`Olfactory Journal` 
    - Resolves left card article (pinned `Published` article if valid, otherwise `articles[0]`; fallback title/excerpt when 0 published articles exist), bilingual EN/ID text, dynamic CTA routes, `hideQuickEdit` flag, and subtle `<AdminQuickEditButton href="/admin/teasers" variant="section" tone="surface" />` placed beside the Journal eyebrow inside `EditorialTeasers.tsx`.
 5. **Backoffice `/admin/teasers` Studio & `JournalTable` Teaser Badge:**
    - Register `/admin/teasers` inside `AdminHeaderTabs.tsx` (`isHomepage`) and as the 4th tab inside `HomepageSubNav.tsx` (`hero` · `highlights` · `guide` · `teasers`).
-   - Build `src/app/admin/teasers/page.tsx` and modular `< 250` LOC components (`EditorialTeasersEditorClient`, `TeasersLocaleColumnsPanel`, `TeasersRoutesAndPinCard`) with `Auto Latest` vs `Published`-only dropdown, MyMemory `Auto-Translate`, 1-step Undo, Reset Defaults, and Live Storefront Preview (`<EditorialTeasers ... hideQuickEdit />`).
+   - Build `src/app/admin/teasers/page.tsx` and modular `< 250` LOC components (`EditorialTeasersEditorClient`, `TeasersColumnsForm`, `TeasersSectionFields`) arranged in a section-first Left (`Journal`) / Right (`Bespoke`) split where each card displays `ID` fields first followed by `EN` fields, per-card MyMemory `Auto-Translate` + 1-step Undo, `Auto Latest` vs `Published`-only article dropdown, internal CTA route editors, Reset Defaults, and Live Storefront Preview (`<EditorialTeasers ... hideQuickEdit />`).
    - Pass `pinnedTeaserArticleId` from `/admin/journal/page.tsx` to `JournalTable.tsx` to render a read-only clickable `Teaser` / `Teaser · Hidden (Draft)` pill linking to `/admin/teasers` alongside any `Guide 01..03` badge without touching guide logic.
 
 ### 1.3 Explicit Non-Goals (`Strict Isolation from Olfactory Guide & Quick-Edit Chrome`)
@@ -162,10 +162,13 @@ export interface EditorialTeasersSaveResult {
   error?: string;
 }
 
+export type EditorialTeaserSectionSide = 'journal' | 'bespoke';
+
 export interface EditorialTeasersTranslateInput {
   from: AppLanguage;
   to: AppLanguage;
   copy: EditorialTeasersLocaleCopy;
+  section?: EditorialTeaserSectionSide;
 }
 
 export interface EditorialTeasersTranslateResult {
@@ -204,7 +207,7 @@ export interface EditorialTeasersLoadResult {
 3. **Bilingual Field Resolution (`resolveTeasersCopy` in `src/lib/teasers-resolver.ts`):**
    - Resolves each EN/ID field per language with empty-trimmed fallback to `HOME_DICTIONARY[lang].teasers`, guaranteeing no blank card if an editor only filled one language before running Auto-Translate.
 4. **MyMemory Translation (`src/lib/teasers-translate.ts`):**
-   - Translates all 8 segments (`journal.{eyebrow, fallbackTitle, fallbackExcerpt, ctaLabel}` + `bespoke.{eyebrow, title, body, ctaLabel}`) via shared `translateSegmentWithMyMemory` (`src/lib/mymemory-translate.ts`), halting cleanly with `{ success: false, rateLimited }` if quota `429` or `MYMEMORY WARNING` occurs.
+   - Translates via shared `translateSegmentWithMyMemory` (`src/lib/mymemory-translate.ts`) using `section?: 'journal' | 'bespoke'` (when `section` is supplied, fires 4 requests strictly for that card and preserves the opposite card's copy untouched; omitting `section` translates all 8 segments cleanly). Halts cleanly with `{ success: false, rateLimited }` if quota `429` or `MYMEMORY WARNING` occurs.
 5. **Data Loader & Save (`src/lib/teasers-data.ts`):**
    - `loadEditorialTeasersWithMeta()` & `getEditorialTeasersWithStatus()`: queries `public.editorial_teasers_settings` (`id = 1`, `maybeSingle()`), handling `PGRST205` / `42P01` cleanly -> `{ fromFallback: true, migrationMissing: true }`.
    - `saveEditorialTeasersInDatabase()`: atomic `UPSERT` (`id: 1`), updates `memoryTeasersStore`, surfaces SQL migration path if `PGRST205`/`42P01`.
@@ -254,8 +257,8 @@ export interface EditorialTeasersLoadResult {
 
 ### 3.3 Backoffice Curation Studio (`/admin/teasers` — Strangler Pattern `< 250` LOC each)
 - **`src/app/admin/teasers/page.tsx` (~45 LOC):** Renders `<AdminHeaderTabs />`, `<HomepageSubNav active="teasers" />`, `<AdminPageHeader section="editorialTeasers" />`, and `<Suspense>` loading `[getEditorialTeasersWithStatus(), fetchLiveArticles({ includeDrafts: true })]` -> `<EditorialTeasersEditorClient />`.
-- **`src/components/admin/teasers/EditorialTeasersEditorClient.tsx` (~205 LOC):** Coordinates EN/ID copy edits for both Journal & Bespoke columns, `featuredArticleId` selection (`''` for `Auto Latest` vs specific `Published` article UUID), internal CTA routes, MyMemory `Auto-Translate EN <-> ID` + 1-step Undo, Reset Defaults, `migrationMissing` SQL banner, `Draft` pinned-article fallback warning banner, `saveEditorialTeasersAction`, and wrapped Live Preview (`<EditorialTeasers latestArticle={previewArticle} config={draftConfig} hideQuickEdit />` with `LanguageContext.Provider` EN/ID switcher).
-- **`src/components/admin/teasers/TeasersColumnsForm.tsx` (~180 LOC):** Clean paired EN | ID fields for Left Column (`Journal Eyebrow`, `Fallback Title`, `Fallback Excerpt`, `CTA Label`) and Right Column (`Bespoke Eyebrow`, `Title`, `Body`, `CTA Label`) with char counters & `sanitizeHeroHref` route fields + quick preset pills (`/journal`, `/bespoke`, `/catalog`).
+- **`src/components/admin/teasers/EditorialTeasersEditorClient.tsx` (~247 LOC):** Coordinates form state across Left & Right cards, `translatingSection: EditorialTeaserSectionSide | null`, per-card `draftTranslated` & 1-step `undoSnapshots`, Restore Defaults, `migrationMissing` SQL banner, `Draft` pinned-article warning banner, `saveEditorialTeasersAction`, and wrapped Live Preview (`<EditorialTeasers latestArticle={previewArticle} config={draftConfig} hideQuickEdit />` with `LanguageContext.Provider` EN/ID switcher).
+- **`src/components/admin/teasers/TeasersColumnsForm.tsx` (~228 LOC) & `TeasersSectionFields.tsx` (~184 LOC):** Arranges the workspace side-by-side (`lg:grid-cols-2`) by **Left Card (`Olfactory Journal`: Pin selector + per-card Auto-Translate/Undo + `ID` group then `EN` group + Journal CTA route)** and **Right Card (`Bespoke Perfumery`: per-card Auto-Translate/Undo + `ID` group then `EN` group + Bespoke CTA route)**, backed by shared primitives (`SectionTranslateToolbar`, `SectionLanguageCard`, `CtaRouteField`).
 - **i18n (`src/lib/i18n/admin-teasers.ts` + updates in `admin-types.ts`, `admin-catalog.ts`, `admin-pages.ts`, `admin-ops-types.ts`, `admin-journal.ts`, `admin.ts`, `home.ts`):** Every i18n module remains `<= 220` LOC.
 
 ---

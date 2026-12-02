@@ -1,161 +1,227 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import type {
   AppLanguage,
   EditorialTeaserBespokeLocaleCopy,
   EditorialTeaserJournalLocaleCopy,
+  EditorialTeaserSectionSide,
   EditorialTeasersLocaleCopy,
+  JournalArticle,
 } from '../../../types/index.ts';
 import type { AdminTeasersMessages } from '../../../lib/i18n/admin-teasers.ts';
 import { TEASER_FIELD_LIMITS } from '../../../lib/teasers-validation.ts';
 import { buildTeasersLocaleDefault } from '../../../lib/teasers-defaults.ts';
+import {
+  CtaRouteField,
+  SectionLanguageCard,
+  SectionTranslateToolbar,
+  TEASER_INPUT_CLS,
+  type TeaserFieldDescriptor,
+} from './TeasersSectionFields.tsx';
 
 interface TeasersColumnsFormProps {
+  featuredArticleId: string | null;
+  journalCtaHref: string;
+  bespokeCtaHref: string;
+  articles: JournalArticle[];
   locales: Record<AppLanguage, EditorialTeasersLocaleCopy>;
-  draftTranslated: Record<AppLanguage, boolean>;
+  draftTranslated: Record<EditorialTeaserSectionSide, Record<AppLanguage, boolean>>;
   isDirty: boolean;
-  hasUndoSnapshot: boolean;
-  isTranslating: boolean;
+  undoSections: Record<EditorialTeaserSectionSide, boolean>;
+  translatingSection: EditorialTeaserSectionSide | null;
   isSaving: boolean;
   labels: AdminTeasersMessages;
+  onChangeFeaturedArticle: (id: string | null) => void;
+  onChangeJournalHref: (href: string) => void;
+  onChangeBespokeHref: (href: string) => void;
   onChangeJournal: (lang: AppLanguage, field: keyof EditorialTeaserJournalLocaleCopy, value: string) => void;
   onChangeBespoke: (lang: AppLanguage, field: keyof EditorialTeaserBespokeLocaleCopy, value: string) => void;
-  onTranslate: (from: AppLanguage, to: AppLanguage) => void;
-  onUndo: () => void;
+  onTranslate: (section: EditorialTeaserSectionSide, from: AppLanguage, to: AppLanguage) => void;
+  onUndo: (section: EditorialTeaserSectionSide) => void;
   onRestoreDefaults: () => void;
 }
 
-const INPUT_CLS =
-  'w-full rounded-lg border border-[var(--control-line)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none';
-const LABEL_CLS =
-  'mb-1 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]';
-
 export function TeasersColumnsForm({
+  featuredArticleId,
+  journalCtaHref,
+  bespokeCtaHref,
+  articles,
   locales,
   draftTranslated,
   isDirty,
-  hasUndoSnapshot,
-  isTranslating,
+  undoSections,
+  translatingSection,
   isSaving,
   labels,
+  onChangeFeaturedArticle,
+  onChangeJournalHref,
+  onChangeBespokeHref,
   onChangeJournal,
   onChangeBespoke,
   onTranslate,
   onUndo,
   onRestoreDefaults,
 }: TeasersColumnsFormProps) {
+  const defaults = { en: buildTeasersLocaleDefault('en'), id: buildTeasersLocaleDefault('id') };
+  const publishedArticles = articles.filter((a) => a.isPublished !== false);
+  const selected = featuredArticleId ? articles.find((a) => a.id === featuredArticleId) : undefined;
+  const isDraftOrMissing = Boolean(featuredArticleId && (!selected || selected.isPublished === false));
+  const anyBusy = Boolean(translatingSection) || isSaving;
+
+  const getBadgeMeta = (section: EditorialTeaserSectionSide, lang: AppLanguage) => {
+    if (draftTranslated[section][lang]) return { mode: 'draft' as const, text: labels.badgeDraftTranslated };
+    if (isDirty) return { mode: 'dirty' as const, text: labels.badgeUnsaved };
+    return { mode: 'saved' as const, text: labels.badgeSaved };
+  };
+
+  const buildJournalFields = (lang: AppLanguage): TeaserFieldDescriptor[] => {
+    const c = locales[lang].journal;
+    const fb = defaults[lang].journal;
+    return [
+      { key: 'eyebrow', label: labels.fields.eyebrow, value: c.eyebrow, placeholder: fb.eyebrow, max: TEASER_FIELD_LIMITS.eyebrow },
+      { key: 'fallbackTitle', label: labels.fields.fallbackTitle, value: c.fallbackTitle, placeholder: fb.fallbackTitle, max: TEASER_FIELD_LIMITS.title },
+      { key: 'fallbackExcerpt', label: labels.fields.fallbackExcerpt, value: c.fallbackExcerpt, placeholder: fb.fallbackExcerpt, max: TEASER_FIELD_LIMITS.body, multiline: true, rows: 2 },
+      { key: 'ctaLabel', label: labels.fields.ctaLabel, value: c.ctaLabel, placeholder: fb.ctaLabel, max: TEASER_FIELD_LIMITS.ctaLabel },
+    ];
+  };
+
+  const buildBespokeFields = (lang: AppLanguage): TeaserFieldDescriptor[] => {
+    const c = locales[lang].bespoke;
+    const fb = defaults[lang].bespoke;
+    return [
+      { key: 'eyebrow', label: labels.fields.eyebrow, value: c.eyebrow, placeholder: fb.eyebrow, max: TEASER_FIELD_LIMITS.eyebrow },
+      { key: 'title', label: labels.fields.bespokeTitle, value: c.title, placeholder: fb.title, max: TEASER_FIELD_LIMITS.title },
+      { key: 'body', label: labels.fields.bespokeBody, value: c.body, placeholder: fb.body, max: TEASER_FIELD_LIMITS.body, multiline: true, rows: 3 },
+      { key: 'ctaLabel', label: labels.fields.ctaLabel, value: c.ctaLabel, placeholder: fb.ctaLabel, max: TEASER_FIELD_LIMITS.ctaLabel },
+    ];
+  };
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--line)]">
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" disabled={isTranslating || isSaving} onClick={() => onTranslate('id', 'en')} className="rounded-lg border border-[var(--gold-border)] bg-[var(--gold-soft)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--gold-strong)] hover:opacity-85 disabled:opacity-50 cursor-pointer">
-            {isTranslating ? labels.translatingBtn : labels.autoTranslateIdToEn}
-          </button>
-          <button type="button" disabled={isTranslating || isSaving} onClick={() => onTranslate('en', 'id')} className="rounded-lg border border-[var(--gold-border)] bg-[var(--gold-soft)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--gold-strong)] hover:opacity-85 disabled:opacity-50 cursor-pointer">
-            {isTranslating ? labels.translatingBtn : labels.autoTranslateEnToId}
-          </button>
-          {hasUndoSnapshot && (
-            <button type="button" onClick={onUndo} className="rounded-lg border border-[var(--control-line)] bg-[var(--surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--ink)] hover:border-[var(--gold)] cursor-pointer">
-              {labels.undoDraftBtn}
-            </button>
-          )}
-        </div>
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--line)]">
+        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
+          {labels.pinHeading}
+        </span>
         <button type="button" onClick={onRestoreDefaults} className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer">
           {labels.restoreSeedBtn}
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {(['id', 'en'] as const).map((lang) => {
-          const copy = locales[lang];
-          const fb = buildTeasersLocaleDefault(lang);
-          const isDraft = draftTranslated[lang];
-          const badgeText = isDraft ? labels.badgeDraftTranslated : isDirty ? labels.badgeUnsaved : labels.badgeSaved;
-          const badgeStyle = isDraft
-            ? 'border-[var(--info-border)] bg-[var(--info-bg)] text-[var(--info-text)]'
-            : isDirty
-              ? 'border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold-strong)]'
-              : 'border-[var(--line)] text-[var(--muted)]';
-          return (
-            <div key={lang} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-4">
-              <div className="flex items-center justify-between border-b border-[var(--line)] pb-2.5">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink)]">
-                  {lang === 'id' ? labels.colIndonesian : labels.colEnglish}
-                </span>
-                <span className={`font-mono text-[10px] px-2 py-0.5 rounded border ${badgeStyle}`}>{badgeText}</span>
-              </div>
+      {/* Section-First Split: Left Card (Olfactory Journal) | Right Card (Bespoke Perfumery) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-4">
+          <div className="flex items-center justify-between border-b border-[var(--line)] pb-2.5">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--gold-strong)]">
+              {labels.leftCardHeading}
+            </span>
+            {selected && (
+              <Link href={`/admin/journal/${selected.id}/edit`} className="font-mono text-[10px] text-[var(--gold-strong)] hover:underline">
+                {labels.pinEditLink}
+              </Link>
+            )}
+          </div>
 
-              <div className="space-y-3">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--gold-strong)]">
-                  {labels.leftCardHeading}
-                </p>
-                <div>
-                  <label className={LABEL_CLS}>
-                    <span>{labels.fields.eyebrow}</span>
-                    <span>{copy.journal.eyebrow.length}/{TEASER_FIELD_LIMITS.eyebrow}</span>
-                  </label>
-                  <input type="text" maxLength={TEASER_FIELD_LIMITS.eyebrow} value={copy.journal.eyebrow} onChange={(e) => onChangeJournal(lang, 'eyebrow', e.target.value)} placeholder={fb.journal.eyebrow} className={INPUT_CLS} />
-                </div>
-                <div>
-                  <label className={LABEL_CLS}>
-                    <span>{labels.fields.fallbackTitle}</span>
-                    <span>{copy.journal.fallbackTitle.length}/{TEASER_FIELD_LIMITS.title}</span>
-                  </label>
-                  <input type="text" maxLength={TEASER_FIELD_LIMITS.title} value={copy.journal.fallbackTitle} onChange={(e) => onChangeJournal(lang, 'fallbackTitle', e.target.value)} placeholder={fb.journal.fallbackTitle} className={INPUT_CLS} />
-                </div>
-                <div>
-                  <label className={LABEL_CLS}>
-                    <span>{labels.fields.fallbackExcerpt}</span>
-                    <span>{copy.journal.fallbackExcerpt.length}/{TEASER_FIELD_LIMITS.body}</span>
-                  </label>
-                  <textarea rows={2} maxLength={TEASER_FIELD_LIMITS.body} value={copy.journal.fallbackExcerpt} onChange={(e) => onChangeJournal(lang, 'fallbackExcerpt', e.target.value)} placeholder={fb.journal.fallbackExcerpt} className={INPUT_CLS} />
-                </div>
-                <div>
-                  <label className={LABEL_CLS}>
-                    <span>{labels.fields.ctaLabel}</span>
-                    <span>{copy.journal.ctaLabel.length}/{TEASER_FIELD_LIMITS.ctaLabel}</span>
-                  </label>
-                  <input type="text" maxLength={TEASER_FIELD_LIMITS.ctaLabel} value={copy.journal.ctaLabel} onChange={(e) => onChangeJournal(lang, 'ctaLabel', e.target.value)} placeholder={fb.journal.ctaLabel} className={INPUT_CLS} />
-                </div>
-              </div>
+          <div>
+            <label className="block font-mono text-[10px] uppercase tracking-wider text-[var(--muted)] mb-1">
+              {labels.pinSelectLabel}
+            </label>
+            <select
+              value={featuredArticleId || ''}
+              onChange={(e) => onChangeFeaturedArticle(e.target.value || null)}
+              className={TEASER_INPUT_CLS}
+            >
+              <option value="">{labels.pinAutoOption}</option>
+              {isDraftOrMissing && featuredArticleId && (
+                <option value={featuredArticleId}>
+                  {selected ? `${selected.title} ${labels.pinDraftOptionSuffix}` : labels.pinDraftOptionSuffix}
+                </option>
+              )}
+              {publishedArticles.map((art) => (
+                <option key={art.id} value={art.id}>
+                  {art.title}
+                </option>
+              ))}
+            </select>
+          </div>
 
-              <div className="space-y-3 pt-3 border-t border-[var(--line)]">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--gold-strong)]">
-                  {labels.rightCardHeading}
-                </p>
-                <div>
-                  <label className={LABEL_CLS}>
-                    <span>{labels.fields.eyebrow}</span>
-                    <span>{copy.bespoke.eyebrow.length}/{TEASER_FIELD_LIMITS.eyebrow}</span>
-                  </label>
-                  <input type="text" maxLength={TEASER_FIELD_LIMITS.eyebrow} value={copy.bespoke.eyebrow} onChange={(e) => onChangeBespoke(lang, 'eyebrow', e.target.value)} placeholder={fb.bespoke.eyebrow} className={INPUT_CLS} />
-                </div>
-                <div>
-                  <label className={LABEL_CLS}>
-                    <span>{labels.fields.bespokeTitle}</span>
-                    <span>{copy.bespoke.title.length}/{TEASER_FIELD_LIMITS.title}</span>
-                  </label>
-                  <input type="text" maxLength={TEASER_FIELD_LIMITS.title} value={copy.bespoke.title} onChange={(e) => onChangeBespoke(lang, 'title', e.target.value)} placeholder={fb.bespoke.title} className={INPUT_CLS} />
-                </div>
-                <div>
-                  <label className={LABEL_CLS}>
-                    <span>{labels.fields.bespokeBody}</span>
-                    <span>{copy.bespoke.body.length}/{TEASER_FIELD_LIMITS.body}</span>
-                  </label>
-                  <textarea rows={3} maxLength={TEASER_FIELD_LIMITS.body} value={copy.bespoke.body} onChange={(e) => onChangeBespoke(lang, 'body', e.target.value)} placeholder={fb.bespoke.body} className={INPUT_CLS} />
-                </div>
-                <div>
-                  <label className={LABEL_CLS}>
-                    <span>{labels.fields.ctaLabel}</span>
-                    <span>{copy.bespoke.ctaLabel.length}/{TEASER_FIELD_LIMITS.ctaLabel}</span>
-                  </label>
-                  <input type="text" maxLength={TEASER_FIELD_LIMITS.ctaLabel} value={copy.bespoke.ctaLabel} onChange={(e) => onChangeBespoke(lang, 'ctaLabel', e.target.value)} placeholder={fb.bespoke.ctaLabel} className={INPUT_CLS} />
-                </div>
-              </div>
-            </div>
-          );
-        })}
+          <SectionTranslateToolbar
+            isBusy={translatingSection === 'journal'}
+            disabled={anyBusy}
+            hasUndo={undoSections.journal}
+            translateIdToEnLabel={labels.autoTranslateIdToEn}
+            translateEnToIdLabel={labels.autoTranslateEnToId}
+            translatingLabel={labels.translatingBtn}
+            undoLabel={labels.undoDraftBtn}
+            onTranslate={(from, to) => onTranslate('journal', from, to)}
+            onUndo={() => onUndo('journal')}
+          />
+
+          {(['id', 'en'] as const).map((lang) => {
+            const badge = getBadgeMeta('journal', lang);
+            return (
+              <SectionLanguageCard
+                key={`journal-${lang}`}
+                heading={lang === 'id' ? labels.colIndonesian : labels.colEnglish}
+                badgeText={badge.text}
+                badgeMode={badge.mode}
+                fields={buildJournalFields(lang)}
+                onChangeField={(k, v) => onChangeJournal(lang, k as keyof EditorialTeaserJournalLocaleCopy, v)}
+              />
+            );
+          })}
+
+          <CtaRouteField
+            label={labels.journalCtaHrefLabel}
+            value={journalCtaHref}
+            placeholder="/journal"
+            hint={labels.ctaHrefHint}
+            onChange={onChangeJournalHref}
+          />
+        </div>
+
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-4">
+          <div className="flex items-center justify-between border-b border-[var(--line)] pb-2.5">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--gold-strong)]">
+              {labels.rightCardHeading}
+            </span>
+          </div>
+
+          <SectionTranslateToolbar
+            isBusy={translatingSection === 'bespoke'}
+            disabled={anyBusy}
+            hasUndo={undoSections.bespoke}
+            translateIdToEnLabel={labels.autoTranslateIdToEn}
+            translateEnToIdLabel={labels.autoTranslateEnToId}
+            translatingLabel={labels.translatingBtn}
+            undoLabel={labels.undoDraftBtn}
+            onTranslate={(from, to) => onTranslate('bespoke', from, to)}
+            onUndo={() => onUndo('bespoke')}
+          />
+
+          {(['id', 'en'] as const).map((lang) => {
+            const badge = getBadgeMeta('bespoke', lang);
+            return (
+              <SectionLanguageCard
+                key={`bespoke-${lang}`}
+                heading={lang === 'id' ? labels.colIndonesian : labels.colEnglish}
+                badgeText={badge.text}
+                badgeMode={badge.mode}
+                fields={buildBespokeFields(lang)}
+                onChangeField={(k, v) => onChangeBespoke(lang, k as keyof EditorialTeaserBespokeLocaleCopy, v)}
+              />
+            );
+          })}
+
+          <CtaRouteField
+            label={labels.bespokeCtaHrefLabel}
+            value={bespokeCtaHref}
+            placeholder="/bespoke"
+            hint={labels.ctaHrefHint}
+            onChange={onChangeBespokeHref}
+          />
+        </div>
       </div>
     </div>
   );

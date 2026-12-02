@@ -73,7 +73,8 @@ We adopt **Option 3**: isolated singleton table **`public.editorial_teasers_sett
 5. **Backoffice Discoverability (`/admin/teasers` & `HomepageSubNav.tsx`):**
    - `AdminHeaderTabs.tsx` includes `pathname.startsWith('/admin/teasers')` inside `isHomepage`.
    - `HomepageSubNav.tsx` adds `'teasers'` -> `/admin/teasers` as 4th item (`Hero Narrative` · `Highlights` · `Olfactory Guide` · `Editorial Teasers`).
-   - `EditorialTeasersEditorClient` embeds live preview (`hideQuickEdit`) + MyMemory `Auto-Translate EN <-> ID` + Reset Defaults + `Auto Latest` vs Pinned Article selector.
+   - `EditorialTeasersEditorClient` + `TeasersColumnsForm` organize the editor side-by-side by **Left Card (`Olfactory Journal`)** and **Right Card (`Bespoke Perfumery`)** (`lg:grid-cols-2`), stacking **Bahasa Indonesia (`ID`)** fields first followed by **English (`EN`)** inside each card, with independent per-card `Auto-Translate` + `Undo` (`section: 'journal' | 'bespoke'`), Reset Defaults, `Auto Latest` vs Pinned Article selector, CTA route editors, and Live Preview (`hideQuickEdit`).
+   - `JournalTable.tsx` displays a read-only `Teaser` / `Teaser · Hidden (Draft)` pill linking to `/admin/teasers` alongside `Guide 01..03` badges.
 
 ---
 
@@ -85,4 +86,4 @@ We adopt **Option 3**: isolated singleton table **`public.editorial_teasers_sett
 
 ### Negative Consequences & Accepted Debt
 - **Subtle Quick-Edit Discovery Retained Elsewhere:** Keeping existing `AdminQuickEditButton.tsx` styling means quick-edit icons across `/` remain visually quiet (`tone="surface"` / `tone="hero"`) until hovered/spotted; editors discover `/admin/teasers` primarily inside `HOMEPAGE` sub-navigation + the new pencil trigger on `EditorialTeasers.tsx`.
-- **Two Separate Journal-Related `HOMEPAGE` Tabs (`/admin/guide` vs `/admin/teasers`):** Necessary to honor strict isolation from `Olfactory Guide`; any cross-reference badge extensions (`JournalTable.tsx`) must be decided explicitly in `Checkpoint 2`.
+- **Two Separate Journal-Related `HOMEPAGE` Tabs (`/admin/guide` vs `/admin/teasers`):** Necessary to honor strict isolation from `Olfactory Guide`; `JournalTable.tsx` surfaces read-only `Teaser` awareness badges linking to `/admin/teasers` without touching `Guide 01..03` slots.

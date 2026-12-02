@@ -1,4 +1,5 @@
 import type {
+  AppLanguage,
   EditorialTeaserBespokeLocaleCopy,
   EditorialTeaserJournalLocaleCopy,
   EditorialTeasersLocaleCopy,
@@ -21,34 +22,56 @@ const BESPOKE_KEYS: ReadonlyArray<keyof EditorialTeaserBespokeLocaleCopy> = [
   'ctaLabel',
 ];
 
-/** Translates all 8 Editorial Teasers fields (Journal + Bespoke cards) via MyMemory. */
+async function translateSectionFields<T extends object>(
+  source: T,
+  keys: ReadonlyArray<keyof T>,
+  from: AppLanguage,
+  to: AppLanguage,
+  fetcher: typeof fetch
+): Promise<
+  | { ok: true; data: T }
+  | { ok: false; rateLimited: boolean; error: string }
+> {
+  const next = { ...source };
+  for (const key of keys) {
+    const res = await translateSegmentWithMyMemory(String(source[key] || ''), from, to, fetcher);
+    if (!res.ok) return { ok: false, rateLimited: res.rateLimited, error: res.error };
+    (next[key] as unknown as string) = res.value;
+  }
+  return { ok: true, data: next };
+}
+
+/** Translates Editorial Teasers copy via MyMemory, scoped to a single section or both cards. */
 export async function translateTeasersCopyWithMyMemory(
   input: EditorialTeasersTranslateInput,
   fetcher: typeof fetch = fetch
 ): Promise<EditorialTeasersTranslateResult> {
-  const { from, to, copy } = input;
+  const { from, to, copy, section } = input;
   if (from === to) {
     return { success: false, error: 'Source and target languages must differ.' };
   }
 
-  const hasJournal = JOURNAL_KEYS.some((k) => Boolean(copy.journal[k]?.trim()));
-  const hasBespoke = BESPOKE_KEYS.some((k) => Boolean(copy.bespoke[k]?.trim()));
+  const doJournal = !section || section === 'journal';
+  const doBespoke = !section || section === 'bespoke';
+  const hasJournal = doJournal && JOURNAL_KEYS.some((k) => Boolean(copy.journal[k]?.trim()));
+  const hasBespoke = doBespoke && BESPOKE_KEYS.some((k) => Boolean(copy.bespoke[k]?.trim()));
+
   if (!hasJournal && !hasBespoke) {
     return { success: false, error: 'Enter source copy first before translating.' };
   }
 
-  const journal: EditorialTeaserJournalLocaleCopy = { eyebrow: '', fallbackTitle: '', fallbackExcerpt: '', ctaLabel: '' };
-  for (const key of JOURNAL_KEYS) {
-    const res = await translateSegmentWithMyMemory(copy.journal[key] || '', from, to, fetcher);
+  let journal: EditorialTeaserJournalLocaleCopy = { ...copy.journal };
+  if (doJournal) {
+    const res = await translateSectionFields(copy.journal, JOURNAL_KEYS, from, to, fetcher);
     if (!res.ok) return { success: false, rateLimited: res.rateLimited, error: res.error };
-    journal[key] = res.value;
+    journal = res.data;
   }
 
-  const bespoke: EditorialTeaserBespokeLocaleCopy = { eyebrow: '', title: '', body: '', ctaLabel: '' };
-  for (const key of BESPOKE_KEYS) {
-    const res = await translateSegmentWithMyMemory(copy.bespoke[key] || '', from, to, fetcher);
+  let bespoke: EditorialTeaserBespokeLocaleCopy = { ...copy.bespoke };
+  if (doBespoke) {
+    const res = await translateSectionFields(copy.bespoke, BESPOKE_KEYS, from, to, fetcher);
     if (!res.ok) return { success: false, rateLimited: res.rateLimited, error: res.error };
-    bespoke[key] = res.value;
+    bespoke = res.data;
   }
 
   const translated: EditorialTeasersLocaleCopy = { journal, bespoke };
