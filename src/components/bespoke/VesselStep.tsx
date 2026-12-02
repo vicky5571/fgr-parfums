@@ -51,9 +51,6 @@ export function VesselStep({
         <h2 className="mt-1 font-serif text-2xl font-normal text-[var(--ink)] sm:text-3xl">
           {vs.heading}
         </h2>
-        <p className="mt-2 text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
-          {vs.intro}
-        </p>
       </div>
 
       {/* Vessel Size Selector */}
