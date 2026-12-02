@@ -1,13 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { UserRole } from '../../types/index.ts';
-import { parseRoleFromCookieString } from '../../lib/auth-state.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
-import { isSupabaseConfigured } from '../../lib/supabase/env.ts';
-import { getUserRole, isBackofficeRole, isUserBanned } from '../../lib/supabase/roles.ts';
+import { refreshBrowserAuthState, useBrowserAuthState } from '../../lib/use-backoffice-auth.ts';
 
 interface AccountNavButtonProps {
   isMobileDrawer?: boolean;
@@ -19,65 +16,18 @@ export function AccountNavButton({
   onNavigate,
 }: AccountNavButtonProps) {
   const pathname = usePathname();
-  const [role, setRole] = useState<UserRole | null>(null);
+  const { isBackoffice, isCustomer } = useBrowserAuthState();
   const { t } = useLanguage();
   const n = t.auth.nav;
 
   useEffect(() => {
-    let isMounted = true;
-    let unsubAuth: (() => void) | undefined;
-
-    async function checkAuth() {
-      if (isSupabaseConfigured()) {
-        try {
-          const { createClient } = await import('../../lib/supabase/client.ts');
-          const supabase = createClient();
-          const {
-            data: { session },
-          } = await supabase.auth.getSession();
-
-          if (isMounted) {
-            const user = session?.user;
-            setRole(user && !isUserBanned(user) ? (getUserRole(user) ?? 'customer') : null);
-          }
-
-          if (!unsubAuth) {
-            const {
-              data: { subscription },
-            } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-              if (isMounted) {
-                const user = nextSession?.user;
-                setRole(user && !isUserBanned(user) ? (getUserRole(user) ?? 'customer') : null);
-              }
-            });
-            unsubAuth = () => subscription.unsubscribe();
-          }
-        } catch {
-          if (isMounted) setRole(null);
-        }
-      } else if (isMounted) {
-        setRole(parseRoleFromCookieString(document.cookie));
-      }
-    }
-
-    checkAuth();
-    const onAuthChanged = () => {
-      checkAuth();
-    };
-    window.addEventListener('fgr-auth-changed', onAuthChanged);
-
-    return () => {
-      isMounted = false;
-      window.removeEventListener('fgr-auth-changed', onAuthChanged);
-      unsubAuth?.();
-    };
+    refreshBrowserAuthState();
   }, [pathname]);
 
-  if (isBackofficeRole(role)) {
+  if (isBackoffice) {
     return null;
   }
 
-  const isCustomer = role === 'customer';
   const href = isCustomer ? '/account' : '/login';
   const label = isCustomer ? n.account : n.signIn;
   const ariaLabel = isCustomer ? n.accountAria : n.signInAria;
@@ -92,7 +42,7 @@ export function AccountNavButton({
       >
         <span>{label}</span>
         <span className="rounded-full border border-[var(--line)] bg-[var(--bg)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--muted)]">
-          {isCustomer ? '/account' : '/login'}
+          {href}
         </span>
       </Link>
     );

@@ -2,6 +2,16 @@
 
 All notable architectural and feature updates to FGR Parfums are documented here with Spec/Plan/ADR traceability.
 
+## [2026-12-03]
+### Added & Changed
+- **Self-Service Customer Sign-Up, Collector Profile, Bespoke Archive & `/admin` Header (`ADR-0060`, Option 1 + Admin Option A):**
+  - Added migration `supabase/migrations/20261203000001_customer_profile_and_bespoke_formulas.sql` (optional `phone`, `default_shipping_address`, `default_shipping_notes` on `public.profiles` with client `UPDATE` revoked, plus `public.customer_bespoke_formulas` with `(user_id, updated_at DESC)` index, `updated_at` trigger, and owner-only RLS) and synced `supabase/dashboard-bootstrap.sql`.
+  - Added SSOT contracts `src/types/account.ts` (re-exported cleanly in `src/types/index.ts`), `account-validation.ts` (`MAX_SAVED_BESPOKE_FORMULAS = 20`, zero-emoji & phone/address bounds), `account-formulas.ts` (`evaluateSavedFormulaHealth`, `buildBespokeDraftStateFromSaved`), `account-data.ts` + `account-formulas-data.ts` (column-whitelisted `updateOwnProfileInDb`, `42P01`/`PGRST205`/`42703` fallback), and split `offline-users-store.ts` from `users-data.ts`.
+  - Modularized `src/lib/i18n/auth-{types,portal}.ts` + `auth.ts`; added `signUpAction`, `resendVerificationAction`, and fixed the offline unknown-email fallback from `'superadmin'` to `'customer'` in `src/actions/auth.ts`; extended `/auth/callback` & `resolveAuthCallbackRouting` for `recovery` vs `signup`/`email`/`magiclink`; refactored `LoginForm.tsx` into `Sign In | Create Account` tabs (`SignUpFormPanel`, `ForgotPasswordPanel`, `?mode=signup`).
+  - Fixed Sign-Out `ADMIN ↗` nav desync via `useBrowserAuthState` / `refreshBrowserAuthState` / `clearBrowserAuthState` in `src/lib/use-backoffice-auth.ts` & `AccountNavButton.tsx` plus async `supabase.auth.signOut()` cleanup; consolidated `/admin` top utility bar into single-row `Account ▾` dropdown (`AdminAccountMenu.tsx`, `AdminHeaderControls.tsx`, `src/app/admin/layout.tsx`).
+  - Built `/account` Collector Portal (`src/actions/account.ts`, `AccountProfileForm`, `AccountSavedFormulasList`, `AccountSavedFormulaCard`, `AccountSavedFormulaActions`), Stage 4 `<SaveBespokeFormulaButton />` inside `ReviewStep.tsx`, and zero-guest-request client prefill (`useAccountRecipientPrefill` + `mergeRecipientDefaults` / `hydrateEmptyRecipientFields`) across `DirectOrderModal`, `CartSummaryCard`, and `BespokeCoordinator` while keeping `/`, `/catalog`, `/bespoke`, `/cart` statically cacheable (`166/166` tests, `0` drift, `next build` exit `0`).
+  - Spec: `docs/superpowers/specs/2026-12-03-customer-portal-and-admin-nav-design.md`, Plan: `docs/superpowers/plans/2026-12-03-customer-portal-and-admin-nav.md`, Refs: `ADR-0060`.
+
 ## [2026-12-02]
 ### Added & Changed
 - **Store Checkout Settings & WhatsApp Configuration (`public.store_checkout_settings`, `/admin/settings`, storefront):**

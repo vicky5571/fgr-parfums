@@ -64,5 +64,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0057](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0057-unified-backoffice-homepage-navigation.md) | Unified Backoffice `HOMEPAGE` Tab Navigation (`/admin/hero`, `/admin/highlights`, `/admin/guide`) | Accepted & Implemented |
 | [0058](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0058-editorial-teasers-admin-curation-and-settings.md) | Editorial Teasers Curation & Bilingual Settings (`/admin/teasers`) | Accepted & Implemented |
 | [0059](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0059-store-checkout-settings-and-whatsapp-config.md) | Store Checkout Settings & WhatsApp Configuration (`/admin/settings`) | Accepted & Implemented |
+| [0060](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0060-customer-signup-account-profile-and-bespoke-archive.md) | Self-Service Customer Sign-Up, Account Profile & Bespoke Archive (`/login`, `/account`, & `/admin` Header) | Accepted (`Checkpoint 1` Approved — Option 1 + Admin Option A) |
 
 

@@ -5,6 +5,7 @@ import type { RecipientDetails } from '../../types/index.ts';
 import { formatRupiah } from '../../lib/formatters.ts';
 import { useRecipientValidation } from '../../lib/recipient-store.ts';
 import { RecipientDetailsForm } from '../common/RecipientDetailsForm.tsx';
+import { useAccountRecipientPrefill } from '../common/useAccountRecipientPrefill.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 export interface DirectOrderModalProps {
@@ -34,6 +35,7 @@ export function DirectOrderModal({
   recipient,
   onChangeRecipient,
 }: DirectOrderModalProps) {
+  useAccountRecipientPrefill();
   const { t } = useLanguage();
   const m = t.product.modal;
   const {

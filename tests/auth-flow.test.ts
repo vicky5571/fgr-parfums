@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import type { AuthenticatedActor } from '../src/types/index.ts';
 import {
   parseRoleFromCookieString,
+  resolveAuthCallbackRouting,
   resolvePostLoginRedirect,
   resolveRootRecoveryRedirectPath,
   resolveSiteOrigin,
@@ -316,4 +319,38 @@ test('resolveRootRecoveryRedirectPath: forwards root Supabase recovery fallback 
     resolveRootRecoveryRedirectPath('/', new URLSearchParams('error=access_denied&error_code=otp_expired')),
     '/login?reset=error'
   );
+  assert.equal(
+    resolveRootRecoveryRedirectPath('/', new URLSearchParams('token_hash=th-2&type=signup')),
+    '/auth/callback?token_hash=th-2&type=signup'
+  );
+});
+
+test('resolveAuthCallbackRouting & offline/sign-out guards: separate recovery vs signup and keep offline fallback as customer', () => {
+  assert.deepEqual(resolveAuthCallbackRouting({ type: 'recovery', safeNextParam: null }), {
+    isRecovery: true,
+    defaultTarget: '/reset-password',
+    errorPath: '/login?reset=error',
+  });
+  assert.deepEqual(resolveAuthCallbackRouting({ type: null, safeNextParam: '/reset-password' }), {
+    isRecovery: true,
+    defaultTarget: '/reset-password',
+    errorPath: '/login?reset=error',
+  });
+  assert.deepEqual(resolveAuthCallbackRouting({ type: 'signup', safeNextParam: '/bespoke' }), {
+    isRecovery: false,
+    defaultTarget: '/account',
+    errorPath: '/login?verify=error',
+  });
+  assert.deepEqual(resolveAuthCallbackRouting({ type: 'email', safeNextParam: null }), {
+    isRecovery: false,
+    defaultTarget: '/account',
+    errorPath: '/login?verify=error',
+  });
+
+  const authActionSrc = fs.readFileSync(path.join(process.cwd(), 'src/actions/auth.ts'), 'utf8');
+  assert.match(authActionSrc, /const offlineRole:\s*UserRole\s*=\s*matchedProfile\s*\?\s*matchedProfile\.role\s*:\s*'customer'/);
+  assert.doesNotMatch(authActionSrc, /matchedProfile\s*\?\s*matchedProfile\.role\s*:\s*'superadmin'/);
+
+  const adminMenuSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/admin/AdminAccountMenu.tsx'), 'utf8');
+  assert.match(adminMenuSrc, /clearBrowserAuthState\(\)[\s\S]*logoutAction\('admin'\)/);
 });

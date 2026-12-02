@@ -3,6 +3,22 @@ import { createAdminClient, isSupabaseAdminConfigured } from './supabase/admin.t
 import { isSupabaseConfigured } from './supabase/env.ts';
 import { isBackofficeRole, isUserBanned } from './supabase/roles.ts';
 import { normalizeUserEmail } from './user-management-utils.ts';
+import {
+  DEFAULT_OFFLINE_PASSWORD,
+  confirmOfflineCustomer,
+  consumeMemoryRecoveryToken,
+  findMemoryUserByEmail,
+  isOfflineUserConfirmed,
+  issueMemoryRecoveryToken,
+  memoryPasswordStore,
+  memoryUsersStore,
+  peekMemoryRecoveryTokenEmail,
+  registerOfflineCustomer,
+  reissueOfflineSignupToken,
+  resetMemoryUsers,
+  setMemoryUserPassword,
+  verifyMemoryUserPassword,
+} from './offline-users-store.ts';
 
 export interface BackofficeActor {
   id: string;
@@ -10,103 +26,31 @@ export interface BackofficeActor {
   role: 'superadmin' | 'admin';
 }
 
-export const DEFAULT_OFFLINE_PASSWORD = 'password123';
-
-const INITIAL_MEMORY_USERS: UserProfile[] = [
-  {
-    id: '00000000-0000-4000-8000-000000000001',
-    email: 'superadmin@fgrparfums.com',
-    fullName: 'Founder & Chief Perfumer',
-    role: 'superadmin',
-    isActive: true,
-    mustChangePassword: false,
-    createdAt: '2026-01-15T08:00:00.000Z',
-    updatedAt: '2026-01-15T08:00:00.000Z',
-  },
-  {
-    id: '00000000-0000-4000-8000-000000000002',
-    email: 'admin@fgrparfums.com',
-    fullName: 'Store Operations Admin',
-    role: 'admin',
-    isActive: true,
-    mustChangePassword: false,
-    createdAt: '2026-02-01T09:00:00.000Z',
-    updatedAt: '2026-02-01T09:00:00.000Z',
-  },
-  {
-    id: '00000000-0000-4000-8000-000000000003',
-    email: 'customer@fgrparfums.com',
-    fullName: 'Atelier Collector',
-    role: 'customer',
-    isActive: true,
-    mustChangePassword: false,
-    createdAt: '2026-03-01T10:00:00.000Z',
-    updatedAt: '2026-03-01T10:00:00.000Z',
-  },
-];
-
-export const memoryUsersStore: UserProfile[] = INITIAL_MEMORY_USERS.map((u) => ({ ...u }));
-export const memoryPasswordStore = new Map<string, string>(
-  INITIAL_MEMORY_USERS.map((u) => [u.email, DEFAULT_OFFLINE_PASSWORD])
-);
-const memoryRecoveryTokens = new Map<string, { email: string; expiresAt: number }>();
-
-export function resetMemoryUsers(): void {
-  memoryUsersStore.splice(
-    0,
-    memoryUsersStore.length,
-    ...INITIAL_MEMORY_USERS.map((u) => ({ ...u }))
-  );
-  memoryPasswordStore.clear();
-  memoryRecoveryTokens.clear();
-  for (const user of INITIAL_MEMORY_USERS) {
-    memoryPasswordStore.set(user.email, DEFAULT_OFFLINE_PASSWORD);
-  }
-}
-
-export function issueMemoryRecoveryToken(email: string): string | null {
-  const user = findMemoryUserByEmail(email);
-  if (!user || !user.isActive) return null;
-  const token = crypto.randomUUID().replace(/-/g, '');
-  memoryRecoveryTokens.set(token, { email: user.email, expiresAt: Date.now() + 15 * 60 * 1000 });
-  return token;
-}
-
-export function peekMemoryRecoveryTokenEmail(token?: string | null): string | null {
-  if (!token) return null;
-  const entry = memoryRecoveryTokens.get(token);
-  if (!entry || entry.expiresAt < Date.now()) {
-    if (entry) memoryRecoveryTokens.delete(token);
-    return null;
-  }
-  const user = findMemoryUserByEmail(entry.email);
-  return user && user.isActive ? user.email : null;
-}
-
-export function consumeMemoryRecoveryToken(token?: string | null): string | null {
-  const email = peekMemoryRecoveryTokenEmail(token);
-  if (token) memoryRecoveryTokens.delete(token);
-  return email;
-}
-
-export function verifyMemoryUserPassword(email: string, candidate: string): boolean {
-  const stored = memoryPasswordStore.get(normalizeUserEmail(email));
-  return typeof stored === 'string' && stored === candidate;
-}
-
-export function setMemoryUserPassword(email: string, nextPassword: string): void {
-  memoryPasswordStore.set(normalizeUserEmail(email), nextPassword);
-}
-
-export function findMemoryUserByEmail(email: string): UserProfile | undefined {
-  return memoryUsersStore.find((u) => u.email === normalizeUserEmail(email));
-}
+export {
+  DEFAULT_OFFLINE_PASSWORD,
+  confirmOfflineCustomer,
+  consumeMemoryRecoveryToken,
+  findMemoryUserByEmail,
+  isOfflineUserConfirmed,
+  issueMemoryRecoveryToken,
+  memoryPasswordStore,
+  memoryUsersStore,
+  peekMemoryRecoveryTokenEmail,
+  registerOfflineCustomer,
+  reissueOfflineSignupToken,
+  resetMemoryUsers,
+  setMemoryUserPassword,
+  verifyMemoryUserPassword,
+};
 
 export function mapSupabaseProfileRow(row: Record<string, unknown>): UserProfile {
   return {
     id: String(row.id),
     email: String(row.email || ''),
     fullName: row.full_name ? String(row.full_name) : null,
+    phone: row.phone ? String(row.phone) : null,
+    defaultShippingAddress: row.default_shipping_address ? String(row.default_shipping_address) : null,
+    defaultShippingNotes: row.default_shipping_notes ? String(row.default_shipping_notes) : null,
     role: (row.role as UserRole) || 'customer',
     isActive: Boolean(row.is_active ?? true),
     mustChangePassword: Boolean(row.must_change_password ?? false),
@@ -124,6 +68,9 @@ function toAuthenticatedActor(profile: UserProfile): AuthenticatedActor {
     id: profile.id,
     email: profile.email,
     fullName: profile.fullName,
+    phone: profile.phone ?? null,
+    defaultShippingAddress: profile.defaultShippingAddress ?? null,
+    defaultShippingNotes: profile.defaultShippingNotes ?? null,
     role: profile.role,
     isActive: profile.isActive,
     mustChangePassword: profile.mustChangePassword,
@@ -141,11 +88,23 @@ export async function resolveAuthenticatedActor(): Promise<AuthenticatedActor | 
       if (error || !data.user || isUserBanned(data.user)) return null;
 
       const supabaseAdmin = createAdminClient();
-      const { data: profile, error: profErr } = await supabaseAdmin
+      let { data: profile, error: profErr } = await supabaseAdmin
         .from('profiles')
-        .select('id, email, full_name, role, is_active, must_change_password')
+        .select('id, email, full_name, phone, default_shipping_address, default_shipping_notes, role, is_active, must_change_password')
         .eq('id', data.user.id)
         .maybeSingle();
+
+      if (profErr && (profErr.code === '42703' || /phone|default_shipping/i.test(profErr.message || ''))) {
+        const legacy = await supabaseAdmin
+          .from('profiles')
+          .select('id, email, full_name, role, is_active, must_change_password')
+          .eq('id', data.user.id)
+          .maybeSingle();
+        profile = legacy.data
+          ? { ...legacy.data, phone: null, default_shipping_address: null, default_shipping_notes: null }
+          : null;
+        profErr = legacy.error;
+      }
 
       if (profErr || !profile || !profile.is_active) return null;
 
@@ -156,6 +115,9 @@ export async function resolveAuthenticatedActor(): Promise<AuthenticatedActor | 
         id: String(profile.id),
         email: String(profile.email || data.user.email || ''),
         fullName: profile.full_name ? String(profile.full_name) : null,
+        phone: profile.phone ? String(profile.phone) : null,
+        defaultShippingAddress: profile.default_shipping_address ? String(profile.default_shipping_address) : null,
+        defaultShippingNotes: profile.default_shipping_notes ? String(profile.default_shipping_notes) : null,
         role,
         isActive: Boolean(profile.is_active),
         mustChangePassword: Boolean(profile.must_change_password ?? false),
@@ -174,7 +136,7 @@ export async function resolveAuthenticatedActor(): Promise<AuthenticatedActor | 
     const emailCookie = normalizeUserEmail(cookieStore.get('fgr_admin_email')?.value || '');
     const rawRole = cookieStore.get('fgr_auth_role')?.value || cookieStore.get('fgr_admin_role')?.value;
     const targetRole: UserRole =
-      rawRole === 'customer' || rawRole === 'admin' || rawRole === 'superadmin' ? rawRole : 'superadmin';
+      rawRole === 'customer' || rawRole === 'admin' || rawRole === 'superadmin' ? rawRole : 'customer';
 
     if (emailCookie) {
       const matched = memoryUsersStore.find((u) => u.email === emailCookie);

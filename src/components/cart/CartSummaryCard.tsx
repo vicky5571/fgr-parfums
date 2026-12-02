@@ -10,6 +10,7 @@ import {
   useRecipientValidation,
 } from '../../lib/recipient-store.ts';
 import { RecipientDetailsForm } from '../common/RecipientDetailsForm.tsx';
+import { useAccountRecipientPrefill } from '../common/useAccountRecipientPrefill.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
 
 interface CartSummaryCardProps {
@@ -25,6 +26,7 @@ export function CartSummaryCard({
   totalCount,
   onClearCart,
 }: CartSummaryCardProps) {
+  useAccountRecipientPrefill();
   const { t } = useLanguage();
   const c = t.journalCart.cart;
   const storeConfig = useStoreConfig();

@@ -1,11 +1,26 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import type { UserRole } from '../types/index.ts';
 import { parseRoleFromCookieString } from './auth-state.ts';
 import { isSupabaseConfigured } from './supabase/env.ts';
-import { isAdminAuthUser, isBackofficeRole } from './supabase/roles.ts';
+import { getUserRole, isBackofficeRole, isUserBanned, type SupabaseAuthUserLike } from './supabase/roles.ts';
 
-let memoryIsBackoffice = false;
+export interface BrowserAuthSnapshot {
+  role: UserRole | null;
+  email: string | null;
+  isBackoffice: boolean;
+  isCustomer: boolean;
+}
+
+const SERVER_SNAPSHOT: BrowserAuthSnapshot = {
+  role: null,
+  email: null,
+  isBackoffice: false,
+  isCustomer: false,
+};
+
+let currentSnapshot: BrowserAuthSnapshot = SERVER_SNAPSHOT;
 let listeners: Array<() => void> = [];
 let initialized = false;
 let supabaseSubscribed = false;
@@ -14,13 +29,36 @@ function notify() {
   listeners.forEach((listener) => listener());
 }
 
-function setBackofficeState(next: boolean) {
-  if (memoryIsBackoffice === next) return;
-  memoryIsBackoffice = next;
+function setAuthSnapshot(role: UserRole | null, email: string | null = null) {
+  const isBackoffice = isBackofficeRole(role);
+  const isCustomer = role === 'customer';
+  if (
+    currentSnapshot.role === role &&
+    currentSnapshot.email === email &&
+    currentSnapshot.isBackoffice === isBackoffice &&
+    currentSnapshot.isCustomer === isCustomer
+  ) {
+    return;
+  }
+  currentSnapshot = role ? { role, email, isBackoffice, isCustomer } : SERVER_SNAPSHOT;
   notify();
 }
 
-function checkAuthState() {
+function resolveSnapshotFromSupabaseUser(
+  user?: (SupabaseAuthUserLike & { email?: string | null }) | null
+): void {
+  if (!user || isUserBanned(user)) {
+    setAuthSnapshot(null, null);
+    return;
+  }
+  setAuthSnapshot(getUserRole(user) ?? 'customer', user.email ?? null);
+}
+
+export function clearBrowserAuthState(): void {
+  setAuthSnapshot(null, null);
+}
+
+export function refreshBrowserAuthState(): void {
   if (typeof window === 'undefined') return;
 
   if (isSupabaseConfigured()) {
@@ -31,27 +69,27 @@ function checkAuthState() {
           data: { session },
         } = await supabase.auth.getSession();
 
-        setBackofficeState(isAdminAuthUser(session?.user));
+        resolveSnapshotFromSupabaseUser(session?.user);
 
         if (!supabaseSubscribed) {
           supabaseSubscribed = true;
           supabase.auth.onAuthStateChange((_event, nextSession) => {
-            setBackofficeState(isAdminAuthUser(nextSession?.user));
+            resolveSnapshotFromSupabaseUser(nextSession?.user);
           });
         }
       })
-      .catch(() => setBackofficeState(false));
+      .catch(() => setAuthSnapshot(null, null));
     return;
   }
 
-  setBackofficeState(isBackofficeRole(parseRoleFromCookieString(document.cookie)));
+  setAuthSnapshot(parseRoleFromCookieString(document.cookie), null);
 }
 
 function ensureInitialized() {
   if (initialized || typeof window === 'undefined') return;
   initialized = true;
-  window.addEventListener('fgr-auth-changed', checkAuthState);
-  checkAuthState();
+  window.addEventListener('fgr-auth-changed', refreshBrowserAuthState);
+  refreshBrowserAuthState();
 }
 
 function subscribe(listener: () => void) {
@@ -62,15 +100,15 @@ function subscribe(listener: () => void) {
   };
 }
 
-function getSnapshot(): boolean {
-  return memoryIsBackoffice;
-}
+const getSnapshot = (): BrowserAuthSnapshot => currentSnapshot;
+const getServerSnapshot = (): BrowserAuthSnapshot => SERVER_SNAPSHOT;
 
-function getServerSnapshot(): boolean {
-  return false;
+/** Client-only shared browser session detector keeping storefront routes statically prerenderable. */
+export function useBrowserAuthState(): BrowserAuthSnapshot {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
 /** Client-only shared backoffice session detector keeping public storefront routes statically prerenderable. */
 export function useIsBackofficeUser(): boolean {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return useBrowserAuthState().isBackoffice;
 }

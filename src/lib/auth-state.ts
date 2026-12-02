@@ -113,13 +113,14 @@ export function parseRoleFromCookieString(cookieHeader: string): UserRole | null
   return match ? (match[1] as UserRole) : null;
 }
 
-/** Forward Supabase fallback recovery params arriving at `/` to `/auth/callback` or `/login?reset=error`. */
+/** Forward Supabase fallback recovery/confirm params arriving at `/` to `/auth/callback` or `/login?reset=error`. */
 export function resolveRootRecoveryRedirectPath(
   pathname: string,
   searchParams: URLSearchParams
 ): string | null {
   if (pathname !== '/') return null;
-  if (searchParams.has('code') || searchParams.get('type') === 'recovery') {
+  const authType = searchParams.get('type') || '';
+  if (searchParams.has('code') || ['recovery', 'signup', 'email', 'magiclink'].includes(authType)) {
     const query = searchParams.toString();
     return query ? `/auth/callback?${query}` : '/auth/callback';
   }
@@ -127,4 +128,18 @@ export function resolveRootRecoveryRedirectPath(
     return '/login?reset=error';
   }
   return null;
+}
+
+/** Determine whether an auth callback request represents password recovery or email signup/confirmation. */
+export function resolveAuthCallbackRouting(params: {
+  type?: string | null;
+  safeNextParam?: string | null;
+}): { isRecovery: boolean; defaultTarget: string; errorPath: string } {
+  const isRecovery =
+    params.type === 'recovery' || (!params.type && params.safeNextParam === '/reset-password');
+  return {
+    isRecovery,
+    defaultTarget: isRecovery ? '/reset-password' : '/account',
+    errorPath: isRecovery ? '/login?reset=error' : '/login?verify=error',
+  };
 }

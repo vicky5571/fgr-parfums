@@ -11,6 +11,7 @@ import { formatRupiah } from '../../lib/formatters.ts';
 import { useRecipientValidation } from '../../lib/recipient-store.ts';
 import { RecipientDetailsForm } from '../common/RecipientDetailsForm.tsx';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { SaveBespokeFormulaButton } from './SaveBespokeFormulaButton.tsx';
 
 interface ReviewStepProps {
   formula: BespokeFormula;
@@ -215,6 +216,8 @@ export function ReviewStep({
           {rv.orderCta}
           <span aria-hidden="true">&rarr;</span>
         </a>
+
+        <SaveBespokeFormulaButton formula={formula} />
 
         <div className="flex items-center justify-between">
           <button

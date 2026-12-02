@@ -316,12 +316,20 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT NOT NULL,
   full_name TEXT,
+  phone TEXT,
+  default_shipping_address TEXT,
+  default_shipping_notes TEXT,
   role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('superadmin', 'admin', 'customer')),
   is_active BOOLEAN NOT NULL DEFAULT true,
   must_change_password BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS phone TEXT,
+  ADD COLUMN IF NOT EXISTS default_shipping_address TEXT,
+  ADD COLUMN IF NOT EXISTS default_shipping_notes TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles(role);
 CREATE INDEX IF NOT EXISTS idx_profiles_is_active ON public.profiles(is_active);
@@ -330,6 +338,32 @@ CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles(email);
 DROP TRIGGER IF EXISTS update_profiles_updated_at ON public.profiles;
 CREATE TRIGGER update_profiles_updated_at
   BEFORE UPDATE ON public.profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+-- 5b. Saved Customer Bespoke Formulas Archive
+CREATE TABLE IF NOT EXISTS public.customer_bespoke_formulas (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  formula_name TEXT NOT NULL CHECK (char_length(btrim(formula_name)) BETWEEN 1 AND 80),
+  vessel_id SMALLINT NOT NULL REFERENCES public.bespoke_vessels(id) ON DELETE RESTRICT,
+  concentration TEXT NOT NULL CHECK (concentration IN ('EAU_DE_PARFUM', 'EXTRAIT_DE_PARFUM')),
+  top_notes TEXT[] NOT NULL DEFAULT '{}'::TEXT[] CHECK (cardinality(top_notes) >= 1),
+  heart_notes TEXT[] NOT NULL DEFAULT '{}'::TEXT[] CHECK (cardinality(heart_notes) >= 1),
+  base_notes TEXT[] NOT NULL DEFAULT '{}'::TEXT[] CHECK (cardinality(base_notes) >= 1),
+  accord_profile TEXT NOT NULL CHECK (accord_profile IN ('FRESH_FORWARD', 'BALANCED_HARMONY', 'DEEP_RESINOUS')),
+  ratios JSONB NOT NULL,
+  box_packaging TEXT NOT NULL DEFAULT 'RIGID_COFFRET' CHECK (box_packaging IN ('RIGID_COFFRET', 'MAHOGANY_WOOD')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_customer_bespoke_formulas_user_updated
+  ON public.customer_bespoke_formulas(user_id, updated_at DESC);
+
+DROP TRIGGER IF EXISTS trg_customer_bespoke_formulas_updated_at ON public.customer_bespoke_formulas;
+CREATE TRIGGER trg_customer_bespoke_formulas_updated_at
+  BEFORE UPDATE ON public.customer_bespoke_formulas
   FOR EACH ROW
   EXECUTE FUNCTION public.update_updated_at_column();
 
@@ -413,6 +447,7 @@ ALTER TABLE public.olfactory_guide_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.editorial_teasers_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.store_checkout_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.customer_bespoke_formulas ENABLE ROW LEVEL SECURITY;
 
 -- Public Read Policies
 DROP POLICY IF EXISTS "Public read active products" ON public.products;
@@ -606,6 +641,14 @@ CREATE POLICY "Backoffice read all profiles"
   ON public.profiles FOR SELECT TO authenticated
   USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
 
+DROP POLICY IF EXISTS "Users manage own saved bespoke formulas" ON public.customer_bespoke_formulas;
+CREATE POLICY "Users manage own saved bespoke formulas"
+  ON public.customer_bespoke_formulas
+  FOR ALL
+  TO authenticated
+  USING ((SELECT auth.uid()) = user_id)
+  WITH CHECK ((SELECT auth.uid()) = user_id);
+
 -- 7. Storage Bucket & Hardened Object Policies
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('product-images', 'product-images', true)
@@ -665,10 +708,11 @@ REVOKE ALL ON TABLE
   public.editorial_teasers_settings,
   public.store_checkout_settings,
   public.note_categories,
-  public.profiles
+  public.profiles,
+  public.customer_bespoke_formulas
 FROM anon;
 
-REVOKE ALL ON TABLE public.profiles, public.hero_acts, public.highlight_slots, public.olfactory_guide_settings, public.editorial_teasers_settings, public.store_checkout_settings FROM authenticated;
+REVOKE ALL ON TABLE public.profiles, public.customer_bespoke_formulas, public.hero_acts, public.highlight_slots, public.olfactory_guide_settings, public.editorial_teasers_settings, public.store_checkout_settings FROM authenticated;
 
 GRANT SELECT ON
   public.products,
@@ -686,7 +730,7 @@ GRANT SELECT ON
   public.note_categories
 TO anon, authenticated;
 
-GRANT SELECT ON public.profiles TO authenticated;
+GRANT SELECT ON public.profiles, public.customer_bespoke_formulas TO authenticated;
 
 GRANT INSERT, UPDATE, DELETE ON
   public.products,
@@ -694,7 +738,8 @@ GRANT INSERT, UPDATE, DELETE ON
   public.fragrance_notes,
   public.product_notes,
   public.product_images,
-  public.journal_articles
+  public.journal_articles,
+  public.customer_bespoke_formulas
 TO authenticated;
 
 GRANT INSERT, UPDATE ON public.bespoke_vessels, public.hero_acts, public.highlight_slots, public.olfactory_guide_settings, public.editorial_teasers_settings, public.store_checkout_settings TO authenticated;
@@ -713,7 +758,8 @@ GRANT ALL ON TABLE
   public.editorial_teasers_settings,
   public.store_checkout_settings,
   public.note_categories,
-  public.profiles
+  public.profiles,
+  public.customer_bespoke_formulas
 TO service_role;
 
 -- 9. Seed Initial Data (4 categories, 10 notes, 6 showcase products, 2 vessels, 4 essays)

@@ -49,4 +49,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Editorial Teasers Curation & Bilingual Settings](handover-editorial-teasers-admin-curation.md)
 - [2026-12-02: Store Checkout Settings & WhatsApp Configuration](2026-12-02-store-checkout-settings.md)
 - [Handover: Store Checkout Settings & WhatsApp Configuration](handover-store-checkout-settings.md)
+- [2026-12-03: Self-Service Customer Sign-Up, Account Profile & Bespoke Archive](2026-12-03-customer-portal-and-admin-nav.md)
+- [Handover: Self-Service Customer Sign-Up, Account Profile & Bespoke Archive](handover-customer-portal-and-admin-nav.md)
 

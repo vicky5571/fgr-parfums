@@ -15,9 +15,9 @@ export default function AdminLayout({
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col font-sans transition-colors">
       <header className="sticky top-0 z-40 safe-top border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
-          <div className="flex items-center gap-3 sm:gap-4">
-            <Link href="/admin" className="whitespace-nowrap shrink-0 font-serif text-lg font-bold tracking-wider text-[var(--gold)]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+            <Link href="/admin" className="whitespace-nowrap shrink-0 font-serif text-base sm:text-lg font-bold tracking-wider text-[var(--gold)]">
               FGR BACKOFFICE
             </Link>
             <AdminHeaderBadge />

@@ -1,35 +1,8 @@
-import type { AppLanguage, UserRole } from '../../types/index.ts';
+import type { AppLanguage } from '../../types/index.ts';
+import { AUTH_PORTAL_DICTIONARY, AUTH_SIGNUP_DICTIONARY } from './auth-portal.ts';
+import type { AuthMessages } from './auth-types.ts';
 
-export interface AuthMessages {
-  nav: { signIn: string; account: string; signInAria: string; accountAria: string };
-  login: {
-    badge: string; title: string; subtitle: string; emailLabel: string; emailPlaceholder: string;
-    passwordLabel: string; showPasswordAria: string; hidePasswordAria: string;
-    submitBtn: string; verifyingBtn: string; errorFallback: string;
-  };
-  forgotPassword: {
-    linkBtn: string; title: string; subtitle: string; submitBtn: string; sendingBtn: string;
-    sentNotice: string; backBtn: string; invalidEmailError: string;
-  };
-  resetPassword: {
-    badge: string; title: string; subtitle: string; newLabel: string; confirmLabel: string;
-    submitBtn: string; savingBtn: string; successLoginBanner: string; errorLoginBanner: string;
-    invalidSessionError: string;
-  };
-  changePassword: {
-    triggerBtn: string; modalEyebrow: string; modalTitle: string; closeAria: string;
-    sectionTitle: string; sectionSubtitle: string; currentLabel: string; newLabel: string;
-    confirmLabel: string; submitBtn: string; savingBtn: string; successMsg: string;
-    currentRequiredError: string; minLengthError: string; mismatchError: string;
-    samePasswordError: string; incorrectCurrentError: string; failedFallback: string;
-  };
-  mustChangeBanner: { title: string; description: string; actionBtn: string; dismissAria: string };
-  account: {
-    eyebrow: string; title: string; subtitle: string; nameLabel: string; unnamed: string;
-    emailLabel: string; roleLabel: string; roles: Record<UserRole, string>;
-    backofficeBtn: string; signOutBtn: string;
-  };
-}
+export type { AuthMessages, AuthPortalMessages, AuthSignUpMessages } from './auth-types.ts';
 
 export const AUTH_DICTIONARY: Record<AppLanguage, AuthMessages> = {
   en: {
@@ -42,7 +15,9 @@ export const AUTH_DICTIONARY: Record<AppLanguage, AuthMessages> = {
     login: {
       badge: 'Atelier Access',
       title: 'Sign In to FGR Parfums',
-      subtitle: 'Access your collector account or atelier backoffice.',
+      subtitle: 'Access your collector account, saved blends, or atelier backoffice.',
+      signInTab: 'Sign In',
+      signUpTab: 'Create Account',
       emailLabel: 'Email Address',
       emailPlaceholder: 'you@fgrparfums.com',
       passwordLabel: 'Password',
@@ -51,7 +26,10 @@ export const AUTH_DICTIONARY: Record<AppLanguage, AuthMessages> = {
       submitBtn: 'Sign In',
       verifyingBtn: 'Verifying...',
       errorFallback: 'Invalid email or password.',
+      verifySuccessBanner: 'Email confirmed. Your collector account is active.',
+      verifyErrorBanner: 'Verification link is invalid or expired. Request a new link from Create Account.',
     },
+    signUp: AUTH_SIGNUP_DICTIONARY.en,
     forgotPassword: {
       linkBtn: 'Forgot password?',
       title: 'Reset Your Password',
@@ -103,7 +81,7 @@ export const AUTH_DICTIONARY: Record<AppLanguage, AuthMessages> = {
     account: {
       eyebrow: 'Private Member Portal',
       title: 'My Account',
-      subtitle: 'Manage your credentials and session security.',
+      subtitle: 'Manage your delivery defaults, bespoke blends, and account security.',
       nameLabel: 'Full Name',
       unnamed: 'FGR Collector',
       emailLabel: 'Email',
@@ -112,6 +90,7 @@ export const AUTH_DICTIONARY: Record<AppLanguage, AuthMessages> = {
       backofficeBtn: 'Open Backoffice ↗',
       signOutBtn: 'Sign Out',
     },
+    portal: AUTH_PORTAL_DICTIONARY.en,
   },
   id: {
     nav: {
@@ -123,7 +102,9 @@ export const AUTH_DICTIONARY: Record<AppLanguage, AuthMessages> = {
     login: {
       badge: 'Akses Atelier',
       title: 'Masuk ke FGR Parfums',
-      subtitle: 'Masuk ke akun kolektor Anda atau backoffice atelier.',
+      subtitle: 'Masuk ke akun kolektor, arsip racikan, atau backoffice atelier.',
+      signInTab: 'Masuk',
+      signUpTab: 'Buat Akun',
       emailLabel: 'Alamat Email',
       emailPlaceholder: 'anda@fgrparfums.com',
       passwordLabel: 'Password',
@@ -132,7 +113,10 @@ export const AUTH_DICTIONARY: Record<AppLanguage, AuthMessages> = {
       submitBtn: 'Masuk',
       verifyingBtn: 'Memverifikasi...',
       errorFallback: 'Email atau password salah.',
+      verifySuccessBanner: 'Email terkonfirmasi. Akun kolektor Anda sudah aktif.',
+      verifyErrorBanner: 'Tautan verifikasi tidak valid atau kedaluwarsa. Minta ulang lewat tab Buat Akun.',
     },
+    signUp: AUTH_SIGNUP_DICTIONARY.id,
     forgotPassword: {
       linkBtn: 'Lupa password?',
       title: 'Atur Ulang Password',
@@ -184,7 +168,7 @@ export const AUTH_DICTIONARY: Record<AppLanguage, AuthMessages> = {
     account: {
       eyebrow: 'Portal Anggota Privat',
       title: 'Akun Saya',
-      subtitle: 'Kelola kredensial dan keamanan sesi Anda.',
+      subtitle: 'Kelola alamat pengiriman default, arsip formula bespoke, dan keamanan sesi Anda.',
       nameLabel: 'Nama Lengkap',
       unnamed: 'Kolektor FGR',
       emailLabel: 'Email',
@@ -193,5 +177,6 @@ export const AUTH_DICTIONARY: Record<AppLanguage, AuthMessages> = {
       backofficeBtn: 'Buka Backoffice ↗',
       signOutBtn: 'Keluar',
     },
+    portal: AUTH_PORTAL_DICTIONARY.id,
   },
 };

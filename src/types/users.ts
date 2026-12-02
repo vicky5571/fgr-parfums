@@ -5,6 +5,9 @@ export interface UserProfile {
   id: string;
   email: string;
   fullName: string | null;
+  phone?: string | null;
+  defaultShippingAddress?: string | null;
+  defaultShippingNotes?: string | null;
   role: UserRole;
   isActive: boolean;
   mustChangePassword: boolean;
@@ -38,6 +41,9 @@ export interface AuthenticatedActor {
   id: string;
   email: string;
   fullName: string | null;
+  phone?: string | null;
+  defaultShippingAddress?: string | null;
+  defaultShippingNotes?: string | null;
   role: UserRole;
   isActive: boolean;
   mustChangePassword: boolean;

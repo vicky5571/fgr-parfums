@@ -121,6 +121,16 @@ test('i18n dictionary: enforces deep structural parity across all storefront and
   assert.equal(idDict.admin.ops.settings.saveBtn, 'Simpan Pengaturan');
   assert.equal(enDict.product.orderButton.preOrder('5-7 Hari'), 'Pre-Order via WhatsApp (5-7 Hari)');
   assert.equal(idDict.bespoke.review.coldAgingTitle('5-7 Hari Kerja'), 'Waktu Maserasi Dingin: 5-7 Hari Kerja');
+  assert.equal(enDict.auth.login.signUpTab, 'Create Account');
+  assert.equal(idDict.auth.login.signUpTab, 'Buat Akun');
+  assert.equal(enDict.auth.signUp.confirmSentNotice('a@b.com').includes('a@b.com'), true);
+  assert.equal(idDict.auth.signUp.confirmSentNotice('a@b.com').includes('a@b.com'), true);
+  assert.equal(enDict.auth.portal.formulasSection.countLabel(3, 20), '3 / 20 saved');
+  assert.equal(idDict.auth.portal.formulasSection.countLabel(3, 20), '3 / 20 tersimpan');
+  assert.equal(enDict.auth.portal.bespokeSave.guestBtn, 'Save Formula to Account');
+  assert.equal(idDict.auth.portal.bespokeSave.guestBtn, 'Simpan Formula ke Akun');
+  assert.equal(enDict.auth.portal.adminMenu.buttonLabel, 'Account');
+  assert.equal(idDict.auth.portal.adminMenu.buttonLabel, 'Akun');
 });
 
 test('i18n formatters: note usage summary formats in both en and id', () => {

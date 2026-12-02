@@ -4,6 +4,7 @@ import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import {
   DEFAULT_LANGUAGE,
   type AppLanguage,
+  type CustomerShippingDefaults,
   type RecipientDetails,
   type RecipientValidationErrors,
   type RecipientValidationResult,
@@ -36,6 +37,39 @@ function notify() {
  */
 export function sanitizeRecipientInput(value: string, maxLength: number): string {
   return value.slice(0, maxLength);
+}
+
+/** Pure helper that fills only empty recipient fields from signed-in account defaults. */
+export function mergeRecipientDefaults(
+  current: RecipientDetails,
+  defaults: Partial<CustomerShippingDefaults>
+): RecipientDetails {
+  const nextName =
+    current.customerName.trim() === '' && defaults.fullName?.trim()
+      ? sanitizeRecipientInput(defaults.fullName.trim(), FIELD_LIMITS.customerName)
+      : current.customerName;
+  const nextAddress =
+    current.shippingAddress.trim() === '' && defaults.shippingAddress?.trim()
+      ? sanitizeRecipientInput(defaults.shippingAddress.trim(), FIELD_LIMITS.shippingAddress)
+      : current.shippingAddress;
+  const currentNotes = current.notes || '';
+  const nextNotes =
+    currentNotes.trim() === '' && defaults.shippingNotes?.trim()
+      ? sanitizeRecipientInput(defaults.shippingNotes.trim(), FIELD_LIMITS.notes)
+      : currentNotes;
+
+  return { customerName: nextName, shippingAddress: nextAddress, notes: nextNotes };
+}
+
+export function hydrateEmptyRecipientFields(defaults: Partial<CustomerShippingDefaults>): void {
+  const merged = mergeRecipientDefaults(memoryRecipient, defaults);
+  if (
+    merged.customerName !== memoryRecipient.customerName ||
+    merged.shippingAddress !== memoryRecipient.shippingAddress ||
+    (merged.notes || '') !== (memoryRecipient.notes || '')
+  ) {
+    saveToSession(merged);
+  }
 }
 
 /**

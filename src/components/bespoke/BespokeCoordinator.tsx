@@ -23,6 +23,7 @@ import {
 } from '../../lib/bespoke-reducer.ts';
 import { useBespokeDraftSync } from './useBespokeDraftSync.ts';
 import { useRecipientDetails } from '../../lib/recipient-store.ts';
+import { useAccountRecipientPrefill } from '../common/useAccountRecipientPrefill.ts';
 import { BespokeStepperHeader } from './BespokeStepperHeader.tsx';
 import { LiveBottleMockup } from './LiveBottleMockup.tsx';
 import { VesselStep } from './VesselStep.tsx';
@@ -40,6 +41,7 @@ export function BespokeCoordinator({
   activeNotes,
   vessels = DEFAULT_BESPOKE_VESSELS,
 }: BespokeCoordinatorProps) {
+  useAccountRecipientPrefill();
   const { t } = useLanguage();
   const storeConfig = useStoreConfig();
   const c = t.bespoke.coordinator;
