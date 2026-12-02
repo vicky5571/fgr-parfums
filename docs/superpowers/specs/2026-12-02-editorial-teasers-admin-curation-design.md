@@ -23,7 +23,7 @@ Make the Homepage bottom **Editorial Teasers** split block (`Olfactory Journal` 
    - Cached reader `getCachedEditorialTeasersConfig()` in `src/lib/storefront-cache.ts` (`cacheTag('editorial-teasers')`), server actions in `src/actions/teasers.ts` (`saveEditorialTeasersAction` with `Published`-only check on explicit pin + `updateTag('editorial-teasers')`, `translateTeasersCopyAction`), plus `updateTag('editorial-teasers')` & `revalidatePath('/admin/teasers')` inside `src/actions/journal.ts`.
 4. **Storefront Rendering & Scoped Quick-Edit (`EditorialTeasers.tsx`, `HomeEditorialSections`):**
    - `HomeEditorialSections` (`src/app/(storefront)/page.tsx`) loads `getCachedEditorialTeasersConfig()` in parallel with `getCachedLiveArticles()` & `getCachedOlfactoryGuideConfig()`.
-   - Resolves left card article (pinned `Published` article if valid, otherwise `articles[0]`; fallback title/excerpt when 0 published articles exist), bilingual EN/ID text, dynamic CTA routes, `hideQuickEdit` flag, and subtle `<AdminQuickEditButton href="/admin/teasers" variant="section" tone="surface" />` placed beside the Journal eyebrow inside `EditorialTeasers.tsx`.
+   - Resolves left card article (pinned `Published` article if valid, otherwise `articles[0]`; fallback title/excerpt when 0 published articles exist), bilingual EN/ID text, dynamic CTA routes, `hideQuickEdit` flag, and subtle `<AdminQuickEditButton href="/admin/teasers" variant="section" tone="surface" />` placed above the top-right outer corner of the 2-column frame (`right-0 bottom-full mb-3`).
 5. **Backoffice `/admin/teasers` Studio & `JournalTable` Teaser Badge:**
    - Register `/admin/teasers` inside `AdminHeaderTabs.tsx` (`isHomepage`) and as the 4th tab inside `HomepageSubNav.tsx` (`hero` · `highlights` · `guide` · `teasers`).
    - Build `src/app/admin/teasers/page.tsx` and modular `< 250` LOC components (`EditorialTeasersEditorClient`, `TeasersColumnsForm`, `TeasersSectionFields`) arranged in a section-first Left (`Journal`) / Right (`Bespoke`) split where each card displays `ID` fields first followed by `EN` fields, per-card MyMemory `Auto-Translate` + 1-step Undo, `Auto Latest` vs `Published`-only article dropdown, internal CTA route editors, Reset Defaults, and Live Storefront Preview (`<EditorialTeasers ... hideQuickEdit />`).
@@ -232,19 +232,20 @@ export interface EditorialTeasersLoadResult {
 - Inside `src/components/home/EditorialTeasers.tsx`:
   - Accept optional `config?: EditorialTeasersConfig` and `hideQuickEdit?: boolean` (`= false`).
   - Resolve localized copy via `resolveTeasersCopy(config, lang)` (falling back to `t.home.teasers` cleanly when `config` omitted) and bind `journalHref = config?.journalCtaHref || '/journal'` and `bespokeHref = config?.bespokeCtaHref || '/bespoke'`.
-  - Mount the **existing** quick-edit trigger without modifying `AdminQuickEditButton.tsx`:
+  - Mount the **existing** quick-edit trigger outside and directly above the top-right edge of the 2-column `border-y` frame without modifying `AdminQuickEditButton.tsx`:
     ```tsx
-    <div className="flex items-start justify-between gap-4">
-      <span className={EYEBROW_CLASS}>{copy.journal.eyebrow}</span>
+    <div className="relative">
       {!hideQuickEdit && (
-        <AdminQuickEditButton
-          href="/admin/teasers"
-          ariaLabel={teasers.editSectionAria}
-          variant="section"
-          tone="surface"
-        />
+        <div className="absolute right-0 bottom-full mb-3">
+          <AdminQuickEditButton
+            href="/admin/teasers"
+            ariaLabel={teasers.editSectionAria}
+            variant="section"
+            tone="surface"
+          />
+        </div>
       )}
-    </div>
+      <div className="grid ... border-y ...">
     ```
   - Preserve all visual typography, `line-clamp-3`, gradient backdrop on the `Private Atelier` card, and arrow indicators (`&#8599;`).
 

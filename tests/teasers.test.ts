@@ -204,8 +204,7 @@ test('EditorialTeasers structural invariants & Option 3 strict isolation from Ol
 
   const teasersSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/home/EditorialTeasers.tsx'), 'utf8');
   assert.match(teasersSrc, /resolveTeasersCopy\(config, lang\)/);
-  assert.match(teasersSrc, /!hideQuickEdit/);
-  assert.match(teasersSrc, /<AdminQuickEditButton/);
+  assert.match(teasersSrc, /!hideQuickEdit[\s\S]*right-0 bottom-full[\s\S]*<AdminQuickEditButton[\s\S]*border-y/);
   assert.match(teasersSrc, /href="\/admin\/teasers"/);
   assert.match(teasersSrc, /variant="section"/);
   assert.match(teasersSrc, /tone="surface"/);

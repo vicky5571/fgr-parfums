@@ -197,19 +197,18 @@
              <div>
                <span className={EYEBROW_CLASS}>{teasers.journalEyebrow}</span>
    ```
-   **Update** props to `{ latestArticle?: JournalArticle; config?: EditorialTeasersConfig; hideQuickEdit?: boolean; }`, resolve `copy = resolveTeasersCopy(config, lang)` (falling back to `t.home.teasers`), bind `journalHref = config?.journalCtaHref || '/journal'` and `bespokeHref = config?.bespokeCtaHref || '/bespoke'`, and wrap the left eyebrow inside:
+   **Update** props to `{ latestArticle?: JournalArticle; config?: EditorialTeasersConfig; hideQuickEdit?: boolean; }`, resolve `copy = resolveTeasersCopy(config, lang)` (falling back to `t.home.teasers`), bind `journalHref = config?.journalCtaHref || '/journal'` and `bespokeHref = config?.bespokeCtaHref || '/bespoke'`, and wrap the 2-column `grid ... border-y` container inside `<div className="relative">` with the outer top-right quick-edit slot:
    ```tsx
-   <div className="flex items-start justify-between gap-4">
-     <span className={EYEBROW_CLASS}>{copy.journal.eyebrow}</span>
-     {!hideQuickEdit && (
+   {!hideQuickEdit && (
+     <div className="absolute right-0 bottom-full mb-3">
        <AdminQuickEditButton
          href="/admin/teasers"
          ariaLabel={teasers.editSectionAria}
          variant="section"
          tone="surface"
        />
-     )}
-   </div>
+     </div>
+   )}
    ```
 
 ### Step 6 — Backoffice Studio `/admin/teasers` & `JournalTable` Teaser Pill

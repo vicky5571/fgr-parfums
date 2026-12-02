@@ -34,22 +34,23 @@ export function EditorialTeasers({
   return (
     <section className="py-20">
       <div className="page-container">
-        <div className="grid grid-cols-1 divide-y divide-[var(--line)] border-y border-[var(--line)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-          {/* Journal */}
-          <div className="flex flex-col justify-between gap-10 py-10 lg:py-14 lg:pr-12">
-            <div>
-              <div className="flex items-start justify-between gap-4">
+        <div className="relative">
+          {!hideQuickEdit && (
+            <div className="absolute right-0 bottom-full mb-3">
+              <AdminQuickEditButton
+                href="/admin/teasers"
+                ariaLabel={teasers.editSectionAria}
+                variant="section"
+                tone="surface"
+              />
+            </div>
+          )}
+          <div className="grid grid-cols-1 divide-y divide-[var(--line)] border-y border-[var(--line)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            {/* Journal */}
+            <div className="flex flex-col justify-between gap-10 py-10 lg:py-14 lg:pr-12">
+              <div>
                 <span className={EYEBROW_CLASS}>{copy.journal.eyebrow}</span>
-                {!hideQuickEdit && (
-                  <AdminQuickEditButton
-                    href="/admin/teasers"
-                    ariaLabel={teasers.editSectionAria}
-                    variant="section"
-                    tone="surface"
-                  />
-                )}
-              </div>
-              <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
+                <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
                 {latestArticle && (
                   <div className="relative aspect-4/3 w-full shrink-0 overflow-hidden sm:w-40">
                     <Image
@@ -96,6 +97,7 @@ export function EditorialTeasers({
             <Link href={bespokeHref} className={LINK_CLASS}>
               {copy.bespoke.ctaLabel} <span aria-hidden="true">&#8599;</span>
             </Link>
+          </div>
           </div>
         </div>
       </div>
