@@ -8,19 +8,46 @@ import type {
   RecipientDetails,
 } from '../types/index.ts';
 import { formatRupiah } from './formatters.ts';
+import { buildDefaultStoreCheckoutSettings } from './store-settings-defaults.ts';
+import { normalizeWhatsAppPhone } from './store-settings-validation.ts';
 
-/**
- * Menghasilkan teks template order WhatsApp yang rapi dan terstandarisasi.
- */
+function resolveFramingConfig(storeNameOrConfig?: string | WhatsAppConfig) {
+  const defaults = buildDefaultStoreCheckoutSettings();
+  if (!storeNameOrConfig || typeof storeNameOrConfig === 'string') {
+    return {
+      storeName: storeNameOrConfig || 'FGR Parfums',
+      preOrderLeadTime: defaults.preOrderLeadTime,
+      bespokeLeadTime: defaults.bespokeLeadTime,
+      singleOrderIntro: defaults.singleOrderIntro,
+      retailOrderClosing: 'Mohon konfirmasi ketersediaan dan total ongkos kirimnya. Terima kasih!',
+      bespokeOrderIntro: defaults.bespokeOrderIntro,
+      bespokeOrderClosing: defaults.bespokeOrderClosing,
+    };
+  }
+  return {
+    storeName: storeNameOrConfig.storeName || defaults.storeName,
+    preOrderLeadTime: storeNameOrConfig.preOrderLeadTime?.trim() || defaults.preOrderLeadTime,
+    bespokeLeadTime: storeNameOrConfig.bespokeLeadTime?.trim() || defaults.bespokeLeadTime,
+    singleOrderIntro: storeNameOrConfig.singleOrderIntro?.trim() || defaults.singleOrderIntro,
+    retailOrderClosing: storeNameOrConfig.retailOrderClosing?.trim() || defaults.retailOrderClosing,
+    bespokeOrderIntro: storeNameOrConfig.bespokeOrderIntro?.trim() || defaults.bespokeOrderIntro,
+    bespokeOrderClosing: storeNameOrConfig.bespokeOrderClosing?.trim() || defaults.bespokeOrderClosing,
+  };
+}
+
+/** Menghasilkan teks template order WhatsApp single-product yang rapi dan terstandarisasi. */
 export function generateWhatsAppOrderText(
   payload: WhatsAppOrderPayload,
-  storeName: string = 'FGR Parfums'
+  storeNameOrConfig?: string | WhatsAppConfig
 ): string {
+  const cfg = resolveFramingConfig(storeNameOrConfig);
   const total = payload.totalPrice || payload.unitPrice * payload.qty;
   const priceFormatted = formatRupiah(total);
-  const statusNote = payload.isPreOrder ? '\n*Status Pesanan:* PRE-ORDER (Estimasi Pengiriman 3-7 Hari)' : '';
+  const statusNote = payload.isPreOrder
+    ? `\n*Status Pesanan:* PRE-ORDER (Estimasi Pengiriman ${cfg.preOrderLeadTime})`
+    : '';
 
-  return `Halo ${storeName}, saya ingin memesan wewangian berikut:
+  return `Halo ${cfg.storeName}, ${cfg.singleOrderIntro}
 
 *Detail Pesanan:*
 • Produk: ${payload.productName}
@@ -33,51 +60,50 @@ export function generateWhatsAppOrderText(
 • Alamat Pengiriman: ${payload.shippingAddress?.trim() || ''}
 • Catatan Tambahan: ${payload.notes?.trim() || '-'}
 
-Mohon konfirmasi ketersediaan dan total ongkos kirimnya. Terima kasih!`;
+${cfg.retailOrderClosing}`;
 }
 
-/**
- * Menghasilkan link WhatsApp terstruktur yang aman dari URL Encoding issue.
- */
+/** Menghasilkan link WhatsApp single-product terstruktur yang aman dari URL Encoding issue. */
 export function generateWhatsAppOrderUrl(
   payload: WhatsAppOrderPayload,
   config: WhatsAppConfig
 ): string {
-  const cleanPhone = config.phoneNumber.replace(/[^0-9]/g, '');
-  const text = generateWhatsAppOrderText(payload, config.storeName);
+  const cleanPhone = normalizeWhatsAppPhone(config.phoneNumber);
+  const text = generateWhatsAppOrderText(payload, config);
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
 }
 
-/**
- * Menghasilkan link WhatsApp konsultasi privat Bespoke Perfumery.
- */
+/** Menghasilkan link WhatsApp konsultasi privat Bespoke Perfumery. */
 export function generateBespokeInquiryUrl(
   config: WhatsAppConfig,
   payload?: BespokeInquiryPayload
 ): string {
-  let message = `Halo ${config.storeName}, saya ingin berkonsultasi mengenai layanan Bespoke Perfumery untuk pembuatan wewangian kustom.`;
+  const defaults = buildDefaultStoreCheckoutSettings();
+  const intro = config.bespokeConsultIntro?.trim() || defaults.bespokeConsultIntro;
+  let message = `Halo ${config.storeName}, ${intro}`;
   if (payload?.preferredAccords && payload.preferredAccords.length > 0) {
     message += `\n\nPreferensi Aroma: ${payload.preferredAccords.join(', ')}`;
   }
   if (payload?.occasion) {
     message += `\nTujuan Pemakaian: ${payload.occasion}`;
   }
-  const sanitizedPhone = config.phoneNumber.replace(/[^0-9]/g, '');
+  const sanitizedPhone = normalizeWhatsAppPhone(config.phoneNumber);
   return `https://wa.me/${sanitizedPhone}?text=${encodeURIComponent(message)}`;
 }
 
-/**
- * Menghasilkan teks template pesanan WhatsApp untuk multiple items (keranjang belanja).
- */
+/** Menghasilkan teks template pesanan WhatsApp untuk multiple items (keranjang belanja). */
 export function generateMultiItemWhatsAppOrderText(
   config: WhatsAppConfig,
   payload: MultiItemWhatsAppOrderPayload
 ): string {
+  const defaults = buildDefaultStoreCheckoutSettings();
   if (!payload.items || payload.items.length === 0) {
     return `Halo ${config.storeName}, saya ingin menanyakan koleksi parfum.`;
   }
 
-  let text = `Halo ${config.storeName}, saya ingin memesan:\n\n`;
+  const intro = config.cartOrderIntro?.trim() || defaults.cartOrderIntro;
+  const closing = config.retailOrderClosing?.trim() || defaults.retailOrderClosing;
+  let text = `Halo ${config.storeName}, ${intro}\n\n`;
   let subtotal = 0;
   let totalBottles = 0;
 
@@ -93,46 +119,38 @@ export function generateMultiItemWhatsAppOrderText(
 
   text += `\nTotal (${totalBottles} botol): ${formatRupiah(subtotal)}`;
 
-  if (payload.customerName?.trim()) {
-    text += `\n\nNama: ${payload.customerName.trim()}`;
-  }
-  if (payload.shippingAddress?.trim()) {
-    text += `\nAlamat Pengiriman: ${payload.shippingAddress.trim()}`;
-  }
-  if (payload.notes?.trim()) {
-    text += `\nCatatan: ${payload.notes.trim()}`;
-  }
+  if (payload.customerName?.trim()) text += `\n\nNama: ${payload.customerName.trim()}`;
+  if (payload.shippingAddress?.trim()) text += `\nAlamat Pengiriman: ${payload.shippingAddress.trim()}`;
+  if (payload.notes?.trim()) text += `\nCatatan: ${payload.notes.trim()}`;
 
-  text += `\n\nMohon konfirmasi ketersediaan stok, ongkir, dan nomor rekening pembayaran. Terima kasih.`;
+  text += `\n\n${closing}`;
   return text;
 }
 
-/**
- * Menghasilkan link wa.me terstruktur untuk pesanan multiple items.
- */
+/** Menghasilkan link wa.me terstruktur untuk pesanan multiple items. */
 export function generateMultiItemWhatsAppOrderUrl(
   config: WhatsAppConfig,
   payload: MultiItemWhatsAppOrderPayload
 ): string {
   const text = generateMultiItemWhatsAppOrderText(config, payload);
-  const sanitizedPhone = config.phoneNumber.replace(/[^0-9]/g, '');
+  const sanitizedPhone = normalizeWhatsAppPhone(config.phoneNumber);
   return `https://wa.me/${sanitizedPhone}?text=${encodeURIComponent(text)}`;
 }
 
-/**
- * Menghasilkan teks template pesanan formula kustom Bespoke Atelier.
- */
+/** Menghasilkan teks template pesanan formula kustom Bespoke Atelier. */
 export function generateBespokeOrderText(
   formula: BespokeFormula,
   pricing: BespokePriceBreakdown,
-  storeName: string = 'FGR Parfums',
+  storeNameOrConfig?: string | WhatsAppConfig,
   recipient?: RecipientDetails,
   vesselDisplayName?: string
 ): string {
+  const cfg = resolveFramingConfig(storeNameOrConfig);
   const formatLabel = vesselDisplayName?.trim() || `${formula.vesselSize}ml`;
-  const preciousText = pricing.preciousNotesSurcharges.length > 0
-    ? `\n• Bahan Langka: ${pricing.preciousNotesSurcharges.map((p) => `${p.noteName} (+${formatRupiah(p.surcharge)})`).join(', ')}`
-    : '';
+  const preciousText =
+    pricing.preciousNotesSurcharges.length > 0
+      ? `\n• Bahan Langka: ${pricing.preciousNotesSurcharges.map((p) => `${p.noteName} (+${formatRupiah(p.surcharge)})`).join(', ')}`
+      : '';
 
   const customerName = recipient?.customerName?.trim() || '';
   const shippingAddress = recipient?.shippingAddress?.trim() || '';
@@ -142,7 +160,7 @@ export function generateBespokeOrderText(
       ? `\n\n*Data Pembeli:*\n• Nama: ${customerName}\n• Alamat Pengiriman: ${shippingAddress}\n• Catatan Tambahan: ${buyerNotes}`
       : '';
 
-  return `Halo ${storeName} Atelier, saya ingin memesan wewangian racikan kustom:
+  return `Halo ${cfg.storeName} Atelier, ${cfg.bespokeOrderIntro}
 
 *Detail Formula Bespoke:*
 • Format: ${formatLabel} ${formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait de Parfum (35%)' : 'Eau de Parfum (20%)'}
@@ -158,13 +176,11 @@ export function generateBespokeOrderText(
 • Kartu Resep Formula: Gratis (Atelier Privilege)
 • Total Biaya: ${formatRupiah(pricing.totalPrice)}${buyerBlock}
 
-*Estimasi Waktu Maserasi Dingin:* 3-7 Hari Kerja.
-Mohon konfirmasi ketersediaan bahan mentah dan jadwal peracikan botol saya. Terima kasih.`;
+*Estimasi Waktu Maserasi Dingin:* ${cfg.bespokeLeadTime}.
+${cfg.bespokeOrderClosing}`;
 }
 
-/**
- * Menghasilkan link wa.me terstruktur untuk pesanan formula kustom Bespoke.
- */
+/** Menghasilkan link wa.me terstruktur untuk pesanan formula kustom Bespoke. */
 export function generateBespokeOrderUrl(
   formula: BespokeFormula,
   pricing: BespokePriceBreakdown,
@@ -172,7 +188,7 @@ export function generateBespokeOrderUrl(
   recipient?: RecipientDetails,
   vesselDisplayName?: string
 ): string {
-  const text = generateBespokeOrderText(formula, pricing, config.storeName, recipient, vesselDisplayName);
-  const cleanPhone = config.phoneNumber.replace(/[^0-9]/g, '');
+  const text = generateBespokeOrderText(formula, pricing, config, recipient, vesselDisplayName);
+  const cleanPhone = normalizeWhatsAppPhone(config.phoneNumber);
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
 }

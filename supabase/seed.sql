@@ -359,3 +359,8 @@ SELECT
   'Pelajari layanan bespoke',
   '/bespoke'
 ON CONFLICT (id) DO NOTHING;
+
+-- 11. Seed Singleton Store Checkout Settings (id = 1)
+INSERT INTO public.store_checkout_settings (id)
+VALUES (1)
+ON CONFLICT (id) DO NOTHING;

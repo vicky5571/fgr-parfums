@@ -43,14 +43,14 @@ export interface ProductMessages {
   };
   orderButton: {
     outOfStock: string;
-    preOrder: string;
+    preOrder: (leadTime?: string) => string;
     orderNow: string;
   };
   modal: {
     eyebrow: string;
     title: string;
     closeAria: string;
-    preOrderBadge: string;
+    preOrderBadge: (leadTime?: string) => string;
     cancel: string;
     continueWhatsapp: string;
   };
@@ -100,14 +100,14 @@ export const PRODUCT_DICTIONARY: Record<AppLanguage, ProductMessages> = {
     },
     orderButton: {
       outOfStock: 'This Variant Is Out of Stock',
-      preOrder: 'Pre-Order via WhatsApp (3–7 Days)',
+      preOrder: (leadTime?: string) => `Pre-Order via WhatsApp (${leadTime || '3–7 Days'})`,
       orderNow: 'Order Now via WhatsApp',
     },
     modal: {
       eyebrow: 'Shipping Confirmation',
       title: 'Complete Shipping Details',
       closeAria: 'Close modal',
-      preOrderBadge: 'Pre-Order 3–7 Days',
+      preOrderBadge: (leadTime?: string) => `Pre-Order ${leadTime || '3–7 Days'}`,
       cancel: 'Cancel',
       continueWhatsapp: 'Continue to WhatsApp',
     },
@@ -155,14 +155,14 @@ export const PRODUCT_DICTIONARY: Record<AppLanguage, ProductMessages> = {
     },
     orderButton: {
       outOfStock: 'Varian Ini Sedang Habis',
-      preOrder: 'Pre-Order via WhatsApp (3-7 Hari)',
+      preOrder: (leadTime?: string) => `Pre-Order via WhatsApp (${leadTime || '3-7 Hari'})`,
       orderNow: 'Pesan Sekarang via WhatsApp',
     },
     modal: {
       eyebrow: 'Konfirmasi Pengiriman',
       title: 'Lengkapi Data Pengiriman',
       closeAria: 'Tutup modal',
-      preOrderBadge: 'Pre-Order 3-7 Hari',
+      preOrderBadge: (leadTime?: string) => `Pre-Order ${leadTime || '3-7 Hari'}`,
       cancel: 'Batal',
       continueWhatsapp: 'Lanjutkan ke WhatsApp',
     },

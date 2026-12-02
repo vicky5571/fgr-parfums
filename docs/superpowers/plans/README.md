@@ -47,4 +47,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Unified Backoffice HOMEPAGE Tab Navigation](handover-unified-backoffice-homepage-navigation.md)
 - [2026-12-02: Editorial Teasers Curation & Bilingual Settings](2026-12-02-editorial-teasers-admin-curation.md)
 - [Handover: Editorial Teasers Curation & Bilingual Settings](handover-editorial-teasers-admin-curation.md)
+- [2026-12-02: Store Checkout Settings & WhatsApp Configuration](2026-12-02-store-checkout-settings.md)
+- [Handover: Store Checkout Settings & WhatsApp Configuration](handover-store-checkout-settings.md)
 

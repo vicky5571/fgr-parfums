@@ -4,7 +4,7 @@ import React from 'react';
 import type { CartItem, MultiItemWhatsAppOrderPayload } from '../../types/index.ts';
 import { formatRupiah } from '../../lib/formatters.ts';
 import { generateMultiItemWhatsAppOrderUrl } from '../../lib/whatsapp.ts';
-import { DEFAULT_STORE_CONFIG } from '../../lib/mock-data.ts';
+import { useStoreConfig } from '../common/StoreConfigProvider.tsx';
 import {
   useRecipientDetails,
   useRecipientValidation,
@@ -27,6 +27,7 @@ export function CartSummaryCard({
 }: CartSummaryCardProps) {
   const { t } = useLanguage();
   const c = t.journalCart.cart;
+  const storeConfig = useStoreConfig();
   const { recipient, setField } = useRecipientDetails();
   const { displayedErrors, nameInputRef, addressInputRef, guardOrderAction } =
     useRecipientValidation(recipient);
@@ -38,7 +39,7 @@ export function CartSummaryCard({
     notes: recipient.notes,
   };
 
-  const whatsappUrl = generateMultiItemWhatsAppOrderUrl(DEFAULT_STORE_CONFIG, payload);
+  const whatsappUrl = generateMultiItemWhatsAppOrderUrl(storeConfig, payload);
 
   return (
     <div className="flex flex-col gap-6 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">

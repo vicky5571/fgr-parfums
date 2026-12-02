@@ -12,7 +12,7 @@ import type {
 } from '../../types/index.ts';
 import { calculateBespokePrice } from '../../lib/bespoke.ts';
 import { DEFAULT_BESPOKE_VESSELS, formatVesselDisplayName } from '../../lib/bespoke-vessel-utils.ts';
-import { DEFAULT_STORE_CONFIG } from '../../lib/mock-data.ts';
+import { useStoreConfig } from '../common/StoreConfigProvider.tsx';
 import {
   generateBespokeInquiryUrl,
   generateBespokeOrderUrl,
@@ -41,6 +41,7 @@ export function BespokeCoordinator({
   vessels = DEFAULT_BESPOKE_VESSELS,
 }: BespokeCoordinatorProps) {
   const { t } = useLanguage();
+  const storeConfig = useStoreConfig();
   const c = t.bespoke.coordinator;
   const [state, dispatch] = useReducer(bespokeReducer, vessels, createInitialBespokeState);
   useBespokeDraftSync(state, dispatch, activeNotes, vessels);
@@ -53,8 +54,8 @@ export function BespokeCoordinator({
   );
 
   const whatsAppInquiryUrl = useMemo(
-    () => generateBespokeInquiryUrl(DEFAULT_STORE_CONFIG),
-    []
+    () => generateBespokeInquiryUrl(storeConfig),
+    [storeConfig]
   );
 
   const whatsAppRestockUrl = useMemo(() => {
@@ -62,10 +63,10 @@ export function BespokeCoordinator({
       .sort((a, b) => a.id - b.id)
       .map((v) => v.label)
       .join(' / ');
-    return generateBespokeInquiryUrl(DEFAULT_STORE_CONFIG, {
+    return generateBespokeInquiryUrl(storeConfig, {
       occasion: c.restockOccasion(sizeList || '30ml / 50ml'),
     });
-  }, [vessels, c]);
+  }, [vessels, c, storeConfig]);
 
   const selectedVessel = useMemo(
     () =>
@@ -88,12 +89,12 @@ export function BespokeCoordinator({
         ? generateBespokeOrderUrl(
             state.formula,
             pricing,
-            DEFAULT_STORE_CONFIG,
+            storeConfig,
             recipient,
             selectedVesselDisplayName
           )
         : '',
-    [state.step, state.formula, pricing, recipient, selectedVesselDisplayName]
+    [state.step, state.formula, pricing, storeConfig, recipient, selectedVesselDisplayName]
   );
 
   const handleSelectStep = useCallback((step: number) => dispatch({ type: 'SET_STEP', step }), []);
@@ -230,6 +231,7 @@ export function BespokeCoordinator({
                   onChangeRecipient={setField}
                   vesselLabel={selectedVesselLabel}
                   vesselDisplayName={selectedVesselDisplayName}
+                  bespokeLeadTime={storeConfig.bespokeLeadTime}
                 />
               )}
             </div>

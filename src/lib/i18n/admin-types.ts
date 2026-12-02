@@ -13,6 +13,7 @@ export type AdminPageSection =
   | 'journalGuide'
   | 'editorialTeasers'
   | 'users'
+  | 'settings'
   | 'hero'
   | 'highlights'
   | 'login'
@@ -164,6 +165,7 @@ export interface AdminMessages {
       journal: string;
       homepage: string;
       users: string;
+      settings: string;
     };
     homepageSubNav: {
       hero: string;

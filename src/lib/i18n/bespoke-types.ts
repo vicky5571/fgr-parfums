@@ -103,7 +103,7 @@ export interface BespokeMessages {
     recipeCardItem: string;
     recipeCardFree: string;
     estimatedTotal: string;
-    coldAgingTitle: string;
+    coldAgingTitle: (leadTime?: string) => string;
     coldAgingBody: string;
     recipientHeading: string;
     orderCta: string;

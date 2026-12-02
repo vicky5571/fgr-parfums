@@ -93,7 +93,7 @@ export const COMMON_DICTIONARY: Record<AppLanguage, CommonMessages> = {
     },
     availabilityFull: {
       IN_STOCK: 'Available & Ready to Ship',
-      PRE_ORDER: 'Pre-Order (Crafted in 3–5 Days)',
+      PRE_ORDER: 'Pre-Order (Crafted in 3–7 Days)',
       OUT_OF_STOCK: 'Currently Out of Stock',
     },
   },
@@ -148,7 +148,7 @@ export const COMMON_DICTIONARY: Record<AppLanguage, CommonMessages> = {
     },
     availabilityFull: {
       IN_STOCK: 'Tersedia & Siap Dikirim',
-      PRE_ORDER: 'Pre-Order (Diracik 3–5 Hari)',
+      PRE_ORDER: 'Pre-Order (Diracik 3–7 Hari)',
       OUT_OF_STOCK: 'Stok Sedang Habis',
     },
   },

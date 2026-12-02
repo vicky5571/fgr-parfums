@@ -23,6 +23,7 @@ interface ReviewStepProps {
   onChangeRecipient: (field: keyof RecipientDetails, value: string) => void;
   vesselLabel?: string;
   vesselDisplayName?: string;
+  bespokeLeadTime?: string;
 }
 
 export function ReviewStep({
@@ -36,6 +37,7 @@ export function ReviewStep({
   onChangeRecipient,
   vesselLabel,
   vesselDisplayName,
+  bespokeLeadTime,
 }: ReviewStepProps) {
   const { t } = useLanguage();
   const rv = t.bespoke.review;
@@ -180,7 +182,7 @@ export function ReviewStep({
       {/* Maturation Notice */}
       <div className="rounded-lg border border-[var(--gold-border)] bg-[var(--gold-soft)] p-3.5 text-xs text-[var(--ink)]/80">
         <span className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[var(--gold-strong)] block mb-1">
-          {rv.coldAgingTitle}
+          {rv.coldAgingTitle(bespokeLeadTime)}
         </span>
         {rv.coldAgingBody}
       </div>

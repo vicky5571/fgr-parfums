@@ -113,6 +113,14 @@ test('i18n dictionary: enforces deep structural parity across all storefront and
   assert.equal(idDict.admin.ops.teasers.saveBtn, 'Simpan & Publikasikan');
   assert.equal(enDict.home.teasers.editSectionAria, 'Edit Editorial Teasers section (Journal & Bespoke)');
   assert.equal(idDict.home.teasers.editSectionAria, 'Edit bagian Sorotan Editorial (Jurnal & Bespoke)');
+  assert.equal(enDict.admin.header.tabs.settings, 'Settings');
+  assert.equal(idDict.admin.header.tabs.settings, 'Pengaturan');
+  assert.equal(enDict.admin.pages.settings.title, 'Store & WhatsApp Settings');
+  assert.equal(idDict.admin.pages.settings.title, 'Pengaturan Toko & WhatsApp');
+  assert.equal(enDict.admin.ops.settings.saveBtn, 'Save Settings');
+  assert.equal(idDict.admin.ops.settings.saveBtn, 'Simpan Pengaturan');
+  assert.equal(enDict.product.orderButton.preOrder('5-7 Hari'), 'Pre-Order via WhatsApp (5-7 Hari)');
+  assert.equal(idDict.bespoke.review.coldAgingTitle('5-7 Hari Kerja'), 'Waktu Maserasi Dingin: 5-7 Hari Kerja');
 });
 
 test('i18n formatters: note usage summary formats in both en and id', () => {

@@ -179,3 +179,35 @@ test('generateMultiItemWhatsAppOrderUrl: generates clean wa.me URL for multi-ite
   assert.ok(url.startsWith('https://wa.me/6281299990000?text='));
   assert.ok(decodeURIComponent(url).includes(`1. Santal Royal · 50ml (1x) — ${formatRupiah(289000)}`));
 });
+
+test('WhatsAppConfig Option A framing overrides and 08->62 phone normalization apply uniformly', () => {
+  const custom: WhatsAppConfig = {
+    phoneNumber: '0812-3456-7890',
+    storeName: 'FGR Boutique',
+    preOrderLeadTime: '5-10 Hari',
+    bespokeLeadTime: '7 Hari Kerja',
+    singleOrderIntro: 'tolong proses pesanan edisi khusus:',
+    cartOrderIntro: 'berikut daftar keranjang saya:',
+    retailOrderClosing: 'Hubungi saya kembali ya.',
+    bespokeConsultIntro: 'saya tertarik konsultasi bespoke privat.',
+  };
+
+  const url = generateWhatsAppOrderUrl(
+    { productName: 'Santal Royal', variantName: '50ml', qty: 1, unitPrice: 289000, totalPrice: 289000, isPreOrder: true },
+    custom
+  );
+  assert.ok(url.startsWith('https://wa.me/6281234567890?text='));
+  const decoded = decodeURIComponent(url.split('?text=')[1]);
+  assert.ok(decoded.includes('Halo FGR Boutique, tolong proses pesanan edisi khusus:'));
+  assert.ok(decoded.includes('(Estimasi Pengiriman 5-10 Hari)'));
+  assert.ok(decoded.endsWith('Hubungi saya kembali ya.'));
+
+  const cartText = generateMultiItemWhatsAppOrderText(custom, {
+    items: [{
+      productId: 'p1', productSlug: 'santal', productName: 'Santal Royal',
+      variantId: 'v1', variantName: '50ml', unitPrice: 289000, quantity: 1,
+    }],
+  });
+  assert.ok(cartText.startsWith('Halo FGR Boutique, berikut daftar keranjang saya:'));
+  assert.ok(cartText.endsWith('Hubungi saya kembali ya.'));
+});

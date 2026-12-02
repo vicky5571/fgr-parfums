@@ -215,7 +215,7 @@ test('EditorialTeasers structural invariants & Option 3 strict isolation from Ol
 
   const tabsSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/admin/AdminHeaderTabs.tsx'), 'utf8');
   const tabMatches = tabsSrc.match(/href:\s*'\/admin/g) || [];
-  assert.equal(tabMatches.length, 6);
+  assert.equal(tabMatches.length, 7);
   assert.match(tabsSrc, /\/admin\/teasers/);
 
   const subNavSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/admin/HomepageSubNav.tsx'), 'utf8');

@@ -33,6 +33,10 @@ export const ADMIN_PAGES_DICTIONARY: Record<AppLanguage, AdminMessages['pages']>
       title: 'Users & Access Roles',
       subtitle: 'Provision customer and staff accounts, inspect directory roles, and issue one-time temporary passwords.',
     },
+    settings: {
+      title: 'Store & WhatsApp Settings',
+      subtitle: 'Manage active concierge phone number, store display name, SLA lead times, and checkout message framing across the storefront.',
+    },
     hero: {
       title: 'Homepage Hero Narrative',
       subtitle: 'Edit Act 1–3 bilingual copy, Act 3 pyramid notes, and CTA routes without touching video or poster assets.',
@@ -101,6 +105,10 @@ export const ADMIN_PAGES_DICTIONARY: Record<AppLanguage, AdminMessages['pages']>
     users: {
       title: 'Pengguna & Hak Akses',
       subtitle: 'Kelola akun pelanggan dan staf backoffice, peran RBAC, serta penerbitan kata sandi sementara.',
+    },
+    settings: {
+      title: 'Pengaturan Toko & WhatsApp',
+      subtitle: 'Kelola nomor WhatsApp concierge aktif, nama toko, estimasi SLA, serta framing pesan checkout di seluruh etalase.',
     },
     hero: {
       title: 'Narasi Hero Beranda',

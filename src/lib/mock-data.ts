@@ -1,11 +1,9 @@
-import type { Product, WhatsAppConfig } from '../types/index.ts';
+import type { Product, StoreCheckoutSettings } from '../types/index.ts';
 import { MOCK_NOTE_STORIES } from './mock-note-stories.ts';
+import { buildDefaultStoreCheckoutSettings } from './store-settings-defaults.ts';
 export { HIGHLIGHT_STORIES } from './highlight-defaults.ts';
 
-export const DEFAULT_STORE_CONFIG: WhatsAppConfig = {
-  phoneNumber: '6283144995745',
-  storeName: 'FGR Parfums Official',
-};
+export const DEFAULT_STORE_CONFIG: StoreCheckoutSettings = buildDefaultStoreCheckoutSettings();
 
 export const MOCK_PRODUCTS: Product[] = [
   {

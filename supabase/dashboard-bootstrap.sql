@@ -289,6 +289,28 @@ CREATE TRIGGER trg_editorial_teasers_settings_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION public.update_updated_at_column();
 
+CREATE TABLE IF NOT EXISTS public.store_checkout_settings (
+  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  whatsapp_phone TEXT NOT NULL DEFAULT '6283144995745'
+    CHECK (whatsapp_phone ~ '^[1-9][0-9]{9,14}$'),
+  store_name TEXT NOT NULL DEFAULT 'FGR Parfums Official',
+  pre_order_lead_time TEXT NOT NULL DEFAULT '3-7 Hari',
+  bespoke_lead_time TEXT NOT NULL DEFAULT '3-7 Hari Kerja',
+  single_order_intro TEXT NOT NULL DEFAULT 'saya ingin memesan wewangian berikut:',
+  cart_order_intro TEXT NOT NULL DEFAULT 'saya ingin memesan:',
+  retail_order_closing TEXT NOT NULL DEFAULT 'Mohon konfirmasi ketersediaan, ongkir, dan rincian pembayarannya. Terima kasih!',
+  bespoke_order_intro TEXT NOT NULL DEFAULT 'saya ingin memesan wewangian racikan kustom:',
+  bespoke_order_closing TEXT NOT NULL DEFAULT 'Mohon konfirmasi ketersediaan bahan mentah dan jadwal peracikan botol saya. Terima kasih.',
+  bespoke_consult_intro TEXT NOT NULL DEFAULT 'saya ingin berkonsultasi mengenai layanan Bespoke Perfumery untuk pembuatan wewangian kustom.',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+DROP TRIGGER IF EXISTS trg_store_checkout_settings_updated_at ON public.store_checkout_settings;
+CREATE TRIGGER trg_store_checkout_settings_updated_at
+  BEFORE UPDATE ON public.store_checkout_settings
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
 -- 5. User Profiles Directory & Hardened Auth Sync Trigger
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -389,6 +411,7 @@ ALTER TABLE public.hero_acts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.highlight_slots ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.olfactory_guide_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.editorial_teasers_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.store_checkout_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
 -- Public Read Policies
@@ -461,6 +484,12 @@ CREATE POLICY "Public olfactory guide settings readable by everyone"
 DROP POLICY IF EXISTS "Public editorial teasers settings readable by everyone" ON public.editorial_teasers_settings;
 CREATE POLICY "Public editorial teasers settings readable by everyone"
   ON public.editorial_teasers_settings FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "Public store checkout settings readable by everyone" ON public.store_checkout_settings;
+CREATE POLICY "Public store checkout settings readable by everyone"
+  ON public.store_checkout_settings FOR SELECT
   TO anon, authenticated
   USING (true);
 
@@ -556,6 +585,17 @@ CREATE POLICY "Backoffice updates editorial teasers settings"
   USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'))
   WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
 
+DROP POLICY IF EXISTS "Backoffice inserts store checkout settings" ON public.store_checkout_settings;
+CREATE POLICY "Backoffice inserts store checkout settings"
+  ON public.store_checkout_settings FOR INSERT TO authenticated
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
+
+DROP POLICY IF EXISTS "Backoffice updates store checkout settings" ON public.store_checkout_settings;
+CREATE POLICY "Backoffice updates store checkout settings"
+  ON public.store_checkout_settings FOR UPDATE TO authenticated
+  USING (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'))
+  WITH CHECK (COALESCE((SELECT auth.jwt() -> 'app_metadata' ->> 'role'), '') IN ('admin', 'superadmin'));
+
 DROP POLICY IF EXISTS "Users read own profile" ON public.profiles;
 CREATE POLICY "Users read own profile"
   ON public.profiles FOR SELECT TO authenticated
@@ -623,11 +663,12 @@ REVOKE ALL ON TABLE
   public.highlight_slots,
   public.olfactory_guide_settings,
   public.editorial_teasers_settings,
+  public.store_checkout_settings,
   public.note_categories,
   public.profiles
 FROM anon;
 
-REVOKE ALL ON TABLE public.profiles, public.hero_acts, public.highlight_slots, public.olfactory_guide_settings, public.editorial_teasers_settings FROM authenticated;
+REVOKE ALL ON TABLE public.profiles, public.hero_acts, public.highlight_slots, public.olfactory_guide_settings, public.editorial_teasers_settings, public.store_checkout_settings FROM authenticated;
 
 GRANT SELECT ON
   public.products,
@@ -641,6 +682,7 @@ GRANT SELECT ON
   public.highlight_slots,
   public.olfactory_guide_settings,
   public.editorial_teasers_settings,
+  public.store_checkout_settings,
   public.note_categories
 TO anon, authenticated;
 
@@ -655,7 +697,7 @@ GRANT INSERT, UPDATE, DELETE ON
   public.journal_articles
 TO authenticated;
 
-GRANT INSERT, UPDATE ON public.bespoke_vessels, public.hero_acts, public.highlight_slots, public.olfactory_guide_settings, public.editorial_teasers_settings TO authenticated;
+GRANT INSERT, UPDATE ON public.bespoke_vessels, public.hero_acts, public.highlight_slots, public.olfactory_guide_settings, public.editorial_teasers_settings, public.store_checkout_settings TO authenticated;
 
 GRANT ALL ON TABLE
   public.products,
@@ -669,6 +711,7 @@ GRANT ALL ON TABLE
   public.highlight_slots,
   public.olfactory_guide_settings,
   public.editorial_teasers_settings,
+  public.store_checkout_settings,
   public.note_categories,
   public.profiles
 TO service_role;
@@ -912,6 +955,10 @@ SELECT
   'Explore bespoke service',
   'Pelajari layanan bespoke',
   '/bespoke'
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.store_checkout_settings (id)
+VALUES (1)
 ON CONFLICT (id) DO NOTHING;
 
 COMMIT;

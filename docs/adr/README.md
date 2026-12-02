@@ -63,5 +63,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0056](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0056-olfactory-guide-admin-curation-and-settings.md) | Homepage Olfactory Guide Curation & Bilingual Settings (`/admin/journal/guide`) | Accepted & Implemented (Nav Amended by ADR-0057) |
 | [0057](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0057-unified-backoffice-homepage-navigation.md) | Unified Backoffice `HOMEPAGE` Tab Navigation (`/admin/hero`, `/admin/highlights`, `/admin/guide`) | Accepted & Implemented |
 | [0058](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0058-editorial-teasers-admin-curation-and-settings.md) | Editorial Teasers Curation & Bilingual Settings (`/admin/teasers`) | Accepted & Implemented |
+| [0059](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0059-store-checkout-settings-and-whatsapp-config.md) | Store Checkout Settings & WhatsApp Configuration (`/admin/settings`) | Accepted & Implemented |
 
 

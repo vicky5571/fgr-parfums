@@ -18,6 +18,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
         journal: 'Journal',
         homepage: 'Homepage',
         users: 'Users',
+        settings: 'Settings',
       },
       homepageSubNav: {
         hero: 'Hero Narrative',
@@ -76,6 +77,7 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
         journal: 'Jurnal',
         homepage: 'Beranda',
         users: 'Pengguna',
+        settings: 'Pengaturan',
       },
       homepageSubNav: {
         hero: 'Narasi Hero',

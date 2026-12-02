@@ -3,6 +3,7 @@ import { getHeroActs } from './hero-data.ts';
 import { fetchLiveHighlightStories } from './highlight-data.ts';
 import { loadOlfactoryGuideWithMeta } from './guide-data.ts';
 import { loadEditorialTeasersWithMeta } from './teasers-data.ts';
+import { loadStoreCheckoutSettingsWithMeta } from './store-settings-data.ts';
 import { fetchLiveProducts, fetchLiveProductBySlug } from './catalog.ts';
 import { fetchLiveArticles, fetchLiveArticleBySlug } from './journal.ts';
 import { getAllNotesWithUsage } from './notes-data.ts';
@@ -55,6 +56,13 @@ export async function getCachedEditorialTeasersConfig() {
   'use cache';
   cacheTag('editorial-teasers');
   return loadEditorialTeasersWithMeta();
+}
+
+/** Cached cookie-less Store Checkout & WhatsApp settings reader. */
+export async function getCachedStoreCheckoutSettings() {
+  'use cache';
+  cacheTag('store-settings');
+  return loadStoreCheckoutSettingsWithMeta();
 }
 
 /** Cached cookie-less single journal article reader. */

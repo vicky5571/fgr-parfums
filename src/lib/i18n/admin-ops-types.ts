@@ -3,8 +3,9 @@ import type { AdminHeroMessages } from './admin-hero.ts';
 import type { AdminHighlightsMessages } from './admin-highlights.ts';
 import type { AdminGuideMessages } from './admin-guide.ts';
 import type { AdminTeasersMessages } from './admin-teasers.ts';
+import type { AdminSettingsMessages } from './admin-settings.ts';
 
-export type { AdminHeroMessages, AdminHighlightsMessages, AdminGuideMessages, AdminTeasersMessages };
+export type { AdminHeroMessages, AdminHighlightsMessages, AdminGuideMessages, AdminTeasersMessages, AdminSettingsMessages };
 
 export interface AdminOpsMessages {
   notes: {
@@ -151,4 +152,5 @@ export interface AdminOpsMessages {
   highlights: AdminHighlightsMessages;
   guide: AdminGuideMessages;
   teasers: AdminTeasersMessages;
+  settings: AdminSettingsMessages;
 }

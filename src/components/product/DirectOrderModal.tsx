@@ -15,6 +15,7 @@ export interface DirectOrderModalProps {
   quantity: number;
   totalPrice: number;
   isPreOrder: boolean;
+  preOrderLeadTime?: string;
   whatsappUrl: string;
   recipient: RecipientDetails;
   onChangeRecipient: (field: keyof RecipientDetails, value: string) => void;
@@ -28,6 +29,7 @@ export function DirectOrderModal({
   quantity,
   totalPrice,
   isPreOrder,
+  preOrderLeadTime,
   whatsappUrl,
   recipient,
   onChangeRecipient,
@@ -107,7 +109,7 @@ export function DirectOrderModal({
             </p>
             {isPreOrder && (
               <span className="mt-1 inline-block rounded-full border border-amber-500/40 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-amber-500">
-                {m.preOrderBadge}
+                {m.preOrderBadge(preOrderLeadTime)}
               </span>
             )}
           </div>

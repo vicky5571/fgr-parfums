@@ -112,11 +112,6 @@ export interface WhatsAppOrderPayload {
   isPreOrder?: boolean;
 }
 
-export interface WhatsAppConfig {
-  phoneNumber: string; // International format e.g. "6281234567890"
-  storeName: string;
-}
-
 export type JournalCategory = 'PROVENANCE' | 'OLFACTIVE_GUIDE' | 'RITUAL' | 'CRAFT';
 
 export interface JournalArticle {
@@ -228,3 +223,4 @@ export type { HighlightSlotId, HighlightLocaleCopy, HighlightSlotConfig, Highlig
 export { OLFACTORY_GUIDE_SLOT_NUMBERS } from './guide.ts';
 export type { OlfactoryGuideSlotNumber, OlfactoryGuideLocaleCopy, OlfactoryGuideSlotIds, OlfactoryGuideConfig, OlfactoryGuideUpdateInput, OlfactoryGuideSaveResult, OlfactoryGuideTranslateInput, OlfactoryGuideTranslateResult, OlfactoryGuideLoadResult } from './guide.ts';
 export type { EditorialTeaserSectionSide, EditorialTeaserJournalLocaleCopy, EditorialTeaserBespokeLocaleCopy, EditorialTeasersLocaleCopy, EditorialTeasersConfig, EditorialTeasersUpdateInput, EditorialTeasersSaveResult, EditorialTeasersTranslateInput, EditorialTeasersTranslateResult, EditorialTeasersLoadResult } from './teasers.ts';
+export type { WhatsAppConfig, StoreCheckoutSettings, StoreCheckoutSettingsUpdateInput, StoreCheckoutSettingsLoadResult, StoreCheckoutSettingsSaveResult } from './store-settings.ts';
