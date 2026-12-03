@@ -59,7 +59,7 @@ export function PasswordInput({
           autoComplete={autoComplete}
           aria-describedby={hintId}
           placeholder={placeholder || undefined}
-          className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] pl-4 pr-11 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
+          className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] pl-4 pr-11 py-2.5 text-sm text-[var(--ink)] placeholder:font-normal placeholder:text-[var(--muted)]/75 focus:border-[var(--gold)] focus:outline-none"
         />
         <button
           type="button"
