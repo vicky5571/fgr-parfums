@@ -4,6 +4,12 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-03]
 ### Added & Changed
+- **Hero Video Pre-Buffer Reveal, Readiness-Gated Loop & Asset Optimization (`ADR-0063`, Option 1):**
+  - Re-muxed `public/images/hero/video_1.mp4` (`4,676,270` -> `3,512,551` B) and `video_2.mp4` (`4,448,203` -> `3,275,434` B) as silent FastStart H.264 video-only MP4s (`moov` ahead of `mdat`, zero `free` padding, zero `MPEG-4 AAC` audio track), saving `~2.23 MiB`.
+  - Added pure readiness transition helpers (`canCrossfadeToVideo`, `resolveHeroClipAdvance`) in `src/lib/hero-utils.ts` and compositor-only `.hero-ambient-poster` keyframe with `prefers-reduced-motion` safety in `src/app/globals.css`.
+  - Updated `src/components/home/HeroVideoCanvas.tsx` with priority `next/image` `hero-poster.webp` backdrop, `onPlaying`-gated `hasStartedPlayback` reveal, `readyState >= 3` crossfade gating, `loopActiveClip` fallback, and timer cleanup on pause.
+  - Extended `tests/hero.test.ts` with unit and contract assertions (`171/171` tests passing, `eslint` exit `0`, `0` drift, `next build` exit `0`, `/` preserved `○` Static).
+  - Spec: `docs/superpowers/specs/2026-12-03-hero-video-readiness-and-asset-optimization-design.md`, Plan: `docs/superpowers/plans/2026-12-03-hero-video-readiness-and-asset-optimization.md`, Refs: `ADR-0063`.
 - **Shared Shape-Matched Skeleton Loaders (`ADR-0062`, Option 1 — Priority 1 + Priority 2):**
   - Created 5 server-safe presentational skeleton primitives under `src/components/skeletons/` (`ProductDetailSkeleton`, `AuthSkeletons` with `AuthFormBodySkeleton`/`AuthCardSkeleton`, `AccountPortalSkeleton`, `CartSkeleton`, and `AdminSkeletons` with `AdminTableSkeleton`/`AdminEditorSkeleton`/`AdminWorkspaceSkeleton`), each enforcing `aria-hidden="true"`, `animate-pulse motion-reduce:animate-none`, zero `'use client'`, zero `cookies()`, and zero emojis.
   - Added 5 route-level `loading.tsx` boundaries (`(storefront)/{account,login,reset-password,cart}/loading.tsx` and `admin/loading.tsx`), deduplicated `ProductDetailSkeleton` across `products/[slug]/{loading,page}.tsx`, replaced flat `<Suspense>` boxes in `account`, `login`, `reset-password`, and all 14 `/admin/**` `page.tsx` routes, and replaced `CartView`'s `!isHydrated` `"Loading..."` label with `<CartSkeleton />` while keeping static storefront routes untouched (`ADR-0051`).

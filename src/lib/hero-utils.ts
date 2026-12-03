@@ -107,3 +107,41 @@ export function parseHeroActParam(raw?: string | string[]): HeroActId {
   }
   return 1;
 }
+
+export const HERO_CROSSFADE_LEAD_SECONDS = 0.9;
+export const HERO_SELF_LOOP_LEAD_SECONDS = 0.12;
+export const HERO_MIN_READY_STATE = 3; // HTMLMediaElement.HAVE_FUTURE_DATA
+
+export type HeroClipAdvanceDecision = 'none' | 'crossfade' | 'self-loop';
+
+export function canCrossfadeToVideo(standbyReadyState: number | undefined): boolean {
+  return typeof standbyReadyState === 'number' && standbyReadyState >= HERO_MIN_READY_STATE;
+}
+
+export function resolveHeroClipAdvance(params: {
+  isPlaying: boolean;
+  isTransitioning: boolean;
+  isActive: boolean;
+  ended: boolean;
+  currentTime: number;
+  duration: number;
+  standbyReadyState: number | undefined;
+}): HeroClipAdvanceDecision {
+  const { isPlaying, isTransitioning, isActive, ended, currentTime, duration, standbyReadyState } = params;
+  if (!isPlaying || isTransitioning || !isActive) return 'none';
+  if (!Number.isFinite(duration) || duration <= 2) return 'none';
+
+  const remaining = Math.max(0, duration - currentTime);
+  if (
+    canCrossfadeToVideo(standbyReadyState) &&
+    (ended || (currentTime > 1 && remaining <= HERO_CROSSFADE_LEAD_SECONDS))
+  ) {
+    return 'crossfade';
+  }
+
+  if (ended || (currentTime > 1 && remaining <= HERO_SELF_LOOP_LEAD_SECONDS)) {
+    return 'self-loop';
+  }
+
+  return 'none';
+}

@@ -614,3 +614,26 @@ html, body {
     display: none;
   }
 }
+
+@keyframes hero-poster-drift {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-ambient-poster {
+    animation: hero-poster-drift 14s ease-in-out infinite;
+    will-change: transform;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ambient-poster {
+    animation: none !important;
+    transform: none !important;
+  }
+}

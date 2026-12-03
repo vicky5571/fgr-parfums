@@ -41,4 +41,5 @@ Format penamaan: `YYYY-MM-DD-<feature>-design.md`.
 - [2026-12-03: Self-Service Customer Sign-Up, Account Profile & Bespoke Archive (`/login`, `/account`, & `/admin` Header)](2026-12-03-customer-portal-and-admin-nav-design.md)
 - [2026-12-03: Auth Form Input Hygiene, Autofill Isolation & Password Placeholder UX](2026-12-03-auth-form-input-hygiene-design.md)
 - [2026-12-03: Shared Shape-Matched Skeleton Loaders for Dynamic Storefront, Cart & Backoffice Routes](2026-12-03-shared-skeleton-loaders-design.md)
+- [2026-12-03: Hero Video Pre-Buffer Reveal, Readiness-Gated Loop & Asset Optimization](2026-12-03-hero-video-readiness-and-asset-optimization-design.md)
 

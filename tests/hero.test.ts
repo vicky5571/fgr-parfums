@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   HERO_FIELD_LIMITS,
   buildDefaultHeroActs,
+  canCrossfadeToVideo,
   parseHeroActParam,
   resolveHeroActCopy,
+  resolveHeroClipAdvance,
   sanitizeHeroHref,
 } from '../src/lib/hero-utils.ts';
 import { getDictionary } from '../src/lib/i18n/index.ts';
@@ -246,4 +250,141 @@ test('parseHeroActParam & editHeroActAria: parse ?act= deep-links safely and loc
 
   assert.equal(getDictionary('en').home.hero.editHeroActAria(2), 'Edit Hero Act 2 in backoffice');
   assert.equal(getDictionary('id').home.hero.editHeroActAria(2), 'Edit Hero Act 2 di backoffice');
+});
+
+test('canCrossfadeToVideo & resolveHeroClipAdvance: gate crossfades on readyState >= 3 and self-loop otherwise', () => {
+  for (const notReady of [undefined, 0, 1, 2]) {
+    assert.equal(canCrossfadeToVideo(notReady), false);
+  }
+  for (const ready of [3, 4]) {
+    assert.equal(canCrossfadeToVideo(ready), true);
+  }
+
+  assert.equal(
+    resolveHeroClipAdvance({
+      isPlaying: false,
+      isTransitioning: false,
+      isActive: true,
+      ended: true,
+      currentTime: 10,
+      duration: 10,
+      standbyReadyState: 4,
+    }),
+    'none'
+  );
+  assert.equal(
+    resolveHeroClipAdvance({
+      isPlaying: true,
+      isTransitioning: true,
+      isActive: true,
+      ended: true,
+      currentTime: 10,
+      duration: 10,
+      standbyReadyState: 4,
+    }),
+    'none'
+  );
+  assert.equal(
+    resolveHeroClipAdvance({
+      isPlaying: true,
+      isTransitioning: false,
+      isActive: false,
+      ended: true,
+      currentTime: 10,
+      duration: 10,
+      standbyReadyState: 4,
+    }),
+    'none'
+  );
+  assert.equal(
+    resolveHeroClipAdvance({
+      isPlaying: true,
+      isTransitioning: false,
+      isActive: true,
+      ended: false,
+      currentTime: 1.5,
+      duration: 2,
+      standbyReadyState: 4,
+    }),
+    'none'
+  );
+
+  // Standby not ready: wait past 0.9s lead until 0.12s self-loop window or ended
+  assert.equal(
+    resolveHeroClipAdvance({
+      isPlaying: true,
+      isTransitioning: false,
+      isActive: true,
+      ended: false,
+      currentTime: 9.5,
+      duration: 10,
+      standbyReadyState: 2,
+    }),
+    'none'
+  );
+  assert.equal(
+    resolveHeroClipAdvance({
+      isPlaying: true,
+      isTransitioning: false,
+      isActive: true,
+      ended: false,
+      currentTime: 9.9,
+      duration: 10,
+      standbyReadyState: 1,
+    }),
+    'self-loop'
+  );
+  assert.equal(
+    resolveHeroClipAdvance({
+      isPlaying: true,
+      isTransitioning: false,
+      isActive: true,
+      ended: true,
+      currentTime: 10,
+      duration: 10,
+      standbyReadyState: 0,
+    }),
+    'self-loop'
+  );
+
+  // Standby ready (>= 3): crossfade at <= 0.9s remaining or ended
+  assert.equal(
+    resolveHeroClipAdvance({
+      isPlaying: true,
+      isTransitioning: false,
+      isActive: true,
+      ended: false,
+      currentTime: 9.2,
+      duration: 10,
+      standbyReadyState: 3,
+    }),
+    'crossfade'
+  );
+  assert.equal(
+    resolveHeroClipAdvance({
+      isPlaying: true,
+      isTransitioning: false,
+      isActive: true,
+      ended: true,
+      currentTime: 10,
+      duration: 10,
+      standbyReadyState: 4,
+    }),
+    'crossfade'
+  );
+});
+
+test('ADR-0063 HeroVideoCanvas & globals.css: priority ambient poster, onPlaying reveal, and reduced-motion guard', () => {
+  const canvasSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/home/HeroVideoCanvas.tsx'), 'utf8');
+  const globalsSrc = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');
+
+  assert.ok(canvasSrc.split('\n').length < 250, 'HeroVideoCanvas.tsx must stay < 250 LOC');
+  assert.match(canvasSrc, /<Image[\s\S]*src="\/images\/hero\/hero-poster\.webp"[\s\S]*priority/);
+  assert.match(canvasSrc, /hasStartedPlayback/);
+  assert.match(canvasSrc, /resolveHeroClipAdvance/);
+  assert.doesNotMatch(canvasSrc, /type="video\/webm"/);
+
+  assert.match(globalsSrc, /@keyframes hero-poster-drift/);
+  assert.match(globalsSrc, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*\.hero-ambient-poster/);
+  assert.match(globalsSrc, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.hero-ambient-poster[\s\S]*animation:\s*none\s*!important/);
 });

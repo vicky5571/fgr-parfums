@@ -56,4 +56,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Auth Form Input Hygiene, Autofill Isolation & Password Placeholder UX](handover-auth-form-input-hygiene.md)
 - [2026-12-03: Shared Shape-Matched Skeleton Loaders for Dynamic Storefront, Cart & Backoffice Routes](2026-12-03-shared-skeleton-loaders.md)
 - [Handover: Shared Shape-Matched Skeleton Loaders for Dynamic Storefront, Cart & Backoffice Routes](handover-shared-skeleton-loaders.md)
+- [2026-12-03: Hero Video Pre-Buffer Reveal, Readiness-Gated Loop & Asset Optimization](2026-12-03-hero-video-readiness-and-asset-optimization.md)
+- [Handover: Hero Video Pre-Buffer Reveal, Readiness-Gated Loop & Asset Optimization](handover-hero-video-readiness-and-asset-optimization.md)
 
