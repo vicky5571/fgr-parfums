@@ -8,6 +8,7 @@ import {
   getCachedPublicNotesWithUsage,
 } from '../../../lib/storefront-cache.ts';
 import { resolveAuthenticatedActor } from '../../../lib/users-data.ts';
+import { AccountPortalSkeleton } from '../../../components/skeletons/AccountPortalSkeleton.tsx';
 
 export const metadata: Metadata = {
   title: 'My Account — FGR Parfums',
@@ -40,11 +41,7 @@ async function AccountContent() {
 export default function AccountPage() {
   return (
     <main className="page-container flex-1 py-10 sm:py-14">
-      <Suspense
-        fallback={
-          <div className="mx-auto max-w-4xl h-96 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />
-        }
-      >
+      <Suspense fallback={<AccountPortalSkeleton />}>
         <AccountContent />
       </Suspense>
     </main>

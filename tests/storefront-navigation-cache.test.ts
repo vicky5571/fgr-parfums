@@ -94,3 +94,67 @@ test('Storefront shell keeps pure lib modules free of next/cache and uses useLin
   assert.doesNotMatch(header, /<nav[^>]*>[\s\S]*?<NavLinkPending[\s\S]*?<\/nav>/);
   assert.doesNotMatch(pendingComp, /[\u{1F300}-\u{1FAFF}]/u);
 });
+
+test('ADR-0062 shared skeleton loaders: route loading boundaries, deduplicated primitives, and accessibility invariants', () => {
+  const skeletonFiles = [
+    'src/components/skeletons/ProductDetailSkeleton.tsx',
+    'src/components/skeletons/AuthSkeletons.tsx',
+    'src/components/skeletons/AccountPortalSkeleton.tsx',
+    'src/components/skeletons/CartSkeleton.tsx',
+    'src/components/skeletons/AdminSkeletons.tsx',
+  ];
+
+  for (const relPath of skeletonFiles) {
+    const src = readRepoFile(relPath);
+    assert.match(src, /aria-hidden="true"/, `${relPath} must set aria-hidden="true"`);
+    assert.match(src, /motion-reduce:animate-none/, `${relPath} must set motion-reduce:animate-none`);
+    assert.doesNotMatch(src, /['"]use client['"]/, `${relPath} must omit 'use client'`);
+    assert.doesNotMatch(src, /\bcookies\s*\(/, `${relPath} must not call cookies()`);
+    assert.doesNotMatch(src, /from\s+['"]next\/headers['"]/, `${relPath} must not import next/headers`);
+  }
+
+  const loadingRoutes = [
+    'src/app/(storefront)/account/loading.tsx',
+    'src/app/(storefront)/login/loading.tsx',
+    'src/app/(storefront)/reset-password/loading.tsx',
+    'src/app/(storefront)/cart/loading.tsx',
+    'src/app/admin/loading.tsx',
+  ];
+  for (const relPath of loadingRoutes) {
+    const src = readRepoFile(relPath);
+    assert.match(src, /components\/skeletons\//, `${relPath} must import shared skeleton primitive`);
+  }
+
+  const productLoading = readRepoFile('src/app/(storefront)/products/[slug]/loading.tsx');
+  const productPage = readRepoFile('src/app/(storefront)/products/[slug]/page.tsx');
+  assert.match(productLoading, /components\/skeletons\/ProductDetailSkeleton/);
+  assert.match(productPage, /components\/skeletons\/ProductDetailSkeleton/);
+  assert.doesNotMatch(productPage, /function\s+ProductDetailSkeleton\s*\(/);
+
+  const cartView = readRepoFile('src/components/cart/CartView.tsx');
+  assert.match(cartView, /if\s*\(\s*!isHydrated\s*\)\s*\{\s*return\s*<CartSkeleton\s*\/>;\s*\}/);
+
+  const targetPages = [
+    'src/app/(storefront)/account/page.tsx',
+    'src/app/(storefront)/login/page.tsx',
+    'src/app/(storefront)/reset-password/page.tsx',
+    'src/app/admin/page.tsx',
+    'src/app/admin/journal/page.tsx',
+    'src/app/admin/notes/page.tsx',
+    'src/app/admin/vessels/page.tsx',
+    'src/app/admin/users/page.tsx',
+    'src/app/admin/hero/page.tsx',
+    'src/app/admin/highlights/page.tsx',
+    'src/app/admin/guide/page.tsx',
+    'src/app/admin/teasers/page.tsx',
+    'src/app/admin/settings/page.tsx',
+    'src/app/admin/products/new/page.tsx',
+    'src/app/admin/journal/new/page.tsx',
+    'src/app/admin/products/[id]/edit/page.tsx',
+    'src/app/admin/journal/[id]/edit/page.tsx',
+  ];
+  for (const relPath of targetPages) {
+    const src = readRepoFile(relPath);
+    assert.doesNotMatch(src, /\b(h-64 rounded-2xl|h-96 rounded-2xl|h-52 rounded-xl)\b/, `${relPath} still has flat placeholder box`);
+  }
+});

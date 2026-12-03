@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { ResetCardHeader, ResetPasswordForm } from '../../../components/auth/ResetPasswordForm.tsx';
 import { isSupabaseConfigured } from '../../../lib/supabase/env.ts';
 import { peekMemoryRecoveryTokenEmail, resolveAuthenticatedActor } from '../../../lib/users-data.ts';
+import { AuthFormBodySkeleton } from '../../../components/skeletons/AuthSkeletons.tsx';
 
 export const metadata: Metadata = {
   title: 'Reset Password — FGR Parfums',
@@ -43,7 +44,7 @@ export default function ResetPasswordPage({
     <main className="flex-1 flex items-center justify-center px-6 py-12">
       <div className="w-full max-w-md rounded-3xl border border-[var(--line)] bg-[var(--surface)]/90 p-8 backdrop-blur-md [box-shadow:var(--panel-shadow)]">
         <ResetCardHeader />
-        <Suspense fallback={<div className="h-52 rounded-xl bg-[var(--bg)]/50 animate-pulse" />}>
+        <Suspense fallback={<AuthFormBodySkeleton />}>
           <ResetPasswordContent searchParams={searchParams} />
         </Suspense>
       </div>

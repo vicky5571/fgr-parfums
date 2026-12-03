@@ -4,6 +4,7 @@ import { getAllBespokeVessels } from '../../../lib/bespoke-vessels.ts';
 import { AdminHeaderTabs } from '../../../components/admin/AdminHeaderTabs.tsx';
 import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.tsx';
 import { BespokeVesselManager } from '../../../components/admin/vessels/BespokeVesselManager.tsx';
+import { AdminTableSkeleton } from '../../../components/skeletons/AdminSkeletons.tsx';
 
 export const metadata: Metadata = {
   title: 'Bespoke Vessels — FGR Backoffice',
@@ -20,7 +21,7 @@ export default function AdminVesselsPage() {
     <div className="flex flex-col gap-6">
       <AdminHeaderTabs />
       <AdminPageHeader section="vessels" />
-      <Suspense fallback={<div className="h-64 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />}>
+      <Suspense fallback={<AdminTableSkeleton />}>
         <AdminVesselsContent />
       </Suspense>
     </div>

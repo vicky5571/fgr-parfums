@@ -7,6 +7,7 @@ import { isValidUuid } from '../../../../../lib/supabase/ids.ts';
 import { PRODUCT_SELECT_FIELDS, mapSupabaseRowToProduct, type SupabaseProductRow } from '../../../../../lib/catalog-mapper.ts';
 import { AdminPageHeader } from '../../../../../components/admin/AdminPageHeader.tsx';
 import { ProductFormCoordinator } from '../../../../../components/admin/form/ProductFormCoordinator.tsx';
+import { AdminWorkspaceSkeleton } from '../../../../../components/skeletons/AdminSkeletons.tsx';
 import type { Product } from '../../../../../types/index.ts';
 
 interface EditProductPageProps {
@@ -69,7 +70,7 @@ async function EditProductContent({ params }: EditProductPageProps) {
 
 export default function EditProductPage({ params }: EditProductPageProps) {
   return (
-    <Suspense fallback={<div className="h-96 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />}>
+    <Suspense fallback={<AdminWorkspaceSkeleton showTabs={false} variant="editor" />}>
       <EditProductContent params={params} />
     </Suspense>
   );

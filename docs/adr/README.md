@@ -66,5 +66,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0059](0059-store-checkout-settings-and-whatsapp-config.md) | Store Checkout Settings & WhatsApp Configuration (`/admin/settings`) | Accepted & Implemented |
 | [0060](0060-customer-signup-account-profile-and-bespoke-archive.md) | Self-Service Customer Sign-Up, Account Profile & Bespoke Archive (`/login`, `/account`, & `/admin` Header) | Accepted (`Checkpoint 1` Approved — Option 1 + Admin Option A) |
 | [0061](0061-auth-form-input-hygiene-and-password-ux.md) | Auth Form Input Hygiene, Autofill Isolation & Password Placeholder UX (`/login`, `/reset-password`, & `PasswordInput`) | Accepted & Implemented |
+| [0062](0062-shared-skeleton-loaders-for-dynamic-and-cart-routes.md) | Shared Shape-Matched Skeleton Loaders for Dynamic Storefront, Cart & Backoffice Routes (`Priority 1 + Priority 2`) | Accepted & Implemented |
 
 

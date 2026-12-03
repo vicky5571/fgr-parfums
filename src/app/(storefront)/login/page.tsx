@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { LoginCardHeader, LoginForm } from '../../../components/auth/LoginForm.tsx';
 import { resolvePostLoginRedirect, sanitizeRedirectPath, validateEmail } from '../../../lib/auth-state.ts';
 import { resolveAuthenticatedActor } from '../../../lib/users-data.ts';
+import { AuthFormBodySkeleton } from '../../../components/skeletons/AuthSkeletons.tsx';
 
 export const metadata: Metadata = {
   title: 'Sign In — FGR Parfums',
@@ -47,7 +48,7 @@ export default function LoginPage({ searchParams }: { searchParams: LoginSearchP
     <main className="flex-1 flex items-center justify-center px-6 py-12">
       <div className="w-full max-w-md rounded-3xl border border-[var(--line)] bg-[var(--surface)]/90 p-8 backdrop-blur-md [box-shadow:var(--panel-shadow)]">
         <LoginCardHeader />
-        <Suspense fallback={<div className="h-52 rounded-xl bg-[var(--bg)]/50 animate-pulse" />}>
+        <Suspense fallback={<AuthFormBodySkeleton />}>
           <LoginCardContent searchParams={searchParams} />
         </Suspense>
       </div>

@@ -4,6 +4,7 @@ import { getStoreCheckoutSettingsWithStatus } from '../../../lib/store-settings-
 import { AdminHeaderTabs } from '../../../components/admin/AdminHeaderTabs.tsx';
 import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.tsx';
 import { StoreSettingsEditorClient } from '../../../components/admin/settings/StoreSettingsEditorClient.tsx';
+import { AdminEditorSkeleton } from '../../../components/skeletons/AdminSkeletons.tsx';
 
 export const metadata: Metadata = {
   title: 'Store & WhatsApp Settings — FGR Backoffice',
@@ -20,7 +21,7 @@ export default function AdminSettingsPage() {
     <div className="flex flex-col gap-6">
       <AdminHeaderTabs />
       <AdminPageHeader section="settings" />
-      <Suspense fallback={<div className="h-96 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />}>
+      <Suspense fallback={<AdminEditorSkeleton />}>
         <AdminSettingsContent />
       </Suspense>
     </div>

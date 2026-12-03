@@ -4,6 +4,11 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-03]
 ### Added & Changed
+- **Shared Shape-Matched Skeleton Loaders (`ADR-0062`, Option 1 — Priority 1 + Priority 2):**
+  - Created 5 server-safe presentational skeleton primitives under `src/components/skeletons/` (`ProductDetailSkeleton`, `AuthSkeletons` with `AuthFormBodySkeleton`/`AuthCardSkeleton`, `AccountPortalSkeleton`, `CartSkeleton`, and `AdminSkeletons` with `AdminTableSkeleton`/`AdminEditorSkeleton`/`AdminWorkspaceSkeleton`), each enforcing `aria-hidden="true"`, `animate-pulse motion-reduce:animate-none`, zero `'use client'`, zero `cookies()`, and zero emojis.
+  - Added 5 route-level `loading.tsx` boundaries (`(storefront)/{account,login,reset-password,cart}/loading.tsx` and `admin/loading.tsx`), deduplicated `ProductDetailSkeleton` across `products/[slug]/{loading,page}.tsx`, replaced flat `<Suspense>` boxes in `account`, `login`, `reset-password`, and all 14 `/admin/**` `page.tsx` routes, and replaced `CartView`'s `!isHydrated` `"Loading..."` label with `<CartSkeleton />` while keeping static storefront routes untouched (`ADR-0051`).
+  - Extended `tests/storefront-navigation-cache.test.ts` with regression assertions for route `loading.tsx` coverage, single-source `ProductDetailSkeleton`, and accessibility invariants (`168/168` tests passing, `0` drift, `next build` exit `0`).
+  - Spec: `docs/superpowers/specs/2026-12-03-shared-skeleton-loaders-design.md`, Plan: `docs/superpowers/plans/2026-12-03-shared-skeleton-loaders.md`, Refs: `ADR-0062`.
 - **Auth Form Input Hygiene, Autofill Isolation & Password Placeholder UX (`ADR-0061`, Option 1):**
   - Isolated `signInEmail` vs `signUpSeedEmail` in `LoginForm.tsx` so Sign-In / browser-autofilled emails never bleed into **Create Account** while keeping one-way post-registration (`onSwitchToSignIn`) and recovery (`?reset=success&email=`) pre-fill intact.
   - Removed `emailPlaceholder` from `src/lib/i18n/auth-types.ts`, `auth.ts`, and `auth-portal.ts` (preserving `tests/i18n.test.ts` non-empty string parity), omitted `placeholder` on `#login-email`, `#signup-email`, and `#forgot-email`, and applied `autoComplete="username"`, `spellCheck={false}`, `autoCorrect="off"`, and `autoCapitalize="none"`.

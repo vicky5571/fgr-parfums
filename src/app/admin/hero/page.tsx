@@ -6,6 +6,7 @@ import { AdminHeaderTabs } from '../../../components/admin/AdminHeaderTabs.tsx';
 import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.tsx';
 import { HomepageSubNav } from '../../../components/admin/HomepageSubNav.tsx';
 import { HeroEditorClient } from '../../../components/admin/hero/HeroEditorClient.tsx';
+import { AdminEditorSkeleton } from '../../../components/skeletons/AdminSkeletons.tsx';
 
 export const metadata: Metadata = {
   title: 'Homepage Hero — FGR Backoffice',
@@ -28,7 +29,7 @@ export default function AdminHeroPage({ searchParams }: AdminHeroPageProps) {
       <AdminHeaderTabs />
       <HomepageSubNav active="hero" />
       <AdminPageHeader section="hero" />
-      <Suspense fallback={<div className="h-96 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />}>
+      <Suspense fallback={<AdminEditorSkeleton />}>
         <AdminHeroContent searchParams={searchParams} />
       </Suspense>
     </div>

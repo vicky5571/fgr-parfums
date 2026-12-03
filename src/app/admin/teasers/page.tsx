@@ -6,6 +6,7 @@ import { AdminHeaderTabs } from '../../../components/admin/AdminHeaderTabs.tsx';
 import { HomepageSubNav } from '../../../components/admin/HomepageSubNav.tsx';
 import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.tsx';
 import { EditorialTeasersEditorClient } from '../../../components/admin/teasers/EditorialTeasersEditorClient.tsx';
+import { AdminEditorSkeleton } from '../../../components/skeletons/AdminSkeletons.tsx';
 
 export const metadata: Metadata = {
   title: 'Editorial Teasers — FGR Backoffice',
@@ -33,7 +34,7 @@ export default function AdminTeasersPage() {
       <AdminHeaderTabs />
       <HomepageSubNav active="teasers" />
       <AdminPageHeader section="editorialTeasers" />
-      <Suspense fallback={<div className="h-96 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />}>
+      <Suspense fallback={<AdminEditorSkeleton />}>
         <AdminEditorialTeasersContent />
       </Suspense>
     </div>

@@ -6,6 +6,7 @@ import { buildGuideSlotBadgeMap, remapFallbackGuideSlotsToEntities } from '../..
 import { AdminHeaderTabs } from '../../../components/admin/AdminHeaderTabs.tsx';
 import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.tsx';
 import { JournalTable } from '../../../components/admin/journal/JournalTable.tsx';
+import { AdminTableSkeleton } from '../../../components/skeletons/AdminSkeletons.tsx';
 
 async function AdminJournalContent() {
   const [articles, guideMeta, teasersMeta] = await Promise.all([
@@ -34,7 +35,7 @@ export default function AdminJournalPage() {
     <div className="flex flex-col gap-6">
       <AdminHeaderTabs />
       <AdminPageHeader section="journal" ctaHref="/admin/journal/new" />
-      <Suspense fallback={<div className="h-64 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />}>
+      <Suspense fallback={<AdminTableSkeleton />}>
         <AdminJournalContent />
       </Suspense>
     </div>

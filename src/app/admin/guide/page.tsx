@@ -7,6 +7,7 @@ import { AdminHeaderTabs } from '../../../components/admin/AdminHeaderTabs.tsx';
 import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.tsx';
 import { HomepageSubNav } from '../../../components/admin/HomepageSubNav.tsx';
 import { OlfactoryGuideEditorClient } from '../../../components/admin/journal/OlfactoryGuideEditorClient.tsx';
+import { AdminEditorSkeleton } from '../../../components/skeletons/AdminSkeletons.tsx';
 
 export const metadata: Metadata = {
   title: 'Homepage Olfactory Guide — FGR Backoffice',
@@ -37,7 +38,7 @@ export default function AdminGuidePage() {
       <AdminHeaderTabs />
       <HomepageSubNav active="guide" />
       <AdminPageHeader section="journalGuide" />
-      <Suspense fallback={<div className="h-96 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />}>
+      <Suspense fallback={<AdminEditorSkeleton />}>
         <AdminOlfactoryGuideContent />
       </Suspense>
     </div>

@@ -7,6 +7,7 @@ import { useLanguage } from '../../lib/i18n/language-context.ts';
 import { CartEmptyState } from './CartEmptyState.tsx';
 import { CartItemList } from './CartItemList.tsx';
 import { CartSummaryCard } from './CartSummaryCard.tsx';
+import { CartSkeleton } from '../skeletons/CartSkeleton.tsx';
 
 export function CartView() {
   const { t } = useLanguage();
@@ -22,13 +23,7 @@ export function CartView() {
   } = useCart();
 
   if (!isHydrated) {
-    return (
-      <div className="flex min-h-[360px] items-center justify-center rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-12">
-        <div className="font-mono text-xs uppercase tracking-widest text-[var(--muted)] animate-pulse">
-          {c.loading}
-        </div>
-      </div>
-    );
+    return <CartSkeleton />;
   }
 
   if (items.length === 0) {

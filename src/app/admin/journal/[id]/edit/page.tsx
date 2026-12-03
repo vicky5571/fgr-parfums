@@ -4,6 +4,7 @@ import { fetchLiveProducts } from '../../../../../lib/catalog.ts';
 import { fetchLiveArticleBySlugOrId, getAllArticles } from '../../../../../lib/journal.ts';
 import { AdminPageHeader } from '../../../../../components/admin/AdminPageHeader.tsx';
 import { JournalFormCoordinator } from '../../../../../components/admin/journal/JournalFormCoordinator.tsx';
+import { AdminWorkspaceSkeleton } from '../../../../../components/skeletons/AdminSkeletons.tsx';
 
 interface EditJournalPageProps {
   params: Promise<{ id: string }>;
@@ -43,7 +44,7 @@ async function EditJournalContent({ params }: EditJournalPageProps) {
 
 export default function EditJournalArticlePage({ params }: EditJournalPageProps) {
   return (
-    <Suspense fallback={<div className="h-96 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />}>
+    <Suspense fallback={<AdminWorkspaceSkeleton showTabs={false} variant="editor" />}>
       <EditJournalContent params={params} />
     </Suspense>
   );

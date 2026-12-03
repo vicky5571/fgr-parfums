@@ -4,6 +4,7 @@ import { getAllUsersDirectoryAction } from '../../../actions/users.ts';
 import { AdminHeaderTabs } from '../../../components/admin/AdminHeaderTabs.tsx';
 import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.tsx';
 import { UserManagementClient } from '../../../components/admin/users/UserManagementClient.tsx';
+import { AdminTableSkeleton } from '../../../components/skeletons/AdminSkeletons.tsx';
 
 export const metadata: Metadata = {
   title: 'Users & Access Roles — FGR Backoffice',
@@ -26,7 +27,7 @@ export default function AdminUsersPage() {
     <div className="flex flex-col gap-6">
       <AdminHeaderTabs />
       <AdminPageHeader section="users" />
-      <Suspense fallback={<div className="h-64 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />}>
+      <Suspense fallback={<AdminTableSkeleton />}>
         <UsersDirectorySection />
       </Suspense>
     </div>

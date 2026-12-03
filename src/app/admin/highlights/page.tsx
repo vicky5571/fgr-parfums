@@ -8,6 +8,7 @@ import { parseHighlightSlotParam } from '../../../lib/highlight-validation.ts';
 import { fetchAdminProducts } from '../../../lib/catalog.ts';
 import { fetchLiveArticles } from '../../../lib/journal.ts';
 import { AdminHeaderTabs } from '../../../components/admin/AdminHeaderTabs.tsx';
+import { AdminEditorSkeleton } from '../../../components/skeletons/AdminSkeletons.tsx';
 import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.tsx';
 import { HomepageSubNav } from '../../../components/admin/HomepageSubNav.tsx';
 import { HighlightEditorClient } from '../../../components/admin/highlights/HighlightEditorClient.tsx';
@@ -47,7 +48,7 @@ export default function AdminHighlightsPage({ searchParams }: AdminHighlightsPag
       <AdminHeaderTabs />
       <HomepageSubNav active="highlights" />
       <AdminPageHeader section="highlights" />
-      <Suspense fallback={<div className="h-96 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/50 animate-pulse" />}>
+      <Suspense fallback={<AdminEditorSkeleton />}>
         <AdminHighlightsContent searchParams={searchParams} />
       </Suspense>
     </div>
