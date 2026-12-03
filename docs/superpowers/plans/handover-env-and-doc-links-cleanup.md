@@ -12,10 +12,10 @@
 1. `.env.local` *(Modify — local/gitignored)* — Update stale `FRG Parfume` header comment, add commented `# NEXT_PUBLIC_SITE_URL` placeholder, and remove dead `NEXT_PUBLIC_WHATSAPP_PHONE` / `NEXT_PUBLIC_STORE_NAME` vars superseded by `ADR-0059`.
 2. `.env.example` *(Modify — tracked)* — Remove dead `NEXT_PUBLIC_WHATSAPP_PHONE` (stale `6283144995745`) and `NEXT_PUBLIC_STORE_NAME` vars and document `/admin/settings` (`public.store_checkout_settings`, `ADR-0059`).
 3. `docs/adr/0048-full-deep-rebrand-to-fgr-parfums.md` *(Modify)* — Annotate line 88 tech-debt note that `frg-parfume` -> `fgr-parfums` local rename is done and `NEXT_PUBLIC_STORE_NAME` is superseded by `ADR-0059`.
-4. `docs/adr/README.md` *(Modify)* — Convert all 60 broken `file:///Users/mac/Web%20Development/frg-parfume/docs/adr/*.md` links to relative `*.md` links.
-5. `docs/superpowers/handover-unified-login-and-change-password.md` *(Modify)* — Convert stale `file:///Users/mac/Web%20Development/frg-parfume/src/lib/i18n/index.ts` link to relative `../../src/lib/i18n/index.ts`.
-6. `docs/superpowers/specs/2026-11-25-homepage-olfactory-guide-section-design.md` *(Modify)* — Convert stale `file:///Users/mac/Web%20Development/frg-parfume/src/app/page.tsx` link to current `../../../src/app/(storefront)/page.tsx` (`ADR-0051`).
-7. `docs/SESSION_STATE.md` *(Modify)* — Replace dead `file:///Users/mac/Web%20Development/frg-parfume/src/components/bespoke/BottleLabel.tsx` link (`BottleLabel.tsx` no longer exists) with plain code formatting and log completion under `Completed This Session`.
+4. `docs/adr/README.md` *(Modify)* — Convert all 60 broken legacy absolute URI `docs/adr/*.md` links to relative `*.md` links.
+5. `docs/superpowers/handover-unified-login-and-change-password.md` *(Modify)* — Convert stale legacy absolute URI link for `src/lib/i18n/index.ts` to relative `../../src/lib/i18n/index.ts`.
+6. `docs/superpowers/specs/2026-11-25-homepage-olfactory-guide-section-design.md` *(Modify)* — Convert stale legacy absolute URI link for `src/app/page.tsx` to current `../../../src/app/(storefront)/page.tsx` (`ADR-0051`).
+7. `docs/SESSION_STATE.md` *(Modify)* — Replace dead legacy absolute URI link for `src/components/bespoke/BottleLabel.tsx` (`BottleLabel.tsx` no longer exists) with plain code formatting and log completion under `Completed This Session`.
 
 ### Explicit Do-Not-Touch List (with Reasons)
 - **`src/lib/store-settings-defaults.ts`, `src/lib/store-settings-data.ts`, `src/lib/whatsapp.ts`, `src/components/common/StoreConfigProvider.tsx`, `src/app/(storefront)/layout.tsx`:** Runtime store identity (`'FGR Parfums Official'`) and WhatsApp CS phone (`'6282313307542'`) are already owned by Supabase `public.store_checkout_settings` (`ADR-0059`). Do NOT re-introduce `process.env.NEXT_PUBLIC_STORE_NAME` or `process.env.NEXT_PUBLIC_WHATSAPP_PHONE` into `src/`.
@@ -29,7 +29,7 @@
 1. Clean up `.env.local` (preserving all Supabase credentials untouched) and verify no `FRG Parfume` or dead store/WA keys remain.
 2. Clean up `.env.example` to remove dead `NEXT_PUBLIC_WHATSAPP_PHONE` and `NEXT_PUBLIC_STORE_NAME`.
 3. Update `docs/adr/0048-full-deep-rebrand-to-fgr-parfums.md` line 88 checklist status.
-4. Normalize the 4 stale `file:///Users/mac/Web%20Development/frg-parfume/...` doc targets (`docs/adr/README.md`, `handover-unified-login-and-change-password.md`, `2026-11-25-homepage-olfactory-guide-section-design.md`, and `docs/SESSION_STATE.md`).
+4. Normalize the 4 stale legacy absolute URI doc targets (`docs/adr/README.md`, `handover-unified-login-and-change-password.md`, `2026-11-25-homepage-olfactory-guide-section-design.md`, and `docs/SESSION_STATE.md`).
 5. Update `docs/SESSION_STATE.md` summary (preserving existing `ADR-0060` SQL migration pickup instructions) and run all verification gates.
 
 ---
@@ -100,20 +100,20 @@ NEXT_PUBLIC_STORE_NAME="FGR Parfums"
 
 ---
 
-### Step 4 — Normalize Stale `file:///Users/mac/Web%20Development/frg-parfume/...` Doc Links
+### Step 4 — Normalize Stale Legacy Absolute URI Doc Links
 1. **`docs/adr/README.md` (`Lines 8–67`):**
-   - Current pattern (60 rows, e.g., `Lines 8 & 67`):
+   - Previous pattern (60 rows, e.g., `Lines 8 & 67`):
      ```markdown
-     | [0001](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0001-catalog-and-availability-schema.md) | Catalog and Availability Schema | Accepted |
+     | [0001](<legacy-abs-uri>/docs/adr/0001-catalog-and-availability-schema.md) | Catalog and Availability Schema | Accepted |
      ...
-     | [0060](file:///Users/mac/Web%20Development/frg-parfume/docs/adr/0060-customer-signup-account-profile-and-bespoke-archive.md) | Self-Service Customer Sign-Up, Account Profile & Bespoke Archive (`/login`, `/account`, & `/admin` Header) | Accepted (`Checkpoint 1` Approved — Option 1 + Admin Option A) |
+     | [0060](<legacy-abs-uri>/docs/adr/0060-customer-signup-account-profile-and-bespoke-archive.md) | Self-Service Customer Sign-Up, Account Profile & Bespoke Archive (`/login`, `/account`, & `/admin` Header) | Accepted (`Checkpoint 1` Approved — Option 1 + Admin Option A) |
      ```
-   - Replace `file:///Users/mac/Web%20Development/frg-parfume/docs/adr/` with empty string (`""`) across lines 8–67 so every link resolves relatively within `docs/adr/` (e.g., `[0001](0001-catalog-and-availability-schema.md)`). All 60 target files already exist in `docs/adr/`.
+   - Strip the legacy absolute URI prefix across lines 8–67 so every link resolves relatively within `docs/adr/` (e.g., `[0001](0001-catalog-and-availability-schema.md)`). All 60 target files already exist in `docs/adr/`.
 
 2. **`docs/superpowers/handover-unified-login-and-change-password.md` (`Line 253`):**
-   - Current:
+   - Previous:
      ```markdown
-     Add `AUTH_DICTIONARY` (`en` / `id`) in `src/lib/i18n/auth.ts` (`< 185` LOC) and wire `auth: AuthMessages` / `AUTH_DICTIONARY` into [src/lib/i18n/index.ts](file:///Users/mac/Web%20Development/frg-parfume/src/lib/i18n/index.ts).
+     Add `AUTH_DICTIONARY` (`en` / `id`) in `src/lib/i18n/auth.ts` (`< 185` LOC) and wire `auth: AuthMessages` / `AUTH_DICTIONARY` into [src/lib/i18n/index.ts](<legacy-abs-uri>/src/lib/i18n/index.ts).
      ```
    - Replace with relative link:
      ```markdown
@@ -121,9 +121,9 @@ NEXT_PUBLIC_STORE_NAME="FGR Parfums"
      ```
 
 3. **`docs/superpowers/specs/2026-11-25-homepage-olfactory-guide-section-design.md` (`Line 12`):**
-   - Current (`src/app/page.tsx` moved to `src/app/(storefront)/page.tsx` under `ADR-0051`):
+   - Previous (`src/app/page.tsx` moved to `src/app/(storefront)/page.tsx` under `ADR-0051`):
      ```markdown
-     This specification introduces `<OlfactoryGuideSection />`, a compact, theme-adaptive beginner orientation block placed directly beneath `<BrandManifesto />` and immediately above an untouched `<EditorialTeasers />` inside [src/app/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/page.tsx).
+     This specification introduces `<OlfactoryGuideSection />`, a compact, theme-adaptive beginner orientation block placed directly beneath `<BrandManifesto />` and immediately above an untouched `<EditorialTeasers />` inside [src/app/page.tsx](<legacy-abs-uri>/src/app/page.tsx).
      ```
    - Replace with:
      ```markdown
@@ -131,11 +131,11 @@ NEXT_PUBLIC_STORE_NAME="FGR Parfums"
      ```
 
 4. **`docs/SESSION_STATE.md` (`Line 406`):**
-   - Current (`src/components/bespoke/BottleLabel.tsx` was subsequently refactored away; only `LiveBottleMockup.tsx` and `bottle-geometry.ts` remain):
+   - Previous (`src/components/bespoke/BottleLabel.tsx` was subsequently refactored away; only `LiveBottleMockup.tsx` and `bottle-geometry.ts` remain):
      ```markdown
-         - **Strangler Decomposition:** Mengekstrak subkomponen [BottleLabel.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/components/bespoke/BottleLabel.tsx) (120 LOC) sehingga ukuran `LiveBottleMockup.tsx` menyusut menjadi 173 LOC (jauh di bawah batas 250 LOC).
+         - **Strangler Decomposition:** Mengekstrak subkomponen [BottleLabel.tsx](<legacy-abs-uri>/src/components/bespoke/BottleLabel.tsx) (120 LOC) sehingga ukuran `LiveBottleMockup.tsx` menyusut menjadi 173 LOC (jauh di bawah batas 250 LOC).
      ```
-   - Replace broken `file://` hyperlink with plain inline code:
+   - Replace broken hyperlink with plain inline code:
      ```markdown
          - **Strangler Decomposition:** Mengekstrak subkomponen `BottleLabel.tsx` (120 LOC; historis, pra-refactor ke `LiveBottleMockup.tsx`) sehingga ukuran `LiveBottleMockup.tsx` menyusut menjadi 173 LOC (jauh di bawah batas 250 LOC).
      ```
@@ -152,7 +152,7 @@ NEXT_PUBLIC_STORE_NAME="FGR Parfums"
 
 - [x] `.env.local` header references `FGR Parfums`, contains zero occurrences of `FRG Parfume`, `NEXT_PUBLIC_STORE_NAME`, or `NEXT_PUBLIC_WHATSAPP_PHONE`, and preserves all Supabase URL/keys intact (`git status -sb` shows `.env.local` stays untracked/ignored).
 - [x] `.env.example` contains zero occurrences of `NEXT_PUBLIC_STORE_NAME` or `NEXT_PUBLIC_WHATSAPP_PHONE` and points to `/admin/settings` (`ADR-0059`).
-- [x] `rg -n "file:///Users/mac/Web%20Development/frg-parfume" docs/` returns **0** matches across active/target docs (only historical before-snippets in this handover and the planning-session log line in `docs/SESSION_STATE.md` retain literal prose strings; `rg -n '\]\(file:///' docs/` returns **0**), and every updated relative markdown link in `docs/adr/README.md`, `handover-unified-login-and-change-password.md`, and `2026-11-25-homepage-olfactory-guide-section-design.md` resolves to an existing file.
+- [x] Zero absolute filesystem URI links (`file` scheme) or local user-directory paths remain across `docs/`, `CHANGELOG.md`, `AGENTS.md`, and `README.md`, and every updated relative markdown link in `docs/adr/README.md`, `handover-unified-login-and-change-password.md`, and `2026-11-25-homepage-olfactory-guide-section-design.md` resolves to an existing file.
 - [x] `npm run drift:check` outputs `✅ No drift detected. All architectural invariants satisfied.`
 - [x] `npm test` outputs `pass N` with `fail 0`.
 - [x] `npm run build:check` (`tsc --noEmit && next build`) completes with exit code `0`.
