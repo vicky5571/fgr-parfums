@@ -51,4 +51,5 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Store Checkout Settings & WhatsApp Configuration](handover-store-checkout-settings.md)
 - [2026-12-03: Self-Service Customer Sign-Up, Account Profile & Bespoke Archive](2026-12-03-customer-portal-and-admin-nav.md)
 - [Handover: Self-Service Customer Sign-Up, Account Profile & Bespoke Archive](handover-customer-portal-and-admin-nav.md)
+- [Handover: Dead Store Env Vars Cleanup (`Option B`) & Stale Folder Link Normalization](handover-env-and-doc-links-cleanup.md)
 

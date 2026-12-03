@@ -250,7 +250,7 @@ export const config = {
   - `pathname.startsWith('/admin') && (fgr_auth_role || fgr_admin_role) === 'customer'` → redirect **`/account`**.
 
 ### Step 3.6 — Create `src/lib/i18n/auth.ts` & Register in `src/lib/i18n/index.ts` (Lines 8–39)
-Add `AUTH_DICTIONARY` (`en` / `id`) in `src/lib/i18n/auth.ts` (`< 185` LOC) and wire `auth: AuthMessages` / `AUTH_DICTIONARY` into [src/lib/i18n/index.ts](file:///Users/mac/Web%20Development/frg-parfume/src/lib/i18n/index.ts).
+Add `AUTH_DICTIONARY` (`en` / `id`) in `src/lib/i18n/auth.ts` (`< 185` LOC) and wire `auth: AuthMessages` / `AUTH_DICTIONARY` into [src/lib/i18n/index.ts](../../src/lib/i18n/index.ts).
 
 ---
 

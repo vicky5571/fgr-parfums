@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-This specification introduces `<OlfactoryGuideSection />`, a compact, theme-adaptive beginner orientation block placed directly beneath `<BrandManifesto />` and immediately above an untouched `<EditorialTeasers />` inside [src/app/page.tsx](file:///Users/mac/Web%20Development/frg-parfume/src/app/page.tsx).
+This specification introduces `<OlfactoryGuideSection />`, a compact, theme-adaptive beginner orientation block placed directly beneath `<BrandManifesto />` and immediately above an untouched `<EditorialTeasers />` inside [src/app/(storefront)/page.tsx](../../../src/app/(storefront)/page.tsx) *(originally `src/app/page.tsx` prior to `ADR-0051`)*.
 
 Key contracts:
 1. **Live CMS Synchronization:** Converts `HomePage` into an `async` Server Component calling `await fetchLiveArticles()` (closing the static mock-only read gap so `/admin/journal` updates reflect on `/`).
