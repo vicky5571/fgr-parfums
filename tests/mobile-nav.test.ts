@@ -69,3 +69,35 @@ test('Storefront footer, scrollytelling, toast, and manifesto respect mobile doc
   assert.match(productDetail, /bottom-24[\s\S]*md:bottom-6/);
   assert.match(manifesto, /hidden[\s\S]*md:grid\s+lg:contents/);
 });
+
+test('Mobile drawer keeps pending navigation visible until pathname changes and styles immediate tap feedback', () => {
+  const header = readRepoFile('src/components/common/Header.tsx');
+  const pending = readRepoFile('src/components/common/NavLinkPending.tsx');
+  const accountBtn = readRepoFile('src/components/common/AccountNavButton.tsx');
+  const adminBtn = readRepoFile('src/components/common/AdminNavButton.tsx');
+
+  assert.match(header, /if\s*\(\s*pathname\s*!==\s*prevPathname\s*\)/);
+  assert.match(header, /handleDrawerNavigate\s*=\s*\(targetHref:\s*string\)/);
+  assert.match(header, /if\s*\(\s*targetHref\s*===\s*pathname\s*\)\s*setMobileMenuOpen\(false\)/);
+  assert.doesNotMatch(header, /onNavigate=\{\(\)\s*=>\s*setMobileMenuOpen\(false\)\}/);
+
+  assert.match(pending, /export const MOBILE_DRAWER_LINK_CLASS/);
+  assert.match(pending, /active:scale-\[0\.99\]/);
+  assert.match(pending, /active:bg-\[var\(--surface-hover\)\]/);
+  assert.match(pending, /variant\s*===\s*'drawer'/);
+  assert.match(pending, /animate-spin\s+motion-reduce:animate-\[spin_6s_linear_infinite\]/);
+
+  for (const [name, src] of [
+    ['AccountNavButton.tsx', accountBtn],
+    ['AdminNavButton.tsx', adminBtn],
+  ]) {
+    assert.ok(src.split('\n').length <= 250, `${name} must stay <= 250 LOC`);
+    assert.match(src, /<NavLinkPending\s+variant="drawer"\s*\/>/, `${name} mobile drawer needs pending indicator`);
+    assert.match(src, /<NavLinkPending\s+variant="ring"\s*\/>/, `${name} desktop pill needs pending indicator`);
+    assert.match(src, /MOBILE_DRAWER_LINK_CLASS/, `${name} must reuse shared mobile drawer link classes`);
+  }
+
+  assert.match(accountBtn, /const prefetch = isCustomer \? undefined : true;/);
+  assert.match(accountBtn, /onNavigate\?\.\(href\)/);
+  assert.match(adminBtn, /onNavigate\?\.\('\/admin'\)/);
+});

@@ -9,7 +9,7 @@ import { ThemeSwitcher } from './ThemeSwitcher.tsx';
 import { AccountNavButton } from './AccountNavButton.tsx';
 import { AdminNavButton } from './AdminNavButton.tsx';
 import { MobileBottomDock } from './MobileBottomDock.tsx';
-import { NavLinkPending } from './NavLinkPending.tsx';
+import { MOBILE_DRAWER_LINK_CLASS, NavLinkPending } from './NavLinkPending.tsx';
 import { useCart } from '../../lib/cart-store.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
 
@@ -24,6 +24,14 @@ export function Header({ showBackLink, isFixed }: HeaderProps) {
   const resolvedShowBackLink =
     showBackLink ?? (pathname.startsWith('/products/') || pathname === '/cart' || pathname === '/account');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    if (mobileMenuOpen) setMobileMenuOpen(false);
+  }
+  const handleDrawerNavigate = (targetHref: string) => {
+    if (targetHref === pathname) setMobileMenuOpen(false);
+  };
   const { totalCount, isHydrated } = useCart();
   const { t } = useLanguage();
 
@@ -181,12 +189,15 @@ export function Header({ showBackLink, isFixed }: HeaderProps) {
               <Link
                 key={link.href}
                 href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`font-mono text-xs uppercase tracking-wider py-2 transition-colors ${
-                  link.active ? 'text-[var(--gold)] font-semibold' : 'text-[var(--muted)]'
+                onClick={() => handleDrawerNavigate(link.href)}
+                className={`${MOBILE_DRAWER_LINK_CLASS} ${
+                  link.active
+                    ? 'text-[var(--gold)] font-semibold'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)] active:text-[var(--ink)]'
                 }`}
               >
-                {link.label}
+                <span>{link.label}</span>
+                <NavLinkPending variant="drawer" />
               </Link>
             ))}
             <div className="flex items-center justify-between border-t border-[var(--line)] pt-3">
@@ -195,30 +206,35 @@ export function Header({ showBackLink, isFixed }: HeaderProps) {
               </span>
               <LanguageSwitcher />
             </div>
-            <AccountNavButton isMobileDrawer onNavigate={() => setMobileMenuOpen(false)} />
-            <AdminNavButton isMobileDrawer onNavigate={() => setMobileMenuOpen(false)} />
-            <Link
-              href="/cart"
-              prefetch={true}
-              onClick={() => setMobileMenuOpen(false)}
-              className="font-mono text-xs uppercase tracking-wider py-2 flex items-center justify-between text-[var(--ink)] border-t border-[var(--line)] pt-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-            >
-              <span className="inline-flex items-center">
-                <span>{t.common.cartLabel}</span>
-                <NavLinkPending variant="underline" />
-              </span>
-              <span className="rounded-full bg-[var(--accent)]/15 px-2 py-0.5 text-[10px] font-bold text-[var(--accent)]">
-                {t.common.itemsCount(isHydrated ? totalCount : 0)}
-              </span>
-            </Link>
-            {resolvedShowBackLink && (
+            <AccountNavButton isMobileDrawer onNavigate={handleDrawerNavigate} />
+            <AdminNavButton isMobileDrawer onNavigate={handleDrawerNavigate} />
+            <div className="border-t border-[var(--line)] pt-1.5">
               <Link
-                href="/catalog"
-                onClick={() => setMobileMenuOpen(false)}
-                className="font-mono text-xs uppercase tracking-wider py-2 text-[var(--muted)] border-t border-[var(--line)] pt-3"
+                href="/cart"
+                prefetch={true}
+                onClick={() => handleDrawerNavigate('/cart')}
+                className={`${MOBILE_DRAWER_LINK_CLASS} text-[var(--ink)] active:text-[var(--gold)]`}
               >
-                &larr; {t.common.nav.backToCatalog}
+                <span className="inline-flex items-center">
+                  <span>{t.common.cartLabel}</span>
+                  <NavLinkPending variant="underline" />
+                </span>
+                <span className="rounded-full bg-[var(--accent)]/15 px-2 py-0.5 text-[10px] font-bold text-[var(--accent)]">
+                  {t.common.itemsCount(isHydrated ? totalCount : 0)}
+                </span>
               </Link>
+            </div>
+            {resolvedShowBackLink && (
+              <div className="border-t border-[var(--line)] pt-1.5">
+                <Link
+                  href="/catalog"
+                  onClick={() => handleDrawerNavigate('/catalog')}
+                  className={`${MOBILE_DRAWER_LINK_CLASS} text-[var(--muted)] hover:text-[var(--ink)] active:text-[var(--ink)]`}
+                >
+                  <span>&larr; {t.common.nav.backToCatalog}</span>
+                  <NavLinkPending variant="drawer" />
+                </Link>
+              </div>
             )}
           </div>
         </div>
