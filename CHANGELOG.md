@@ -4,6 +4,12 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-03]
 ### Added & Changed
+- **Auth Form Input Hygiene, Autofill Isolation & Password Placeholder UX (`ADR-0061`, Option 1):**
+  - Isolated `signInEmail` vs `signUpSeedEmail` in `LoginForm.tsx` so Sign-In / browser-autofilled emails never bleed into **Create Account** while keeping one-way post-registration (`onSwitchToSignIn`) and recovery (`?reset=success&email=`) pre-fill intact.
+  - Removed `emailPlaceholder` from `src/lib/i18n/auth-types.ts`, `auth.ts`, and `auth-portal.ts` (preserving `tests/i18n.test.ts` non-empty string parity), omitted `placeholder` on `#login-email`, `#signup-email`, and `#forgot-email`, and applied `autoComplete="username"`, `spellCheck={false}`, `autoCorrect="off"`, and `autoCapitalize="none"`.
+  - Removed the fake-filled `'••••••••'` bullet placeholder from `PasswordInput.tsx` (default `placeholder = ''`) and added optional `hint` (`"Minimum 8 characters"` / `"Minimal 8 karakter"`) wired via `aria-describedby` on `#signup-password`, `#rp-new`, and `#cp-new`.
+  - Added regression assertions in `tests/auth-flow.test.ts` (`167/167` tests passing, `0` drift, `next build` exit `0`).
+  - Spec: `docs/superpowers/specs/2026-12-03-auth-form-input-hygiene-design.md`, Plan: `docs/superpowers/plans/2026-12-03-auth-form-input-hygiene.md`, Refs: `ADR-0061`.
 - **Self-Service Customer Sign-Up, Collector Profile, Bespoke Archive & `/admin` Header (`ADR-0060`, Option 1 + Admin Option A):**
   - Added migration `supabase/migrations/20261203000001_customer_profile_and_bespoke_formulas.sql` (optional `phone`, `default_shipping_address`, `default_shipping_notes` on `public.profiles` with client `UPDATE` revoked, plus `public.customer_bespoke_formulas` with `(user_id, updated_at DESC)` index, `updated_at` trigger, and owner-only RLS) and synced `supabase/dashboard-bootstrap.sql`.
   - Added SSOT contracts `src/types/account.ts` (re-exported cleanly in `src/types/index.ts`), `account-validation.ts` (`MAX_SAVED_BESPOKE_FORMULAS = 20`, zero-emoji & phone/address bounds), `account-formulas.ts` (`evaluateSavedFormulaHealth`, `buildBespokeDraftStateFromSaved`), `account-data.ts` + `account-formulas-data.ts` (column-whitelisted `updateOwnProfileInDb`, `42P01`/`PGRST205`/`42703` fallback), and split `offline-users-store.ts` from `users-data.ts`.

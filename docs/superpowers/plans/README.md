@@ -52,4 +52,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [2026-12-03: Self-Service Customer Sign-Up, Account Profile & Bespoke Archive](2026-12-03-customer-portal-and-admin-nav.md)
 - [Handover: Self-Service Customer Sign-Up, Account Profile & Bespoke Archive](handover-customer-portal-and-admin-nav.md)
 - [Handover: Dead Store Env Vars Cleanup (`Option B`) & Stale Folder Link Normalization](handover-env-and-doc-links-cleanup.md)
+- [2026-12-03: Auth Form Input Hygiene, Autofill Isolation & Password Placeholder UX](2026-12-03-auth-form-input-hygiene.md)
+- [Handover: Auth Form Input Hygiene, Autofill Isolation & Password Placeholder UX](handover-auth-form-input-hygiene.md)
 

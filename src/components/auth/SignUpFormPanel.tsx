@@ -187,11 +187,13 @@ export function SignUpFormPanel({
           id="signup-email"
           type="email"
           name="email"
-          autoComplete="email"
+          autoComplete="username"
+          spellCheck={false}
+          autoCorrect="off"
+          autoCapitalize="none"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder={s.emailPlaceholder}
           className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
         />
       </div>
@@ -205,6 +207,7 @@ export function SignUpFormPanel({
         autoComplete="new-password"
         minLength={8}
         required
+        hint={s.passwordHint}
         showAria={l.showPasswordAria}
         hideAria={l.hidePasswordAria}
       />

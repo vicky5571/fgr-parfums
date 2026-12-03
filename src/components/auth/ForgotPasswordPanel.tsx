@@ -74,11 +74,13 @@ export function ForgotPasswordPanel({
           id="forgot-email"
           type="email"
           name="email"
-          autoComplete="email"
+          autoComplete="username"
+          spellCheck={false}
+          autoCorrect="off"
+          autoCapitalize="none"
           required
           value={email}
           onChange={(e) => onChangeEmail(e.target.value)}
-          placeholder={l.emailPlaceholder}
           className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
         />
       </div>

@@ -6,8 +6,8 @@ export interface AuthSignUpMessages {
   fullNameLabel: string;
   fullNamePlaceholder: string;
   emailLabel: string;
-  emailPlaceholder: string;
   passwordLabel: string;
+  passwordHint: string;
   confirmPasswordLabel: string;
   submitBtn: string;
   creatingBtn: string;
@@ -103,7 +103,7 @@ export interface AuthMessages {
   login: {
     badge: string; title: string; subtitle: string;
     signInTab: string; signUpTab: string;
-    emailLabel: string; emailPlaceholder: string;
+    emailLabel: string;
     passwordLabel: string; showPasswordAria: string; hidePasswordAria: string;
     submitBtn: string; verifyingBtn: string; errorFallback: string;
     verifySuccessBanner: string; verifyErrorBanner: string;

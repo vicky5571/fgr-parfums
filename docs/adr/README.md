@@ -65,5 +65,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0058](0058-editorial-teasers-admin-curation-and-settings.md) | Editorial Teasers Curation & Bilingual Settings (`/admin/teasers`) | Accepted & Implemented |
 | [0059](0059-store-checkout-settings-and-whatsapp-config.md) | Store Checkout Settings & WhatsApp Configuration (`/admin/settings`) | Accepted & Implemented |
 | [0060](0060-customer-signup-account-profile-and-bespoke-archive.md) | Self-Service Customer Sign-Up, Account Profile & Bespoke Archive (`/login`, `/account`, & `/admin` Header) | Accepted (`Checkpoint 1` Approved — Option 1 + Admin Option A) |
+| [0061](0061-auth-form-input-hygiene-and-password-ux.md) | Auth Form Input Hygiene, Autofill Isolation & Password Placeholder UX (`/login`, `/reset-password`, & `PasswordInput`) | Accepted & Implemented |
 
 

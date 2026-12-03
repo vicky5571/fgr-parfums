@@ -354,3 +354,54 @@ test('resolveAuthCallbackRouting & offline/sign-out guards: separate recovery vs
   const adminMenuSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/admin/AdminAccountMenu.tsx'), 'utf8');
   assert.match(adminMenuSrc, /clearBrowserAuthState\(\)[\s\S]*logoutAction\('admin'\)/);
 });
+
+test('ADR-0061 auth form input hygiene: isolates tab email, removes fake placeholders, and wires username/hint accessibility', () => {
+  const readAuthFile = (relPath: string) => fs.readFileSync(path.join(process.cwd(), relPath), 'utf8');
+
+  const authTypesSrc = readAuthFile('src/lib/i18n/auth-types.ts');
+  const authI18nSrc = readAuthFile('src/lib/i18n/auth.ts');
+  const authPortalSrc = readAuthFile('src/lib/i18n/auth-portal.ts');
+  for (const src of [authTypesSrc, authI18nSrc, authPortalSrc]) {
+    assert.doesNotMatch(src, /emailPlaceholder/);
+  }
+  assert.match(authPortalSrc, /passwordHint:\s*'Minimum 8 characters'/);
+  assert.match(authPortalSrc, /passwordHint:\s*'Minimal 8 karakter'/);
+
+  const passwordInputSrc = readAuthFile('src/components/auth/PasswordInput.tsx');
+  assert.doesNotMatch(passwordInputSrc, /••••••••/);
+  assert.match(passwordInputSrc, /placeholder\s*=\s*''/);
+  assert.match(passwordInputSrc, /placeholder=\{placeholder \|\| undefined\}/);
+  assert.match(passwordInputSrc, /aria-describedby=\{hintId\}/);
+  assert.match(passwordInputSrc, /\{hint &&/);
+
+  const loginSrc = readAuthFile('src/components/auth/LoginForm.tsx');
+  const signUpSrc = readAuthFile('src/components/auth/SignUpFormPanel.tsx');
+  const forgotSrc = readAuthFile('src/components/auth/ForgotPasswordPanel.tsx');
+  const resetSrc = readAuthFile('src/components/auth/ResetPasswordForm.tsx');
+  const changeSrc = readAuthFile('src/components/auth/ChangePasswordForm.tsx');
+
+  for (const src of [loginSrc, signUpSrc, forgotSrc]) {
+    assert.doesNotMatch(src, /emailPlaceholder/);
+    assert.match(src, /autoComplete="username"/);
+    assert.match(src, /spellCheck=\{false\}/);
+    assert.match(src, /autoCorrect="off"/);
+    assert.match(src, /autoCapitalize="none"/);
+  }
+
+  assert.match(loginSrc, /useState\(initialMode === 'signin' \? initialEmail : ''\)/);
+  assert.match(loginSrc, /useState\(initialMode === 'signup' \? initialEmail : ''\)/);
+  assert.match(loginSrc, /setSignUpSeedEmail\(''\)/);
+  assert.match(loginSrc, /<SignUpFormPanel[\s\S]*initialEmail=\{signUpSeedEmail\}/);
+  assert.match(loginSrc, /<ForgotPasswordPanel[\s\S]*email=\{signInEmail\}/);
+
+  assert.match(signUpSrc, /id="signup-password"[\s\S]*hint=\{s\.passwordHint\}/);
+  assert.match(resetSrc, /id="rp-new"[\s\S]*hint=\{s\.passwordHint\}/);
+  assert.match(changeSrc, /id="cp-new"[\s\S]*hint=\{t\.auth\.signUp\.passwordHint\}/);
+
+  // Login, current, and confirm password inputs must stay free of duplicate hints
+  assert.doesNotMatch(loginSrc, /\bhint=/);
+  assert.doesNotMatch(signUpSrc, /id="signup-confirm"[\s\S]*\bhint=/);
+  assert.doesNotMatch(resetSrc, /id="rp-confirm"[\s\S]*\bhint=/);
+  assert.doesNotMatch(changeSrc, /id="cp-current"[\s\S]*?\bhint=[\s\S]*?id="cp-new"/);
+  assert.doesNotMatch(changeSrc, /id="cp-confirm"[\s\S]*\bhint=/);
+});

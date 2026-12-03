@@ -32,6 +32,7 @@ export function ResetPasswordForm({ offlineToken }: ResetPasswordFormProps) {
   const router = useRouter();
   const { t } = useLanguage();
   const l = t.auth.login;
+  const s = t.auth.signUp;
   const c = t.auth.changePassword;
   const r = t.auth.resetPassword;
 
@@ -102,6 +103,7 @@ export function ResetPasswordForm({ offlineToken }: ResetPasswordFormProps) {
         autoComplete="new-password"
         minLength={8}
         required
+        hint={s.passwordHint}
         showAria={l.showPasswordAria}
         hideAria={l.hidePasswordAria}
       />

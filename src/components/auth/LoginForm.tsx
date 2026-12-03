@@ -45,7 +45,8 @@ export function LoginForm({
   const r = t.auth.resetPassword;
 
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>(initialMode);
-  const [email, setEmail] = useState(initialEmail);
+  const [signInEmail, setSignInEmail] = useState(initialMode === 'signin' ? initialEmail : '');
+  const [signUpSeedEmail, setSignUpSeedEmail] = useState(initialMode === 'signup' ? initialEmail : '');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -69,7 +70,8 @@ export function LoginForm({
   }
 
   function switchMode(nextMode: 'signin' | 'signup' | 'forgot', nextEmail?: string) {
-    if (nextEmail !== undefined) setEmail(nextEmail);
+    if (nextEmail !== undefined) setSignInEmail(nextEmail);
+    setSignUpSeedEmail('');
     setMode(nextMode);
     setError(null);
   }
@@ -77,8 +79,8 @@ export function LoginForm({
   if (mode === 'forgot') {
     return (
       <ForgotPasswordPanel
-        email={email}
-        onChangeEmail={setEmail}
+        email={signInEmail}
+        onChangeEmail={setSignInEmail}
         onBack={() => switchMode('signin')}
       />
     );
@@ -115,7 +117,7 @@ export function LoginForm({
       {mode === 'signup' ? (
         <SignUpFormPanel
           nextPath={nextPath}
-          initialEmail={email}
+          initialEmail={signUpSeedEmail}
           onSwitchToSignIn={(registeredEmail) => switchMode('signin', registeredEmail)}
         />
       ) : (
@@ -159,11 +161,13 @@ export function LoginForm({
               id="login-email"
               type="email"
               name="email"
-              autoComplete="email"
+              autoComplete="username"
+              spellCheck={false}
+              autoCorrect="off"
+              autoCapitalize="none"
               required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={l.emailPlaceholder}
+              value={signInEmail}
+              onChange={(e) => setSignInEmail(e.target.value)}
               className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
             />
           </div>

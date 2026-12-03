@@ -13,6 +13,7 @@ interface PasswordInputProps {
   minLength?: number;
   autoComplete?: string;
   placeholder?: string;
+  hint?: string;
   showAria: string;
   hideAria: string;
 }
@@ -27,11 +28,13 @@ export function PasswordInput({
   required = false,
   minLength,
   autoComplete,
-  placeholder = '••••••••',
+  placeholder = '',
+  hint,
   showAria,
   hideAria,
 }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
+  const hintId = hint ? `${id}-hint` : undefined;
 
   return (
     <div>
@@ -54,7 +57,8 @@ export function PasswordInput({
           required={required}
           minLength={minLength}
           autoComplete={autoComplete}
-          placeholder={placeholder}
+          aria-describedby={hintId}
+          placeholder={placeholder || undefined}
           className="w-full rounded-xl border border-[var(--control-line)] bg-[var(--bg)] pl-4 pr-11 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--gold)] focus:outline-none"
         />
         <button
@@ -84,6 +88,11 @@ export function PasswordInput({
           </svg>
         </button>
       </div>
+      {hint && (
+        <p id={hintId} className="mt-1.5 text-[11px] text-[var(--muted)]">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

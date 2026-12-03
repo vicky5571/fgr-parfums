@@ -109,6 +109,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
         autoComplete="new-password"
         minLength={8}
         required
+        hint={t.auth.signUp.passwordHint}
         showAria={l.showPasswordAria}
         hideAria={l.hidePasswordAria}
       />

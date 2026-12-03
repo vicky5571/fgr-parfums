@@ -39,4 +39,5 @@ Format penamaan: `YYYY-MM-DD-<feature>-design.md`.
 - [2026-12-02: Editorial Teasers Curation & Bilingual Settings (`/admin/teasers`)](2026-12-02-editorial-teasers-admin-curation-design.md)
 - [2026-12-02: Store Checkout Settings & WhatsApp Configuration (`/admin/settings`)](2026-12-02-store-checkout-settings-design.md)
 - [2026-12-03: Self-Service Customer Sign-Up, Account Profile & Bespoke Archive (`/login`, `/account`, & `/admin` Header)](2026-12-03-customer-portal-and-admin-nav-design.md)
+- [2026-12-03: Auth Form Input Hygiene, Autofill Isolation & Password Placeholder UX](2026-12-03-auth-form-input-hygiene-design.md)
 
