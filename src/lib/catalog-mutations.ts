@@ -3,8 +3,15 @@ import { persistProductNotes } from './note-persistence.ts';
 import { ensureMemoryNotesExist, memoryNotesStore } from './notes-data.ts';
 import { canonicalizePyramidPayload } from './note-pyramid-helpers.ts';
 import { MOCK_PRODUCTS } from './mock-data.ts';
+import { createAdminClient, isSupabaseAdminConfigured } from './supabase/admin.ts';
 import { isSupabaseConfigured } from './supabase/env.ts';
 import { resolveDatabaseUuid } from './supabase/ids.ts';
+
+async function getCatalogWriteClient() {
+  if (isSupabaseAdminConfigured()) return createAdminClient();
+  const { createServerSupabaseClient } = await import('./supabase/server.ts');
+  return createServerSupabaseClient();
+}
 
 export interface AdminProductInput {
   id?: string;
@@ -47,13 +54,14 @@ export async function mutateVariantStatus(
   status: AvailabilityStatus
 ): Promise<void> {
   if (isSupabaseConfigured()) {
-    const { createServerSupabaseClient } = await import('./supabase/server.ts');
-    const supabase = await createServerSupabaseClient();
-    const { error } = await supabase
+    const supabase = await getCatalogWriteClient();
+    const { data, error } = await supabase
       .from('product_variants')
       .update({ status, updated_at: new Date().toISOString() })
-      .eq('id', variantId);
+      .eq('id', variantId)
+      .select('id');
     if (error) throw new Error(error.message);
+    if (!data || data.length === 0) throw new Error('Varian tidak ditemukan atau gagal diperbarui.');
   }
 
   // Mutasi memory fallback
@@ -71,13 +79,14 @@ export async function mutateProductActive(
   isActive: boolean
 ): Promise<void> {
   if (isSupabaseConfigured()) {
-    const { createServerSupabaseClient } = await import('./supabase/server.ts');
-    const supabase = await createServerSupabaseClient();
-    const { error } = await supabase
+    const supabase = await getCatalogWriteClient();
+    const { data, error } = await supabase
       .from('products')
       .update({ is_active: isActive, updated_at: new Date().toISOString() })
-      .eq('id', productId);
+      .eq('id', productId)
+      .select('id');
     if (error) throw new Error(error.message);
+    if (!data || data.length === 0) throw new Error('Wewangian tidak ditemukan atau gagal diperbarui.');
   }
 
   const product = MOCK_PRODUCTS.find((p) => p.id === productId);
@@ -96,8 +105,7 @@ export async function saveProductToDatabase(
   const now = new Date().toISOString();
 
   if (supabaseReady) {
-    const { createServerSupabaseClient } = await import('./supabase/server.ts');
-    const supabase = await createServerSupabaseClient();
+    const supabase = await getCatalogWriteClient();
     const gender = (input.gender || input.category || 'UNISEX') as Gender;
 
     const { error: prodErr } = await supabase.from('products').upsert({
@@ -217,14 +225,25 @@ export async function saveProductToDatabase(
 
 export async function deleteProductFromDatabase(productId: string): Promise<void> {
   if (isSupabaseConfigured()) {
-    const { createServerSupabaseClient } = await import('./supabase/server.ts');
-    const supabase = await createServerSupabaseClient();
-    const { error } = await supabase.from('products').delete().eq('id', productId);
+    const supabase = await getCatalogWriteClient();
+    const { error: slotErr } = await supabase
+      .from('highlight_slots')
+      .update({ product_id: null, is_enabled: false })
+      .eq('product_id', productId);
+    if (slotErr && slotErr.code !== '42P01' && slotErr.code !== 'PGRST205') {
+      throw new Error(slotErr.message);
+    }
+    const { data, error } = await supabase.from('products').delete().eq('id', productId).select('id');
     if (error) throw new Error(error.message);
+    if (!data || data.length === 0) {
+      throw new Error('Wewangian tidak ditemukan atau gagal dihapus dari database.');
+    }
   }
 
   const idx = MOCK_PRODUCTS.findIndex((p) => p.id === productId);
   if (idx >= 0) {
     MOCK_PRODUCTS.splice(idx, 1);
+  } else if (!isSupabaseConfigured()) {
+    throw new Error('Wewangian tidak ditemukan.');
   }
 }

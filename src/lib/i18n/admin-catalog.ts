@@ -49,7 +49,10 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
       archivedBadge: 'Archived',
       editBtn: 'Edit',
       deleteBtn: 'Delete',
+      confirmDeleteBtn: 'Confirm Delete',
+      cancelBtn: 'Cancel',
       deleteConfirm: (name: string) => `Are you sure you want to delete "${name}"? This action cannot be undone.`,
+      deleteFailed: 'Failed to delete fragrance.',
       stockShort: {
         IN_STOCK: 'Ready',
         PRE_ORDER: 'PO',
@@ -108,7 +111,10 @@ export const ADMIN_CORE_DICTIONARY: Record<AppLanguage, AdminCoreSlice> = {
       archivedBadge: 'Arsip',
       editBtn: 'Edit',
       deleteBtn: 'Hapus',
+      confirmDeleteBtn: 'Ya, Hapus',
+      cancelBtn: 'Batal',
       deleteConfirm: (name: string) => `Yakin ingin menghapus parfum "${name}"? Tindakan ini tidak dapat dibatalkan.`,
+      deleteFailed: 'Gagal menghapus wewangian.',
       stockShort: {
         IN_STOCK: 'Ready',
         PRE_ORDER: 'PO',

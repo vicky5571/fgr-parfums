@@ -4,6 +4,12 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-04]
 ### Added & Changed
+- **Admin Catalog Product Deletion Reliability & SQL Seed Re-Insertion Guard:**
+  - Enforced `resolveBackofficeActor()` authorization across all Server Actions in `src/actions/catalog.ts` (`140` LOC).
+  - Updated `src/lib/catalog-mutations.ts` (`249` LOC) to write with `createAdminClient()` when configured, unlink referencing `highlight_slots` (`product_id: null, is_enabled: false`) before deleting products, and verify `.select('id')` row counts so silent zero-row deletions/updates fail explicitly.
+  - Replaced suppressible `window.confirm()` in `src/components/admin/CatalogTable.tsx` (`245` LOC) with inline row confirmation buttons (`confirmDeleteBtn`/`cancelBtn` in `admin-types.ts` & `admin-catalog.ts`), visible `role="alert"` error feedback, and `router.refresh()`.
+  - Guarded demo `products`, `journal_articles`, and `highlight_slots` inserts in `supabase/dashboard-bootstrap.sql` and `supabase/seed.sql` with `WHERE NOT EXISTS` so re-running setup SQL never resurrects previously deleted sample products.
+  - Added unit and contract regression coverage in `tests/admin-catalog.test.ts` (`npm run drift:check` `0` drift, `174/174` tests passing, `next build` exit `0`).
 - **Brand Manifesto Floating Cards Removal (`ADR-0023` & `ADR-0049` Amendment):**
   - Removed the two floating parallax artifact cards (*Santalum Album* & *72-Hour Aging / Batch #01*), `card1Ref`/`card2Ref` transforms, and card-avoidance `lg:max-w-md` quote width constriction from `src/components/home/BrandManifesto.tsx` (`184` LOC), retaining corner micro-marginalia (`metaLeft`/`metaRight` inside `hidden md:grid lg:contents`), astrolabe rings, radial glow, watermark, and 3-line kinetic illumination.
   - Pruned dead `--manifesto-travel` / `.manifesto-card-{down,up}` CSS rules from `src/app/globals.css` and unused `card1*`/`card2*` keys from `src/lib/i18n/home-highlights.ts` and `src/lib/i18n/home.ts`.

@@ -45,7 +45,10 @@ export interface AdminCatalogMessages {
   archivedBadge: string;
   editBtn: string;
   deleteBtn: string;
+  confirmDeleteBtn: string;
+  cancelBtn: string;
   deleteConfirm: (name: string) => string;
+  deleteFailed: string;
   stockShort: Record<AvailabilityStatus, string>;
   stockFull: Record<AvailabilityStatus, string>;
   stockUpdateFailed: string;

@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   mutateVariantStatus,
   mutateProductActive,
@@ -133,4 +135,27 @@ test('saveProductToDatabase: canonicalizes existing notes and adds unseen notes 
   await deleteProductFromDatabase(testId);
   assert.equal(MOCK_PRODUCTS.length, initialProductCount);
   resetMemoryNotes();
+});
+
+test('deleteProductFromDatabase: throws when target product does not exist', async () => {
+  await assert.rejects(
+    () => deleteProductFromDatabase('prod-nonexistent-missing-id'),
+    /tidak ditemukan/
+  );
+});
+
+test('catalog delete guards: action checks backoffice auth, mutations verify deleted row, table surfaces errors, bootstrap guards re-seed', () => {
+  const root = process.cwd();
+  const actionsSrc = fs.readFileSync(path.join(root, 'src/actions/catalog.ts'), 'utf8');
+  const mutationsSrc = fs.readFileSync(path.join(root, 'src/lib/catalog-mutations.ts'), 'utf8');
+  const tableSrc = fs.readFileSync(path.join(root, 'src/components/admin/CatalogTable.tsx'), 'utf8');
+  const bootstrapSrc = fs.readFileSync(path.join(root, 'supabase/dashboard-bootstrap.sql'), 'utf8');
+
+  assert.match(actionsSrc, /resolveBackofficeActor/);
+  assert.match(mutationsSrc, /createAdminClient/);
+  assert.match(mutationsSrc, /\.delete\(\)\.eq\('id',\s*productId\)\.select\('id'\)/);
+  assert.doesNotMatch(tableSrc, /\bconfirm\(/);
+  assert.match(tableSrc, /role="alert"/);
+  assert.match(tableSrc, /router\.refresh\(\)/);
+  assert.match(bootstrapSrc, /WHERE NOT EXISTS\s*\(\s*SELECT 1 FROM public\.products\s*\)/i);
 });
