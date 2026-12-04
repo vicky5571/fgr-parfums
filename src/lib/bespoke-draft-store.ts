@@ -14,7 +14,6 @@ export const BESPOKE_DRAFT_STORAGE_KEY = 'fgr_bespoke_draft_v1';
 
 const VALID_CONCENTRATIONS: BespokeConcentration[] = ['EAU_DE_PARFUM', 'EXTRAIT_DE_PARFUM'];
 const VALID_PROFILES: BespokeAccordProfile[] = ['FRESH_FORWARD', 'BALANCED_HARMONY', 'DEEP_RESINOUS'];
-const VALID_PACKAGING: BespokePackaging[] = ['RIGID_COFFRET', 'MAHOGANY_WOOD'];
 
 function filterAllowedNotes(rawNotes: unknown, activeNotes: FragranceNote[], tier: 'top' | 'heart' | 'base'): string[] {
   if (!Array.isArray(rawNotes)) return [];
@@ -54,9 +53,7 @@ export function sanitizeBespokeDraft(
   const accordProfile = VALID_PROFILES.includes(f.accordProfile as BespokeAccordProfile)
     ? (f.accordProfile as BespokeAccordProfile)
     : 'BALANCED_HARMONY';
-  const boxPackaging = VALID_PACKAGING.includes(f.boxPackaging as BespokePackaging)
-    ? (f.boxPackaging as BespokePackaging)
-    : 'RIGID_COFFRET';
+  const boxPackaging: BespokePackaging = 'WOODEN_BOX';
 
   const topNotes = filterAllowedNotes(f.topNotes, activeNotes, 'top');
   const heartNotes = filterAllowedNotes(f.heartNotes, activeNotes, 'heart');

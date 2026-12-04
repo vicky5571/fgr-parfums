@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import type {
   BespokeFormula,
-  BespokePackaging,
   BespokePriceBreakdown,
   RecipientDetails,
 } from '../../types/index.ts';
@@ -16,7 +16,6 @@ import { SaveBespokeFormulaButton } from './SaveBespokeFormulaButton.tsx';
 interface ReviewStepProps {
   formula: BespokeFormula;
   pricing: BespokePriceBreakdown;
-  onSelectPackaging: (packaging: BespokePackaging) => void;
   onPrev: () => void;
   whatsAppOrderUrl: string;
   whatsAppInquiryUrl: string;
@@ -30,7 +29,6 @@ interface ReviewStepProps {
 export function ReviewStep({
   formula,
   pricing,
-  onSelectPackaging,
   onPrev,
   whatsAppOrderUrl,
   whatsAppInquiryUrl,
@@ -64,47 +62,34 @@ export function ReviewStep({
         </p>
       </div>
 
-      {/* Packaging Selection */}
+      {/* Packaging Showcase */}
       <div className="space-y-3">
-        <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink)]/80">
+        <span className="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink)]/80">
           {rv.packagingLabel}
-        </label>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => onSelectPackaging('RIGID_COFFRET')}
-            className={`rounded-lg border p-3.5 text-left transition-all cursor-pointer ${
-              formula.boxPackaging === 'RIGID_COFFRET'
-                ? 'border-[var(--gold)] bg-[var(--gold-soft)]'
-                : 'border-[var(--line)] bg-[var(--bg)] hover:border-[var(--muted)]/60'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-serif text-sm font-medium text-[var(--ink)]">{rv.rigidTitle}</span>
-              <span className="font-mono text-[10px] text-[var(--muted)]">{rv.includedBadge}</span>
+        </span>
+        <div className="flex flex-col gap-4 rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-3.5 sm:flex-row sm:items-center">
+          <div className="relative aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-lg border border-[var(--line)]/80 bg-[var(--bg)] sm:w-24">
+            <Image
+              src="/images/brand/packaging.webp"
+              alt={rv.woodenBoxAlt}
+              fill
+              sizes="(min-width: 640px) 96px, 80px"
+              className="object-cover"
+            />
+          </div>
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-serif text-sm font-medium text-[var(--ink)]">
+                {rv.woodenBoxTitle}
+              </span>
+              <span className="rounded-full border border-[var(--gold)]/30 bg-[var(--gold-soft)] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--gold-strong)]">
+                {rv.includedBadge}
+              </span>
             </div>
-            <p className="mt-1.5 text-xs text-[var(--muted)] leading-relaxed">
-              {rv.rigidDesc}
+            <p className="text-xs leading-relaxed text-[var(--muted)]">
+              {rv.woodenBoxDesc}
             </p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectPackaging('MAHOGANY_WOOD')}
-            className={`rounded-lg border p-3.5 text-left transition-all cursor-pointer ${
-              formula.boxPackaging === 'MAHOGANY_WOOD'
-                ? 'border-[var(--gold)] bg-[var(--gold-soft)]'
-                : 'border-[var(--line)] bg-[var(--bg)] hover:border-[var(--muted)]/60'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-serif text-sm font-medium text-[var(--ink)]">{rv.mahoganyTitle}</span>
-              <span className={`font-mono text-[10px] font-semibold ${formula.boxPackaging === 'MAHOGANY_WOOD' ? 'text-[var(--gold-strong)]' : 'text-[var(--gold)]'}`}>+Rp 75.000</span>
-            </div>
-            <p className="mt-1.5 text-xs text-[var(--muted)] leading-relaxed">
-              {rv.mahoganyDesc}
-            </p>
-          </button>
+          </div>
         </div>
       </div>
 
@@ -160,12 +145,10 @@ export function ReviewStep({
           </div>
         ))}
 
-        {pricing.packagingSurcharge > 0 && (
-          <div className="flex justify-between text-xs text-[var(--ink)]/80">
-            <span>{rv.mahoganyItem}</span>
-            <span className="font-mono text-[var(--gold)]">+{formatRupiah(pricing.packagingSurcharge)}</span>
-          </div>
-        )}
+        <div className="flex justify-between text-xs text-[var(--muted)]">
+          <span>{rv.woodenBoxItem}</span>
+          <span className="font-mono text-[var(--muted)]">{rv.recipeCardFree}</span>
+        </div>
 
         <div className="flex justify-between text-xs text-[var(--muted)]">
           <span>{rv.recipeCardItem}</span>

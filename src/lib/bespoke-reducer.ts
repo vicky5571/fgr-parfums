@@ -2,7 +2,6 @@ import type {
   BespokeAccordProfile,
   BespokeConcentration,
   BespokeFormula,
-  BespokePackaging,
   BespokeVesselConfig,
   BespokeVesselId,
   BespokeVesselSize,
@@ -25,7 +24,6 @@ export type BespokeAction =
   | { type: 'TOGGLE_NOTE'; tier: 'top' | 'heart' | 'base'; noteName: string }
   | { type: 'SET_ACCORD_PROFILE'; profile: BespokeAccordProfile }
   | { type: 'ADJUST_RATIO'; tier: 'top' | 'heart' | 'base'; value: number }
-  | { type: 'SET_PACKAGING'; packaging: BespokePackaging }
   | { type: 'RESTORE_STATE'; state: BespokeState };
 
 export const INITIAL_FORMULA: BespokeFormula = {
@@ -37,7 +35,7 @@ export const INITIAL_FORMULA: BespokeFormula = {
   baseNotes: [],
   accordProfile: 'BALANCED_HARMONY',
   ratios: { top: 25, heart: 45, base: 30 },
-  boxPackaging: 'RIGID_COFFRET',
+  boxPackaging: 'WOODEN_BOX',
 };
 
 export function createInitialBespokeState(vessels?: BespokeVesselConfig[]): BespokeState {
@@ -99,8 +97,6 @@ export function bespokeReducer(state: BespokeState, action: BespokeAction): Besp
           ratios: rebalanceAccordRatios(action.tier, action.value, state.formula.ratios),
         },
       };
-    case 'SET_PACKAGING':
-      return { ...state, formula: { ...state.formula, boxPackaging: action.packaging } };
     case 'RESTORE_STATE':
       return action.state;
     default:

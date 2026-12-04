@@ -1,7 +1,6 @@
 import type {
   BespokeAccordProfile,
   BespokeConcentration,
-  BespokePackaging,
   BespokeRatios,
   BespokeVesselId,
   CustomerFormulasLoadResult,
@@ -55,7 +54,7 @@ function mapSavedFormulaRow(row: Record<string, unknown>): SavedBespokeFormulaRe
     baseNotes: Array.isArray(row.base_notes) ? row.base_notes.map(String) : [],
     accordProfile: (row.accord_profile as BespokeAccordProfile) || 'BALANCED_HARMONY',
     ratios: (row.ratios as BespokeRatios) || { top: 25, heart: 45, base: 30 },
-    boxPackaging: (row.box_packaging as BespokePackaging) || 'RIGID_COFFRET',
+    boxPackaging: 'WOODEN_BOX',
     createdAt: String(row.created_at || new Date().toISOString()),
     updatedAt: String(row.updated_at || row.created_at || new Date().toISOString()),
   };

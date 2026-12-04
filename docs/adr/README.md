@@ -68,5 +68,6 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0061](0061-auth-form-input-hygiene-and-password-ux.md) | Auth Form Input Hygiene, Autofill Isolation & Password Placeholder UX (`/login`, `/reset-password`, & `PasswordInput`) | Accepted & Implemented |
 | [0062](0062-shared-skeleton-loaders-for-dynamic-and-cart-routes.md) | Shared Shape-Matched Skeleton Loaders for Dynamic Storefront, Cart & Backoffice Routes (`Priority 1 + Priority 2`) | Accepted & Implemented |
 | [0063](0063-hero-video-readiness-reveal-and-asset-optimization.md) | Non-Blocking Hero Poster-to-Video Reveal, Readiness-Gated Dual-Video Loop & Asset Optimization | Accepted & Implemented |
+| [0064](0064-single-wooden-box-bespoke-packaging.md) | Single Complimentary Bespoke Wooden Box Packaging (`WOODEN_BOX`) | Accepted & Implemented |
 
 

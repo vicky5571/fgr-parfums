@@ -32,7 +32,7 @@ test('calculateBespokePrice: calculates standard 30ml and 50ml EDP and Extrait c
     baseNotes: ['Cendana Timor'],
     accordProfile: 'BALANCED_HARMONY',
     ratios: { top: 25, heart: 45, base: 30 },
-    boxPackaging: 'RIGID_COFFRET',
+    boxPackaging: 'WOODEN_BOX',
   };
 
   const p30Edp = calculateBespokePrice(baseFormula);
@@ -62,7 +62,7 @@ test('calculateBespokePrice: calculates standard 30ml and 50ml EDP and Extrait c
   assert.equal(p50Extrait.totalPrice, 369000);
 });
 
-test('calculateBespokePrice: applies surcharges for precious ingredients and mahogany packaging', () => {
+test('calculateBespokePrice: applies surcharges for precious ingredients with complimentary wooden box packaging', () => {
   const luxuryFormula: BespokeFormula = {
     vesselSize: 50,
     concentration: 'EXTRAIT_DE_PARFUM',
@@ -71,16 +71,16 @@ test('calculateBespokePrice: applies surcharges for precious ingredients and mah
     baseNotes: ['Oud Kalimantan'], // Precious (+50.000)
     accordProfile: 'DEEP_RESINOUS',
     ratios: { top: 15, heart: 35, base: 50 },
-    boxPackaging: 'MAHOGANY_WOOD', // +75.000
+    boxPackaging: 'WOODEN_BOX',
   };
 
   const pricing = calculateBespokePrice(luxuryFormula);
   assert.equal(pricing.basePrice, 319000);
   assert.equal(pricing.concentrationSurcharge, 50000);
-  assert.equal(pricing.packagingSurcharge, 75000);
+  assert.equal(pricing.packagingSurcharge, 0);
   assert.equal(pricing.preciousNotesSurcharges.length, 2);
-  // Total: 319.000 + 50.000 (extrait) + 100.000 (precious) + 75.000 (wood) = 544.000
-  assert.equal(pricing.totalPrice, 544000);
+  // Total: 319.000 + 50.000 (extrait) + 100.000 (precious) + 0 (wooden box) = 469.000
+  assert.equal(pricing.totalPrice, 469000);
 });
 
 test('rebalanceAccordRatios: ensures sum of ratios is mathematically guaranteed to equal 100', () => {
@@ -127,13 +127,14 @@ test('generateBespokeOrderText & Url: produces valid, structured, url-safe Whats
     baseNotes: ['Oud Kalimantan'],
     accordProfile: 'DEEP_RESINOUS',
     ratios: { top: 20, heart: 35, base: 45 },
-    boxPackaging: 'RIGID_COFFRET',
+    boxPackaging: 'WOODEN_BOX',
   };
   const pricing = calculateBespokePrice(formula);
 
   const text = generateBespokeOrderText(formula, pricing, 'FGR Parfums');
   assert.ok(text.includes('50ml Extrait de Parfum (35%)'));
   assert.ok(text.includes('Oud Kalimantan'));
+  assert.ok(text.includes('Kemasan: Wooden Box Packaging'));
   assert.ok(text.includes('Kartu Resep Formula: Gratis'));
   assert.ok(text.includes('Total Biaya:'));
   assert.ok(!text.includes('Nama Formula'));
@@ -279,7 +280,7 @@ test('calculateBespokePrice & getIngredientColor: honors dynamic catalog surchar
     baseNotes: ['Oud', 'White Musk'],
     accordProfile: 'BALANCED_HARMONY',
     ratios: { top: 25, heart: 45, base: 30 },
-    boxPackaging: 'RIGID_COFFRET',
+    boxPackaging: 'WOODEN_BOX',
   };
   const pricing = calculateBespokePrice(formula, customCatalog);
   assert.equal(pricing.preciousNotesSurcharges.length, 2);

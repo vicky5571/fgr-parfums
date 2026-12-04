@@ -38,7 +38,7 @@ test('sanitizeBespokeDraft validates active notes per tier, clamps step, and rep
         baseNotes: ['Cendana Jawa'],
         accordProfile: 'DEEP_RESINOUS',
         ratios: { top: 20, heart: 35, base: 45 },
-        boxPackaging: 'MAHOGANY_WOOD',
+        boxPackaging: 'LEGACY_PACKAGING',
       },
     },
     SAMPLE_NOTES,
@@ -53,7 +53,7 @@ test('sanitizeBespokeDraft validates active notes per tier, clamps step, and rep
   assert.deepEqual(sanitized.formula.baseNotes, ['Cendana Jawa']);
   assert.equal(sanitized.step, 2);
   assert.equal(sanitized.maxReachedStep, 2);
-  assert.equal(sanitized.formula.boxPackaging, 'MAHOGANY_WOOD');
+  assert.equal(sanitized.formula.boxPackaging, 'WOODEN_BOX');
 });
 
 test('bespokeReducer RESTORE_STATE replaces formula and step atomically', () => {

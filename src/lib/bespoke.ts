@@ -199,7 +199,7 @@ export function calculateBespokePrice(
     }
   }
 
-  const packagingFee = formula.boxPackaging === 'MAHOGANY_WOOD' ? 75000 : 0;
+  const packagingFee = 0;
   const preciousTotal = preciousSurcharges.reduce((acc, curr) => acc + curr.surcharge, 0);
 
   return {

@@ -58,4 +58,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Shared Shape-Matched Skeleton Loaders for Dynamic Storefront, Cart & Backoffice Routes](handover-shared-skeleton-loaders.md)
 - [2026-12-03: Hero Video Pre-Buffer Reveal, Readiness-Gated Loop & Asset Optimization](2026-12-03-hero-video-readiness-and-asset-optimization.md)
 - [Handover: Hero Video Pre-Buffer Reveal, Readiness-Gated Loop & Asset Optimization](handover-hero-video-readiness-and-asset-optimization.md)
+- [2026-12-04: Single Complimentary Bespoke Wooden Box Packaging (`WOODEN_BOX`)](2026-12-04-single-wooden-box-bespoke-packaging.md)
+- [Handover: Single Complimentary Bespoke Wooden Box Packaging (`WOODEN_BOX`)](handover-single-wooden-box-bespoke-packaging.md)
 

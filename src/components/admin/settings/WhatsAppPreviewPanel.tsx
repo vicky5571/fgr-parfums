@@ -62,7 +62,7 @@ const SAMPLE_FORMULA = {
   heartNotes: ['Sandalwood'],
   baseNotes: ['Amber'],
   ratios: { top: 25, heart: 45, base: 30 },
-  boxPackaging: 'RIGID_COFFRET' as const,
+  boxPackaging: 'WOODEN_BOX' as const,
 };
 
 const SAMPLE_PRICING = {

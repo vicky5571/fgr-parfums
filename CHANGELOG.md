@@ -2,6 +2,16 @@
 
 All notable architectural and feature updates to FGR Parfums are documented here with Spec/Plan/ADR traceability.
 
+## [2026-12-04]
+### Added & Changed
+- **Single Complimentary Bespoke Wooden Box Packaging (`ADR-0064`, Option 1):**
+  - Optimized `public/images/brand/packaging.jpeg` (`273K`) to EXIF-oriented `public/images/brand/packaging.webp` (`1200x1600`, `212K`, WebP `q=0.82`) via temporary scratch `sharp` without touching `package.json`, and removed `packaging.jpeg`.
+  - Added idempotent SQL migration `supabase/migrations/20261204000001_wooden_box_bespoke_packaging.sql` (dropping `box_packaging` check constraints, backfilling rows to `'WOODEN_BOX'`, and adding `CHECK (box_packaging IN ('WOODEN_BOX'))`), and synchronized `20261203000001_customer_profile_and_bespoke_formulas.sql` and `supabase/dashboard-bootstrap.sql`.
+  - Narrowed `BespokePackaging = 'WOODEN_BOX'` in `src/types/index.ts`, removed packaging surcharge in `src/lib/bespoke.ts`, removed `SET_PACKAGING` in `bespoke-reducer.ts`, normalized legacy drafts/rows in `bespoke-draft-store.ts` & `account-formulas-data.ts`, tightened `account-validation.ts`, and standardized `• Kemasan: Wooden Box Packaging` in `whatsapp.ts`.
+  - Replaced Stage 4 packaging selector buttons in `ReviewStep.tsx` (`226` LOC) with a single read-only archival showcase card featuring `<Image src="/images/brand/packaging.webp" />` and complimentary price breakdown item, removed `handleSelectPackaging` in `BespokeCoordinator.tsx` (`239` LOC), updated `AccountSavedFormulaCard.tsx`, `WhatsAppPreviewPanel.tsx`, and EN/ID i18n dictionaries (`bespoke-types.ts`, `bespoke.ts`, `auth-types.ts`, `auth-portal.ts`).
+  - Updated and expanded `tests/bespoke.test.ts`, `tests/account-portal.test.ts`, and `tests/storefront-navigation-cache.test.ts` (`0` legacy grep matches, `eslint` exit `0`, `drift:check` `0` drift, `172/172` tests passing, `next build` exit `0`, `/` & `/bespoke` preserved `○` Static).
+  - Spec: `docs/superpowers/specs/2026-12-04-single-wooden-box-bespoke-packaging-design.md`, Plan: `docs/superpowers/plans/2026-12-04-single-wooden-box-bespoke-packaging.md`, Refs: `ADR-0064`.
+
 ## [2026-12-03]
 ### Added & Changed
 - **Hero Video Pre-Buffer Reveal, Readiness-Gated Loop & Asset Optimization (`ADR-0063`, Option 1):**

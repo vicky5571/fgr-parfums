@@ -92,7 +92,7 @@ export function AccountSavedFormulaCard({
           <p className="mt-0.5 font-mono text-[11px] text-[var(--muted)]">
             {health.vesselDisplayName} &middot;{' '}
             {record.concentration === 'EXTRAIT_DE_PARFUM' ? f.concExtrait : f.concEdp} &middot;{' '}
-            {record.boxPackaging === 'MAHOGANY_WOOD' ? f.packagingMahogany : f.packagingRigid}
+            {f.packagingWoodenBox}
           </p>
         </div>
 

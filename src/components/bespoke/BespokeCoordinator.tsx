@@ -4,7 +4,6 @@ import React, { useCallback, useMemo, useReducer, useState } from 'react';
 import type {
   BespokeAccordProfile,
   BespokeConcentration,
-  BespokePackaging,
   BespokeVesselConfig,
   BespokeVesselId,
   BespokeVesselSize,
@@ -123,10 +122,6 @@ export function BespokeCoordinator({
       dispatch({ type: 'ADJUST_RATIO', tier, value }),
     []
   );
-  const handleSelectPackaging = useCallback(
-    (packaging: BespokePackaging) => dispatch({ type: 'SET_PACKAGING', packaging }),
-    []
-  );
   const handleNextStep = useCallback(() => dispatch({ type: 'NEXT_STEP' }), []);
   const handlePrevStep = useCallback(() => dispatch({ type: 'PREV_STEP' }), []);
 
@@ -225,7 +220,6 @@ export function BespokeCoordinator({
                 <ReviewStep
                   formula={state.formula}
                   pricing={pricing}
-                  onSelectPackaging={handleSelectPackaging}
                   onPrev={handlePrevStep}
                   whatsAppOrderUrl={whatsAppOrderUrl}
                   whatsAppInquiryUrl={whatsAppInquiryUrl}

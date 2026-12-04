@@ -12,6 +12,7 @@ import {
   normalizeSignUpInput,
   validateFormulaName,
   validateProfileUpdateInput,
+  validateSaveBespokeFormulaInput,
 } from '../src/lib/account-validation.ts';
 import {
   buildBespokeDraftStateFromSaved,
@@ -154,15 +155,15 @@ test('evaluateSavedFormulaHealth & buildBespokeDraftStateFromSaved: detect live 
     baseNotes: ['Oud Kalimantan'],
     accordProfile: 'DEEP_RESINOUS',
     ratios: { top: 15, heart: 35, base: 50 },
-    boxPackaging: 'MAHOGANY_WOOD',
+    boxPackaging: 'WOODEN_BOX',
     createdAt: '2026-12-03T00:00:00.000Z',
     updatedAt: '2026-12-03T00:00:00.000Z',
   };
 
   const healthy = evaluateSavedFormulaHealth(baseRecord, SAMPLE_NOTES, SAMPLE_VESSELS);
   assert.equal(healthy.status, 'ready');
-  // 319k + 50k extrait + 50k Oud Kalimantan + 75k mahogany = 494k
-  assert.equal(healthy.currentTotal, 494000);
+  // 319k + 50k extrait + 50k Oud Kalimantan + 0 wooden box = 419k
+  assert.equal(healthy.currentTotal, 419000);
   assert.deepEqual(healthy.missingNotes, []);
 
   const archived = evaluateSavedFormulaHealth(
@@ -226,7 +227,7 @@ test('account-data: column whitelist, 20-formula cap, rename/delete CRUD, and of
       baseNotes: ['Oud Kalimantan'],
       accordProfile: 'BALANCED_HARMONY' as const,
       ratios: { top: 25, heart: 45, base: 30 },
-      boxPackaging: 'RIGID_COFFRET' as const,
+      boxPackaging: 'WOODEN_BOX' as const,
     };
 
     for (let i = 1; i <= MAX_SAVED_BESPOKE_FORMULAS; i += 1) {
@@ -297,6 +298,33 @@ test('mergeRecipientDefaults: populates only blank fields without overwriting us
     shippingAddress: 'Jl. Kemang No. 10, Jakarta Selatan',
     notes: 'Kado ulang tahun',
   });
+});
+
+test('validateSaveBespokeFormulaInput: accepts WOODEN_BOX and rejects legacy packaging values', () => {
+  const baseInput = {
+    formulaName: 'Nocturne Blend',
+    formula: {
+      vesselId: 2 as const,
+      vesselSize: 50,
+      concentration: 'EXTRAIT_DE_PARFUM' as const,
+      topNotes: ['Bergamot'],
+      heartNotes: ['Jasmine'],
+      baseNotes: ['Oud Kalimantan'],
+      accordProfile: 'BALANCED_HARMONY' as const,
+      ratios: { top: 25, heart: 45, base: 30 },
+      boxPackaging: 'WOODEN_BOX' as const,
+    },
+  };
+  assert.equal(validateSaveBespokeFormulaInput(baseInput).valid, true);
+
+  const rejected = validateSaveBespokeFormulaInput({
+    ...baseInput,
+    formula: {
+      ...baseInput.formula,
+      boxPackaging: 'LEGACY_TIER' as unknown as 'WOODEN_BOX',
+    },
+  });
+  assert.deepEqual(rejected, { valid: false, error: 'Invalid box packaging selection.' });
 });
 
 test('static storefront pages stay cookie-less while client prefill & admin Option A header stay modular', () => {

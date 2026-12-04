@@ -353,7 +353,7 @@ CREATE TABLE IF NOT EXISTS public.customer_bespoke_formulas (
   base_notes TEXT[] NOT NULL DEFAULT '{}'::TEXT[] CHECK (cardinality(base_notes) >= 1),
   accord_profile TEXT NOT NULL CHECK (accord_profile IN ('FRESH_FORWARD', 'BALANCED_HARMONY', 'DEEP_RESINOUS')),
   ratios JSONB NOT NULL,
-  box_packaging TEXT NOT NULL DEFAULT 'RIGID_COFFRET' CHECK (box_packaging IN ('RIGID_COFFRET', 'MAHOGANY_WOOD')),
+  box_packaging TEXT NOT NULL DEFAULT 'WOODEN_BOX' CHECK (box_packaging IN ('WOODEN_BOX')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

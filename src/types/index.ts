@@ -180,7 +180,7 @@ export type BespokeVesselId = 1 | 2;
 export type BespokeVesselSize = number;
 export type BespokeConcentration = 'EAU_DE_PARFUM' | 'EXTRAIT_DE_PARFUM';
 export type BespokeAccordProfile = 'FRESH_FORWARD' | 'BALANCED_HARMONY' | 'DEEP_RESINOUS';
-export type BespokePackaging = 'RIGID_COFFRET' | 'MAHOGANY_WOOD';
+export type BespokePackaging = 'WOODEN_BOX';
 
 export interface BespokeRatios {
   top: number;

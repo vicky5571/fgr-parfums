@@ -68,8 +68,7 @@ export interface AuthPortalMessages {
     confirmDeleteBtn: string;
     concEdp: string;
     concExtrait: string;
-    packagingRigid: string;
-    packagingMahogany: string;
+    packagingWoodenBox: string;
     topLabel: string;
     heartLabel: string;
     baseLabel: string;

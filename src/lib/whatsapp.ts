@@ -164,7 +164,7 @@ export function generateBespokeOrderText(
 
 *Detail Formula Bespoke:*
 • Format: ${formatLabel} ${formula.concentration === 'EXTRAIT_DE_PARFUM' ? 'Extrait de Parfum (35%)' : 'Eau de Parfum (20%)'}
-• Kemasan: ${formula.boxPackaging === 'MAHOGANY_WOOD' ? 'Mahogany Wood Box' : 'Atelier Rigid Coffret Box'}
+• Kemasan: Wooden Box Packaging
 
 *Piramida Olfaktori:*
 • Top Notes (${formula.ratios.top}%): ${formula.topNotes.join(', ') || '-'}

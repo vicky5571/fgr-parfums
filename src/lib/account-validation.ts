@@ -30,7 +30,7 @@ const ACCORD_PROFILES: ReadonlyArray<BespokeAccordProfile> = [
   'BALANCED_HARMONY',
   'DEEP_RESINOUS',
 ];
-const PACKAGINGS: ReadonlyArray<BespokePackaging> = ['RIGID_COFFRET', 'MAHOGANY_WOOD'];
+const PACKAGINGS: ReadonlyArray<BespokePackaging> = ['WOODEN_BOX'];
 const PHONE_FORMAT_REGEX = /^[+\d\s-]+$/;
 
 function cleanStr(value: unknown): string {
