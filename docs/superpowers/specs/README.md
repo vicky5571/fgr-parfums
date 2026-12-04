@@ -43,4 +43,5 @@ Format penamaan: `YYYY-MM-DD-<feature>-design.md`.
 - [2026-12-03: Shared Shape-Matched Skeleton Loaders for Dynamic Storefront, Cart & Backoffice Routes](2026-12-03-shared-skeleton-loaders-design.md)
 - [2026-12-03: Hero Video Pre-Buffer Reveal, Readiness-Gated Loop & Asset Optimization](2026-12-03-hero-video-readiness-and-asset-optimization-design.md)
 - [2026-12-04: Single Complimentary Bespoke Wooden Box Packaging (`WOODEN_BOX`)](2026-12-04-single-wooden-box-bespoke-packaging-design.md)
+- [2026-12-04: Shared Wooden Box Packaging Primitive & Checkout Transparency Across Catalog and Cart](2026-12-04-shared-wooden-box-packaging-across-catalog-and-cart-design.md)
 

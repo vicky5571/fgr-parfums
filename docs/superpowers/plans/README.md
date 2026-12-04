@@ -60,4 +60,6 @@ Format penamaan: `YYYY-MM-DD-<feature>.md`.
 - [Handover: Hero Video Pre-Buffer Reveal, Readiness-Gated Loop & Asset Optimization](handover-hero-video-readiness-and-asset-optimization.md)
 - [2026-12-04: Single Complimentary Bespoke Wooden Box Packaging (`WOODEN_BOX`)](2026-12-04-single-wooden-box-bespoke-packaging.md)
 - [Handover: Single Complimentary Bespoke Wooden Box Packaging (`WOODEN_BOX`)](handover-single-wooden-box-bespoke-packaging.md)
+- [2026-12-04: Shared Wooden Box Packaging Primitive & Checkout Transparency Across Catalog and Cart](2026-12-04-shared-wooden-box-packaging-across-catalog-and-cart.md)
+- [Handover: Shared Wooden Box Packaging Primitive & Checkout Transparency Across Catalog and Cart](handover-shared-wooden-box-packaging-across-catalog-and-cart.md)
 
