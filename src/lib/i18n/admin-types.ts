@@ -143,6 +143,12 @@ export interface AdminProductFormMessages {
     uploadLabel: string;
     uploadingLabel: string;
     uploadHint: string;
+    reorderHint: string;
+    dragHandleAria: (index: number) => string;
+    moveLeftAria: (index: number) => string;
+    moveRightAria: (index: number) => string;
+    reorderedStatus: (from: number, to: number) => string;
+    dragCancelledStatus: string;
   };
   coordinator: {
     requiredError: string;

@@ -103,25 +103,29 @@ export function mapSupabaseRowToProduct(row: SupabaseProductRow): Product {
     }
   }
 
-  const variants: ProductVariant[] = (row.variants || []).map((v) => ({
-    id: v.id,
-    productId: v.product_id,
-    name: v.name,
-    sizeMl: v.size_ml ?? undefined,
-    price: v.price,
-    status: v.status,
-    sku: v.sku ?? undefined,
-    displayOrder: v.display_order,
-  }));
+  const variants: ProductVariant[] = (row.variants || [])
+    .map((v) => ({
+      id: v.id,
+      productId: v.product_id,
+      name: v.name,
+      sizeMl: v.size_ml ?? undefined,
+      price: v.price,
+      status: v.status,
+      sku: v.sku ?? undefined,
+      displayOrder: v.display_order,
+    }))
+    .sort((a, b) => a.displayOrder - b.displayOrder);
 
-  const images: ProductImage[] = (row.images || []).map((img) => ({
-    id: img.id,
-    productId: img.product_id,
-    imageUrl: img.image_url,
-    altText: img.alt_text ?? undefined,
-    displayOrder: img.display_order,
-    isPrimary: img.is_primary,
-  }));
+  const images: ProductImage[] = (row.images || [])
+    .map((img) => ({
+      id: img.id,
+      productId: img.product_id,
+      imageUrl: img.image_url,
+      altText: img.alt_text ?? undefined,
+      displayOrder: img.display_order,
+      isPrimary: img.is_primary,
+    }))
+    .sort((a, b) => a.displayOrder - b.displayOrder);
 
   const gender = (row.gender || row.category || 'UNISEX') as Gender;
 

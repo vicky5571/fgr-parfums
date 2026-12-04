@@ -11,6 +11,8 @@ import {
 import type { AdminProductInput } from '../src/lib/catalog-mutations.ts';
 import { MOCK_PRODUCTS } from '../src/lib/mock-data.ts';
 import { getAllNotesWithUsage, resetMemoryNotes } from '../src/lib/notes-data.ts';
+import { mapSupabaseRowToProduct, type SupabaseProductRow } from '../src/lib/catalog-mapper.ts';
+import { reorderImageItems, removeImageItem } from '../src/lib/image-order.ts';
 
 test('mutateVariantStatus: successfully updates variant availability status in memory', async () => {
   const targetProduct = MOCK_PRODUCTS[0];
@@ -158,4 +160,74 @@ test('catalog delete guards: action checks backoffice auth, mutations verify del
   assert.match(tableSrc, /role="alert"/);
   assert.match(tableSrc, /router\.refresh\(\)/);
   assert.match(bootstrapSrc, /WHERE NOT EXISTS\s*\(\s*SELECT 1 FROM public\.products\s*\)/i);
+});
+
+test('reorderImageItems & removeImageItem: reorders gallery items cleanly and re-indexes displayOrder', () => {
+  const sample = [
+    { id: 'img-1', imageUrl: '/a.webp', displayOrder: 1, isPrimary: false },
+    { id: 'img-2', imageUrl: '/b.webp', displayOrder: 2, isPrimary: false },
+    { id: 'img-3', imageUrl: '/c.webp', displayOrder: 3, isPrimary: true },
+  ];
+
+  const moved = reorderImageItems(sample, 2, 0);
+  assert.deepEqual(
+    moved.map((img) => ({ id: img.id, order: img.displayOrder, isPrimary: img.isPrimary })),
+    [
+      { id: 'img-3', order: 1, isPrimary: true },
+      { id: 'img-1', order: 2, isPrimary: false },
+      { id: 'img-2', order: 3, isPrimary: false },
+    ]
+  );
+
+  // Removing primary promotes first remaining item to primary and re-indexes displayOrder
+  const afterRemove = removeImageItem(moved, 0);
+  assert.deepEqual(
+    afterRemove.map((img) => ({ id: img.id, order: img.displayOrder, isPrimary: img.isPrimary })),
+    [
+      { id: 'img-1', order: 1, isPrimary: true },
+      { id: 'img-2', order: 2, isPrimary: false },
+    ]
+  );
+});
+
+test('mapSupabaseRowToProduct: sorts images and variants by displayOrder ascending', () => {
+  const row: SupabaseProductRow = {
+    id: 'prod-1',
+    slug: 'solo-imperial',
+    name: 'Solo Imperial',
+    tagline: null,
+    description: 'Test description',
+    gender: 'UNISEX',
+    longevity: null,
+    sillage: null,
+    is_featured: false,
+    is_active: true,
+    created_at: '2026-12-04T00:00:00Z',
+    updated_at: '2026-12-04T00:00:00Z',
+    images: [
+      { id: 'i-3', product_id: 'prod-1', image_url: '/3.webp', alt_text: null, display_order: 3, is_primary: true },
+      { id: 'i-1', product_id: 'prod-1', image_url: '/1.webp', alt_text: null, display_order: 1, is_primary: false },
+      { id: 'i-2', product_id: 'prod-1', image_url: '/2.webp', alt_text: null, display_order: 2, is_primary: false },
+    ],
+    variants: [
+      { id: 'v-2', product_id: 'prod-1', name: '50ml', size_ml: 50, price: 400000, status: 'IN_STOCK', sku: null, display_order: 2 },
+      { id: 'v-1', product_id: 'prod-1', name: '30ml', size_ml: 30, price: 250000, status: 'IN_STOCK', sku: null, display_order: 1 },
+    ],
+  };
+
+  const mapped = mapSupabaseRowToProduct(row);
+  assert.deepEqual(mapped.images?.map((i) => i.id), ['i-1', 'i-2', 'i-3']);
+  assert.deepEqual(mapped.variants?.map((v) => v.id), ['v-1', 'v-2']);
+});
+
+test('ImageUploader drag-and-drop & keyboard reorder contract', () => {
+  const src = fs.readFileSync(
+    path.join(process.cwd(), 'src/components/admin/form/ImageUploader.tsx'),
+    'utf8'
+  );
+  assert.doesNotMatch(src, /key=\{idx\}/);
+  assert.match(src, /onPointerDown/);
+  assert.match(src, /elementsFromPoint/);
+  assert.match(src, /role="status"/);
+  assert.match(src, /touch-none/);
 });

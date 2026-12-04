@@ -4,6 +4,10 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-04]
 ### Added & Changed
+- **Admin Product Photography Drag-and-Drop Reorder (`ImageUploader.tsx`, `image-order.ts`, `catalog-mapper.ts`):**
+  - Added zero-dependency pointer drag-and-drop (`data-image-card-index`, `6px` drag threshold, touch-scoped `data-drag-handle` with `touch-none`, `Escape` cancellation, and visual drop highlight) plus keyboard `←`/`→` reorder buttons and `role="status"` announcements in `src/components/admin/form/ImageUploader.tsx` (`248` LOC) using stable `img.id || img.imageUrl` keys.
+  - Extracted pure `reindexImageItems`, `reorderImageItems`, and `removeImageItem` helpers in `src/lib/image-order.ts` (`43` LOC) so rearranging or deleting images always re-indexes `displayOrder` sequentially (`1..N`) without breaking `isPrimary`.
+  - Updated `mapSupabaseRowToProduct` in `src/lib/catalog-mapper.ts` (`151` LOC) to sort mapped `images` and `variants` ascending by `displayOrder`, aligned EN/ID labels in `admin-types.ts` & `admin-forms.ts`, and added regression tests in `tests/admin-catalog.test.ts`.
 - **Shared Wooden Box Packaging Primitive & Checkout Transparency Across Catalog and Cart (`ADR-0065`, Option 1):**
   - Added shared EN/ID `packaging` dictionary slice (`label`, `title`, `description`, `imageAlt`, `includedBadge`, `complimentaryLabel`) in `src/lib/i18n/common.ts` (`179` LOC).
   - Updated `generateWhatsAppOrderText` (`• Kemasan: Wooden Box Packaging (Termasuk)`) and `generateMultiItemWhatsAppOrderText` (`Kemasan: Wooden Box Packaging (Termasuk)`) in `src/lib/whatsapp.ts` (`196` LOC), keeping `retailOrderClosing` at the tail and auto-propagating to `/admin/settings` preview.
