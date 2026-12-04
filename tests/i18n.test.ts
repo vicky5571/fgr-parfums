@@ -131,6 +131,16 @@ test('i18n dictionary: enforces deep structural parity across all storefront and
   assert.equal(idDict.auth.portal.bespokeSave.guestBtn, 'Simpan Formula ke Akun');
   assert.equal(enDict.auth.portal.adminMenu.buttonLabel, 'Account');
   assert.equal(idDict.auth.portal.adminMenu.buttonLabel, 'Akun');
+  assert.equal(enDict.home.manifesto.metaLeftValue, 'FGR PARFUMS');
+  assert.equal(idDict.home.manifesto.metaLeftValue, 'FGR PARFUMS');
+  assert.equal(enDict.home.manifesto.eyebrow, 'FGR Parfums');
+  assert.equal(idDict.home.manifesto.eyebrow, 'FGR Parfums');
+  assert.equal(enDict.home.manifesto.quoteLine1, '\u201cAn extraordinary fragrance does not always arrive to seek the spotlight.');
+  assert.equal(idDict.home.manifesto.quoteLine1, '\u201cWewangian yang istimewa tak selalu hadir untuk menjadi pusat perhatian.');
+  assert.equal(enDict.home.manifesto.quoteLine2, 'It blends into stillness, warming with the skin,');
+  assert.equal(idDict.home.manifesto.quoteLine2, 'Ia menyatu dalam keheningan, menghangat bersama kulit,');
+  assert.equal(enDict.home.manifesto.quoteLine3, 'and leaves an impression not easily forgotten.\u201d');
+  assert.equal(idDict.home.manifesto.quoteLine3, 'dan meninggalkan jejak yang tak mudah dilupakan.\u201d');
 });
 
 test('i18n formatters: note usage summary formats in both en and id', () => {

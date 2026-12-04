@@ -4,6 +4,10 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-04]
 ### Added & Changed
+- **Brand Manifesto Copy & Eyebrow Update (`src/lib/i18n/home.ts`):**
+  - Updated `manifesto.eyebrow` to `'FGR Parfums'`, `manifesto.metaLeftValue` to `'FGR PARFUMS'`, and `sectionAria` to `'FGR Parfums Manifesto'` / `'Manifesto FGR Parfums'` across both `en` and `id` home dictionaries.
+  - Replaced `id.manifesto.quoteLine1..3` with the Indonesian quote (`"Wewangian yang istimewa tak selalu hadir untuk menjadi pusat perhatian. Ia menyatu dalam keheningan, menghangat bersama kulit, dan meninggalkan jejak yang tak mudah dilupakan."`) and `en.manifesto.quoteLine1..3` with a matching poetic English translation.
+  - Added bilingual copy assertions in `tests/i18n.test.ts`.
 - **Admin Journal Deletion Reliability (`JournalTable.tsx`, `JournalTableRow.tsx`, `actions/journal.ts`, `journal-mutations.ts`):**
   - Enforced `resolveBackofficeActor()` authorization across all Server Actions in `src/actions/journal.ts` (`108` LOC).
   - Updated `src/lib/journal-mutations.ts` (`198` LOC) to write with `createAdminClient()` when configured, unlink referencing showcase slots (`highlight_slots.journal_id`, `editorial_teasers_settings.featured_article_id`, `olfactory_guide_settings.slot_{1,2,3}_article_id`) before deleting, and check `.select('id')` row counts (plus offline missing-ID checks) so zero-row mutations never fail silently.
