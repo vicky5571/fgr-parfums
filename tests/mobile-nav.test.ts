@@ -69,6 +69,9 @@ test('Storefront footer, scrollytelling, toast, and manifesto respect mobile doc
   assert.match(productDetail, /bottom-24[\s\S]*md:bottom-6/);
   assert.match(manifesto, /hidden[\s\S]*md:grid\s+lg:contents/);
   assert.doesNotMatch(manifesto, /manifesto-card-|Santalum Album|card1Ref|card2Ref/);
+  assert.match(manifesto, /\(next - 0\.28\) \/ 0\.16/);
+  const globalsCss = readRepoFile('src/app/globals.css');
+  assert.match(globalsCss, /@keyframes manifesto-line-3-gold[\s\S]*0%, 28%[\s\S]*44%, 100%/);
 });
 
 test('Mobile drawer keeps pending navigation visible until pathname changes and styles immediate tap feedback', () => {

@@ -4,6 +4,9 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-04]
 ### Added & Changed
+- **Brand Manifesto Scroll Illumination Timing (`globals.css`, `BrandManifesto.tsx`):**
+  - Shifted `manifesto-line-1..3` (`4%–38%`) and `manifesto-line-3-gold` (`28%–44%`) CSS Scroll-Driven keyframes (plus matching rAF fallback math `(next - 0.28) / 0.16` in `BrandManifesto.tsx`) earlier into the entry-to-center reading window so line 3 illuminates gold well before reaching the viewport header.
+  - Updated `docs/superpowers/specs/2026-11-23-hybrid-kinetic-parallax-manifesto-design.md` and added regression checks in `tests/mobile-nav.test.ts`.
 - **Brand Manifesto Copy & Eyebrow Update (`src/lib/i18n/home.ts`):**
   - Updated `manifesto.eyebrow` to `'FGR Parfums'`, `manifesto.metaLeftValue` to `'FGR PARFUMS'`, and `sectionAria` to `'FGR Parfums Manifesto'` / `'Manifesto FGR Parfums'` across both `en` and `id` home dictionaries.
   - Replaced `id.manifesto.quoteLine1..3` with the Indonesian quote (`"Wewangian yang istimewa tak selalu hadir untuk menjadi pusat perhatian. Ia menyatu dalam keheningan, menghangat bersama kulit, dan meninggalkan jejak yang tak mudah dilupakan."`) and `en.manifesto.quoteLine1..3` with a matching poetic English translation.

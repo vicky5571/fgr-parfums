@@ -54,12 +54,12 @@ export function BrandManifesto() {
         el.style.opacity = `${p}`;
         el.style.transform = `translate3d(0, ${(1 - p) * 8}px, 0)`;
       };
-      updateLine(line1Ref.current, (next - 0.05) / 0.3);
-      updateLine(line2Ref.current, (next - 0.25) / 0.3);
-      updateLine(line3Ref.current, (next - 0.5) / 0.3);
+      updateLine(line1Ref.current, (next - 0.04) / 0.14);
+      updateLine(line2Ref.current, (next - 0.12) / 0.16);
+      updateLine(line3Ref.current, (next - 0.2) / 0.18);
 
       if (line3GoldRef.current) {
-        const goldOpacity = Math.min(1, Math.max(0, (next - 0.62) / 0.2));
+        const goldOpacity = Math.min(1, Math.max(0, (next - 0.28) / 0.16));
         line3GoldRef.current.style.opacity = `${goldOpacity}`;
       }
     };

@@ -34,16 +34,16 @@ $$p = \operatorname{clamp}\left(0, 1, \frac{H_{\text{viewport}} - \text{rect.top
 | **7** | Progress Indicator Track | $S_x = p$ | `transform: scaleX(p)` (`origin-left`) | 10 |
 
 ### 2.2 Kinetic Text Luminance Model
-Instead of static visibility, individual quotation sentences illuminate sequentially via compositor-only `opacity` and `translate3d`:
-- **Line 1 ("Wewangian sejati..."):**
-  $$p_1 = \operatorname{clamp}\left(0.22, 1, \frac{p - 0.05}{0.30}\right)$$
+Instead of static visibility, individual quotation sentences illuminate sequentially via compositor-only `opacity` and `translate3d` inside the entry-to-center reading window (`4%`–`44%` of `cover` range):
+- **Line 1:**
+  $$p_1 = \operatorname{clamp}\left(0.22, 1, \frac{p - 0.04}{0.14}\right)$$
   Opacity $p_1$ on `#ffffff`. Drift: $(1 - p_1) \times 8\text{px}$.
-- **Line 2 ("Ia berbicara pelan..."):**
-  $$p_2 = \operatorname{clamp}\left(0.22, 1, \frac{p - 0.25}{0.30}\right)$$
+- **Line 2:**
+  $$p_2 = \operatorname{clamp}\left(0.22, 1, \frac{p - 0.12}{0.16}\right)$$
   Opacity $p_2$ on `#ffffff`. Drift: $(1 - p_2) \times 8\text{px}$.
-- **Line 3 ("meninggalkan jejak ingatan..."):**
-  $$p_3 = \operatorname{clamp}\left(0.22, 1, \frac{p - 0.50}{0.30}\right)$$
-  Opacity $p_3$, with an `aria-hidden` amber `#fbbf24` overlay crossfading via `opacity` from $p \in [0.62, 0.82]$ (zero text color repaint). Drift: $(1 - p_3) \times 8\text{px}$.
+- **Line 3:**
+  $$p_3 = \operatorname{clamp}\left(0.22, 1, \frac{p - 0.20}{0.18}\right)$$
+  Opacity $p_3$, with an `aria-hidden` amber `#fbbf24` overlay crossfading via `opacity` from $p \in [0.28, 0.44]$ (zero text color repaint). Drift: $(1 - p_3) \times 8\text{px}$.
 
 ---
 
