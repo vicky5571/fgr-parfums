@@ -41,3 +41,18 @@ export function removeImageItem<T extends { displayOrder: number; isPrimary: boo
   }
   return reindexImageItems(remaining);
 }
+
+export function getPrimaryProductImageIndex<T extends { isPrimary?: boolean }>(
+  images?: ReadonlyArray<T>
+): number {
+  if (!images || images.length === 0) return 0;
+  const idx = images.findIndex((img) => img.isPrimary);
+  return idx >= 0 ? idx : 0;
+}
+
+export function getPrimaryProductImage<T extends { isPrimary?: boolean }>(
+  images?: ReadonlyArray<T>
+): T | undefined {
+  if (!images || images.length === 0) return undefined;
+  return images[getPrimaryProductImageIndex(images)];
+}

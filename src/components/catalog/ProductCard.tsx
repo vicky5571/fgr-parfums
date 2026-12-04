@@ -6,6 +6,7 @@ import Image from 'next/image';
 import type { Product, FragrancePyramid } from '../../types/index.ts';
 import { formatRupiah, getStartingPrice, getOverallProductStatus, getProductThemeColor } from '../../lib/formatters.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { getPrimaryProductImage } from '../../lib/image-order.ts';
 import { AdminProductEditButton } from '../product/AdminProductEditButton.tsx';
 
 interface ProductCardProps {
@@ -34,7 +35,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const { t } = useLanguage();
   const startingPrice = getStartingPrice(product.variants);
   const status = getOverallProductStatus(product.variants);
-  const primaryImage = product.images?.find((img) => img.isPrimary) || product.images?.[0];
+  const primaryImage = getPrimaryProductImage(product.images);
   const primaryVariant = product.variants?.[0];
   const hasMultipleVariants = (product.variants?.length || 0) > 1;
   const genderKey = product.gender || product.category || 'UNISEX';

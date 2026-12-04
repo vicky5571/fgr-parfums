@@ -12,7 +12,12 @@ import type { AdminProductInput } from '../src/lib/catalog-mutations.ts';
 import { MOCK_PRODUCTS } from '../src/lib/mock-data.ts';
 import { getAllNotesWithUsage, resetMemoryNotes } from '../src/lib/notes-data.ts';
 import { mapSupabaseRowToProduct, type SupabaseProductRow } from '../src/lib/catalog-mapper.ts';
-import { reorderImageItems, removeImageItem } from '../src/lib/image-order.ts';
+import {
+  reorderImageItems,
+  removeImageItem,
+  getPrimaryProductImage,
+  getPrimaryProductImageIndex,
+} from '../src/lib/image-order.ts';
 
 test('mutateVariantStatus: successfully updates variant availability status in memory', async () => {
   const targetProduct = MOCK_PRODUCTS[0];
@@ -230,4 +235,27 @@ test('ImageUploader drag-and-drop & keyboard reorder contract', () => {
   assert.match(src, /elementsFromPoint/);
   assert.match(src, /role="status"/);
   assert.match(src, /touch-none/);
+});
+
+test('getPrimaryProductImage & storefront callers: always prefer isPrimary image over index 0', () => {
+  const nonFirstPrimary = [
+    { id: 'img-1', imageUrl: '/box1.webp', displayOrder: 1, isPrimary: false },
+    { id: 'img-2', imageUrl: '/box2.webp', displayOrder: 2, isPrimary: false },
+    { id: 'img-3', imageUrl: '/bottle.webp', displayOrder: 3, isPrimary: true },
+  ];
+
+  assert.equal(getPrimaryProductImage(nonFirstPrimary)?.imageUrl, '/bottle.webp');
+  assert.equal(getPrimaryProductImageIndex(nonFirstPrimary), 2);
+  assert.equal(getPrimaryProductImage([{ imageUrl: '/only.webp', isPrimary: false }])?.imageUrl, '/only.webp');
+  assert.equal(getPrimaryProductImageIndex([]), 0);
+  assert.equal(getPrimaryProductImage(undefined), undefined);
+
+  const root = process.cwd();
+  const detailSrc = fs.readFileSync(path.join(root, 'src/components/product/ProductDetailClient.tsx'), 'utf8');
+  assert.match(detailSrc, /getPrimaryProductImage\s*\(\s*product\.images\s*\)/);
+  assert.doesNotMatch(detailSrc, /product\.images\?\.\[0\]/);
+
+  const gallerySrc = fs.readFileSync(path.join(root, 'src/components/product/ProductGallery.tsx'), 'utf8');
+  assert.match(gallerySrc, /getPrimaryProductImageIndex/);
+  assert.doesNotMatch(gallerySrc, /useState\s*\(\s*0\s*\)/);
 });

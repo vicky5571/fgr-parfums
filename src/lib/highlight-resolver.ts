@@ -5,6 +5,7 @@ import type {
   ProductHighlightStory,
 } from '../types/index.ts';
 import { formatRupiah, getProductThemeColor, getStartingPrice } from './formatters.ts';
+import { getPrimaryProductImage } from './image-order.ts';
 import { DEFAULT_CHAPTER_BADGES, deriveDarkCanvasFromAccent } from './highlight-validation.ts';
 
 export function resolveLiveHighlightStories(params: {
@@ -36,7 +37,7 @@ export function resolveLiveHighlightStories(params: {
     const primaryVariant = [...(product.variants || [])].sort(
       (a, b) => (a.sizeMl ?? Number.MAX_SAFE_INTEGER) - (b.sizeMl ?? Number.MAX_SAFE_INTEGER)
     )[0];
-    const primaryImg = (product.images?.find((img) => img.isPrimary) ?? product.images?.[0])?.imageUrl || '';
+    const primaryImg = getPrimaryProductImage(product.images)?.imageUrl || '';
     const ambientAccent = getProductThemeColor(product);
     const linkedArticle = slot.journalId ? articleMap.get(slot.journalId) : undefined;
     const journalSlug = linkedArticle && linkedArticle.isPublished !== false ? linkedArticle.slug : undefined;

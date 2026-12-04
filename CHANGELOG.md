@@ -4,6 +4,10 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-04]
 ### Added & Changed
+- **Unified Primary Product Image Selection (`image-order.ts`, `ProductGallery.tsx`, `ProductDetailClient.tsx`):**
+  - Added shared `getPrimaryProductImage` and `getPrimaryProductImageIndex` helpers in `src/lib/image-order.ts` (`58` LOC).
+  - Updated `ProductDetailClient.tsx` (`addItem` to `/cart`) and `ProductGallery.tsx` (initial `selectedIndex`) to select the `isPrimary` photo rather than always taking `images[0]` when primary is not first, while keeping thumbnail strip order sorted by `displayOrder`.
+  - Deduplicated primary-image resolution across `ProductCard.tsx`, `CatalogTable.tsx`, and `highlight-resolver.ts`, and added regression tests in `tests/admin-catalog.test.ts`.
 - **Admin Product Photography Drag-and-Drop Reorder (`ImageUploader.tsx`, `image-order.ts`, `catalog-mapper.ts`):**
   - Added zero-dependency pointer drag-and-drop (`data-image-card-index`, `6px` drag threshold, touch-scoped `data-drag-handle` with `touch-none`, `Escape` cancellation, and visual drop highlight) plus keyboard `←`/`→` reorder buttons and `role="status"` announcements in `src/components/admin/form/ImageUploader.tsx` (`248` LOC) using stable `img.id || img.imageUrl` keys.
   - Extracted pure `reindexImageItems`, `reorderImageItems`, and `removeImageItem` helpers in `src/lib/image-order.ts` (`43` LOC) so rearranging or deleting images always re-indexes `displayOrder` sequentially (`1..N`) without breaking `isPrimary`.

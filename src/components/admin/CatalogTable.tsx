@@ -8,6 +8,7 @@ import type { Gender, HighlightSlotConfig, HighlightSlotId, Product } from '../.
 import { QuickStockToggle } from './QuickStockToggle.tsx';
 import { toggleProductActiveAction, deleteProductAction } from '../../actions/catalog.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { getPrimaryProductImage } from '../../lib/image-order.ts';
 
 interface CatalogTableProps {
   products: Product[];
@@ -116,7 +117,7 @@ export function CatalogTable({ products, highlightSlots = [] }: CatalogTableProp
           </thead>
           <tbody className="divide-y divide-[var(--line)]">
             {filteredProducts.map((p) => {
-              const primaryImg = p.images?.find((img) => img.isPrimary) || p.images?.[0];
+              const primaryImg = getPrimaryProductImage(p.images);
               return (
                 <tr key={p.id} className="transition hover:bg-[var(--surface-hover)]/45">
                   <td className="px-5 py-4">

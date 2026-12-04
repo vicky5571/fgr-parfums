@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import type { ProductImage } from '../../types/index.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { getPrimaryProductImageIndex } from '../../lib/image-order.ts';
 
 interface ProductGalleryProps {
   images?: ProductImage[];
@@ -12,7 +13,6 @@ interface ProductGalleryProps {
 
 export function ProductGallery({ images, productName }: ProductGalleryProps) {
   const { t } = useLanguage();
-  const [selectedIndex, setSelectedIndex] = useState(0);
 
   const displayImages = images && images.length > 0
     ? images
@@ -26,6 +26,8 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
           isPrimary: true,
         },
       ];
+
+  const [selectedIndex, setSelectedIndex] = useState(() => getPrimaryProductImageIndex(displayImages));
 
   const activeImage = displayImages[selectedIndex] || displayImages[0];
 

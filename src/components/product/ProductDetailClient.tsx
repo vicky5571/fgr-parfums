@@ -7,6 +7,7 @@ import { VariantSelector } from './VariantSelector.tsx';
 import { WhatsAppOrderButton } from './WhatsAppOrderButton.tsx';
 import { useCart } from '../../lib/cart-store.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { getPrimaryProductImage } from '../../lib/image-order.ts';
 import { WoodenBoxPackagingCard } from '../common/WoodenBoxPackagingCard.tsx';
 
 interface ProductDetailClientProps {
@@ -46,7 +47,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       sizeMl: selectedVariant.sizeMl,
       unitPrice: selectedVariant.price,
       quantity,
-      imageUrl: product.images?.[0]?.imageUrl,
+      imageUrl: getPrimaryProductImage(product.images)?.imageUrl,
       isPreOrder: selectedVariant.status === 'PRE_ORDER',
     });
 
