@@ -104,6 +104,9 @@ export interface AdminOpsMessages {
     draftBadge: string;
     editBtn: string;
     deleteBtn: string;
+    confirmDeleteBtn: string;
+    deleteFailed: string;
+    statusUpdateFailed: string;
     coverHeading: string;
     uploadFileLabel: string;
     urlFallbackLabel: string;

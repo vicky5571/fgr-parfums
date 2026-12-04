@@ -2,11 +2,19 @@
 
 import { revalidatePath, updateTag } from 'next/cache';
 import type { JournalArticle } from '../types/index.ts';
+import { isSupabaseConfigured } from '../lib/supabase/env.ts';
+import { resolveBackofficeActor } from '../lib/users-data.ts';
 import {
   mutateArticlePublishedStatus,
   saveArticleToDatabase,
   deleteArticleFromDatabase,
 } from '../lib/journal.ts';
+
+async function ensureJournalBackofficeAccess(): Promise<string | null> {
+  if (!isSupabaseConfigured()) return null;
+  const actor = await resolveBackofficeActor();
+  return actor ? null : 'Unauthorized backoffice session.';
+}
 
 function revalidateAllJournalPaths() {
   updateTag('journal');
@@ -29,6 +37,10 @@ export async function toggleArticlePublishedAction(
   id: string,
   isPublished: boolean
 ): Promise<{ success: boolean; error?: string }> {
+  const authError = await ensureJournalBackofficeAccess();
+  if (authError) {
+    return { success: false, error: authError };
+  }
   if (!id) {
     return { success: false, error: 'Article ID wajib diisi.' };
   }
@@ -49,6 +61,10 @@ export async function toggleArticlePublishedAction(
 export async function saveArticleAction(
   input: Partial<JournalArticle>
 ): Promise<{ success: boolean; data?: JournalArticle; error?: string }> {
+  const authError = await ensureJournalBackofficeAccess();
+  if (authError) {
+    return { success: false, error: authError };
+  }
   if (!input.title || !input.excerpt || !input.category) {
     return { success: false, error: 'Judul, ringkasan, dan kategori artikel wajib diisi.' };
   }
@@ -71,6 +87,10 @@ export async function saveArticleAction(
 export async function deleteArticleAction(
   id: string
 ): Promise<{ success: boolean; error?: string }> {
+  const authError = await ensureJournalBackofficeAccess();
+  if (authError) {
+    return { success: false, error: authError };
+  }
   if (!id) {
     return { success: false, error: 'Article ID wajib diisi.' };
   }

@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   formatArticleDate,
   formatArticleReadingTime,
@@ -147,4 +149,35 @@ test('formatArticleDate & formatArticleReadingTime: formats dates and reading du
   assert.equal(formatArticleDate('2026-03-14', 'id'), '14 Maret 2026');
   assert.equal(formatArticleReadingTime('4 min baca', 'en'), '4 min read');
   assert.equal(formatArticleReadingTime('4 min read', 'id'), '4 min baca');
+});
+
+test('deleteArticleFromDatabase: returns failure when target article ID does not exist', async () => {
+  const result = await deleteArticleFromDatabase('art-nonexistent-id');
+  assert.equal(result.success, false);
+  assert.ok(result.error && result.error.length > 0);
+});
+
+test('journal deletion contract: enforces backoffice auth, admin client, FK unlinking, row verification, and inline confirm UI', () => {
+  const actionsSrc = fs.readFileSync(path.join(process.cwd(), 'src/actions/journal.ts'), 'utf8');
+  assert.match(actionsSrc, /resolveBackofficeActor/);
+
+  const mutationsSrc = fs.readFileSync(path.join(process.cwd(), 'src/lib/journal-mutations.ts'), 'utf8');
+  assert.match(mutationsSrc, /createAdminClient/);
+  assert.match(mutationsSrc, /highlight_slots/);
+  assert.match(mutationsSrc, /olfactory_guide_settings/);
+  assert.match(mutationsSrc, /editorial_teasers_settings/);
+  assert.match(mutationsSrc, /\.delete\(\)\s*\.eq\('id',\s*id\)\s*\.select\('id'\)/);
+
+  const tableSrc = fs.readFileSync(
+    path.join(process.cwd(), 'src/components/admin/journal/JournalTable.tsx'),
+    'utf8'
+  );
+  const rowSrc = fs.readFileSync(
+    path.join(process.cwd(), 'src/components/admin/journal/JournalTableRow.tsx'),
+    'utf8'
+  );
+  assert.doesNotMatch(tableSrc, /\bconfirm\(/);
+  assert.doesNotMatch(rowSrc, /\bconfirm\(/);
+  assert.match(tableSrc, /role="alert"/);
+  assert.match(tableSrc, /router\.refresh\(\)/);
 });

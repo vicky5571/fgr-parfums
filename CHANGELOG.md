@@ -4,6 +4,11 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-04]
 ### Added & Changed
+- **Admin Journal Deletion Reliability (`JournalTable.tsx`, `JournalTableRow.tsx`, `actions/journal.ts`, `journal-mutations.ts`):**
+  - Enforced `resolveBackofficeActor()` authorization across all Server Actions in `src/actions/journal.ts` (`108` LOC).
+  - Updated `src/lib/journal-mutations.ts` (`198` LOC) to write with `createAdminClient()` when configured, unlink referencing showcase slots (`highlight_slots.journal_id`, `editorial_teasers_settings.featured_article_id`, `olfactory_guide_settings.slot_{1,2,3}_article_id`) before deleting, and check `.select('id')` row counts (plus offline missing-ID checks) so zero-row mutations never fail silently.
+  - Extracted `src/components/admin/journal/JournalTableRow.tsx` (`172` LOC) and updated `src/components/admin/journal/JournalTable.tsx` (`161` LOC) to replace suppressible `window.confirm()` dialogs with inline row confirmation buttons (`confirmDeleteBtn`/`cancelBtn` in `admin-ops-types.ts` & `admin-journal.ts`), contextual Guide/Teaser unlink warnings, `role="alert"` error feedback, and `router.refresh()`.
+  - Added regression and contract tests in `tests/journal.test.ts`.
 - **Olfactory Guide Brand Emblem (`OlfactoryGuideSection.tsx`):**
   - Replaced the decorative arc `<svg>` motif above `OLFACTORY GUIDE` in `src/components/home/OlfactoryGuideSection.tsx` with `/images/brand/fgr-logo.webp` via `next/image` inside an `aria-hidden="true"` `h-12 w-12` rounded badge matching `Header.tsx` (`object-cover object-[50%_52%] scale-[1.5]`), without `priority` below the fold.
   - Added regression assertions in `tests/guide.test.ts` verifying `Image` import, `/images/brand/fgr-logo.webp` source, and removal of `viewBox="0 0 120 68"` (`npm run drift:check` `0` drift, `174/174` tests passing, `build:check` exit `0`).
