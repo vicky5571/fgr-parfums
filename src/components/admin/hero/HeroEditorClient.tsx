@@ -9,7 +9,7 @@ import {
   type HeroActId,
   type HeroLocaleCopy,
 } from '../../../types/index.ts';
-import { buildDefaultHeroActs, cloneHeroAct, cloneLocaleCopy } from '../../../lib/hero-utils.ts';
+import { HERO_FIELD_LIMITS, buildDefaultHeroActs, cloneHeroAct, cloneLocaleCopy } from '../../../lib/hero-utils.ts';
 import { saveHeroActAction, translateHeroCopyAction } from '../../../actions/hero.ts';
 import { useLanguage } from '../../../lib/i18n/language-context.ts';
 import { HeroActionToolbar, type HeroStatusBannerState } from './HeroActionToolbar.tsx';
@@ -145,7 +145,9 @@ export function HeroEditorClient({ initialActs, initialActId = 1 }: HeroEditorCl
 
   const actDirty = isDirty(activeActId);
   const previewCopy = currentAct.locales[previewLang];
-  const nearLimit = previewCopy.title.length > 52 || previewCopy.body.length > 155;
+  const nearLimit =
+    previewCopy.title.length > 52 ||
+    previewCopy.body.length > Math.round(HERO_FIELD_LIMITS.body * 0.85);
 
   return (
     <div className="space-y-4">

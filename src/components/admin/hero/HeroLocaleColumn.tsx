@@ -107,7 +107,7 @@ export function HeroLocaleColumn({
             <span>{copy.body.length}/{HERO_FIELD_LIMITS.body}</span>
           </label>
           <textarea
-            rows={3}
+            rows={5}
             maxLength={HERO_FIELD_LIMITS.body}
             value={copy.body}
             onChange={(e) => onChangeField(lang, 'body', e.target.value)}

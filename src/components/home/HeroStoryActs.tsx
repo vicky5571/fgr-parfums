@@ -49,7 +49,7 @@ export function HeroStoryActs({
             tone="hero"
           />
         </div>
-        <p className="hero-body-copy mt-6 font-sans text-base sm:text-lg text-white/80 max-w-lg leading-relaxed font-light">
+        <p className="hero-body-copy mt-6 font-sans text-base sm:text-lg text-white/80 max-w-xl leading-relaxed font-light">
           {act1.body}
         </p>
         <div className="hero-cta-row mt-10 flex flex-wrap items-center gap-4">
@@ -83,7 +83,7 @@ export function HeroStoryActs({
         <span className="mt-2 font-mono text-xs uppercase tracking-widest text-white/70">
           {act2.spec}
         </span>
-        <p className="hero-body-copy mt-6 font-sans text-base sm:text-lg text-white/80 max-w-md leading-relaxed font-light">
+        <p className="hero-body-copy mt-6 font-sans text-base sm:text-lg text-white/80 max-w-xl leading-relaxed font-light">
           {act2.body}
         </p>
         <div className="hero-cta-row mt-10 flex flex-wrap items-center gap-4">

@@ -43,8 +43,27 @@ test('sanitizeHeroHref: allows safe internal paths and rejects open redirects or
 });
 
 test('normalizeHeroActUpdateInput: rejects out-of-range lengths, bad routes, or invalid Act 3 rows', () => {
+  assert.equal(HERO_FIELD_LIMITS.body, 800);
   const defaults = buildDefaultHeroActs();
   const tooLongTitle = 'A'.repeat(HERO_FIELD_LIMITS.title + 1);
+  const validLongBody = 'B'.repeat(800);
+  const tooLongBody = 'B'.repeat(801);
+
+  const okLongBody = normalizeHeroActUpdateInput({
+    id: 1,
+    locales: { ...defaults[0].locales, en: { ...defaults[0].locales.en, body: validLongBody } },
+    primaryCtaHref: '/catalog',
+    secondaryCtaHref: '',
+  });
+  assert.equal(okLongBody.valid, true);
+
+  const badBody = normalizeHeroActUpdateInput({
+    id: 1,
+    locales: { ...defaults[0].locales, en: { ...defaults[0].locales.en, body: tooLongBody } },
+    primaryCtaHref: '/catalog',
+    secondaryCtaHref: '',
+  });
+  assert.equal(badBody.valid, false);
 
   const badTitle = normalizeHeroActUpdateInput({
     id: 1,
@@ -150,6 +169,29 @@ test('translateHeroCopyWithMyMemory: translates active Act fields, decodes entit
   assert.equal(res.translated?.title, 'Evening warmth & glow');
   assert.equal(res.translated?.body, "Crafted from sandalwood's heart.");
   assert.equal(res.translated?.eyebrow, '');
+
+  const longParagraph = `${'Aroma cendana klasik dari Solo yang diracik perlahan. '.repeat(8)}Setiap tetesnya merangkum warisan botani Nusantara.`.trim();
+  const chunkQueries: string[] = [];
+  const chunkFetch: typeof fetch = async (input) => {
+    const q = new URL(String(input)).searchParams.get('q') || '';
+    chunkQueries.push(q);
+    return new Response(
+      JSON.stringify({ responseStatus: 200, responseData: { translatedText: `TR(${q})` } }),
+      { status: 200 }
+    );
+  };
+  const chunkRes = await translateHeroCopyWithMyMemory(
+    {
+      actId: 1,
+      from: 'id',
+      to: 'en',
+      copy: { ...source, title: '', primaryCtaLabel: '', body: longParagraph },
+    },
+    chunkFetch
+  );
+  assert.equal(chunkRes.success, true);
+  assert.ok(chunkQueries.length >= 2, 'Long >450-char narrative body must split into multiple MyMemory queries');
+  assert.ok(chunkQueries.every((q) => q.length <= 450), 'Each MyMemory query chunk must stay <= 450 chars');
 });
 
 test('translateHeroCopyWithMyMemory: fails cleanly on MYMEMORY WARNING quota strings, 429, and timeouts', async () => {

@@ -61,7 +61,7 @@ export interface HeroLocaleCopy {
   eyebrow: string;           // Used on Act 2 (<= 40 chars)
   title: string;             // Required on Acts 1, 2, 3 (<= 65 chars)
   spec: string;              // Used on Act 2 (<= 45 chars)
-  body: string;              // Required on Acts 1, 2 (<= 180 chars)
+  body: string;              // Required on Acts 1, 2 (<= 800 chars; amended 2026-12-04)
   primaryCtaLabel: string;   // Required on Acts 1, 2, 3 (<= 32 chars)
   secondaryCtaLabel: string; // Required on Act 3 (<= 32 chars)
   pyramidNotes: HeroPyramidRow[]; // Fixed 3 rows on Act 3 (level <= 16, notes <= 48 each)
@@ -109,7 +109,7 @@ export interface HeroTranslateResult {
 - `eyebrow`: max `40` chars (required on Act `2`; coerced `''` on Acts `1`, `3`).
 - `title`: max `65` chars (required non-empty on all Acts `1`, `2`, `3`).
 - `spec`: max `45` chars (required on Act `2`; coerced `''` on Acts `1`, `3`).
-- `body`: max `180` chars (required non-empty on Acts `1`, `2`; coerced `''` on Act `3`).
+- `body`: max `800` chars (amended `2026-12-04` from `180`; required non-empty on Acts `1`, `2`; coerced `''` on Act `3`).
 - `primaryCtaLabel`: max `32` chars (required non-empty on all Acts `1`, `2`, `3`).
 - `secondaryCtaLabel`: max `32` chars (required non-empty on Act `3`; coerced `''` on Acts `1`, `2`).
 - `pyramidNotes`: strictly `3` rows on Act `3` (`row.level` `1..16` chars, `row.notes` `1..48` chars); empty `[]` on Acts `1`, `2`.
@@ -191,7 +191,7 @@ COMMIT;
 ### 4.2 Zero-Key MyMemory Translation Helper (`src/lib/hero-translate.ts`, `< 135` LOC)
 - **`translateHeroCopyWithMyMemory(input: HeroTranslateInput, fetcher?: typeof fetch): Promise<HeroTranslateResult>`**
   - Validates `from !== to` and extracts active translatable strings for `actId` (`title`, `primaryCtaLabel`, plus Act 2 `eyebrow`/`spec`/`body`, Act 1 `body`, Act 3 `secondaryCtaLabel` + `pyramidNotes[].level` & `.notes`). Empty strings stay `''` without querying.
-  - Queries `https://api.mymemory.translated.net/get?q=<encoded>&langpair=<from>|<to>` with `AbortSignal.timeout(6000)` per non-empty field (all fields are `<= 180` chars, well below MyMemory's `500`-char GET limit; capped sequential/grouped promises with fail-fast on `429` or `MYMEMORY WARNING`).
+  - Queries `https://api.mymemory.translated.net/get?q=<encoded>&langpair=<from>|<to>` with `AbortSignal.timeout(6000)` per non-empty field (automatically chunked cleanly at `<= 450` chars/segment via `splitTranslationChunks` so `800`-char narrative copy never exceeds MyMemory's `500`-char GET limit; capped sequential promises with fail-fast on `429` or `MYMEMORY WARNING`).
   - **MyMemory Quota/Error Guards:** Rejects HTTP `!= 200`, `json.responseStatus && Number(json.responseStatus) !== 200`, empty strings, or any string containing `'MYMEMORY WARNING'` (case-insensitive), returning `{ success: false, rateLimited: true, error }`.
   - Truncates/clamps translated string cleanly only if needed? **No — leaves full returned string in draft state so `maxLength` UI pill / validation highlights it cleanly if slightly over limit, allowing human editing** (or safely trims `translate` whitespace + decodes basic HTML entities `&amp;` / `&#39;` / `&quot;`).
 

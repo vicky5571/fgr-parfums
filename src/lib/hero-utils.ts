@@ -10,7 +10,7 @@ export const HERO_FIELD_LIMITS = {
   eyebrow: 40,
   title: 65,
   spec: 45,
-  body: 180,
+  body: 800,
   ctaLabel: 32,
   pyramidLevel: 16,
   pyramidNotes: 48,

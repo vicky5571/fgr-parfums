@@ -68,7 +68,7 @@ export function HeroLivePreview({
           </div>
         </div>
 
-        <div className="relative z-10 my-auto py-7 max-w-md space-y-3">
+        <div className="relative z-10 my-auto py-7 max-w-lg space-y-3">
           {act.id === 2 && (
             <span className="block font-mono text-[10px] uppercase tracking-[0.25em] text-white/65">
               {copy.eyebrow}

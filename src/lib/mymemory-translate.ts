@@ -2,6 +2,30 @@ import type { AppLanguage } from '../types/index.ts';
 
 const MYMEMORY_ENDPOINT = 'https://api.mymemory.translated.net/get';
 const MYMEMORY_TIMEOUT_MS = 6000;
+const MYMEMORY_SAFE_CHUNK_CHARS = 450;
+
+/**
+ * Splits long prose cleanly on sentence or word boundaries so every MyMemory GET
+ * request stays safely below its 500-character query limit.
+ */
+export function splitTranslationChunks(text: string, maxChars = MYMEMORY_SAFE_CHUNK_CHARS): string[] {
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+  if (trimmed.length <= maxChars) return [trimmed];
+
+  const chunks: string[] = [];
+  let rest = trimmed;
+  while (rest.length > maxChars) {
+    const windowSlice = rest.slice(0, maxChars);
+    const sentenceCut = Math.max(windowSlice.lastIndexOf('. '), windowSlice.lastIndexOf('! '), windowSlice.lastIndexOf('? '), windowSlice.lastIndexOf('\n'));
+    const spaceCut = windowSlice.lastIndexOf(' ');
+    const cutAt = sentenceCut > Math.floor(maxChars * 0.4) ? sentenceCut + 1 : spaceCut > 0 ? spaceCut : maxChars;
+    chunks.push(rest.slice(0, cutAt).trim());
+    rest = rest.slice(cutAt).trim();
+  }
+  if (rest) chunks.push(rest);
+  return chunks.filter(Boolean);
+}
 
 export type SegmentTranslateResult =
   | { ok: true; value: string }
@@ -23,19 +47,12 @@ export function isQuotaWarning(text: string, status: number, responseStatus?: nu
   return /MYMEMORY\s+WARNING/i.test(text);
 }
 
-/**
- * Translates a single non-empty segment using MyMemory's key-less public endpoint
- * with entity decoding, 6s timeout, and quota/429 protection.
- */
-export async function translateSegmentWithMyMemory(
-  text: string,
+async function translateSingleChunkWithMyMemory(
+  cleanSource: string,
   from: AppLanguage,
   to: AppLanguage,
-  fetcher: typeof fetch = fetch
+  fetcher: typeof fetch
 ): Promise<SegmentTranslateResult> {
-  const cleanSource = text.trim();
-  if (!cleanSource) return { ok: true, value: '' };
-
   const url = `${MYMEMORY_ENDPOINT}?q=${encodeURIComponent(cleanSource)}&langpair=${from}|${to}`;
   try {
     const res = await fetcher(url, {
@@ -89,4 +106,26 @@ export async function translateSegmentWithMyMemory(
       error: 'Translation request timed out or could not reach MyMemory. Your text was kept safely.',
     };
   }
+}
+
+/**
+ * Translates text (automatically chunking prose > 450 chars) via MyMemory's
+ * key-less public endpoint with entity decoding, 6s timeout, and quota guards.
+ */
+export async function translateSegmentWithMyMemory(
+  text: string,
+  from: AppLanguage,
+  to: AppLanguage,
+  fetcher: typeof fetch = fetch
+): Promise<SegmentTranslateResult> {
+  const chunks = splitTranslationChunks(text);
+  if (chunks.length === 0) return { ok: true, value: '' };
+
+  const translatedParts: string[] = [];
+  for (const chunk of chunks) {
+    const res = await translateSingleChunkWithMyMemory(chunk, from, to, fetcher);
+    if (!res.ok) return res;
+    translatedParts.push(res.value);
+  }
+  return { ok: true, value: translatedParts.join(' ') };
 }
