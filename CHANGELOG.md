@@ -4,6 +4,13 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-04]
 ### Added & Changed
+- **Olfactory Guide Brand Emblem (`OlfactoryGuideSection.tsx`):**
+  - Replaced the decorative arc `<svg>` motif above `OLFACTORY GUIDE` in `src/components/home/OlfactoryGuideSection.tsx` with `/images/brand/fgr-logo.webp` via `next/image` inside an `aria-hidden="true"` `h-12 w-12` rounded badge matching `Header.tsx` (`object-cover object-[50%_52%] scale-[1.5]`), without `priority` below the fold.
+  - Added regression assertions in `tests/guide.test.ts` verifying `Image` import, `/images/brand/fgr-logo.webp` source, and removal of `viewBox="0 0 120 68"` (`npm run drift:check` `0` drift, `174/174` tests passing, `build:check` exit `0`).
+- **Hero Narrative Body Limit Expansion (`180` → `800` Chars, `ADR-0047` Update):**
+  - Increased `HERO_FIELD_LIMITS.body` from `180` to `800` characters in `src/lib/hero-utils.ts` and updated `nearLimit` threshold (`> 85%` / `680` chars) in `HeroEditorClient.tsx`, textarea `rows={5}` in `HeroLocaleColumn.tsx`, and copy measure (`max-w-xl` / `max-w-lg`) in `HeroStoryActs.tsx` & `HeroLivePreview.tsx`.
+  - Added sentence/word-aware `splitTranslationChunks` (`<= 450` chars/request) in `src/lib/mymemory-translate.ts` so Auto-Translate handles full `800`-character narrative copy without hitting MyMemory's `500`-char query cap.
+  - Added unit coverage in `tests/hero.test.ts` and updated `docs/adr/0047-editable-bilingual-hero-admin.md` & `docs/superpowers/specs/2026-11-30-editable-bilingual-hero-design.md`.
 - **Admin Catalog Product Deletion Reliability & SQL Seed Re-Insertion Guard:**
   - Enforced `resolveBackofficeActor()` authorization across all Server Actions in `src/actions/catalog.ts` (`140` LOC).
   - Updated `src/lib/catalog-mutations.ts` (`249` LOC) to write with `createAdminClient()` when configured, unlink referencing `highlight_slots` (`product_id: null, is_enabled: false`) before deleting products, and verify `.select('id')` row counts so silent zero-row deletions/updates fail explicitly.

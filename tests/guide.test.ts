@@ -244,6 +244,9 @@ test('OlfactoryGuideSection & structural invariants: wires config copy, hides em
   assert.match(sectionSrc, /<AdminQuickEditButton/);
   assert.match(sectionSrc, /href="\/admin\/guide"/);
   assert.match(sectionSrc, /variant="section"/);
+  assert.match(sectionSrc, /import Image from 'next\/image';/);
+  assert.match(sectionSrc, /src="\/images\/brand\/fgr-logo\.webp"/);
+  assert.doesNotMatch(sectionSrc, /viewBox="0 0 120 68"/);
 
   const pageSrc = fs.readFileSync(path.join(process.cwd(), 'src/app/(storefront)/page.tsx'), 'utf8');
   assert.match(pageSrc, /getCachedOlfactoryGuideConfig/);
