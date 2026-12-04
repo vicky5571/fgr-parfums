@@ -181,3 +181,25 @@ test('useCart preserves SSR snapshot safety without per-mount useState flicker a
   const pendingSource = readRepoFile('src/components/common/NavLinkPending.tsx');
   assert.match(pendingSource, /variant === 'ring'/);
 });
+
+test('ADR-0065 WoodenBoxPackagingCard primitive is shared across bespoke, catalog PDP, modal, and cart', () => {
+  const cardSource = readRepoFile('src/components/common/WoodenBoxPackagingCard.tsx');
+  const lineCount = cardSource.trimEnd().split(/\r?\n/).length;
+  assert.ok(lineCount < 80, `WoodenBoxPackagingCard.tsx expected < 80 LOC, got ${lineCount}`);
+  assert.match(cardSource, /\/images\/brand\/packaging\.webp/);
+  assert.doesNotMatch(cardSource, /[\u{1F300}-\u{1FAFF}]/u);
+
+  const reviewSource = readRepoFile('src/components/bespoke/ReviewStep.tsx');
+  assert.match(reviewSource, /<WoodenBoxPackagingCard[\s\S]*?variant="showcase"/);
+
+  const pdpSource = readRepoFile('src/components/product/ProductDetailClient.tsx');
+  assert.match(pdpSource, /<WoodenBoxPackagingCard\s+variant="compact"\s*\/>/);
+
+  const cartSummarySource = readRepoFile('src/components/cart/CartSummaryCard.tsx');
+  assert.match(cartSummarySource, /<WoodenBoxPackagingCard\s+variant="compact"\s*\/>/);
+  assert.match(cartSummarySource, /t\.common\.packaging\.complimentaryLabel/);
+
+  const modalSource = readRepoFile('src/components/product/DirectOrderModal.tsx');
+  assert.match(modalSource, /t\.common\.packaging\.title/);
+  assert.match(modalSource, /t\.common\.packaging\.includedBadge/);
+});

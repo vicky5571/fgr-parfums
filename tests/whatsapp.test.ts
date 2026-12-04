@@ -34,6 +34,7 @@ test('generateWhatsAppOrderText: creates properly structured order message', () 
   assert.ok(text.includes('• Produk: Santal Royal'));
   assert.ok(text.includes('• Varian: 50ml'));
   assert.ok(text.includes('• Jumlah: 1 botol'));
+  assert.ok(text.includes('• Kemasan: Wooden Box Packaging (Termasuk)'));
   assert.ok(text.includes('• Nama: Budi Pratama'));
   assert.ok(text.includes('• Alamat Pengiriman: Jl. Sudirman No. 45, Jakarta Selatan'));
   assert.ok(text.includes('• Catatan Tambahan: Kirim pagi hari'));
@@ -139,6 +140,7 @@ test('generateMultiItemWhatsAppOrderText: creates itemized list with subtotal an
   assert.ok(text.includes('Halo FGR Parfums, saya ingin memesan:'));
   assert.ok(text.includes(`1. Santal Royal · 50ml (2x) — ${formatRupiah(578000)}`));
   assert.ok(text.includes(`2. Solivagant · 30ml (1x) — ${formatRupiah(199000)} [PRE-ORDER]`));
+  assert.ok(text.includes('Kemasan: Wooden Box Packaging (Termasuk)'));
   assert.ok(text.includes(`Total (3 botol): ${formatRupiah(777000)}`));
   assert.ok(text.includes('Nama: Aditya Pratama'));
   assert.ok(text.includes('Alamat Pengiriman: Jl. Senopati No. 12, Jakarta'));

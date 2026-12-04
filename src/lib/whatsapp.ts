@@ -53,6 +53,7 @@ export function generateWhatsAppOrderText(
 • Produk: ${payload.productName}
 • Varian: ${payload.variantName}
 • Jumlah: ${payload.qty} botol
+• Kemasan: Wooden Box Packaging (Termasuk)
 • Harga: ${priceFormatted}${statusNote}
 
 *Data Pembeli:*
@@ -117,6 +118,7 @@ export function generateMultiItemWhatsAppOrderText(
     text += `${index + 1}. ${item.productName} · ${sizeStr} (${item.quantity}x) — ${formatRupiah(lineTotal)}${poTag}\n`;
   });
 
+  text += `\nKemasan: Wooden Box Packaging (Termasuk)`;
   text += `\nTotal (${totalBottles} botol): ${formatRupiah(subtotal)}`;
 
   if (payload.customerName?.trim()) text += `\n\nNama: ${payload.customerName.trim()}`;

@@ -141,6 +141,10 @@ test('i18n dictionary: enforces deep structural parity across all storefront and
   assert.equal(idDict.home.manifesto.quoteLine2, 'Ia menyatu dalam keheningan, menghangat bersama kulit,');
   assert.equal(enDict.home.manifesto.quoteLine3, 'and leaves an impression not easily forgotten.\u201d');
   assert.equal(idDict.home.manifesto.quoteLine3, 'dan meninggalkan jejak yang tak mudah dilupakan.\u201d');
+  assert.equal(enDict.common.packaging.title, 'Wooden Box Packaging');
+  assert.equal(idDict.common.packaging.title, 'Wooden Box Packaging');
+  assert.equal(enDict.common.packaging.includedBadge, 'Included');
+  assert.equal(idDict.common.packaging.includedBadge, 'Termasuk');
 });
 
 test('i18n formatters: note usage summary formats in both en and id', () => {

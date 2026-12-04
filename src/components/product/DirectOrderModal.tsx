@@ -104,20 +104,28 @@ export function DirectOrderModal({
         </div>
 
         {/* Selected Order Pill */}
-        <div className="my-4 flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-xs">
-          <div className="min-w-0">
-            <p className="truncate font-serif text-sm text-[var(--ink)]">
-              {quantity}x {productName} &middot; {variantName}
-            </p>
-            {isPreOrder && (
-              <span className="mt-1 inline-block rounded-full border border-amber-500/40 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-amber-500">
-                {m.preOrderBadge(preOrderLeadTime)}
-              </span>
-            )}
+        <div className="my-4 space-y-2.5 rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-xs">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate font-serif text-sm text-[var(--ink)]">
+                {quantity}x {productName} &middot; {variantName}
+              </p>
+              {isPreOrder && (
+                <span className="mt-1 inline-block rounded-full border border-amber-500/40 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-amber-500">
+                  {m.preOrderBadge(preOrderLeadTime)}
+                </span>
+              )}
+            </div>
+            <span className="shrink-0 font-mono text-sm font-semibold text-[var(--accent)]">
+              {formatRupiah(totalPrice)}
+            </span>
           </div>
-          <span className="shrink-0 font-mono text-sm font-semibold text-[var(--accent)]">
-            {formatRupiah(totalPrice)}
-          </span>
+          <div className="flex items-center justify-between gap-2 border-t border-[var(--line)]/70 pt-2 font-mono text-[10px]">
+            <span className="text-[var(--muted)]">{t.common.packaging.title}</span>
+            <span className="text-[var(--gold-strong)] uppercase tracking-wider">
+              {t.common.packaging.includedBadge}
+            </span>
+          </div>
         </div>
 
         <RecipientDetailsForm

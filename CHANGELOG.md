@@ -4,6 +4,13 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-04]
 ### Added & Changed
+- **Shared Wooden Box Packaging Primitive & Checkout Transparency Across Catalog and Cart (`ADR-0065`, Option 1):**
+  - Added shared EN/ID `packaging` dictionary slice (`label`, `title`, `description`, `imageAlt`, `includedBadge`, `complimentaryLabel`) in `src/lib/i18n/common.ts` (`179` LOC).
+  - Updated `generateWhatsAppOrderText` (`• Kemasan: Wooden Box Packaging (Termasuk)`) and `generateMultiItemWhatsAppOrderText` (`Kemasan: Wooden Box Packaging (Termasuk)`) in `src/lib/whatsapp.ts` (`196` LOC), keeping `retailOrderClosing` at the tail and auto-propagating to `/admin/settings` preview.
+  - Extracted reusable `src/components/common/WoodenBoxPackagingCard.tsx` (`77` LOC, `showcase` & `compact` variants wrapping `/images/brand/packaging.webp`) and refactored `src/components/bespoke/ReviewStep.tsx` (`226 -> 204` LOC) to reuse `variant="showcase"` while retaining bespoke's formula-certificate phrasing via props.
+  - Wired `<WoodenBoxPackagingCard variant="compact" />` into `src/components/product/ProductDetailClient.tsx` (`161` LOC) and `src/components/cart/CartSummaryCard.tsx` (`115` LOC) alongside a complimentary breakdown row, and added an inline `Wooden Box Packaging · Included/Termasuk` summary footer inside `src/components/product/DirectOrderModal.tsx` (`169` LOC).
+  - Extended `tests/whatsapp.test.ts`, `tests/i18n.test.ts`, and `tests/cart.test.ts` with WhatsApp payload, bilingual dictionary, and shared-component contract assertions.
+  - Spec: `docs/superpowers/specs/2026-12-04-shared-wooden-box-packaging-across-catalog-and-cart-design.md`, Plan: `docs/superpowers/plans/2026-12-04-shared-wooden-box-packaging-across-catalog-and-cart.md`, Refs: `ADR-0065`.
 - **Brand Manifesto Scroll Illumination Timing (`globals.css`, `BrandManifesto.tsx`):**
   - Shifted `manifesto-line-1..3` (`4%–38%`) and `manifesto-line-3-gold` (`28%–44%`) CSS Scroll-Driven keyframes (plus matching rAF fallback math `(next - 0.28) / 0.16` in `BrandManifesto.tsx`) earlier into the entry-to-center reading window so line 3 illuminates gold well before reaching the viewport header.
   - Updated `docs/superpowers/specs/2026-11-23-hybrid-kinetic-parallax-manifesto-design.md` and added regression checks in `tests/mobile-nav.test.ts`.

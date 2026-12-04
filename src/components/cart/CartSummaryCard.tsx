@@ -12,6 +12,7 @@ import {
 import { RecipientDetailsForm } from '../common/RecipientDetailsForm.tsx';
 import { useAccountRecipientPrefill } from '../common/useAccountRecipientPrefill.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { WoodenBoxPackagingCard } from '../common/WoodenBoxPackagingCard.tsx';
 
 interface CartSummaryCardProps {
   items: CartItem[];
@@ -59,11 +60,17 @@ export function CartSummaryCard({
           <span>{c.shippingLabel}</span>
           <span className="text-[var(--ink)] italic text-[11px]">{c.shippingValue}</span>
         </div>
+        <div className="flex justify-between gap-2 text-[var(--muted)]">
+          <span>{t.common.packaging.title}</span>
+          <span className="text-[var(--gold-strong)]">{t.common.packaging.complimentaryLabel}</span>
+        </div>
         <div className="flex justify-between text-sm font-semibold pt-2 border-t border-[var(--line)]">
           <span className="text-[var(--ink)]">{c.subtotalLabel}</span>
           <span className="text-[var(--accent)] text-base">{formatRupiah(subtotal)}</span>
         </div>
       </div>
+
+      <WoodenBoxPackagingCard variant="compact" />
 
       {/* Customer Shipping Information */}
       <RecipientDetailsForm

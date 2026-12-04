@@ -7,6 +7,7 @@ import { VariantSelector } from './VariantSelector.tsx';
 import { WhatsAppOrderButton } from './WhatsAppOrderButton.tsx';
 import { useCart } from '../../lib/cart-store.ts';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
+import { WoodenBoxPackagingCard } from '../common/WoodenBoxPackagingCard.tsx';
 
 interface ProductDetailClientProps {
   product: Product;
@@ -101,6 +102,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             +
           </button>
         </div>
+      </div>
+
+      {/* Included Packaging */}
+      <div className="border-b border-[var(--line)] py-4">
+        <WoodenBoxPackagingCard variant="compact" />
       </div>
 
       {/* Dual CTAs */}

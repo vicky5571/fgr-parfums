@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import type {
   BespokeFormula,
   BespokePriceBreakdown,
@@ -10,6 +9,7 @@ import type {
 import { formatRupiah } from '../../lib/formatters.ts';
 import { useRecipientValidation } from '../../lib/recipient-store.ts';
 import { RecipientDetailsForm } from '../common/RecipientDetailsForm.tsx';
+import { WoodenBoxPackagingCard } from '../common/WoodenBoxPackagingCard.tsx';
 import { useLanguage } from '../../lib/i18n/language-context.ts';
 import { SaveBespokeFormulaButton } from './SaveBespokeFormulaButton.tsx';
 
@@ -63,35 +63,13 @@ export function ReviewStep({
       </div>
 
       {/* Packaging Showcase */}
-      <div className="space-y-3">
-        <span className="block font-mono text-[11px] uppercase tracking-wider text-[var(--ink)]/80">
-          {rv.packagingLabel}
-        </span>
-        <div className="flex flex-col gap-4 rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-3.5 sm:flex-row sm:items-center">
-          <div className="relative aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-lg border border-[var(--line)]/80 bg-[var(--bg)] sm:w-24">
-            <Image
-              src="/images/brand/packaging.webp"
-              alt={rv.woodenBoxAlt}
-              fill
-              sizes="(min-width: 640px) 96px, 80px"
-              className="object-cover"
-            />
-          </div>
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-serif text-sm font-medium text-[var(--ink)]">
-                {rv.woodenBoxTitle}
-              </span>
-              <span className="rounded-full border border-[var(--gold)]/30 bg-[var(--gold-soft)] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--gold-strong)]">
-                {rv.includedBadge}
-              </span>
-            </div>
-            <p className="text-xs leading-relaxed text-[var(--muted)]">
-              {rv.woodenBoxDesc}
-            </p>
-          </div>
-        </div>
-      </div>
+      <WoodenBoxPackagingCard
+        variant="showcase"
+        label={rv.packagingLabel}
+        description={rv.woodenBoxDesc}
+        imageAlt={rv.woodenBoxAlt}
+        badge={rv.includedBadge}
+      />
 
       {/* Recipe Details Card */}
       <div className="rounded-lg border border-[var(--line)] bg-[var(--bg)] p-4 space-y-3">

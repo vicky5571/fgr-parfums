@@ -24,6 +24,14 @@ export interface CommonMessages {
   tickerAria: string;
   tickerText: string;
   footerRights: string;
+  packaging: {
+    label: string;
+    title: string;
+    description: string;
+    imageAlt: string;
+    includedBadge: string;
+    complimentaryLabel: string;
+  };
   recipient: {
     customerNameLabel: string;
     customerNamePlaceholder: string;
@@ -67,6 +75,14 @@ export const COMMON_DICTIONARY: Record<AppLanguage, CommonMessages> = {
     tickerText:
       'FGR PARFUMS · INDONESIAN HAUTE PERFUMERY · CRAFTED WITH BOTANICAL PRECISION · DIRECT ORDER VIA WHATSAPP · ',
     footerRights: '© 2026 FGR Parfums. All rights reserved. Authentic Haute Perfumery.',
+    packaging: {
+      label: 'Packaging',
+      title: 'Wooden Box Packaging',
+      description: 'Handcrafted wooden keepsake box finished with the crimson FGR wax emblem seal.',
+      imageAlt: 'FGR Parfums Wooden Box Packaging with crimson wax emblem seal',
+      includedBadge: 'Included',
+      complimentaryLabel: 'Included (Complimentary)',
+    },
     recipient: {
       customerNameLabel: 'Orderer Name',
       customerNamePlaceholder: 'Example: Aditya Pratama',
@@ -122,6 +138,14 @@ export const COMMON_DICTIONARY: Record<AppLanguage, CommonMessages> = {
     tickerText:
       'FGR PARFUMS · INDONESIAN HAUTE PERFUMERY · RACIKAN BOTANI PRESISI · PESAN LANGSUNG VIA WHATSAPP · ',
     footerRights: '© 2026 FGR Parfums. All rights reserved. Authentic Haute Perfumery.',
+    packaging: {
+      label: 'Kemasan',
+      title: 'Wooden Box Packaging',
+      description: 'Kotak kayu eksklusif buatan tangan dengan segel lilin emblem merah khas FGR Atelier.',
+      imageAlt: 'Kemasan Wooden Box Packaging FGR Parfums dengan segel lilin merah',
+      includedBadge: 'Termasuk',
+      complimentaryLabel: 'Termasuk (Gratis)',
+    },
     recipient: {
       customerNameLabel: 'Nama Pemesan',
       customerNamePlaceholder: 'Contoh: Aditya Pratama',
