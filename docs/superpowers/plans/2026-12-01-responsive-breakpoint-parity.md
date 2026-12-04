@@ -64,14 +64,14 @@
 - [x] Export `viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' }` in `src/app/layout.tsx`.
 - [x] Add WCAG 1.4.4 fluid `clamp()` typography utilities (`.type-hero-act1`, `.type-hero-act2`, `.type-page-display`, `.type-section-display`) with `overflow-wrap: anywhere` in `src/app/globals.css`.
 - [x] Add `@media (pointer: coarse)` `.touch-target` extended hit-box CSS, `.safe-top` / `.safe-bottom` utilities, and `html { scroll-padding-top: 5.5rem }` in `src/app/globals.css`.
-- [x] Parameterize `BrandManifesto` keyframe vertical travel via `--manifesto-travel` (`14px` `< 1024px` -> `38vh` `>= 1024px`) and add `@media (max-height: 580px)` landscape compaction classes (`.hero-stage-shell`, `.story-stage-compact`) in `src/app/globals.css`.
+- [x] Parameterize `BrandManifesto` corner marginalia vertical travel via `--manifesto-meta-travel` (`12px` `< 1024px` -> `30px` `>= 1024px`) and add `@media (max-height: 580px)` landscape compaction classes (`.hero-stage-shell`, `.story-stage-compact`) in `src/app/globals.css` *(Amended `2026-12-04`: `--manifesto-travel` removed with floating cards)*.
 - **Verification Gate 1:** `npm run build:check` (`0` errors) and `npm run drift:check` (`✅ No drift detected`).
 
 ### Phase 2: Storefront Chrome & Homepage Scroll Parity
 - [x] Update `AdminNavButton.tsx` (`hidden md:inline-flex` inline bar) and `Header.tsx` (`md:gap-5 lg:gap-8` nav spacing, `.safe-top`, scrollable drawer `max-h-[calc(100dvh-4rem)] safe-bottom`).
 - [x] Add `.touch-target` on `LanguageSwitcher.tsx` and `ThemeSwitcher.tsx`.
 - [x] Update `VideoStoryHero.tsx` with `.hero-stage-shell`, `.type-hero-act1`, `.type-hero-act2`, and wrapping Act 3 pyramid rows (`<= 246 LOC`).
-- [x] Update `BrandManifesto.tsx` so `card1`, `card2`, `metaLeft`, and `metaRight` render across all breakpoints with bounded `< lg` flow containers (`lg:contents`) + `travelDist` breakpoint cap (`14px` vs `sectionHeight * 0.45`).
+- [x] Update `BrandManifesto.tsx` so `metaLeft` and `metaRight` render inside bounded `hidden md:grid lg:contents` tracks + `metaDist` breakpoint cap *(Amended `2026-12-04`: `card1` & `card2` floating cards and `travelDist` removed per `ADR-0023` amendment)*.
 - [x] Update `HighlightSlideStage.tsx` (`.type-page-display`, balanced stage padding/min-height) and `HighlightControls.tsx` (`grid-cols-2 lg:grid-cols-4`, `.touch-target`).
 - **Verification Gate 2:** `npm run drift:check` + `npm run build:check` + `/` breakpoint inspection (`320px`, `375px`, `667×375`, `768px`, `1024px`, `1440px`).
 

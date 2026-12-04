@@ -27,7 +27,7 @@ Format penamaan: `NNNN-<slug>.md`.
 | [0020](0020-catalog-instant-search-and-multimodal-filtering.md) | Catalog Instant Search and Multi-Modal Filtering Architecture | Accepted |
 | [0021](0021-dynamic-multicategory-and-fragrance-notes-crud-architecture.md) | Dynamic Multi-Category and Fragrance Notes CRUD Architecture | Superseded in Part (Notes CRUD Accepted) |
 | [0022](0022-accessible-atelier-custom-select-dropdown-component.md) | Accessible Atelier Custom Select Dropdown Component | Accepted |
-| [0023](0023-hybrid-kinetic-parallax-brand-manifesto.md) | Hybrid Kinetic Parallax Brand Manifesto Architecture | Accepted |
+| [0023](0023-hybrid-kinetic-parallax-brand-manifesto.md) | Hybrid Kinetic Parallax Brand Manifesto Architecture | Accepted (Amended 2026-12-04 — Cards Removed) |
 | [0024](0024-taxonomy-nomenclature-unification-and-gender-schema-refactor.md) | Taxonomy Nomenclature Unification and Full-Stack Gender Schema Refactor | Accepted |
 | [0025](0025-interactive-bespoke-custom-fragrance-formulation-architecture.md) | Interactive Bespoke Custom Fragrance Formulation Architecture | Accepted |
 | [0026](0026-stratified-compounding-liquid-animation-architecture.md) | Stratified Compounding Liquid Animation Architecture | Accepted |

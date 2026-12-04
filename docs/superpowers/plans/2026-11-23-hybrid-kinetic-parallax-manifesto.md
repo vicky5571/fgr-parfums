@@ -1,6 +1,6 @@
 # Implementation Plan: Multi-Planar Hybrid Kinetic Parallax Brand Manifesto
 
-- **Status:** Complete
+- **Status:** Complete (Amended 2026-12-04)
 - **Date:** 2026-11-23
 - **Author:** Antigravity AI
 - **Related ADR:** [ADR-0023: Multi-Planar Kinetic Parallax Brand Manifesto Architecture](../../adr/0023-hybrid-kinetic-parallax-brand-manifesto.md)
@@ -15,7 +15,7 @@ This plan details the phased execution sequence for upgrading `src/components/ho
 ### File Manifest & LOC Budget
 | File Path | Action | Role | Estimated LOC | Actual LOC | Invariant Limit |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `src/components/home/BrandManifesto.tsx` | Modify | Multi-planar kinetic scrollytelling manifesto component | ~205 LOC | 200 LOC | < 250 LOC |
+| `src/components/home/BrandManifesto.tsx` | Modify | Multi-planar kinetic scrollytelling manifesto component (`ADR-0023` amended) | ~205 LOC | 184 LOC | < 250 LOC |
 | `docs/SESSION_STATE.md` | Modify | Tracks planning completion and pickup instructions | ~120 LOC | ~140 LOC | < 250 LOC |
 
 ---
@@ -75,3 +75,18 @@ This plan details the phased execution sequence for upgrading `src/components/ho
 - [x] **Task 4.3: Verification Gate**
   - Confirm `BrandManifesto.tsx` remains strictly `< 250 LOC`.
   - Confirm `npm run drift:check`, `npm test`, and `npm run build:check` pass cleanly.
+
+---
+
+## 6. Phase 5 (2026-12-04 Amendment): Remove Floating Artifact Cards
+
+- [x] **Task 5.1: Remove Cards & Restore Natural Typography Measure (`src/components/home/BrandManifesto.tsx`)**
+  - Remove `card1Ref` (*Santalum Album*) and `card2Ref` (*72-Hour Aging / Batch #01*) DOM blocks, refs, and rAF `travelDist` transforms.
+  - Keep corner micro-marginalia (`metaRightRef`, `metaLeftRef`) inside `hidden ... md:grid lg:contents` containers cleanly aligned on tablet/desktop while preserving mobile cleanliness.
+  - Remove `lg:max-w-md xl:max-w-2xl` / `lg:max-w-md xl:max-w-xl` card-avoidance squeeze on `blockquote` (`max-w-3xl`) and `p` (`max-w-xl`).
+- [x] **Task 5.2: Prune Dead CSS & i18n Keys**
+  - Remove `--manifesto-travel`, `@keyframes manifesto-card-{down,up}`, and `.manifesto-card-{down,up}` rules in `src/app/globals.css`.
+  - Remove unused `card1*` and `card2*` keys from `src/lib/i18n/home-highlights.ts` and `src/lib/i18n/home.ts`.
+- [x] **Task 5.3: Regression Contract & Full Gates**
+  - Add negative regression assertion in `tests/mobile-nav.test.ts` banning `manifesto-card-|Santalum Album|card1Ref|card2Ref`.
+  - Run `npx eslint`, `npm run drift:check`, `npm test`, and `npm run build:check` (`0` errors, `/` `○` Static).

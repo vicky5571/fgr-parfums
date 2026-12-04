@@ -1,6 +1,6 @@
 # Technical Specification: Multi-Planar Hybrid Kinetic Parallax Brand Manifesto
 
-- **Status:** Draft
+- **Status:** Implemented (Amended 2026-12-04 — Floating Cards Removed)
 - **Date:** 2026-11-23
 - **Author:** Antigravity AI
 - **Related ADR:** [ADR-0023: Multi-Planar Kinetic Parallax Brand Manifesto Architecture](../../adr/0023-hybrid-kinetic-parallax-brand-manifesto.md)
@@ -27,8 +27,8 @@ $$p = \operatorname{clamp}\left(0, 1, \frac{H_{\text{viewport}} - \text{rect.top
 | **0** | Atmospheric Radial Glow | $Y = (p - 0.5) \times 140\text{px}$ | `translate3d(0, Y, 0)` | 0 |
 | **1** | Astrolabe SVG Compass | $\theta = p \times 40^\circ, s = 1 + p \times 0.08$ | `rotate(θ) scale(s)` | 0 |
 | **2** | Deep Watermark ("HAUTE PARFUMERIE") | $X = (p - 0.5) \times -160\text{px}, Y = (p - 0.5) \times 50\text{px}$ | `translate3d(X, Y, 0)` | 5 |
-| **3** | Floating Card 1 (Santalum Album) | $Y_1 = p \times (0.45 \times H_{\text{section}})$ | `translate3d(0, Y_1, 0)` | 20 |
-| **4** | Floating Card 2 (Alembic Vessel) | $Y_2 = -p \times (0.45 \times H_{\text{section}})$ | `translate3d(0, Y_2, 0)` | 20 |
+| **3** | *(Removed 2026-12-04)* ~~Floating Card 1 (Santalum Album)~~ | — | Removed (`ADR-0023` amendment) | — |
+| **4** | *(Removed 2026-12-04)* ~~Floating Card 2 (Alembic Vessel)~~ | — | Removed (`ADR-0023` amendment) | — |
 | **5** | Boutique Micro-Marginalia | $Y_L = (p - 0.5) \times -60\text{px}, Y_R = (p - 0.5) \times 60\text{px}$ | `translate3d(0, Y, 0)` | 10 |
 | **6** | Kinetic Central Typography | See Section 2.2 | `opacity` + `translate3d` | 10 |
 | **7** | Progress Indicator Track | $S_x = p$ | `transform: scaleX(p)` (`origin-left`) | 10 |
@@ -74,12 +74,12 @@ Instead of static visibility, individual quotation sentences illuminate sequenti
 
 ## 5. Acceptance Criteria
 
-- [ ] **Kinetic Scrollytelling:** Teks manifesto 3 baris menyala secara sekuensial dan berubah ke warna emas/amber seiring scroll.
-- [ ] **Watermark Parallax:** Watermark serif raksasa bergerak perlahan di lapisan belakang tanpa menutupi keterbacaan teks.
-- [ ] **Floating Artifact Cards:** 2 kartu kaca buram (Cendana Timor & Alembic Aging) melayang dengan laju berlawanan dan kedalaman multi-planar.
-- [ ] **Mobile Safety:** Teks manifesto di layar smartphone tetap terbaca jelas tanpa terhalang kartu.
-- [ ] **60fps Locked:** Berjalan mulus di 60fps dengan engine native tanpa library pihak ketiga.
-- [ ] **Invariant Conformance:** `src/components/home/BrandManifesto.tsx` tetap `< 250 LOC`. Zero emojis.
+- [x] **Kinetic Scrollytelling:** Teks manifesto 3 baris menyala secara sekuensial dan berubah ke warna emas/amber seiring scroll.
+- [x] **Watermark Parallax:** Watermark serif raksasa bergerak perlahan di lapisan belakang tanpa menutupi keterbacaan teks.
+- [x] **Floating Artifact Cards *(Amended & Removed 2026-12-04)*:** Both floating cards (`card1Ref` *Santalum Album* & `card2Ref` *72-Hour Aging*) and `.manifesto-card-{down,up}` keyframes were removed to foreground pure typography while keeping corner micro-marginalia (`metaLeft`/`metaRight`) intact (`tests/mobile-nav.test.ts`).
+- [x] **Mobile Safety:** Teks manifesto di layar smartphone tetap terbaca jelas tanpa terhalang elemen dekoratif (`hidden md:grid lg:contents` pada sudut marginalia & constraint `max-w-3xl` / `max-w-xl` bebas pemotongan kartu).
+- [x] **60fps Locked:** Berjalan mulus di 60fps dengan engine native tanpa library pihak ketiga.
+- [x] **Invariant Conformance:** `src/components/home/BrandManifesto.tsx` tetap `< 250 LOC` (`184` LOC). Zero emojis.
 
 ---
 

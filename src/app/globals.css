@@ -351,7 +351,6 @@ html, body {
 
 /* Brand Manifesto: Offscreen containment & compositor-only Scroll-Driven Animations */
 .manifesto-section {
-  --manifesto-travel: 14px;
   --manifesto-meta-travel: 12px;
   overflow: clip;
   content-visibility: auto;
@@ -360,7 +359,6 @@ html, body {
 
 @media (min-width: 1024px) {
   .manifesto-section {
-    --manifesto-travel: 38vh;
     --manifesto-meta-travel: 30px;
   }
 }
@@ -386,14 +384,6 @@ html, body {
     @keyframes manifesto-watermark {
       from { transform: translate3d(80px, -25px, 0); }
       to { transform: translate3d(-80px, 25px, 0); }
-    }
-    @keyframes manifesto-card-down {
-      from { transform: translate3d(0, 0, 0); }
-      to { transform: translate3d(0, var(--manifesto-travel, 38vh), 0); }
-    }
-    @keyframes manifesto-card-up {
-      from { transform: translate3d(0, 0, 0); }
-      to { transform: translate3d(0, calc(var(--manifesto-travel, 38vh) * -1), 0); }
     }
     @keyframes manifesto-meta-up {
       from { transform: translate3d(0, var(--manifesto-meta-travel, 30px), 0); }
@@ -439,16 +429,6 @@ html, body {
       animation-timeline: --manifesto;
       animation-range: cover 0% cover 100%;
     }
-    .manifesto-card-down {
-      animation: manifesto-card-down linear both;
-      animation-timeline: --manifesto;
-      animation-range: cover 0% cover 100%;
-    }
-    .manifesto-card-up {
-      animation: manifesto-card-up linear both;
-      animation-timeline: --manifesto;
-      animation-range: cover 0% cover 100%;
-    }
     .manifesto-meta-up {
       animation: manifesto-meta-up linear both;
       animation-timeline: --manifesto;
@@ -491,8 +471,6 @@ html, body {
   .manifesto-glow,
   .manifesto-rings,
   .manifesto-watermark,
-  .manifesto-card-down,
-  .manifesto-card-up,
   .manifesto-meta-up,
   .manifesto-meta-down,
   .manifesto-progress {

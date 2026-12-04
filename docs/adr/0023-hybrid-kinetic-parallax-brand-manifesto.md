@@ -1,6 +1,6 @@
 # ADR 0023: Multi-Planar Kinetic Parallax Brand Manifesto Architecture
 
-- **Status:** Accepted
+- **Status:** Accepted (Amended 2026-12-04 — Floating Cards Removed)
 - **Date:** 2026-11-23
 - **Deciders:** User & Antigravity AI
 - **Refs:** ADR-0002, ADR-0003, ADR-0013, ADR-0015
@@ -66,11 +66,10 @@ We adopt **Option 1: Zero-Dependency Native rAF Engine with Multi-Planar Layers*
    - Full-viewport SVG `feTurbulence` + `mix-blend-soft-light` removed to avoid per-frame full-section GPU blend passes.
 2. **Deep Watermark Layer (Z-5):**
    - Huge outline serif typography (*"HAUTE PARFUMERIE"*) drifting horizontally and vertically.
-3. **Midground Floating Artifacts (Z-20):**
-   - **Card 1 (Top Left):** Botanical origin card (*Santalum Album / Cendana Timor*) drifting downwards across 38vh (`~0.45x` height).
-   - **Card 2 (Bottom Right):** Alembic apothecary vessel card (*72-Hour Aging / Batch #01*) drifting upwards across 38vh.
-   - **Micro-Marginalia:** Monospace boutique coordinates on far margins.
-   - Solid/high-density dark atelier surfaces (`bg-neutral-900/95` / `bg-neutral-950/90`) without moving `backdrop-blur` passes.
+3. **Midground Micro-Marginalia (Z-10):**
+   - **Amendment (`2026-12-04`):** Both floating glassmorphic artifact cards (*Card 1: Santalum Album* & *Card 2: 72-Hour Aging / Batch #01*) were intentionally removed from `BrandManifesto.tsx`, along with `.manifesto-card-{down,up}` CSS animations/`--manifesto-travel` in `globals.css` and `card1*`/`card2*` i18n keys in `home-highlights.ts`/`home.ts`. The central `blockquote` (`max-w-3xl`) and `p` (`max-w-xl`) drop `lg:max-w-md` card-avoidance constriction so multi-line serif lines flow naturally on desktop.
+   - **Micro-Marginalia (`metaLeftRef` / `metaRightRef`):** Monospace corner tags (`CORE PHILOSOPHY / SOLIVAGANT ATELIER` & `ATELIER CRAFT / HAND-CRAFTED PURITY`) remain in `hidden md:grid lg:contents` outer corners with `--manifesto-meta-travel` parallax drift (`±12px` / `±30px`).
+   - Solid/high-density dark/theme atelier corner containers (`bg-[var(--bg)]/95`) without moving `backdrop-blur` passes.
 4. **Foreground Content Layer (Z-10):**
    - **Kinetic Line Illumination (Compositor-Only):**
      - Lines 1–3 animate purely via `opacity` and `translate3d`, eliminating `transition-all` conflicts and `.style.color` repaints (Line 3 crossfades an `aria-hidden` amber overlay via `opacity`).
@@ -106,5 +105,5 @@ We adopt **Option 1: Zero-Dependency Native rAF Engine with Multi-Planar Layers*
 - Preserves 0-byte bundle overhead and prevents React 19 / Next.js 16 hydration conflicts.
 - Code remains contained in a single coordinator component strictly `< 250 LOC`.
 
-### Accepted Trade-off
-- Visual fine-tuning requires adjusting numerical multiplier factors directly in the component rather than relying on external animation configuration files.
+### 6.3 Amendment History (`2026-12-04`)
+- **Removal of Floating Artifact Cards:** Removed `card1Ref` (*Santalum Album*) and `card2Ref` (*72-Hour Aging / Batch #01*) plus dead `--manifesto-travel`, `.manifesto-card-down`/`.manifesto-card-up` CSS rules, and `card1*`/`card2*` i18n keys to declutter the central typographic manifesto canvas and remove the desktop `lg:max-w-md` quote width constriction. Background radial glow, rotating astrolabe rings, `PARFUMERIE` watermark, 3-line kinetic quote illumination, progress bar, and subtle corner micro-marginalia (`metaLeft`/`metaRight`) remain active (`BrandManifesto.tsx` `184` LOC).

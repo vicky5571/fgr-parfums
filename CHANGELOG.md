@@ -4,6 +4,11 @@ All notable architectural and feature updates to FGR Parfums are documented here
 
 ## [2026-12-04]
 ### Added & Changed
+- **Brand Manifesto Floating Cards Removal (`ADR-0023` & `ADR-0049` Amendment):**
+  - Removed the two floating parallax artifact cards (*Santalum Album* & *72-Hour Aging / Batch #01*), `card1Ref`/`card2Ref` transforms, and card-avoidance `lg:max-w-md` quote width constriction from `src/components/home/BrandManifesto.tsx` (`184` LOC), retaining corner micro-marginalia (`metaLeft`/`metaRight` inside `hidden md:grid lg:contents`), astrolabe rings, radial glow, watermark, and 3-line kinetic illumination.
+  - Pruned dead `--manifesto-travel` / `.manifesto-card-{down,up}` CSS rules from `src/app/globals.css` and unused `card1*`/`card2*` keys from `src/lib/i18n/home-highlights.ts` and `src/lib/i18n/home.ts`.
+  - Added regression guard in `tests/mobile-nav.test.ts` and amended `docs/adr/0023-hybrid-kinetic-parallax-brand-manifesto.md`, `docs/adr/0049-responsive-breakpoint-and-fluid-scale-architecture.md`, `docs/adr/README.md`, `2026-11-23-hybrid-kinetic-parallax-manifesto{-design,}.md`, `handover-hybrid-kinetic-parallax-manifesto.md`, and `2026-12-01-responsive-breakpoint-parity{-design,}.md`.
+  - Spec: `docs/superpowers/specs/2026-11-23-hybrid-kinetic-parallax-manifesto-design.md`, Plan: `docs/superpowers/plans/2026-11-23-hybrid-kinetic-parallax-manifesto.md`, Refs: `ADR-0023`, `ADR-0049`.
 - **Single Complimentary Bespoke Wooden Box Packaging (`ADR-0064`, Option 1):**
   - Optimized `public/images/brand/packaging.jpeg` (`273K`) to EXIF-oriented `public/images/brand/packaging.webp` (`1200x1600`, `212K`, WebP `q=0.82`) via temporary scratch `sharp` without touching `package.json`, and removed `packaging.jpeg`.
   - Added idempotent SQL migration `supabase/migrations/20261204000001_wooden_box_bespoke_packaging.sql` (dropping `box_packaging` check constraints, backfilling rows to `'WOODEN_BOX'`, and adding `CHECK (box_packaging IN ('WOODEN_BOX'))`), and synchronized `20261203000001_customer_profile_and_bespoke_formulas.sql` and `supabase/dashboard-bootstrap.sql`.

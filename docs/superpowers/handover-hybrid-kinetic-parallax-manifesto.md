@@ -1,6 +1,6 @@
 # Handover: Multi-Planar Hybrid Kinetic Parallax Brand Manifesto
 
-- **Status:** Execution Ready
+- **Status:** Superseded in Part (Amended `2026-12-04` — Floating Cards Removed per `ADR-0023` Amendment)
 - **Date:** 2026-11-23
 - **Author:** Antigravity AI
 - **Related ADR:** [ADR-0023: Multi-Planar Kinetic Parallax Brand Manifesto Architecture](../../adr/0023-hybrid-kinetic-parallax-brand-manifesto.md)

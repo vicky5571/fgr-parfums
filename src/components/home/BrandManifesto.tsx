@@ -10,8 +10,6 @@ export function BrandManifesto() {
   const glowRef = useRef<HTMLDivElement>(null);
   const ringsRef = useRef<HTMLDivElement>(null);
   const watermarkRef = useRef<HTMLDivElement>(null);
-  const card1Ref = useRef<HTMLDivElement>(null);
-  const card2Ref = useRef<HTMLDivElement>(null);
   const line1Ref = useRef<HTMLSpanElement>(null);
   const line2Ref = useRef<HTMLSpanElement>(null);
   const line3Ref = useRef<HTMLSpanElement>(null);
@@ -46,10 +44,7 @@ export function BrandManifesto() {
       if (watermarkRef.current) watermarkRef.current.style.transform = `translate3d(${(next - 0.5) * -160}px, ${(next - 0.5) * 50}px, 0)`;
 
       const isDesktop = window.innerWidth >= 1024;
-      const travelDist = isDesktop ? sectionHeight * 0.45 : 14;
       const metaDist = isDesktop ? 60 : 12;
-      if (card1Ref.current) card1Ref.current.style.transform = `translate3d(0, ${next * travelDist}px, 0)`;
-      if (card2Ref.current) card2Ref.current.style.transform = `translate3d(0, ${-next * travelDist}px, 0)`;
       if (metaLeftRef.current) metaLeftRef.current.style.transform = `translate3d(0, ${(next - 0.5) * -metaDist}px, 0)`;
       if (metaRightRef.current) metaRightRef.current.style.transform = `translate3d(0, ${(next - 0.5) * metaDist}px, 0)`;
 
@@ -130,22 +125,7 @@ export function BrandManifesto() {
       </div>
 
       <div className="page-container relative flex min-h-[85vh] flex-col items-center justify-center py-14 lg:py-24 text-center z-10 pointer-events-none">
-        <div className="mb-10 hidden w-full grid-cols-[auto_1fr] items-start gap-3 text-left md:grid lg:contents">
-          <div ref={card1Ref} className="manifesto-card-down w-full max-w-[208px] justify-self-start p-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 shadow-2xl z-20 lg:w-48 xl:w-52 lg:p-3.5 lg:absolute lg:left-6 xl:left-14 lg:top-14">
-            <div className="h-24 sm:h-28 rounded-xl bg-[var(--bg)] border border-[var(--line)] flex flex-col justify-between p-3 relative overflow-hidden">
-              <div className="flex items-center justify-between font-mono text-[8px] text-[var(--gold)]">
-                <span>{m.card1Header}</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)]" />
-              </div>
-              <div className="font-serif text-[var(--ink)] text-xs italic tracking-wider">Santalum Album</div>
-              <div className="font-mono text-[8px] text-[var(--muted)]">{m.card1Origin}</div>
-            </div>
-            <div className="mt-2.5 flex items-center justify-between font-mono text-[9px] text-[var(--muted)]">
-              <span>{m.card1Label}</span>
-              <span className="text-[var(--gold)] font-semibold">{m.card1Value}</span>
-            </div>
-          </div>
-
+        <div className="mb-10 hidden w-full grid-cols-1 items-start text-left md:grid lg:contents">
           <div ref={metaRightRef} className="manifesto-meta-down justify-self-end font-mono text-[9px] text-[var(--gold)] uppercase tracking-widest z-10 text-right lg:absolute lg:right-6 xl:right-14 lg:top-14">
             <div className="p-2 border-r border-[var(--gold-border)] bg-[var(--bg)]/95 rounded-l">
               <span className="block text-[var(--muted)] text-[8px]">{m.metaRightLabel}</span>
@@ -160,7 +140,7 @@ export function BrandManifesto() {
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)]" />
         </span>
 
-        <blockquote className="mt-8 max-w-3xl lg:max-w-md xl:max-w-2xl font-serif text-2xl leading-relaxed italic sm:text-3xl lg:text-4xl space-y-2 text-[var(--ink)]">
+        <blockquote className="mt-8 max-w-3xl font-serif text-2xl leading-relaxed italic sm:text-3xl lg:text-4xl space-y-2 text-[var(--ink)]">
           <span ref={line1Ref} className="manifesto-line-1 block">
             {m.quoteLine1}
           </span>
@@ -179,7 +159,7 @@ export function BrandManifesto() {
           </span>
         </blockquote>
 
-        <p className="mt-8 max-w-xl lg:max-w-md xl:max-w-xl font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)]">
+        <p className="mt-8 max-w-xl font-sans text-xs sm:text-sm font-light leading-relaxed text-[var(--muted)]">
           {m.paragraph}
         </p>
 
@@ -190,26 +170,11 @@ export function BrandManifesto() {
           />
         </div>
 
-        <div className="mt-10 hidden w-full grid-cols-[1fr_auto] items-end gap-3 text-left md:grid lg:contents">
+        <div className="mt-10 hidden w-full grid-cols-1 items-end text-left md:grid lg:contents">
           <div ref={metaLeftRef} className="manifesto-meta-up justify-self-start font-mono text-[9px] text-[var(--gold)] uppercase tracking-widest z-10 lg:absolute lg:left-6 xl:left-14 lg:bottom-14">
             <div className="p-2 border-l border-[var(--gold-border)] bg-[var(--bg)]/95 rounded-r">
               <span className="block text-[var(--muted)] text-[8px]">{m.metaLeftLabel}</span>
               {m.metaLeftValue}
-            </div>
-          </div>
-
-          <div ref={card2Ref} className="manifesto-card-up w-full max-w-[224px] justify-self-end p-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 shadow-2xl z-20 lg:w-52 xl:w-56 lg:p-3.5 lg:absolute lg:right-6 xl:right-14 lg:bottom-14">
-            <div className="h-24 sm:h-26 rounded-xl bg-[var(--bg)] border border-[var(--line)] flex flex-col justify-between p-3 relative overflow-hidden">
-              <div className="flex justify-between items-center font-mono text-[8px] text-[var(--muted)]">
-                <span>{m.card2Header}</span>
-                <span className="text-[var(--gold)] font-mono font-semibold">{m.card2Batch}</span>
-              </div>
-              <div className="font-mono text-xs text-[var(--ink)] tracking-widest uppercase">{m.card2Title}</div>
-              <div className="text-[9px] text-[var(--gold)] font-serif italic">{m.card2Mood}</div>
-            </div>
-            <div className="mt-2 flex items-center justify-between font-mono text-[9px] text-[var(--muted)]">
-              <span>{m.card2Label}</span>
-              <span className="text-[var(--ink)] font-mono">{m.card2Value}</span>
             </div>
           </div>
         </div>

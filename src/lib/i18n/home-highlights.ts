@@ -41,16 +41,6 @@ export interface HomeMessages {
   };
   manifesto: {
     sectionAria: string;
-    card1Header: string;
-    card1Origin: string;
-    card1Label: string;
-    card1Value: string;
-    card2Header: string;
-    card2Batch: string;
-    card2Title: string;
-    card2Mood: string;
-    card2Label: string;
-    card2Value: string;
     metaLeftLabel: string;
     metaLeftValue: string;
     metaRightLabel: string;
